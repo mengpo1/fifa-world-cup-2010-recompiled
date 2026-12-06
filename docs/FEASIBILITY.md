@@ -146,12 +146,13 @@ once a match runs, is a separate and much safer decision.
 **To carry onto the pin, in order:**
 
 1. `71275d3` — the SPIR-V exponent-bias word. **Required** (§0.1).
-2. A review of the other Vulkan fixes between `bd833a2` and `v0.11.0`, each judged on its own:
-   `cf75b89` *request the shared memory range when a vertex fetch goes out of sync*,
-   `8f83821` *bind the Vulkan tessellation system constants correctly*,
-   `11539bc` *skip render targets for draws whose depth test never passes*,
-   `0d5178c` *SV_SampleIndex for sample-rate memexport pixel shaders* (**read**: the commit
-   subjects; none of them read in full yet [I]).
+2. A review of the other Vulkan fixes between `bd833a2` and `v0.11.0`, each judged on its own.
+   **Done 2026-12-06, and it corrected this list**: `0d5178c` touches the **DXBC** translator only,
+   so it is Direct3D and never belonged here; `8f83821` is a 197-line refactor reachable only if the
+   title uses tessellation; `11539bc` is a real Vulkan fix for a symptom we have not seen; and
+   `cf75b89` is a genuine defect at our pin — a per-fetch cache that skips requesting the shared
+   memory range when a vertex fetch's address and size are unchanged, while it is the **contents**
+   that go stale. Prepared as a backport and **not** registered (F-015).
 3. Nothing else, until a match runs.
 
 ## 5. The two GPU settings this game needs

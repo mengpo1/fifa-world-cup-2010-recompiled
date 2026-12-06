@@ -18,7 +18,8 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-011 | The request to the upstream author about his disc edition is drafted and awaits the owner's word | **Proposed** (2026-12-06) |
 | F-012 | A test run is checked for completeness against two independent records and ctest's exit code, not trusted | **Accepted** (2026-12-06) |
 | F-013 | Every verification tool carries tests that prove it refuses what it must | **Accepted** (2026-12-06) |
-| F-014 | The SDK output installs a normalised verdict list instead of ctest's timing-bearing logs, so the build is bit reproducible | **Accepted** (2026-12-06), measured |
+| F-014 | The SDK output installs a normalised verdict list instead of ctest's timing-bearing logs, so the build is bit reproducible | **Accepted** (2026-12-06), **verified** |
+| F-015 | A second Vulkan backport is prepared and **not** registered: the pinned SDK skips requesting the shared memory range for a vertex fetch whose address and size are unchanged | **Proposed** (2026-12-06), awaiting the owner |
 
 ## F-001 — The reference project changes
 
@@ -307,6 +308,64 @@ verdict and its name, with the durations gone. That is the part which is evidenc
 and what each one did — and it is reproducible. The install refuses to continue if the list does not
 hold exactly 1 677 lines, so the record cannot silently shrink.
 
+**Verified 2026-12-06**: with the verdict list installed in place of the raw logs,
+`nix build .#rexglue-sdk --rebuild` returns **0** and the log carries no determinism complaint. The
+installed list holds exactly 1 677 lines — 1 668 `Passed`, 5 `Failed`, 4 `Skipped` — and names the
+five failures.
+
+Getting there took one more correction. The first version of the list came from a `sed` of my own
+and was **short by nine lines**: ctest prefixes failures and skips with `***`, which the pattern did
+not match, so the install refused itself with *"holds 1668 tests, expected 1677"* — the check working
+as intended on its author. The list now comes from `check_ctest.py`'s parser, the one its twelve
+perturbation tests already cover, rather than from a second regular expression.
+
 **What this does and does not say.** It says the compiler, the linker and this derivation produce
 the same bytes twice on this machine. It does **not** say the build is reproducible across machines
 or across nixpkgs revisions; that is a different claim and has not been measured.
+
+## F-015 — A stale cache on the Vulkan vertex path, prepared and not applied
+
+**Proposed 2026-12-06.** Awaiting the owner. **Not registered** in the patch list: the file is
+`patches/rexglue-sdk/0010-request-the-range-when-a-vertex-fetch-goes-out-of-sync.patch.prepared`,
+named so that no glob and no build picks it up.
+
+Reading the four upstream Vulkan fixes that `docs/FEASIBILITY.md` §4 listed from their subjects
+alone found one that matters and corrected the list:
+
+| Upstream commit | What it actually is |
+|---|---|
+| `cf75b89` *request the shared memory range when a vertex fetch goes out of sync* | **a real defect on the Vulkan path at our pin** — see below |
+| `11539bc` *skip render targets for draws whose depth test never passes* | Vulkan, plus a new `draw_state.h` and tests; a correctness and performance fix for a symptom we have not seen |
+| `8f83821` *bind the Vulkan tessellation system constants correctly* | a 197-line refactor into a new file, plus tests; only reachable if the title uses tessellation |
+| `0d5178c` *write the SV_SampleIndex semantic for sample rate memexport pixel shaders* | **touches the DXBC translator only.** Direct3D, not Vulkan. My §4 list was wrong to include it |
+
+### The defect
+
+At our pin, `src/graphics/vulkan/command_processor.cpp` keeps a per-fetch `VertexBufferState` and,
+when a vertex fetch constant's address and size are unchanged, marks the buffer in sync and
+`continue`s — **skipping `shared_memory_->RequestRange(...)` entirely**:
+
+```cpp
+VertexBufferState& state = vertex_buffer_states_[vfetch_index];
+if (state.address == vfetch_constant.address && state.size == vfetch_constant.size) {
+  vertex_buffers_in_sync_[vfetch_index >> 6] |= vfetch_bit;
+  continue;                     // the range is never requested again
+}
+```
+
+The address and the size are not what goes stale: the **contents** are. If the guest wrote to that
+range and the shared memory was invalidated, nothing re-uploads it, and the draw reads what the GPU
+side happens to hold. Upstream's fix deletes the cache so the range is always requested; it closes
+issue #510.
+
+### Why it is prepared rather than applied
+
+The mechanism has a plausible path to **geometry that is not drawn**, which is the symptom this
+whole project exists to avoid. But nothing has been observed: no Vulkan run has been made with this
+configuration, and F-003 authorised **one** backport, not a programme of them. So the patch is
+written, adapted to the pinned tree's paths and member names, and verified to apply cleanly — and it
+is one line in the derivation away from being active, the day the owner wants it or the day a first
+launch shows missing geometry.
+
+`11539bc` and `8f83821` are **not** prepared. Their contents have now been read, which is more than
+§4 could say, and neither matches an observed symptom.
