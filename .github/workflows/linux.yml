@@ -27,6 +27,7 @@ jobs:
           python3 tools/test_check_no_game_data.py
           python3 tools/test_check_ctest.py
           python3 tools/test_check_edition.py
+          python3 tools/test_stage_edition.py
 
       - uses: cachix/install-nix-action@v27
         with:
@@ -55,6 +56,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sdk-test-results
-          path: result/share/rexglue-sdk/test-results
+          name: sdk-test-verdicts
+          path: result/share/rexglue-sdk/test-verdicts.txt
           if-no-files-found: ignore

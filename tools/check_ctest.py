@@ -70,6 +70,9 @@ def main(argv):
     ap.add_argument("--passed", type=int, required=True)
     ap.add_argument("--skipped", type=int, required=True)
     ap.add_argument("--expect-failure", action="append", default=[])
+    ap.add_argument("--emit-verdicts", metavar="PATH",
+                    help="write one sorted 'verdict<TAB>name' line per test, for an installable "
+                         "record that carries no duration and so is reproducible")
     args = ap.parse_args(argv[1:])
 
     try:
@@ -78,6 +81,11 @@ def main(argv):
     except (OSError, ET.ParseError) as exc:
         print(f"ERROR: a record could not be read: {exc}")
         return 2
+
+    if args.emit_verdicts:
+        with open(args.emit_verdicts, "w", encoding="utf-8") as out:
+            for name, verdict in sorted((n, v) for n, v in log_tests.values()):
+                out.write(f"{verdict}\t{name}\n")
 
     problems = []
     expected_failures = sorted(args.expect_failure)

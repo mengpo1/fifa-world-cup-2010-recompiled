@@ -18,6 +18,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-011 | The request to the upstream author about his disc edition is drafted and awaits the owner's word | **Proposed** (2026-12-06) |
 | F-012 | A test run is checked for completeness against two independent records and ctest's exit code, not trusted | **Accepted** (2026-12-06) |
 | F-013 | Every verification tool carries tests that prove it refuses what it must | **Accepted** (2026-12-06) |
+| F-014 | The SDK output installs a normalised verdict list instead of ctest's timing-bearing logs, so the build is bit reproducible | **Accepted** (2026-12-06), measured |
 
 ## F-001 — The reference project changes
 
@@ -280,3 +281,32 @@ Two rules came out of this, both as code rather than intention:
 `check_edition.py` was also validated against the owner's own copy: it re-derives, from the plaintext
 headers alone, every figure the J0 identification report recorded — title id, media id, version,
 both load addresses, both image sizes, the end of each image and the region flags.
+
+## F-014 — The SDK build is reproducible once the clock is out of its output
+
+**Decided 2026-12-06**, on a measurement asked for by the LOT-01 mandate.
+
+`nix build .#rexglue-sdk --rebuild` reported the output as **not deterministic**. Running it again
+with `--keep-failed` and diffing the two builds of the **same derivation** — the first diff of mine
+compared two *different* derivations and so measured nothing — gives the whole answer:
+
+```
+first/share/rexglue-sdk/test-results/ctest-junit.xml  differs
+first/share/rexglue-sdk/test-results/ctest.log        differs
+2 differences in the whole output
+```
+
+**Two files, both of them the record of the test run.** Every binary, every library, every header
+and every CMake file is **bit identical** between two independent builds. ctest's log and JUnit
+report carry a duration for each test and the order a parallel runner happened to finish in, so they
+cannot be reproducible, by construction.
+
+Keeping them would mean `--rebuild` always fails, and a check that is always red cannot report a
+regression. So what is installed is a **normalised verdict list**: one sorted line per test, its
+verdict and its name, with the durations gone. That is the part which is evidence — which tests ran
+and what each one did — and it is reproducible. The install refuses to continue if the list does not
+hold exactly 1 677 lines, so the record cannot silently shrink.
+
+**What this does and does not say.** It says the compiler, the linker and this derivation produce
+the same bytes twice on this machine. It does **not** say the build is reproducible across machines
+or across nixpkgs revisions; that is a different claim and has not been measured.

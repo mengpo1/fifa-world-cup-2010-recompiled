@@ -232,6 +232,7 @@ llvmPackages_20.stdenv.mkDerivation {
       --junit "$NIX_BUILD_TOP/test-results/ctest-junit.xml" \
       --log "$NIX_BUILD_TOP/test-results/ctest.log" \
       --exit-code "$ctest_status" \
+      --emit-verdicts "$NIX_BUILD_TOP/test-results/verdicts.txt" \
       --total 1677 --passed 1668 --skipped 4 \
       --expect-failure "unit.Depfile escapes characters make treats as syntax" \
       --expect-failure "unit.from_sys then to_sys round-trips for whole-second values" \
@@ -242,9 +243,20 @@ llvmPackages_20.stdenv.mkDerivation {
     runHook postCheck
   '';
 
+  # What gets installed as the record of the test run is a **normalised** verdict list, not
+  # ctest's raw log and JUnit report. Those two carry a duration for every test and the order
+  # the parallel runner happened to finish in, so they differ between two builds of the same
+  # derivation by construction -- and measured: with the raw files installed, `nix build
+  # --rebuild` reported the output as non-deterministic, and those two files were the *only*
+  # difference out of the whole output. Every binary, library, header and CMake file was bit
+  # identical.
+  #
+  # Keeping them would mean `--rebuild` always fails, which is worse than useless: a check
+  # that is always red cannot report a regression. The verdict list says which tests ran and
+  # what each one did, which is the part that is evidence, and it is reproducible.
   postInstall = ''
-    mkdir -p "$out/share/rexglue-sdk/test-results"
-    cp "$NIX_BUILD_TOP"/test-results/* "$out/share/rexglue-sdk/test-results/"
+    mkdir -p "$out/share/rexglue-sdk"
+    cp "$NIX_BUILD_TOP/test-results/verdicts.txt" "$out/share/rexglue-sdk/test-verdicts.txt"
   '';
 
   meta = {
