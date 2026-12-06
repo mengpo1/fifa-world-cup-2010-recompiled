@@ -14,6 +14,8 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-007 | Acquire the European En/Es/Nl disc the project was built from, rather than re-derive 17 024 addresses against ours | **Proposed**, awaiting the owner |
 | F-008 | The pinned SDK's prebuilt PowerPC binutils are made runnable in the Nix build instead of being replaced | **Accepted** (2026-12-06), a build fact |
 | F-009 | The five tests this SDK version fails on Linux are listed by name, not excluded | **Accepted** (2026-12-06) |
+| F-010 | The four time failures are a Linux nanosecond-range overflow, not a sign error, and are left unfixed | **Accepted** (2026-12-06), measured |
+| F-011 | The request to the upstream author about his disc edition is drafted and awaits the owner's word | **Proposed** (2026-12-06) |
 
 ## F-001 — The reference project changes
 
@@ -171,3 +173,45 @@ hide a sixth failure and would also hide one of these being fixed; comparing the
 the expected set makes either change break the build. The time bugs are worth watching rather than
 patching: nothing in the port's path has been shown to depend on them, and a speculative fix to
 upstream's time conversion is exactly the kind of change this project is trying not to make.
+
+## F-010 — The time failures are a range overflow, and they stay unfixed
+
+**Decided 2026-12-06**, on a measurement that corrects an earlier description of mine.
+
+I had called the four time failures a sign error in `from_sys`. **That was wrong.** The sign and the
+epoch delta are correct. The defect is that `NtSystemClock` routes 100 ns NT time through
+`std::chrono::system_clock`, whose `duration` is **1 ns on libstdc++ and 100 ns on MSVC**. An int64
+of nanoseconds spans only **± 292 years** around 1970, and the NT epoch 1601-01-01 is **369 years**
+before it, so the intermediate value overflows.
+
+Reproduced outside the SDK, its build and Catch2, by a twenty-line program doing the same
+arithmetic: FILETIME `0` round-trips to `184467440737095516`, **the exact value the failing test
+reports**, while 1970 and 2021 round-trip exactly.
+
+Three consequences, all of which change the diagnosis:
+
+1. The failures are **specific to Linux and macOS**. The reference Windows build, on this same SDK
+   commit, does not have them.
+2. They bite only outside roughly **1678–2262**. Every date this game can hold is far inside.
+3. The incidence is nonetheless **reachable**: the game imports `RtlTimeToTimeFields` (8 call sites)
+   and `RtlTimeFieldsToTime` (8), so a sentinel timestamp of `0` would decompose to **2185-07**
+   instead of 1601-01-01.
+
+**Left unfixed.** A correct version has to stop routing NT time through `system_clock` on a 1 ns
+platform — a change to shared SDK code, for a defect that touches dates and has no path to a draw or
+to absent players. Upstream has already reworked the area, so the SDK move is the better route, after
+a match runs. Until then F-009 keeps watch.
+
+## F-011 — The request to the upstream author
+
+**Proposed 2026-12-06.** Awaiting the owner's word before it is sent.
+
+`docs/UPSTREAM_EDITION_REQUEST.md` asks for six things, all metadata: title id, media id, executable
+version, commercial reference and barcode, region and languages, and how the two SHA-256 values were
+computed. **No file is requested**, and if one is offered it will be declined and the refusal
+recorded.
+
+It is on the critical path, not a courtesy: without his media id, version and barcode, the only
+field a listing can be judged on is the sleeve's language trio, so a purchase would be a gamble. The
+draft also offers him the two defects this study found in the SDK he pins, which seems the least we
+can do for a BSD 3-Clause licence that made the fork possible.

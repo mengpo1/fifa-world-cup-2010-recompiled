@@ -103,27 +103,42 @@ project's notes name by address and by role.
 Every one is a few hundred bytes past the nearest one. So their addresses are wrong for our copy by
 small, varying amounts.
 
-### 3.5 Instruction content at a published anchor — **the same code, displaced by exactly 0x600**
+### 3.5 Instruction content at a published anchor — **thirteen of thirteen, displaced by 0x600**
 
-**Measured.** The other project published nine instructions of its own image with addresses. Our
+**Measured.** The other project published thirteen instructions of its own image with addresses. Our
 generated code carries each guest instruction as a comment, so the comparison is direct. Taking
 their addresses and adding `0x600`:
 
-| Their address | Instruction | Ours at +0x600 |
-|---|---|---|
-| `0x8319C5DC` | `li r11,-1` | **same** |
-| `0x8319C5E8` | `std r11,80(r1)` | **same** |
-| `0x8319C610` | `lis r11,-31834` | **same** |
-| `0x8319C614` | `li r3,633` | **same** |
-| `0x8319C618` | `addi r30,r11,16428` | **same** |
-| `0x8319C654` | `lwz r11,0(r30)` | **same** |
-| `0x8319C660` | `ld r3,80(r1)` | **same** |
-| `0x8319C66C` | `mtctr r11` | **same** |
-| `0x8319C670` | `bctrl` | differs (our generator renders the indirect call differently) |
+| Their address | Instruction | Ours at +0x600 | |
+|---|---|---|---|
+| `0x8319C5DC` | `li r11,-1` | `li r11,-1` | identical |
+| `0x8319C5E8` | `std r11,80(r1)` | `std r11,80(r1)` | identical |
+| `0x8319C610` | `lis r11,-31834` | `lis r11,-31834` | identical |
+| `0x8319C614` | `li r3,633` | `li r3,633` | identical |
+| `0x8319C618` | `addi r30,r11,16428` | `addi r30,r11,16428` | identical |
+| `0x8319C620` | `bl sub_8319C170` | `bl 0x8319c770` | same instruction, target **+0x600** |
+| `0x8319C640` | `bl 0x838D7E5C` | `bl 0x838d7e7c` | same instruction, target **+0x20** |
+| `0x8319C654` | `lwz r11,0(r30)` | `lwz r11,0(r30)` | identical |
+| `0x8319C660` | `ld r3,80(r1)` | `ld r3,80(r1)` | identical |
+| `0x8319C664` | `mr r5,r31` | `mr r5,r31` | identical |
+| `0x8319C668` | `mr r4,r27` | `mr r4,r27` | identical |
+| `0x8319C66C` | `mtctr r11` | `mtctr r11` | identical |
+| `0x8319C670` | `bctrl` | `bctrl` | identical |
 
-Eight of nine identical, including both distinctive immediates. `li r3,633` — the XAM ordinal
-`0x279` — occurs **exactly once** in our whole 19 MB of code, as it does in theirs. The containing
-function is displaced by the same `0x600`: theirs starts at `0x8319C5D0`, ours at `0x8319CBD0`.
+**Eleven identical, two branches whose only difference is their target, nothing differing.**
+`li r3,633` — the XAM ordinal `0x279` — occurs **exactly once** in our whole 19 MB of code, as it
+does in theirs. The containing function is displaced by the same `0x600`: theirs starts at
+`0x8319C5D0`, ours at `0x8319CBD0`.
+
+> **Correction.** An earlier version of this document said *eight of nine*. That was wrong twice
+> over, and both faults were mine. The listing has thirteen instructions, not nine, and I had taken
+> only part of it; and the `bctrl` our generator writes carries a **trailing space** in its comment,
+> which my exact-string comparison counted as a difference. With the whole listing and whitespace
+> normalised, nothing differs.
+
+The second branch is the more interesting line of the table. `bl` to the import thunk region drifts
+by **`+0x20`**, not `0x600`, in the same instruction stream — so the two images differ by a
+displacement that **varies by region**, measured here at two values rather than inferred.
 
 ### 3.6 A second content anchor — the same unique constant
 
@@ -141,9 +156,10 @@ every other offset matches about 2 000. A per-megabyte modal offset gives tiny v
 bytes) with counts in the dozens. Both are consistent with chance, because those regions are dense
 with small functions.
 
-So: `0x600` is measured **in one neighbourhood**. Whether other regions share it is **not
-established**, and the two anchors of §3.5 and §3.6 sit in different regions without a common
-offset that we can demonstrate.
+So: two drifts are **measured** — `+0x600` in the `0x8319C…` neighbourhood and `+0x20` for the
+import thunk at `0x838D7…`, both from the single instruction stream of §3.5. A **general** drift
+profile is **not established**: the statistical search cannot separate signal from the density of
+small functions, and no third anchor has been pinned down.
 
 ## 4. Distinguishing the four possibilities
 
