@@ -47,6 +47,17 @@ Both differ. Trailing-sector padding does not explain it: stripping it changes t
 matching (**measured**). Same title id, same region family, same imported library versions; a
 different European SKU or media version.
 
+`docs/LOT-01_EXECUTABLE_COMPARISON.md` then measured what that costs. The code is the same build of
+the same source — of thirteen instructions another project published from its own copy, eleven are
+byte-identical in ours and two are the same branch with a shifted target, by `+0x600` and `+0x20` —
+but the addresses are displaced by amounts that **vary by region**, and seven entry points named in
+prose all land inside our function bodies rather than at their starts.
+
+**Matching instructions are not a demonstration of compatibility.** Thirteen out of roughly 4.8
+million are a sample, however distinctive their constants; they say the two builds share a source,
+not that any function, structure layout or configuration entry transfers. Only the acceptance test
+of `docs/LOT-02_PROTOCOL.md` §1.2, on a disc in hand, settles that.
+
 The project's launcher refuses a copy whose hashes differ, by design — *"This copy is a different
 version or region than the one this port was built from."* And its analysis configuration — 17 027
 lines of code-pointer seeds in `pc/config/fifadllzf_pointers.toml` — is tied to **its** image.

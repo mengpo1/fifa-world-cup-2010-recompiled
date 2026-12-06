@@ -6,9 +6,11 @@ below is metadata that can be read from a plaintext XEX header or off a sleeve.
 ## Why it is worth sending before anything is bought
 
 `docs/LOT-01_EXECUTABLE_COMPARISON.md` establishes that our copy and his are **the same game built
-twice**: thirteen published instructions match ours exactly, at displacements of `+0x600` and
-`+0x20`. What does not transfer is the addresses, and his repository publishes only two SHA-256
-values about his copy — no title id, no media id, no version. So a listing for a used disc cannot be
+twice**. Of the thirteen instructions another project published from its own image, eleven are
+byte-identical in ours at `+0x600` and the two remaining are the same branch with a shifted target,
+one by `+0x600` and one by `+0x20`. What does not transfer is the addresses — seven entry points
+named in prose all land inside our function bodies — and his repository publishes only two SHA-256
+values about his copy: no title id, no media id, no version. So a listing for a used disc cannot be
 judged before buying it.
 
 Four of the six items below would change that. They cost him a minute with his own `tools/xexinfo.py`.
@@ -25,9 +27,16 @@ Four of the six items below would change that. They cost him a minute with his o
 > `mac-arm64`.
 >
 > My own disc is a different European SKU from yours. Both of my module hashes differ from the two
-> your launcher checks, and I measured that the code is the same while the addresses are not — the
-> same instruction sequences sit a few hundred bytes apart, so `pc/config/*_pointers.toml` does not
-> apply to my copy.
+> your launcher checks. The load geometry agrees exactly — `default.xex` at `0x82000000` with an
+> image of `0x1F0000`, so ending at the `0x821F0000` your `config/default.toml` comment names, and
+> `fifadllzf.xex` at `0x82300000` — and the code agrees too: of thirteen instructions another
+> project published from its own copy, eleven are byte-identical in mine and the other two are the
+> same branch with a shifted target. But the addresses do not transfer. The displacement is not
+> constant: `+0x600` in one neighbourhood, `+0x20` for a branch into the import thunks. Seven
+> functions your `boot_fixes.cpp` and that project's notes name by address all land a few hundred
+> bytes inside a function body in my image rather than at its start. So `pc/config/*_pointers.toml`
+> does not apply to my copy, and I would rather not re-derive 17 024 pointers than risk a
+> configuration nobody can maintain.
 >
 > Rather than re-derive 17 024 code pointers, I would like to buy the exact edition yours was built
 > from. Your repository publishes the two SHA-256 values, which settle the question once a disc is
@@ -69,6 +78,24 @@ Four of the six items below would change that. They cost him a minute with his o
 > range; neither affects Windows.
 >
 > Thank you for the work, and for publishing it under a licence that makes this possible.
+
+## Where to publish it
+
+| | |
+|---|---|
+| Channel | a **GitHub issue** on the upstream repository. Issues are enabled (0 open); Discussions are not |
+| Exact link | **https://github.com/CalinGraphics/fifa-world-cup-2010-recompiled/issues/new** |
+| Template | the only template is *Problem report*, which does not fit; there is no `config.yml`, so **blank issues are allowed** and the link above opens one |
+| Title | `Which disc edition was this built from? (title id, media id, version, barcode)` |
+| Labels | none to set; the project uses no label scheme |
+
+**Why not sent from here.** Opening an issue needs a GitHub API token. The deploy key of this
+repository grants git access over SSH and nothing else, and no token exists in this environment. So
+the message above is for the owner to publish, or for whoever holds an account on the project.
+
+One courtesy worth observing: their issue template opens with *"Please don't ask for game files
+here: those requests get closed."* The message asks for no file, and says so explicitly in its last
+paragraph — that sentence should stay in whatever is posted.
 
 ## Answering rules
 

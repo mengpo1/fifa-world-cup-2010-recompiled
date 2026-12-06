@@ -1,12 +1,16 @@
-# ReXGlue SDK built entirely from source (D-009, D-011).
+# The ReXGlue SDK, built from source for the Linux leg of this port.
 #
 # The source (`src`) is the flake input `rexglue-src`, pinned in flake.lock to the commit
-# the upstream tag v0.11.0 points to, with every git submodule. Nothing is downloaded at
-# build time: the build runs in the Nix sandbox without network access.
+# patches/rexglue-sdk/README.md names -- `bd833a2`, whose tree is identical to the upstream
+# tag v0.10.1 -- with every git submodule. Nothing is downloaded at build time: the build
+# runs in the Nix sandbox without network access.
 #
-# The SDK's unit tests are built and run in checkPhase. Their CTest log and JUnit report
-# are installed under share/rexglue-sdk/test-results, so a test result is never claimed
-# without the run that produced it.
+# This replaces the first and third steps of upstream's build.ps1 on Linux. Windows keeps
+# tools/setup_sdk.ps1 unchanged.
+#
+# The SDK's own tests are built and run in checkPhase, and their outcome is checked against
+# expected figures by tools/check_ctest.py, so a test result is never claimed without the
+# run that produced it and a run is never claimed complete without being counted.
 {
   lib,
   llvmPackages_20,
@@ -86,12 +90,6 @@ llvmPackages_20.stdenv.mkDerivation {
 
   inherit src;
 
-  # Project patches on top of upstream v0.11.0 (D-011, docs/J2_A2_SDK_PATCHES.md). Each one
-  # is a functional change with its own SDK unit tests, run in checkPhase below, and its
-  # provenance in its header and in THIRD_PARTY.md (D-010). None of them touches XEX
-  # loading or decryption (src/filesystem/xex.cpp, src/kernel/xex_module.cpp,
-  # thirdparty/excrypt): O3 keeps the upstream decryption path unchanged (D-015).
-  # nix flake check verifies it (sdk-patches).
   # The eight patches of the upstream project, in its own order (patches/rexglue-sdk/README.md),
   # plus one backport. Nothing else: this is their validated set, and LOT-00 chose to keep it.
   #
@@ -171,7 +169,7 @@ llvmPackages_20.stdenv.mkDerivation {
 
   # The Nix cc-wrapper defines _FORTIFY_SOURCE; glibc then declares ftruncate() with
   # warn_unused_result, and ReXGlue builds with -Werror (src/base/mapped_memory_posix.cpp).
-  # Found during the mission 001 audit (docs/audit/LINUX_FEASIBILITY.md §1.1).
+  # The same workaround upstream's own Linux builds need.
   hardeningDisable = [
     "fortify"
     "fortify3"
@@ -192,9 +190,9 @@ llvmPackages_20.stdenv.mkDerivation {
     # The CMake hook of nixpkgs passes an absolute CMAKE_INSTALL_LIBDIR ($out/lib). The
     # package files of ReXGlue join it to their own prefix (cmake/rexglue_install.cmake:78
     # and cmake/rexglueConfig.cmake.in), which gave provider module locations such as
-    # "${PACKAGE_PREFIX_DIR}//nix/store/...-rexglue-sdk-0.11.0/lib/librexfilesystem.so":
-    # a host built with rexglue_configure_target could not link (J2 step A7,
-    # docs/J2_A7_SYNTHETIC_CHAIN.md). The package has a single output, so the relative
+    # "${PACKAGE_PREFIX_DIR}//nix/store/...-rexglue-sdk/lib/librexfilesystem.so", so a host
+    # built with rexglue_configure_target could not link. The package has a single output,
+    # so the relative
     # folder installs to the same place. This flag comes after the hook's and wins.
     "-DCMAKE_INSTALL_LIBDIR=lib"
   ];
@@ -213,40 +211,34 @@ llvmPackages_20.stdenv.mkDerivation {
     mkdir -p "$HOME" "$XDG_RUNTIME_DIR"
     chmod 700 "$XDG_RUNTIME_DIR"
     mkdir -p "$NIX_BUILD_TOP/test-results"
-    # Five tests of this SDK version fail on Linux, and all five are upstream bugs in host
-    # time and depfile handling, not in the port: the NT epoch 1601-01-01 decomposes to
-    # 2185-07, a 584 year error, and three more time conversions follow from it. v0.11.0
-    # fixed them. They are listed by name rather than skipped, so a sixth failure -- or one
-    # of these being fixed -- changes the outcome instead of hiding in an exclusion.
+    # ctest's verdict is not taken on trust. Five tests of this SDK version fail on Linux
+    # and all five are upstream bugs rather than anything to do with this port: four are a
+    # nanosecond-range overflow of std::chrono::system_clock on libstdc++ (the NT epoch is
+    # 369 years before 1970, outside int64 nanoseconds) and one is a backslash the test
+    # itself gets wrong. v0.11.0 fixed them. docs/LOT-01_SDK_ON_LINUX.md has the measurements.
+    #
+    # They are named rather than skipped, and the run is then checked for completeness
+    # against two independent records -- the console log and the JUnit report -- plus
+    # ctest's own exit code. A suite that quietly ran a fraction of its tests, or whose two
+    # records disagree, or where one of these five started passing, fails the build.
     set -o pipefail
+    ctest_status=0
     ctest --output-on-failure --no-tests=error -j "$NIX_BUILD_CORES" \
       --output-junit "$NIX_BUILD_TOP/test-results/ctest-junit.xml" \
-      2>&1 | tee "$NIX_BUILD_TOP/test-results/ctest.log" || true
+      2>&1 | tee "$NIX_BUILD_TOP/test-results/ctest.log" || ctest_status=$?
+    echo "ctest exited with $ctest_status"
 
-    expected="$NIX_BUILD_TOP/test-results/expected-failures.txt"
-    cat > "$expected" <<'KNOWN'
-unit.Depfile escapes characters make treats as syntax
-unit.from_sys then to_sys round-trips for whole-second values
-unit.calendar recomposition: decompose then recompose round-trips
-unit.calendar decomposition: NT epoch (1601-01-01)
-unit.calendar recomposition: known dates produce correct FILETIMEs
-KNOWN
-    sed -n 's/^[[:space:]]*[0-9]\{1,\} - \(.*\) (Failed).*/\1/p' \
-      "$NIX_BUILD_TOP/test-results/ctest.log" \
-      | sort -u > "$NIX_BUILD_TOP/test-results/actual-failures.txt"
-    # An empty list would make the comparison pass for the wrong reason if the expected set
-    # were ever emptied too, so the count is checked on its own.
-    if [ "$(wc -l < "$NIX_BUILD_TOP/test-results/actual-failures.txt")" != 5 ]; then
-      echo "expected five failing tests, parsed $(wc -l < "$NIX_BUILD_TOP/test-results/actual-failures.txt")" >&2
-      exit 1
-    fi
-    sort -u "$expected" > "$NIX_BUILD_TOP/test-results/expected-sorted.txt"
-    if ! diff -u "$NIX_BUILD_TOP/test-results/expected-sorted.txt" \
-                 "$NIX_BUILD_TOP/test-results/actual-failures.txt"; then
-      echo "the set of failing tests is not the five known ones (see the diff above)" >&2
-      exit 1
-    fi
-    echo "tests: the five known upstream failures of this version, and nothing else"
+    python3 ${../tools/check_ctest.py} \
+      --junit "$NIX_BUILD_TOP/test-results/ctest-junit.xml" \
+      --log "$NIX_BUILD_TOP/test-results/ctest.log" \
+      --exit-code "$ctest_status" \
+      --total 1677 --passed 1668 --skipped 4 \
+      --expect-failure "unit.Depfile escapes characters make treats as syntax" \
+      --expect-failure "unit.from_sys then to_sys round-trips for whole-second values" \
+      --expect-failure "unit.calendar recomposition: decompose then recompose round-trips" \
+      --expect-failure "unit.calendar decomposition: NT epoch (1601-01-01)" \
+      --expect-failure "unit.calendar recomposition: known dates produce correct FILETIMEs"
+
     runHook postCheck
   '';
 

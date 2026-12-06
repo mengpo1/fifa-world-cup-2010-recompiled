@@ -16,6 +16,8 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-009 | The five tests this SDK version fails on Linux are listed by name, not excluded | **Accepted** (2026-12-06) |
 | F-010 | The four time failures are a Linux nanosecond-range overflow, not a sign error, and are left unfixed | **Accepted** (2026-12-06), measured |
 | F-011 | The request to the upstream author about his disc edition is drafted and awaits the owner's word | **Proposed** (2026-12-06) |
+| F-012 | A test run is checked for completeness against two independent records and ctest's exit code, not trusted | **Accepted** (2026-12-06) |
+| F-013 | Every verification tool carries tests that prove it refuses what it must | **Accepted** (2026-12-06) |
 
 ## F-001 — The reference project changes
 
@@ -105,11 +107,25 @@ nothing is to be built until a match runs.
 
 **Proposed 2026-12-06.** Awaiting the owner. Rests on `docs/LOT-01_EXECUTABLE_COMPARISON.md`.
 
-The two copies are **the same game built twice**: nine published instructions of the other
-project's image are identical in ours at a uniform `+0x600`, the XAM ordinal `0x279` occurs exactly
-once in each, and the database object's `0x6C6D0` size occurs exactly once in ours. But seven entry
-points those projects name in prose — seeded by nobody, so the test is clean — all land 48 to 680
-bytes **inside** our function bodies. The addresses do not transfer; the code does.
+The two copies are **the same game built twice**. Of the **thirteen** instructions the other
+project published from its own image, **eleven are identical in ours** at a displacement of `+0x600`
+and the remaining two are the same branch instruction with a different target — and those two
+targets give the second measurement: one drifts by **`+0x600`** like the stream around it, the other,
+into the import thunk region, by **`+0x20`**. So the displacement is **measured at two values in two
+regions**, not inferred from one.
+
+Supporting content: the XAM ordinal `0x279` occurs exactly once in each image, and the database
+object's `0x6C6D0` size occurs exactly once in ours, in `r3`, as an allocation size.
+
+Against that, seven entry points those projects name in prose — seeded by neither configuration, so
+the test is clean — all land 48 to 680 bytes **inside** our function bodies, none at a start.
+
+**What this does and does not establish.** It establishes that the *code* is the same build of the
+same source and that the *addresses* are displaced by amounts that vary by region. It does **not**
+establish that any function, structure layout or configuration entry is compatible: thirteen
+matching instructions out of roughly 4.8 million, however distinctive their constants, are a sample.
+Compatibility of the configuration is settled only by the acceptance test of
+`docs/LOT-02_PROTOCOL.md` §1.2, on a disc in hand.
 
 Re-deriving means re-finding the 17 024 code pointers, the function starts, `setjmp`/`longjmp`,
 `function_table_base` and the boot fix's hook address. That is the work that left the technical
@@ -145,9 +161,13 @@ in the game.
 
 **Decided 2026-12-06.**
 
-With the assembler fixed (F-008) the pinned SDK's suite runs on Linux: **1 672 of 1 677 tests pass**,
-and all 164 PowerPC instruction fixtures assemble and pass. Five fail, and all five are upstream
-bugs in host time and depfile handling rather than anything to do with this port:
+With the assembler fixed (F-008) the pinned SDK's suite runs on Linux. Of **1 677** tests,
+**1 668 pass, 5 fail and 4 are skipped** — the skipped ones are not passes, and ctest's
+`5 tests failed out of 1677` counts them inside its "out of" figure, so `1677 − 5` overstates what
+passed. All 1 462 PowerPC instruction tests pass, from the 164 fixtures the build assembles itself.
+
+The five failures are upstream bugs in host time and depfile handling rather than anything to do
+with this port:
 
 | Test | What it shows |
 |---|---|
@@ -215,3 +235,48 @@ It is on the critical path, not a courtesy: without his media id, version and ba
 field a listing can be judged on is the sleeve's language trio, so a purchase would be a gamble. The
 draft also offers him the two defects this study found in the SDK he pins, which seems the least we
 can do for a BSD 3-Clause licence that made the fork possible.
+
+## F-012 — A test run is counted, not trusted
+
+**Decided 2026-12-06**, in answer to the independent review's R-02 and R-06.
+
+A green suite is not evidence on its own. ctest can report success having run a fraction of its
+tests, and its summary sentence counts the skipped ones inside its "out of" figure — which is
+exactly how an earlier report of mine turned `1677 − 5` into a claim that 1 672 tests passed, when
+1 668 did and 4 were skipped.
+
+`tools/check_ctest.py` therefore reads **two independent records** of the same run — the console log
+and the JUnit report — requires them to agree with each other, and compares both to figures given on
+the command line, together with ctest's own exit code. The build fails if the log and the report
+disagree, if either is short of 1 677 results, if the counts are not 1 668 / 5 / 4, if the failing
+tests are not the five known ones **by name**, if one of those five starts passing, or if ctest's
+exit code contradicts the expectation.
+
+Verified end to end on the build of 2026-12-06: `ctest exited with 8`, and the checker reports
+*1677 tests, 1668 passed, 5 failed as expected, 4 skipped; the log and the JUnit report agree*.
+
+**The five failures are never counted as passes**, here or anywhere in these documents.
+
+## F-013 — A verification tool without tests is not a verification
+
+**Decided 2026-12-06**, in answer to R-05.
+
+Each tool now carries a suite that proves it **refuses** what it must, because a guard that only ever
+accepts cannot be told apart from no guard:
+
+| Tool | Its tests |
+|---|---|
+| `check_no_game_data.py` | every rule has a case it refuses and a case it accepts; a throwaway git repository with a tracked XEX, and another with a tracked symlink, are both refused by the real script; outside a repository the script reports an error instead of success |
+| `check_ctest.py` | an honest run is accepted, and **twelve** perturbations of it are each refused — a missing result, a wrong declared total, one failure too many or too few, a different test failing, wrong pass or skip counts, figures that do not add up, an exit code that contradicts, a JUnit report that disagrees with the log, and an unreadable record |
+| `check_edition.py` | a synthetic XEX header is read back field by field; five malformed headers are refused; a matching pair is accepted and a one-byte change flips the verdict; a missing module is an error, not a verdict |
+
+Two rules came out of this, both as code rather than intention:
+
+1. **A read error is a refusal.** A check that cannot see a file must not report that file as clean.
+2. **Sizes come from the index, never from HEAD.** The first version read `HEAD:<path>`, so every
+   file tracked but not yet committed was refused for want of a size it was looking for in the wrong
+   place — found by running the guard on this very commit, and pinned by a test.
+
+`check_edition.py` was also validated against the owner's own copy: it re-derives, from the plaintext
+headers alone, every figure the J0 identification report recorded — title id, media id, version,
+both load addresses, both image sizes, the end of each image and the region flags.

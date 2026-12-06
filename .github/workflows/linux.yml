@@ -22,6 +22,12 @@ jobs:
       - name: The Python tools parse
         run: python3 -m compileall -q tools
 
+      - name: The tools' own tests
+        run: |
+          python3 tools/test_check_no_game_data.py
+          python3 tools/test_check_ctest.py
+          python3 tools/test_check_edition.py
+
       - uses: cachix/install-nix-action@v27
         with:
           extra_nix_config: |
@@ -30,7 +36,10 @@ jobs:
       - name: The flake inputs match flake.lock
         run: nix flake metadata --no-update-lock-file
 
-      - name: The pinned SDK builds on Linux with its tests
+      # The derivation's own checkPhase runs ctest and then tools/check_ctest.py against
+      # the console log, the JUnit report and ctest's exit code: 1 677 tests, 1 668 passed,
+      # the five known upstream failures by name, 4 skipped. Any other outcome fails here.
+      - name: The pinned SDK builds on Linux, and its test run is complete
         run: nix build .#rexglue-sdk -L
 
       - name: The build carries the Vulkan backend and the fetch fix
