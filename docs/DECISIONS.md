@@ -11,7 +11,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-004 | The disc version mismatch is the first blocker; measure the distance between the two images before choosing | **Proposed**, awaiting the owner |
 | F-005 | Nix is the Linux build path; the Windows build is kept working as the reference | **Proposed**, awaiting the owner |
 | F-006 | The launcher and packaging come after a playable match; Avalonia UI is a candidate, not a commitment | **Proposed**, awaiting the owner |
-| F-007 | Acquire the European En/Es/Nl disc the project was built from, rather than re-derive 17 024 addresses against ours | **Proposed**, awaiting the owner |
+| F-007 | Acquire the European En/Es/Nl disc the project was built from, rather than re-derive 17 024 addresses against ours | **Superseded** (2026-12-06) by **F-020** |
 | F-008 | The pinned SDK's prebuilt PowerPC binutils are made runnable in the Nix build instead of being replaced | **Accepted** (2026-12-06), a build fact |
 | F-009 | The five tests this SDK version fails on Linux are listed by name, not excluded | **Accepted** (2026-12-06) |
 | F-010 | The four time failures are a Linux nanosecond-range overflow, not a sign error, and are left unfixed | **Accepted** (2026-12-06), measured |
@@ -24,6 +24,10 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-017 | Re-deriving the pointer configuration costs 1.4 seconds with upstream's own tools, not days; `default.xex`'s transfers exactly, `fifadllzf.xex`'s does not | **Measured** (2026-12-06) |
 | F-018 | F-015 is corroborated independently by the third port, on the other renderer | **Measured** (2026-12-06); the arbitrage is still the owner's |
 | F-019 | CalinGraphics remains the reference project; the third port contributes identity, method and corroboration, not a base | **Proposed** (2026-12-06) |
+| F-020 | **Replaces F-007**: our own 0.0.0.3 copy is kept and its configuration rebuilt; the search for another disc is abandoned | **Accepted** (2026-12-06) by the owner |
+| F-021 | Patch 0010 is registered, extended to the Direct3D side as upstream did, with a build-time check and a nine-patch reference kept buildable | **Accepted** (2026-12-06) |
+| F-022 | `setjmp` and `longjmp` for our edition are derived from our own image: `0x8283D260` and `0x8283D530` | **Measured** (2026-12-06) |
+| F-023 | `function_table_base` carries over because the quantities it is derived from were measured identical, not because it is upstream's | **Reasoned** (2026-12-06) |
 
 ## F-001 — The reference project changes
 
@@ -463,3 +467,71 @@ installer validates the ISO or either module, and its own notes pin one Media ID
 while its 291 overrides are addresses from that image. F-017 measures the cost of taking that claim
 at face value: 31 % overlap for a different **version** of the **same** region. The claim is
 unsupported as written, and the lesson for this fork is the opposite of it.
+
+## F-020 — Our own copy is kept, and F-007 is withdrawn
+
+**Decided 2026-12-06 by the owner.** This **replaces F-007**, which proposed buying the edition
+CalinGraphics was built from.
+
+F-007 rested on an estimate of what re-deriving would cost. **F-017 measured it instead: 1.4
+seconds**, with upstream's own tools, on our own modules. `default.xex` re-derives to exactly
+upstream's 659 entries; `fifadllzf.xex` to 17 025 of our own. Once the cost of adaptation collapsed,
+buying a second disc bought nothing, and F-007 fell with its premise.
+
+So: the reference edition remains **identified** (F-016) and is no longer **sought**. Our edition is
+version `0.0.0.3`, media id `6CCD3565`, PAL, and the configuration is rebuilt for it.
+
+**What does not change.** Upstream's `pc/config/` and `pc/fifawc10_manifest.toml` stay **untouched**
+in this repository as the reference. Ours lives in the private environment, because every path in it
+names the owner's copy of the game. And `tools/check_edition.py` keeps its purpose: it now tells our
+copy and the reference apart, which is what makes a configuration traceable to an image.
+
+## F-021 — Patch 0010, and the reference it is measured against
+
+**Decided 2026-12-06**, following the owner's validation of F-015.
+
+Registered as the tenth patch. **Extended to the Direct3D 12 side**, which upstream's `cf75b89` also
+fixes and where the pinned tree carries the identical cache: a half backport would have made the
+Windows reference build and ours differ on a behaviour we had just decided matters.
+
+Two things keep it honest:
+
+| | |
+|---|---|
+| A build-time check | the cache must be gone from all four files and both command processors must use the plain fetch count. **No test exercises a stale shared-memory range**, so a rebase that reintroduced the cache would pass every test; this assertion is the only thing that would see it. It reports *"both command processors request the range unconditionally"* |
+| A nine-patch reference | `nix build .#rexglue-sdk-nine` builds the state before 0010, with the **inverse** check — it requires the cache to be present. So the effect of 0010 is comparable, and the state the owner validated earlier stays reproducible |
+
+Both build; both report 1 677 tests, 1 668 passed, the five known failures, 4 skipped.
+
+## F-022 — `setjmp` and `longjmp`, derived and cross-checked
+
+**Measured 2026-12-06.** Upstream's `find_setjmp.py` finds **no** candidate in our module, and their
+declared `0x8283C680` holds `7D3BE02E` in our image — so there was nothing to transpose.
+
+What worked started from scarcity: our code section holds **no `stmw` and no `lmw` at all**, and only
+**two `mtcrf` sites**. A function that restores CR is therefore in a list of two.
+
+| | Our edition | Shape |
+|---|---|---|
+| `setjmp` | **`0x8283D260`** | 41 stores, 1 load, `mfcr`, `mflr`, `li r3,0` |
+| `longjmp` | **`0x8283D530`** | 1 store, 43 loads, `mtcrf`, `mflr`, `mtlr` |
+
+41 = 19 GPRs + 18 FPRs + LR + CR + SP.
+
+**Two invariants the search never used agree with the result**: the pair is `0x2D0` apart, exactly
+the separation of the reference edition's pair (`0x8283C680`, `0x8283C950`); and the displacement
+from that pair is `+0xBE0`, exactly the displacement measured independently between the two editions'
+entry points (F-016). Found by shape, confirmed by two quantities it did not compute.
+
+## F-023 — `function_table_base`, and why it is not a transposition
+
+**Reasoned 2026-12-06.**
+
+`function_table_base` is not an address *in* the game: it is where the host places a module's
+dispatch table, and it must miss both images and the other module's table. Upstream derives
+`0x86100000` from `default.xex` occupying `0x82000000..0x821F0000` and `fifadllzf.xex`
+`0x82300000..0x83B50000`.
+
+Those four quantities were **measured identical** between the two editions (F-016). So the value
+carries over because its premises carry over — not because upstream chose it. That is the standard
+the mandate sets: no address transposed without proof.

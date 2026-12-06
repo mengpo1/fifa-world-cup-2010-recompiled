@@ -27,6 +27,12 @@
     {
       packages = forAll (pkgs: {
         rexglue-sdk = pkgs.callPackage ./nix/rexglue-sdk.nix { src = rexglue-src; };
+        # The nine-patch tree, kept buildable so the effect of 0010 is comparable and the
+        # state validated before it stays reproducible.
+        rexglue-sdk-nine = pkgs.callPackage ./nix/rexglue-sdk.nix {
+          src = rexglue-src;
+          withVertexFetchFix = false;
+        };
         default = self.packages.${pkgs.system}.rexglue-sdk;
       });
 

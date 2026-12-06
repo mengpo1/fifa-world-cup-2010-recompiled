@@ -15,6 +15,9 @@
   lib,
   llvmPackages_20,
   src,
+  # false builds the nine-patch reference, so the effect of 0010 can be compared and so the
+  # state the owner validated before it stays reproducible (F-015, F-020).
+  withVertexFetchFix ? true,
   # Build tools
   cmake,
   ninja,
@@ -86,7 +89,7 @@ let
 in
 llvmPackages_20.stdenv.mkDerivation {
   pname = "rexglue-sdk";
-  version = "0.10.1";
+  version = if withVertexFetchFix then "0.10.1" else "0.10.1-nine";
 
   inherit src;
 
@@ -111,7 +114,13 @@ llvmPackages_20.stdenv.mkDerivation {
     ../patches/rexglue-sdk/0007-dialogs-without-continuous-repaint.patch
     ../patches/rexglue-sdk/0008-aggregate-enumerator-user-saves.patch
     ../patches/rexglue-sdk/0009-spirv-fetch-exp-adjust-word.patch
-  ];
+  ]
+  # 0010 is the backport of upstream cf75b89 (BSD-3, the same licence): the Vulkan and the
+  # Direct3D command processors skipped `SharedMemory::RequestRange` for a vertex buffer whose
+  # address and size were unchanged, so a range invalidated by a guest write was never
+  # re-uploaded. The address and the size are not what goes stale; the contents are. Two
+  # projects reached this independently on the two renderers (docs/DECISIONS.md F-018).
+  ++ lib.optional withVertexFetchFix ../patches/rexglue-sdk/0010-request-the-range-when-a-vertex-fetch-goes-out-of-sync.patch;
 
   nativeBuildInputs = [
     cmake
@@ -154,6 +163,32 @@ llvmPackages_20.stdenv.mkDerivation {
     # long after these binaries have to work, so it is called here by hand. They are a
     # custom binutils build with VMX128 support, which a stock binutils does not have, so
     # replacing them is not an option -- they have to be made runnable as they are.
+    # The targeted check for 0010: the cache it removes must be gone from both command
+    # processors, and the range request must no longer sit behind a condition. A rebase that
+    # reintroduced either would otherwise pass every test, because no test exercises a stale
+    # shared-memory range (docs/DECISIONS.md F-015, F-018).
+    if [ "${if withVertexFetchFix then "1" else "0"}" = 1 ]; then
+      for f in src/graphics/vulkan/command_processor.cpp src/graphics/d3d12/command_processor.cpp \
+               include/rex/graphics/vulkan/command_processor.h \
+               include/rex/graphics/d3d12/command_processor.h; do
+        if grep -q "vertex_buffer_states_" "$f"; then
+          echo "0010: the vertex buffer cache is still in $f" >&2
+          exit 1
+        fi
+      done
+      for f in src/graphics/vulkan/command_processor.cpp src/graphics/d3d12/command_processor.cpp; do
+        if ! grep -q "kVertexFetchCount" "$f"; then
+          echo "0010: $f does not use the plain fetch count" >&2
+          exit 1
+        fi
+      done
+      echo "0010: both command processors request the range unconditionally"
+    else
+      grep -q "vertex_buffer_states_" src/graphics/vulkan/command_processor.cpp \
+        || { echo "the nine patch reference should still carry the cache" >&2; exit 1; }
+      echo "nine patch reference: the vertex buffer cache is present, as at the pin"
+    fi
+
     autoPatchelf tools/binutils
     tools/binutils/powerpc-none-elf-as --version > /dev/null \
       || { echo "the shipped PowerPC assembler still does not run" >&2; exit 1; }
