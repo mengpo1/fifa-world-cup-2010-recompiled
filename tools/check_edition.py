@@ -35,6 +35,17 @@ OURS = {
     "fifadllzf.xex": "788474D3EE970D1777BBAF2F2EF950E937DD56AC7FC57A5A9E5C0D2874736485",
 }
 EXECUTION_INFO_ID = 0x00040006
+ENTRY_POINT_ID = 0x00010100
+# The reference edition, as RamiChaaben8/Fifa_World_Cup_2010_PC_Port publishes it in NOTES.md
+# for the copy whose two SHA-256 are CalinGraphics' expected ones (MIT; attribution kept).
+REFERENCE = {
+    "title_id": 0x454108E4,
+    "media_id": 0x24473D52,
+    "version": 0x00000002,
+    "entry": {"default.xex": 0x820FB900, "fifadllzf.xex": 0x82832840},
+    "load": {"default.xex": (0x82000000, 0x1F0000), "fifadllzf.xex": (0x82300000, 0x1850000)},
+    "text": {"default.xex": (0x82050000, 0x11067C), "fifadllzf.xex": (0x82650000, 0x1288DB4)},
+}
 # Offsets inside xex2_security_info, as the format defines them.
 SEC_IMAGE_SIZE = 0x04
 SEC_LOAD_ADDRESS = 0x110
@@ -65,6 +76,9 @@ def read_header(blob):
     for i in range(optional_count):
         key = u32(blob, 0x18 + i * 8)
         value = u32(blob, 0x18 + i * 8 + 4)
+        if key == ENTRY_POINT_ID:
+            # A small optional header carries its value inline rather than at an offset.
+            fields["entry_point"] = value
         if (key >> 8) == (EXECUTION_INFO_ID >> 8):
             # The execution info is stored out of line, at `value`.
             fields["media_id"] = u32(blob, value + 0x00)
@@ -136,6 +150,15 @@ def main(argv):
         print(f"   load address  {fields['load_address']:#010x}   image size {fields['image_size']:#x}")
         print(f"   end of image  {fields['load_address'] + fields['image_size']:#010x}")
         print(f"   region flags  {fields['regions']:#010x}")
+        if "entry_point" in fields:
+            print(f"   entry point   {fields['entry_point']:#010x}", end="")
+            want = REFERENCE["entry"].get(name)
+            print(f"   reference {want:#010x}  {'same' if want == fields['entry_point'] else 'DIFFERS'}"
+                  if want else "")
+        ref_media = fields["media_id"] == REFERENCE["media_id"]
+        ref_version = fields["version"] == REFERENCE["version"]
+        print(f"   against the reference edition: media id {'same' if ref_media else 'differs'}, "
+              f"version {'same' if ref_version else 'differs'}")
 
     if all(verdicts.values()):
         print("\nVERDICT: both modules match the published hashes. This is the edition the "

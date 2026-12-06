@@ -66,3 +66,14 @@ No game data, no decrypted image, no generated code of the title, and no XEX. Th
 on the machine that owns a copy of the game, and they stay there. This is the same rule the original
 project states in its README, and the same one the technical referential (`fifa2010wc`) enforces with
 a pre-commit check.
+
+## Other projects whose work is used
+
+| Project | Licence | What is taken, and how |
+|---|---|---|
+| `RamiChaaben8/Fifa_World_Cup_2010_PC_Port` @ `7ca2bea8` | **MIT** | **no code and no address.** Its `NOTES.md` identified the reference edition (Media ID `24473D52`, version 0.0.0.2) and its 291-override audit supplied a **method** for checking function boundaries; its independent account of a stale vertex-buffer range corroborates F-015. Credited in `docs/THIRD_PORT_STUDY.md` and in the decisions that rest on it |
+| `shaneomac1337/Top-Spin-4-Recomp` | **none published** | read as documentation only; nothing copied. Its report of a SPIR-V fetch defect is what sent us to upstream `71275d3`, which is where patch `0009` actually comes from |
+| `rexglue/rexglue-sdk` | BSD-3 | the SDK itself, pinned; patch `0009` is a backport of its own commit `71275d3` by Alex Abbatiello |
+
+A project that publishes no licence is read and never copied. Where a finding of someone else's
+sent us somewhere, the credit says so even when the code taken is upstream's own.

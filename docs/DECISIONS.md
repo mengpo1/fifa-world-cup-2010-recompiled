@@ -20,6 +20,10 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-013 | Every verification tool carries tests that prove it refuses what it must | **Accepted** (2026-12-06) |
 | F-014 | The SDK output installs a normalised verdict list instead of ctest's timing-bearing logs, so the build is bit reproducible | **Accepted** (2026-12-06), **verified** |
 | F-015 | A second Vulkan backport is prepared and **not** registered: the pinned SDK skips requesting the shared memory range for a vertex fetch whose address and size are unchanged | **Proposed** (2026-12-06), awaiting the owner |
+| F-016 | The reference edition is version 0.0.0.2, Media ID 24473D52; ours is 0.0.0.3, 6CCD3565 — the same PAL release, built twice | **Established** (2026-12-06) |
+| F-017 | Re-deriving the pointer configuration costs 1.4 seconds with upstream's own tools, not days; `default.xex`'s transfers exactly, `fifadllzf.xex`'s does not | **Measured** (2026-12-06) |
+| F-018 | F-015 is corroborated independently by the third port, on the other renderer | **Measured** (2026-12-06); the arbitrage is still the owner's |
+| F-019 | CalinGraphics remains the reference project; the third port contributes identity, method and corroboration, not a base | **Proposed** (2026-12-06) |
 
 ## F-001 — The reference project changes
 
@@ -369,3 +373,93 @@ launch shows missing geometry.
 
 `11539bc` and `8f83821` are **not** prepared. Their contents have now been read, which is more than
 §4 could say, and neither matches an observed symptom.
+
+## F-016 — The two editions are the same release, built twice
+
+**Established 2026-12-06** from `RamiChaaben8/Fifa_World_Cup_2010_PC_Port` (MIT), which publishes
+what CalinGraphics never did — and whose two module hashes are character for character
+CalinGraphics' expected values, so both are built from the same disc.
+
+| | Reference | Ours |
+|---|---|---|
+| Title ID | `454108E4` | `454108E4` |
+| Media ID | `24473D52` | `6CCD3565` |
+| Version | **0.0.0.2** | **0.0.0.3** |
+| Region | PAL | PAL |
+
+Not another region, not another SKU: **a later build of the same PAL release**. Measured
+consequences, with `tools/check_edition.py` extended to read the entry point:
+
+- `default.xex`: identical load address, image size, `.text` base, `.text` size **and entry point**.
+- `fifadllzf.xex`: `.text` grew by **`0x20`** and the entry point moved by **`0xBE0`**.
+
+That settles why no global drift could be found: net growth of `0x20` across a module where one
+neighbourhood drifts `+0x600` means insertions **and** removals. And it explains the hashes
+differing while the geometry matches — the Media ID and the version live in the header, which the
+digests and the signature cover.
+
+## F-017 — The adaptation costs seconds, not days
+
+**Measured 2026-12-06.** This corrects `LOT-01_EXECUTABLE_COMPARISON.md` §5.1, which priced
+re-deriving at *"days to weeks"*, an estimate inherited from the technical referential's audit.
+
+The SDK already reads the game's own function table — `phase_register.cpp` logs *"added N functions
+from PDATA"* — so starts and sizes are not what has to be found. What has to be found is the
+residue, and upstream's own `find_code_pointers.py` finds it. Run on **our** modules, on Linux,
+after building `tools/lzxdec/lzxdec.c` against the libmspack the SDK already vendors:
+
+| | Upstream's | Re-derived from our copy | Overlap |
+|---|---|---|---|
+| `default_pointers.toml` | 659 | **659** | **all 659** |
+| `fifadllzf_pointers.toml` | 17 024 | 17 025 | **5 360 (31 %)** |
+
+In **1.4 seconds**. So `default.xex`'s configuration transfers exactly — and non-circularly, since
+the tool never saw their file — and the game module's does not.
+
+**What is still open**, and where the real cost sits: `setjmp`/`longjmp` (upstream's finder finds
+**no** candidate in our module, and their declared address holds something else entirely), the
+`function_table_base` value, the boot fix's hook address, and the autofix residue, which is unknown
+until a generation runs. The 31 % figure is **not** a measure of incompatibility: it measures that
+their list is not ours.
+
+## F-018 — The stale vertex buffer, corroborated independently
+
+**Measured 2026-12-06.** The third port reached F-015's mechanism on its own, on the **other**
+renderer, as its last open lead on a HUD that stops being drawn:
+
+> `D3D12CommandProcessor::IssueDraw` calls `SharedMemory::RequestRange` for a vertex buffer only
+> when its address or size changed … A missed invalidation keeps a stale copy on the host.
+
+Upstream's `cf75b89` fixes **both** command processors in one commit, after both projects' pins.
+Their symptom is the shape this project fears: identical draw state, shader, texture, blend state,
+render target and resolve chain between a working frame and a broken one, the pause menu from the
+same shader rendering perfectly, and the failure **cumulative across a session**. Identical state,
+geometry absent.
+
+**This does not establish causation** — their own notes keep it as a lead, and nothing has been run
+here. It establishes that two projects, independently, on two renderers, on the same SDK era and
+the same game, arrived at the same caching mechanism. F-015 is no longer proposed on a code reading
+alone, and the arbitrage remains the owner's.
+
+Two cautions adopted from them, both already reflected in our protocols: at `log_level = "info"` the
+GPU resource path is uninstrumented, so log silence is not evidence; and a config file that fails to
+parse is **silently ignored**, because `LoadConfig` logs the failure before logging exists — which
+is why the first-launch protocol reads the settings back from the app's own log line.
+
+## F-019 — The reference project does not change
+
+**Proposed 2026-12-06.** CalinGraphics remains the base: it reaches a match, its host surface is 16
+files of which three touch a Windows API, its eight SDK patches are small and local, its
+configuration method is static tooling this study has just run successfully, and its launcher
+validates the copy by hash — which the third port does not do at all.
+
+The third port's contribution is real and has been folded in: the **reference edition's identity**
+(F-016), the **method** for auditing function boundaries (its 291-override audit, taken as method
+and not as addresses), the **corroboration** of F-015 (F-018), and two cautions about trusting logs
+and configuration files. Its 7 879 lines of notes are the best documentation in the corpus.
+
+Also recorded: its README claims the build takes an ISO *"of any region"*, nothing in its launcher or
+installer validates the ISO or either module, and its own notes pin one Media ID and one version
+while its 291 overrides are addresses from that image. F-017 measures the cost of taking that claim
+at face value: 31 % overlap for a different **version** of the **same** region. The claim is
+unsupported as written, and the lesson for this fork is the opposite of it.
