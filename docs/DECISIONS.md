@@ -28,6 +28,10 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-021 | Patch 0010 is registered, extended to the Direct3D side as upstream did, with a build-time check and a nine-patch reference kept buildable | **Accepted** (2026-12-06) |
 | F-022 | `setjmp` and `longjmp` for our edition are derived from our own image: `0x8283D260` and `0x8283D530` | **Measured** (2026-12-06) |
 | F-023 | `function_table_base` carries over because the quantities it is derived from were measured identical, not because it is upstream's | **Reasoned** (2026-12-06) |
+| F-024 | Ten function boundaries declared one by one with their evidence; a seed is never added to silence a diagnostic | **Accepted** (2026-12-06) |
+| F-025 | `luaD_throw` for our edition is `0x82965DC8`, found through the callers of our own `longjmp` | **Measured** (2026-12-06) |
+| F-026 | Upstream's boot fix gets **no** hook in our edition: its target is not a function here and nobody knows whether we fault there | **Accepted** (2026-12-06) |
+| F-027 | A first Linux executable for our edition exists, with zero undefined symbols | **Done** (2026-12-06) |
 
 ## F-001 — The reference project changes
 
@@ -535,3 +539,100 @@ dispatch table, and it must miss both images and the other module's table. Upstr
 Those four quantities were **measured identical** between the two editions (F-016). So the value
 carries over because its premises carry over — not because upstream chose it. That is the standard
 the mandate sets: no address transposed without proof.
+
+## F-024 — Ten boundaries, each with its evidence
+
+**Decided 2026-12-06.** The first generation stopped with **nine** unresolved tail branches; the
+second succeeded but left a tenth as a Write-phase warning that would have become an undeclared
+label at compile time.
+
+**The cause, established before anything was added**: none of the ten targets is covered by `.pdata`
+at all. The compiler emitted these functions with no unwind record, and each is reached by an
+unconditional `b` and by nothing else — neither a pointer nor a direct call. No pointer scan can see
+such a function, which is why upstream's method needs a generation-driven second step and why
+upstream's own configuration carries **thirteen** of them for this module, under an
+`# --- autofix ---` marker.
+
+Nine for us against thirteen for them is itself evidence the re-derivation is sound. The technical
+referential's 5 373 came from a configuration derived from the wrong image.
+
+Every one was checked against all six criteria of the mandate, and all ten pass:
+
+| | |
+|---|---|
+| last instruction | a hard terminator in every case: `bctr` ×3, `blr` ×1, `b` ×6 |
+| conditional returns | **0** — no fall-through path is lost. This is the `beqlr` trap the third port documented, and it is the one that produced their only two genuine truncations |
+| branches into the interior | **0** — no split body and no second entry |
+| indirect calls | 0 |
+| stack frame opened or restored | **0** — none can lose a frame it never makes |
+| non-volatile registers | **none touched**; only r3–r11 |
+| branches to the entry | one each, except `0x83357C98` which has two — two tail calls to **one** entry is not a multiple-entry function, and "0 branches into the interior" is what establishes that, not the number of callers |
+| size | 4 to 72 bytes |
+
+The mandate says a correctly emitted jump does not demonstrate that semantics survive. The argument
+here does not rest on the jump: each body is 1 to 18 instructions, opens no frame and touches no
+non-volatile register, so **there is no state that could fail to survive the boundary**.
+
+Contrast with the technical referential's 1 146 one-instruction fragments that tail-called their own
+next address: those were cuts **through** real bodies. These are whole functions whose unwind record
+the compiler omitted.
+
+**Third generation: 0 unresolved, 0 pending.** 86 884 functions in the game module and 4 753 in the
+loader, over 343 files, in 132 s. For comparison the referential generated 103 442 for the same
+module — 16 558 more, the shadow of its 5 373 seeds and the cuts they caused.
+
+## F-025 — `luaD_throw`, through our own `longjmp`
+
+**Measured 2026-12-06.** Upstream's `pc/fixes/lua_diagnostics.cpp` hooks `0x829655A8`, which is not
+a function in our edition.
+
+The route to ours went through F-022: our `longjmp` is `0x8283D530`, it has **23 callers**, and
+exactly one is in the Lua range. Its body matches upstream's description line by line — loads
+`L->errorJmp` at `+0x70`, stores the status into it, calls `longjmp(&errorJmp->b, 1)`, otherwise
+falls through to the panic handler — in 27 instructions with **12 direct callers**.
+
+**Our `luaD_throw` is `0x82965DC8`** (upstream's `0x829655A8`; displacement `+0x820`).
+
+And it confirms F-022 a third time, functionally and from a different direction: a function that
+calls `0x8283D530` with a buffer and `1` is calling `longjmp`.
+
+## F-026 — No boot-fix hook, and why that is a decision
+
+**Decided 2026-12-06.** Upstream hooks `sub_82CBD7E0`, the per-frame front-end update that reads
+`database + 0x6C6B8` before checking whether the database exists; on their edition that read is at
+guest `0x0006C6B8` on the first frame.
+
+Our edition gets **no hook**, for three measured reasons:
+
+1. `0x82CBD7E0` **is not a function here** — it lands 336 bytes inside one.
+2. Its equivalent is **not found**. The offset `0x6C6B8` is built at **176 sites** in our module, so
+   it is a common structure offset in this engine and not a signature. A narrower one is needed: the
+   caller chain from the front-end update, or the `0x6C6D0` allocation at `0x82C9AC48`, whose
+   enclosing function starts at `0x82C9AC20`.
+3. **Nobody knows whether our edition faults there.** Upstream's fix answers a fault *their* build
+   has. A hook at a guessed address would be worse than none, because it would silently replace a
+   function nobody has identified.
+
+The first launch decides it, and `fixes/boot_fixes.cpp` in the private tree says where the hook goes
+if it turns out to be needed.
+
+## F-027 — A first Linux executable for our edition
+
+**Done 2026-12-06.** `docs/BUILDING_LINUX.md` is the procedure, including the three failures it took
+to get there and what each one was.
+
+| | |
+|---|---|
+| `fifawc10` | 9 747 912 bytes |
+| `libfifawc10_fifadllzf.so` | 170 451 776 bytes |
+| `librexgpu-xenos.so` | 6 687 144 bytes |
+| undefined symbols | **0** in the executable and **0** in the game module |
+
+**It has not been run.** The launch protocol is `docs/LOT-02_PROTOCOL.md` §2bis and it needs the
+owner, who alone can answer the only question that matters: whether the players are there, whether
+they animate, and whether the controls move them.
+
+Three things this does **not** establish: that it starts; that upstream's two graphics settings take
+effect (the log line is read, never assumed); and anything whatever about the technical
+referential's absent players — that build has a different disc, a different configuration and
+5 373 extra seeds, so the two are not an experiment with one variable.
