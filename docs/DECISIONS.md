@@ -11,6 +11,9 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-004 | The disc version mismatch is the first blocker; measure the distance between the two images before choosing | **Proposed**, awaiting the owner |
 | F-005 | Nix is the Linux build path; the Windows build is kept working as the reference | **Proposed**, awaiting the owner |
 | F-006 | The launcher and packaging come after a playable match; Avalonia UI is a candidate, not a commitment | **Proposed**, awaiting the owner |
+| F-007 | Acquire the European En/Es/Nl disc the project was built from, rather than re-derive 17 024 addresses against ours | **Proposed**, awaiting the owner |
+| F-008 | The pinned SDK's prebuilt PowerPC binutils are made runnable in the Nix build instead of being replaced | **Accepted** (2026-12-06), a build fact |
+| F-009 | The five tests this SDK version fails on Linux are listed by name, not excluded | **Accepted** (2026-12-06) |
 
 ## F-001 — The reference project changes
 
@@ -95,3 +98,76 @@ The game needs the launcher only when no copy is set up. A first match on Linux 
 configuration file the user wrote. Avalonia UI is the candidate to replace WPF — cross-platform,
 XAML, so the two `.xaml` files are a starting point and the C# moves with little change — but
 nothing is to be built until a match runs.
+
+## F-007 — Acquire the edition rather than re-derive the addresses
+
+**Proposed 2026-12-06.** Awaiting the owner. Rests on `docs/LOT-01_EXECUTABLE_COMPARISON.md`.
+
+The two copies are **the same game built twice**: nine published instructions of the other
+project's image are identical in ours at a uniform `+0x600`, the XAM ordinal `0x279` occurs exactly
+once in each, and the database object's `0x6C6D0` size occurs exactly once in ours. But seven entry
+points those projects name in prose — seeded by nobody, so the test is clean — all land 48 to 680
+bytes **inside** our function bodies. The addresses do not transfer; the code does.
+
+Re-deriving means re-finding the 17 024 code pointers, the function starts, `setjmp`/`longjmp`,
+`function_table_base` and the boot fix's hook address. That is the work that left the technical
+referential with 5 373 unvalidated seeds and 1 146 one-instruction function fragments. Acquiring the
+disc costs the price of a used copy and leaves upstream's configuration valid as it stands, which is
+the whole point of the pivot.
+
+The edition is identified in §5.2 of the comparison: Xbox 360 XGD2, Europe, sleeve languages **En,
+Es, Nl**, with the two published SHA-256 values as the only certain test. The media id and the
+executable version are **not published**, so a cheap intermediate step is to ask the upstream author
+for them.
+
+## F-008 — The shipped PowerPC binutils are patched, not replaced
+
+**Decided 2026-12-06**, as a build fact rather than a preference.
+
+At the pinned SDK the PPC instruction tests assemble their fixtures with the `powerpc-none-elf`
+binutils the SDK ships in `tools/binutils`. Those are generic Linux binaries: they name
+`/lib64/ld-linux-x86-64.so.2` and want `libz.so.1`, so on NixOS they do not start, and the build
+fails at `[1010/1542] Assembling instr_add.s` with *cannot execute: required file not found*. The
+assembler's path is hard coded at this version, with no variable to override it — v0.11.0 added
+`REXGLUE_PPC_BINUTILS_DIR` and a configure-time check precisely because of this.
+
+They are a **custom binutils build with VMX128 support**, which stock binutils does not have, so
+replacing them is not an option. The Nix build therefore calls `autoPatchelf` on that directory in
+`postPatch` — before the binaries have to work, rather than in the fixup phase that comes too late —
+and then refuses to continue if the assembler still does not run.
+
+This is the first concrete Linux portability defect of the pinned SDK, and it is in the build, not
+in the game.
+
+## F-009 — The five Linux failures are listed, not skipped
+
+**Decided 2026-12-06.**
+
+With the assembler fixed (F-008) the pinned SDK's suite runs on Linux: **1 672 of 1 677 tests pass**,
+and all 164 PowerPC instruction fixtures assemble and pass. Five fail, and all five are upstream
+bugs in host time and depfile handling rather than anything to do with this port:
+
+| Test | What it shows |
+|---|---|
+| `calendar decomposition: NT epoch (1601-01-01)` | decomposes to **2185-07**, a 584-year error |
+| `calendar recomposition: decompose then recompose round-trips` | follows from it |
+| `calendar recomposition: known dates produce correct FILETIMEs` | follows from it |
+| `from_sys then to_sys round-trips for whole-second values` | follows from it |
+| `Depfile escapes characters make treats as syntax` | unrelated, depfile quoting |
+
+v0.11.0 fixed them: the technical referential's 2 449 tests pass at that version.
+
+Four `BitStream Write` tests are **skipped** at this version, not failed. Recorded, not acted on.
+
+The comparison itself had a defect worth recording, because it failed in the direction that looks
+like a result: `ctest` indents those lines with a **tab**, the first pattern expected spaces, so the
+list of observed failures was empty and the build reported "not the five known ones" when they were
+exactly the five. The parse now accepts any leading whitespace, and the count of parsed failures is
+checked on its own -- an empty list would otherwise make the comparison pass for the wrong reason if
+the expected set were ever emptied too.
+
+They are **listed by name and compared as a set**, not passed to `ctest -E`. An exclusion would
+hide a sixth failure and would also hide one of these being fixed; comparing the set of failures to
+the expected set makes either change break the build. The time bugs are worth watching rather than
+patching: nothing in the port's path has been shown to depend on them, and a speculative fix to
+upstream's time conversion is exactly the kind of change this project is trying not to make.

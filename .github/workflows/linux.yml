@@ -1,0 +1,51 @@
+# The Linux leg: the checks that need no copy of the game.
+#
+# It never has the game, so it cannot generate or build the port itself. What it can prove
+# is that the pinned SDK with this project's patches builds and passes its own tests on
+# Linux, that nothing from a copy of the game is tracked, and that the tools parse.
+name: linux
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Nothing from the game is in the repository
+        run: python3 tools/check_no_game_data.py
+
+      - name: The Python tools parse
+        run: python3 -m compileall -q tools
+
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: The flake inputs match flake.lock
+        run: nix flake metadata --no-update-lock-file
+
+      - name: The pinned SDK builds on Linux with its tests
+        run: nix build .#rexglue-sdk -L
+
+      - name: The build carries the Vulkan backend and the fetch fix
+        run: |
+          grep -q 'fetch_constant_word_3_signed' \
+            patches/rexglue-sdk/0009-spirv-fetch-exp-adjust-word.patch
+          # At this SDK version the Xenos backend is one module carrying both renderers;
+          # v0.11.0 is the version that splits it into -vulkan and -null. So the check is
+          # that the module is there and that the runtime really links Vulkan.
+          test -f result/lib/librexgpu-xenos.so
+          test "$(nm -D --defined-only result/lib/librexruntime.so | grep -ci vulkan)" -gt 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sdk-test-results
+          path: result/share/rexglue-sdk/test-results
+          if-no-files-found: ignore

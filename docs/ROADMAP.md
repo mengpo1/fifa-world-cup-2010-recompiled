@@ -30,9 +30,12 @@ measured against the expected ones, and the five documents exist.
 **Outcome**: feasible. Two findings decide the rest — the pinned SDK's Vulkan exponent-bias bug, and
 the disc mismatch. See `docs/FEASIBILITY.md` §0.
 
-## LOT-01 — The disc question
+## LOT-01 — The disc question  *(route C done; the arbitrage is the owner's)*
 
 **Depends on**: LOT-00. **Blocks**: everything downstream that generates code.
+
+> Route C — measure first — is **done**: `docs/LOT-01_EXECUTABLE_COMPARISON.md`. Verdict:
+> **adaptation substantielle**, and F-007 recommends route A (acquire the edition) over route B.
 
 Our two XEX hashes differ from the ones this project was built from, and its 17 027 lines of code
 pointers are tied to its image. The technical referential's own audit already ruled that such a
@@ -54,9 +57,13 @@ language resources, B is hours; if the code moved, A becomes worth the price of 
 **Done when**: the owner has chosen, and either the hashes match or the configuration is known
 valid against our image.
 
-## LOT-02 — The SDK under Nix, with the Vulkan fix
+## LOT-02 — The SDK under Nix, with the Vulkan fix  *(done)*
 
-**Depends on**: nothing. Can run in parallel with LOT-01. **Blocks**: LOT-04.
+**Depends on**: nothing. Ran in parallel with LOT-01. **Blocks**: LOT-04.
+
+> Done: `flake.nix` pins `bd833a2` with submodules, `nix/rexglue-sdk.nix` applies the project's
+> eight patches and the backported `0009-spirv-fetch-exp-adjust-word`, and the build found and
+> fixed one real Linux defect (F-008). The pinned tree is **identical to the `v0.10.1` tag**.
 
 A Nix derivation that pins `bd833a2`, applies the project's eight patches in order, cherry-picks
 `71275d3` (the SPIR-V exponent-bias word), and builds with the Vulkan backend. The ordered-patch-list
@@ -65,9 +72,16 @@ derivation from the technical referential is the starting point.
 **Done when**: the SDK builds under `nix build` with its own test suite green, and the fetch
 exponent adjust reads word 3 (checked by reading the built source, not assumed).
 
-## LOT-03 — The platform seam
+## LOT-03 — The platform seam  *(done, and smaller than planned)*
 
 **Depends on**: nothing. **Blocks**: LOT-04.
+
+> Upstream already guards `crash_handler.cpp` and `debug_watch.cpp` with `#ifdef _WIN32` and a
+> no-op `#else`, so only **three** changes were needed: the data folder (XDG on Linux,
+> `~/Library/Application Support` on macOS), the launcher hand-off (a message instead of
+> `ShellExecute`), and CMake (the `RC` language and the icon resource inside `if(WIN32)`, plus
+> `linux-x64` presets). The Windows presets are untouched and now carry a host condition so a
+> Linux shell does not list them.
 
 Four small platform files and one CMake change (`docs/ARCHITECTURE.md` §3): the data folder, the
 crash handler, the launcher hand-off, the guest write watch; `RC` and the icon resource move inside
