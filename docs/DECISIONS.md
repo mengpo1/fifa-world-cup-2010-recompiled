@@ -1066,7 +1066,7 @@ full account and the procedure.
 
 | | Notion | State |
 |---|---|---|
-| 1 | **Reproducibility of the SDK**: the same derivation, built twice, gives the same bytes | **measured on one machine** for the ten-patch build (F-014), and on a second machine for the eleven-patch build (`--rebuild` returned 0 there on 2026-12-07). That second machine also built the ten-patch SDK from nothing; comparing its result with the owner's is one command on the owner's side and has **not** been done, so nothing is measured *across* machines |
+| 1 | **Reproducibility of the SDK**: the same derivation, built twice, gives the same bytes | **measured on one machine** for the ten-patch build (F-014), and on a second machine for the eleven-patch build (`--rebuild` returned 0 there on 2026-12-07). **Across machines it is measured for the eleven-patch build only**: two CI runners and that second machine report the same content hash (2026-12-07, `docs/REPRODUCIBILITY.md` §2). The second machine also built the ten-patch SDK — the milestone's — from nothing; comparing its result with the owner's is one command on the owner's side and has **not** been done |
 | 2 | **Stability of an incremental generation**: a second generator run in the same tree writes nothing | **measured once** (F-028): `0 written, 702 unchanged, 0 deleted` |
 | 3 | **Complete reproducibility of the executable**: a new tree, from the recorded inputs alone, gives the same generated code and the same three binaries | **never measured.** `tools/rebuild_milestone.py` is the instrument; it has run on synthetic data only |
 

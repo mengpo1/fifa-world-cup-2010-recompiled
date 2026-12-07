@@ -14,7 +14,8 @@ called by its own name everywhere in this repository.
 | | Notion | Measured? | By what |
 |---|---|---|---|
 | 1 | **Reproducibility of the SDK** — one derivation, built twice, the same bytes | **yes, on one machine** | `nix build --rebuild` (F-014) |
-| | … across two machines | **not yet**: a second machine has built it; the two results have not been compared | §2 — one command on the owner's side |
+| | … across machines, the eleven-patch SDK | **yes, on three machines** (2026-12-07): the same content hash | the CI step that prints it (§2) |
+| | … across machines, the ten-patch SDK — the milestone's | **not yet**: a second machine has built it; the two results have not been compared | §2 — one command on the owner's side |
 | 2 | **Stability of an incremental generation** — a second generator run in the same tree writes nothing | **yes, once** | `0 written, 702 unchanged, 0 deleted` (F-028) |
 | 3 | **Complete reproducibility of the executable** — a new tree from the recorded inputs gives the same generated code and the same three binaries | **no** | `tools/rebuild_milestone.py`, prepared, run on synthetic data only (§4) |
 
@@ -62,7 +63,7 @@ nix path-info --json /nix/store/l8k5skhgg30vvdnm26pyl28z7msr19jd-rexglue-sdk-0.1
 
 | `narHash` on the owner's machine | What it means |
 |---|---|
-| equal to the one above | the ten-patch SDK is bit-identical on two machines: the first cross-machine measurement of notion 1, and the milestone's SDK can be rebuilt elsewhere |
+| equal to the one above | the ten-patch SDK is bit-identical on two machines: the cross-machine measurement the eleven-patch SDK already has (below), made for the SDK the milestone names, which can then be rebuilt elsewhere |
 | different | the SDK is reproducible on each machine and **not** between them. The milestone is unaffected — it names its own store path — but a collected path could then not be recovered by rebuilding elsewhere, which is the reason for arbitrage 8 of the roadmap |
 | the path is not there any more | it was garbage-collected. `nix build .#rexglue-sdk-ten` rebuilds it; whether to the same bytes is exactly what F-014 measured on that machine |
 
@@ -71,6 +72,31 @@ returned 0 there on 2026-12-07, with no determinism complaint: the derivation th
 its five tests is bit-reproducible on that machine, as the ten-patch one was on the owner's. Its
 store path is the one of the commit that introduced this document; unlike the two references it is
 expected to move whenever a patch or a check is added, and nothing records it as fixed.
+
+**The eleven-patch SDK, across machines — measured 2026-12-07.** Every CI run builds this SDK from
+nothing on a GitHub-hosted runner, a machine that is none of the above. A step of the workflow,
+*The content hash of the SDK built here, beside the one recorded*, prints the content hash of what
+the runner built beside the one in the table. Its first two runs, on two distinct runners:
+
+| Machine | System image, Nix | Content hash of `rexglue-sdk` (eleven) |
+|---|---|---|
+| the cloud container of the table above | Ubuntu 24.04, Nix 2.34.6 | `sha256-4QwKQL9Wbd8nCtI/QLZwBjy90TQ4nF5MmorHh3iUtHA=` |
+| CI runner, `push` run | `ubuntu-26.04`, Nix 2.22.1 | the same |
+| CI runner, `pull_request` run | `ubuntu-26.04`, Nix 2.22.1 | the same |
+
+That is notion 1 measured across machines, for this SDK. What it does and does not cover:
+
+* three x86-64 machines, all of them hosted virtual machines, two versions of Nix, one revision of
+  nixpkgs (the one `flake.lock` pins). Not another architecture, not another nixpkgs;
+* the **eleven**-patch SDK. The ten-patch SDK — the one the milestone's binaries name — is evaluated
+  by CI and not built there; for it the comparison above is still the owner's to make;
+* the SDK. Nothing about the game's generated code or its binaries: notions 2 and 3 are untouched.
+
+The step reports and does not gate, and whether it should is left to the owner (arbitrage 12 of the
+roadmap). It reads the recorded hash from the table above, on the line that carries the store path:
+when the path moves — any change to a patch or to a check the build runs — it finds no recorded
+hash, says there is nothing to compare, and the table is to be re-measured. A hash it cannot read
+fails the step.
 
 **Which SDK a path is** is never read from its name. `python3 tools/check_sdk_variant.py --sdk PATH
 --expect ten` decides from evidence, and `--evaluate` checks that the flake still evaluates to the
