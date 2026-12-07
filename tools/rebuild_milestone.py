@@ -19,9 +19,11 @@ inputs? -- and keeps that question apart from two others it is easily mistaken f
     rebuild_milestone.py --milestone M --work W --repo R (--image ISO | --modules DIR)
                          [--sdk SDK] [--steps check,prepare,generate,build,compare]
                          [--same-path [--original-root DIR]] [--candidate] [--jobs N]
+                         [--bwrap PATH]
 
   check     reads the manifest, verifies the milestone against it, the SDK, the commit, the
-            toolchain. Writes nothing anywhere.
+            toolchain. Writes nothing anywhere. It runs first in EVERY invocation, whatever
+            --steps says: no step runs on inputs that were not checked in the same run.
   prepare   creates W, which must not exist: an export of the milestone's commit, the staged
             game modules, the configuration copied out of the milestone, and the links.
   generate  runs the code generator in W. The output tree must not exist yet.
@@ -29,18 +31,43 @@ inputs? -- and keeps that question apart from two others it is easily mistaken f
   compare   compares modules, generated code and binaries with the manifest, lists what the
             milestone's binaries depend on, and writes W/REBUILD_REPORT.md.
 
-The milestone is never written to. Every file in it is opened for reading only, W may not be
-inside it, and its state -- every path, size, mode and hash -- is recorded before the first step
-and compared after the last; any difference fails the run whatever else succeeded.
+The milestone is never written to, and never changed in order to protect it. Every file in it
+is opened for reading only, W may not be inside it, and its state -- every path, size, mode and
+hash -- is recorded before the first step and compared after the last; any difference decides
+the verdict whatever else succeeded.
+
+That comparison notices a write; it does not prevent one. So the run does not go on unless the
+milestone is effectively protected from what the run starts, in one of three ways:
+
+  * it is on a read-only mount;
+  * its permissions deny this user and this user cannot lift them (the files are someone
+    else's, and the user is not root). Permissions the same user set are NOT protection: any
+    command running as that user can lift them;
+  * otherwise every command this run starts -- staging, the generator, the configuration, the
+    build -- runs confined by bubblewrap: the whole file system is read-only there and the
+    one writable place is W. Before anything is started a probe run inside that confinement
+    must report that the milestone cannot be written, that nothing outside W can, and that
+    what appears at W's place is W. No bubblewrap, or a probe that fails: the run stops.
+
+A tree prepared in one invocation and continued in another is verified again each time: the
+modules and the configuration against the manifest, the exported repository and the links
+against what 'prepare' recorded, the generated code against what 'generate' recorded, the
+binaries against what 'build' recorded, the SDK by evidence, and the milestone's seal against
+the one taken when the tree was prepared. A tree also keeps what it was prepared with: another
+--sdk, --same-path or --original-root on a later invocation stops the run.
 
 W mirrors the layout of the private environment (W/game, W/fifawc10-ours/...), so the relative
 paths written in the manifest of the code generator resolve inside W and nowhere else.
 
---same-path runs the generator and the build inside a mount namespace (bubblewrap) in which W
-appears at the path of the original private environment. A compiler can embed the absolute path
-of what it compiles; when it does, a tree at another path cannot give the same bytes, and that
-would say nothing about reproducibility. The first run should be WITHOUT this flag: if the
-binaries match at a different path, they are path-independent and this flag is not needed.
+--same-path runs the generator and the build inside the same confinement, with W appearing at
+the path of the original private environment instead of its own. A compiler can embed the
+absolute path of what it compiles; when it does, a tree at another path cannot give the same
+bytes, and that would say nothing about reproducibility. The first run should be WITHOUT this
+flag: if the binaries match at a different path, they are path-independent and this flag is
+not needed. The place W is shown at must already exist as a directory -- nothing here creates a
+directory outside W -- must be the root the milestone recorded, and may not be inside W or
+inside the milestone. Whatever is at that place stays as it is and is only hidden, inside the
+namespace, for the duration of a command.
 
 --candidate is another use of the same pristine tree, and NOT a rebuild of the milestone: the
 same commit, the same modules and the same configuration, built against the current SDK (the
@@ -51,8 +78,21 @@ because the generator is expected to be unchanged; the binaries are reported and
 mismatches, because a build against another SDK is not expected to give the same bytes. A
 candidate run says nothing about the reproducibility of the milestone.
 
-Exit 0 when every step requested succeeded and, for compare, everything matched; 1 when
-something did not match or a step failed; 2 when the run could not be carried out.
+Every run ends with one of four verdicts, and each has its own exit status:
+
+  0  COMPLETE SUCCESS   all five steps are done in W, everything compared is identical and
+                        nothing was left unchecked. For a rebuild this is the measurement of
+                        complete reproducibility; for a candidate it says the candidate was
+                        built and nothing more.
+  3  PARTIAL SUCCESS    everything this run did succeeded and matched, and it is not the whole
+                        answer: steps remain to be done in W, or something is marked NOT DONE.
+  1  DIVERGENCE         a difference is established: generated code, a binary, the milestone
+                        against its own manifest -- or the milestone changed, which outranks
+                        every other outcome.
+  2  CANNOT CONCLUDE    the run stopped, or what it found does not settle the question: a
+                        binary that differs at another path while the milestone's embeds the
+                        original one is neither reproducible nor irreproducible until it has
+                        been rebuilt with --same-path.
 """
 
 import argparse
@@ -60,6 +100,7 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import shutil
 import struct
 import subprocess
@@ -80,6 +121,47 @@ STATE = ".rebuild-state.json"
 # section 3). host-fifawc10.toml is the runtime configuration: not an input of the build.
 RUNTIME_ONLY = ("host-fifawc10.toml",)
 SHA = re.compile(r"^[0-9a-f]{64}$")
+PROBE_FILE = ".rebuild-probe"
+# The links of docs/BUILDING_LINUX.md section 3, relative so they hold at any path.
+LINKS = (("VERSION", "../repo/VERSION"),
+         ("pc/CMakeLists.txt", "../../repo/pc/CMakeLists.txt"),
+         ("pc/CMakePresets.json", "../../repo/pc/CMakePresets.json"),
+         ("pc/src", "../../repo/pc/src"),
+         ("pc/res", "../../repo/pc/res"),
+         ("pc/config", "../config"),
+         ("pc/generated", "../generated"))
+VERDICTS = {0: "COMPLETE SUCCESS", 3: "PARTIAL SUCCESS", 1: "DIVERGENCE", 2: "CANNOT CONCLUDE"}
+
+# Run inside the confinement, before anything else is. It looks and does not touch: outside the
+# work folder it only asks whether a write would be permitted (access(2) answers no on a
+# read-only mount, for root too), and the one file it creates is inside the work folder.
+PROBE = r"""
+import json, os, sys
+a = json.loads(sys.argv[1])
+out = {}
+def writable(root):
+    found = []
+    for d, subs, names in os.walk(root):
+        for n in [""] + subs + names:
+            p = os.path.join(d, n) if n else d
+            if not os.path.islink(p) and os.access(p, os.W_OK):
+                found.append(p)
+    return found
+out["milestone"] = writable(a["milestone"])[:5] if os.path.isdir(a["milestone"]) else "hidden"
+out["outside"] = [p for p in a["outside"] if os.path.exists(p) and os.access(p, os.W_OK)]
+if a["dest"]:
+    try:
+        out["token"] = open(os.path.join(a["dest"], a["file"])).read()
+    except OSError as exc:
+        out["token"] = "unreadable: %s" % exc
+    try:
+        with open(os.path.join(a["dest"], a["file"] + ".inside"), "w") as handle:
+            handle.write(a["token"])
+        out["wrote"] = True
+    except OSError as exc:
+        out["wrote"] = "refused: %s" % exc
+print(json.dumps(out))
+"""
 
 
 class Stop(Exception):
@@ -207,6 +289,62 @@ def writable_entries(milestone):
             if not os.path.islink(full) and os.access(full, os.W_OK):
                 out.append(os.path.relpath(full, milestone))
     return sorted(set(out))
+
+
+def owners(milestone):
+    """The user ids that own something in the milestone."""
+    out = {os.lstat(milestone).st_uid}
+    for dirpath, dirnames, filenames in os.walk(milestone):
+        for name in dirnames + filenames:
+            out.add(os.lstat(os.path.join(dirpath, name)).st_uid)
+    return out
+
+
+def on_read_only_mount(milestone):
+    """True when every folder of the milestone is on a file system mounted read-only."""
+    folders = [milestone] + [os.path.join(d, s) for d, subs, _ in os.walk(milestone) for s in subs]
+    return all(os.statvfs(folder).f_flag & os.ST_RDONLY for folder in folders)
+
+
+def protection_kind(read_only_mount, euid, owner_ids, writable):
+    """What protects a milestone from a command running as euid, or (None, why nothing does).
+
+    Permission bits count only when this user can neither write through them nor lift them:
+    root writes whatever they say, and the owner of a file can change them.
+    """
+    if read_only_mount:
+        return "a read-only mount", None
+    if euid == 0:
+        return None, "this run is root, for whom permission bits are not a barrier"
+    if writable:
+        return None, f"{len(writable)} of its entries are writable by this user"
+    if euid in owner_ids:
+        return None, ("its entries are read-only by permission bits that this user, who owns "
+                      "them, can lift")
+    return "permissions this user can neither write through nor change", None
+
+
+def covers(parent, child):
+    parent, child = Path(parent), Path(child)
+    return child == parent or parent in child.parents
+
+
+def tree_digest(root):
+    """A digest of every path under root: its kind, its executable bit, its bytes or its target."""
+    h = hashlib.sha256()
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames.sort()
+        for name in sorted(dirnames + filenames):
+            full = os.path.join(dirpath, name)
+            rel = os.path.relpath(full, root)
+            if os.path.islink(full):
+                entry = ("link", os.readlink(full))
+            elif os.path.isdir(full):
+                entry = ("dir", "")
+            else:
+                entry = ("file", bool(os.lstat(full).st_mode & 0o100), sha256_file(full))
+            h.update(repr((rel, entry)).encode())
+    return h.hexdigest()
 
 
 # --------------------------------------------------------------------------- generated code
@@ -387,8 +525,16 @@ class Run:
         self.tree = self.work / TREE
         self.candidate = bool(args.candidate)
         self.lines = []          # the report
-        self.mismatches = []     # things that did not match (exit 1)
-        self.not_done = []       # things this run did not do, said out loud
+        self.mismatches = []     # differences established (DIVERGENCE)
+        self.unsettled = []      # findings that do not settle the question (CANNOT CONCLUDE)
+        self.not_done = []       # things this run did not do, said out loud (PARTIAL SUCCESS)
+        self.milestone_changed = []   # outranks every other outcome
+        self.completed = []      # the steps this invocation carried through
+        self.only_check = False
+        self.confined = False    # every command this run starts goes through bubblewrap
+        self.bwrap = None
+        self.prior = None        # the state of a work folder prepared by an earlier invocation
+        self.sealed = None       # digest of the milestone's seal, taken before the first step
 
     # ---- reporting
     def say(self, text=""):
@@ -405,6 +551,10 @@ class Run:
     def skip(self, text):
         self.not_done.append(text)
         self.say(f"NOT DONE  {text}")
+
+    def open_question(self, text):
+        self.unsettled.append(text)
+        self.say(f"UNSETTLED {text}")
 
     def note(self, text):
         self.say(f"note      {text}")
@@ -430,9 +580,39 @@ class Run:
         self.manifest = parse_manifest(text)
         cache = self.milestone / "bin" / "CMakeCache.txt"
         self.old_cache = cmake_cache(cache) if cache.is_file() else {}
-        self.sdk = Path(os.path.realpath(self.args.sdk or self.manifest["sdk_dir"]))
-        if self.sdk.parts[-3:] == ("lib", "cmake", "rexglue"):
-            self.sdk = self.sdk.parents[2]
+        self.original_pc = self.old_cache.get("CMAKE_HOME_DIRECTORY")
+
+        def sdk_root(path):
+            path = Path(os.path.realpath(path))
+            return path.parents[2] if path.parts[-3:] == ("lib", "cmake", "rexglue") else path
+
+        self.prior = self.state()
+        if self.prior is None:
+            self.sdk = sdk_root(self.args.sdk or self.manifest["sdk_dir"])
+            self.same_path = bool(self.args.same_path)
+            self.original_root = self.args.original_root or (
+                str(Path(self.original_pc).parents[1]) if self.original_pc else None)
+            return
+        # A tree keeps what it was prepared with; a later invocation may repeat it, not change it.
+        prior = self.prior
+        if prior["milestone"] != str(self.milestone):
+            raise Stop("this work folder was prepared from another milestone")
+        if self.args.candidate and not prior.get("candidate"):
+            raise Stop("this work folder was prepared as a rebuild of the milestone, not as a "
+                       "candidate; a tree keeps the purpose it was made for")
+        self.candidate = bool(prior.get("candidate"))
+        self.sdk = Path(prior["sdk"])
+        if self.args.sdk and sdk_root(self.args.sdk) != self.sdk:
+            raise Stop(f"this work folder was prepared against {self.sdk}, and --sdk now names "
+                       f"{sdk_root(self.args.sdk)}; a tree keeps the SDK it was prepared for")
+        self.same_path = bool(prior.get("same_path"))
+        if self.args.same_path and not self.same_path:
+            raise Stop("this work folder was prepared without --same-path; a tree keeps the path "
+                       "it was prepared for. Prepare a new one with --same-path")
+        self.original_root = prior.get("original_root")
+        if self.args.original_root and self.args.original_root != self.original_root:
+            raise Stop(f"this work folder was prepared for the original root {self.original_root}, "
+                       f"and --original-root now names {self.args.original_root}")
 
     def state(self):
         path = self.work / STATE
@@ -448,27 +628,233 @@ class Run:
             raise Stop(f"'{step}' needs a work folder made by 'prepare': {self.work}")
         if after not in state["done"]:
             raise Stop(f"'{step}' comes after '{after}', which has not been done in {self.work}")
-        if state["milestone"] != str(self.milestone):
-            raise Stop("this work folder was prepared from another milestone")
-        prepared_as_candidate = bool(state.get("candidate"))
-        if self.args.candidate and not prepared_as_candidate:
-            raise Stop("this work folder was prepared as a rebuild of the milestone, not as a "
-                       "candidate; a tree keeps the purpose it was made for")
-        self.candidate = prepared_as_candidate
+        self.verify_tree(step, state)
         return state
 
+    def config_target(self, rel):
+        """Where a file of the milestone's config/ goes in the tree (docs/BUILDING_LINUX.md s. 3)."""
+        if rel == "fifawc10_manifest.toml" or rel.startswith("fixes/"):
+            return self.tree / "pc" / rel             # the manifest is a real file, never a link
+        return self.tree / "config" / rel
+
+    def generated_record(self):
+        """What identifies the generated code as an input of the build; codegen.stamp excluded."""
+        root = self.tree / "generated"
+        if not root.is_dir():
+            return None
+        record = {module: list(fingerprint(root, module, sort_directories=True))
+                  for module in GENERATED_MODULES}
+        top = hashlib.sha256()
+        for name in sorted(n for n in os.listdir(root) if os.path.isfile(root / n)):
+            top.update(repr((name, sha256_file(root / name))).encode())
+        record["(top level)"] = top.hexdigest()
+        return record
+
+    def built_record(self):
+        build = self.tree / "build"
+        return {name: sha256_file(build / name) for name in BINARIES if (build / name).is_file()}
+
+    def verify_tree(self, step, state):
+        """The inputs of a step, verified again -- whenever, and by whatever, the tree was left.
+
+        Against the manifest where the manifest is the authority (modules, configuration);
+        against what an earlier step recorded where only the tree can say (the exported
+        repository, the links, the generated code, the binaries). The SDK and the milestone's
+        own files were verified by 'check', which runs first in every invocation.
+        """
+        m = self.manifest
+        recorded = state.get("inputs")
+        if not recorded:
+            raise Stop("this work folder records too little to be verified again (it was prepared "
+                       "by an earlier version of this tool): prepare a new one")
+        if recorded["seal"] != self.sealed:
+            self.milestone_changed.append("since this work folder was prepared")
+            raise Stop(f"'{step}' was not started: THE MILESTONE IS NOT WHAT IT WAS when this work "
+                       "folder was prepared (its seal differs)")
+        problems = []
+        if state["commit"] != m["commit"]:
+            problems.append("the commit it was exported at is not the manifest's")
+        for name in MODULES:
+            path = self.work / "game" / name
+            if not path.is_file() or sha256_file(path) != m["modules"][name]:
+                problems.append(f"game/{name} is not the module the manifest hashes")
+        for rel, expected in sorted(m["configuration"].items()):
+            if rel in RUNTIME_ONLY:
+                continue
+            path = self.config_target(rel)
+            if not path.is_file() or path.is_symlink() or sha256_file(path) != expected:
+                problems.append(f"{path.relative_to(self.work)} is not the file the manifest hashes")
+        for link, target in LINKS:
+            path = self.tree / link
+            if not path.is_symlink() or os.readlink(path) != target:
+                problems.append(f"{TREE}/{link} is not the link 'prepare' made")
+        if tree_digest(self.work / "repo") != recorded["export"]:
+            problems.append("the exported repository is not what 'prepare' exported")
+        checked = ["the modules", "the configuration", "the exported repository", "the links"]
+        if step in ("build", "compare"):
+            if state.get("generated") != self.generated_record():
+                problems.append("the generated code is not what the last step that wrote it left")
+            checked.append("the generated code")
+        if step == "compare":
+            if state.get("built") != self.built_record():
+                problems.append("the binaries are not what 'build' left")
+            checked.append("the binaries")
+        if problems:
+            raise Stop(f"'{step}' was not started: this work folder is not what its earlier steps "
+                       "left -- " + "; ".join(problems))
+        self.ok(f"before '{step}': {', '.join(checked[:-1])} and {checked[-1]} are what the "
+                "earlier steps verified or left")
+
+    # ---- protection of the milestone, and confinement of what the run starts
+    def protect(self):
+        """Stops unless the milestone is effectively protected from what this run starts.
+
+        Nothing here changes the milestone, its permissions included: when its own state does
+        not protect it, the protection is put around the commands instead.
+        """
+        kind, why_not = protection_kind(on_read_only_mount(self.milestone), os.geteuid(),
+                                        owners(self.milestone), writable_entries(self.milestone))
+        if kind:
+            self.ok(f"the milestone is protected from this user by {kind}")
+        else:
+            self.note(f"the milestone is not protected from this user by its own state: {why_not}. "
+                      "It is left exactly as it is; the commands are confined instead")
+        self.confined = self.same_path or kind is None
+        if not self.confined:
+            return
+        self.bwrap = shutil.which(self.args.bwrap) or (
+            self.args.bwrap if os.path.isfile(self.args.bwrap) else None)
+        if not self.bwrap:
+            what = "--same-path" if kind else "a milestone that nothing else protects"
+            raise Stop(f"{what} needs bubblewrap, and '{self.args.bwrap}' was not found. Give it "
+                       "with --bwrap, or mount the milestone read-only; this tool does not "
+                       "change the milestone to protect it, and does not go on without protection")
+        if self.same_path:
+            self.check_destination()
+        # A folder is shown, and written to, only if this tool prepared it and more than
+        # 'check' was asked for; otherwise the probe looks and writes nothing at all.
+        self.probe(tree=self.prior is not None and not self.only_check)
+
+    def check_destination(self):
+        """The place the work folder is shown at with --same-path, before anything is mounted."""
+        root = self.original_root
+        if not root:
+            raise Stop("--same-path needs the original private root: give --original-root")
+        if not os.path.isabs(root) or os.path.normpath(root) != root or root == "/":
+            raise Stop(f"--same-path cannot show the work folder at '{root}': the place must be "
+                       "an absolute path, written without '..' or a trailing '/', and not the "
+                       "root of the file system")
+        if self.original_pc and Path(self.original_pc) != Path(root) / TREE / "pc":
+            raise Stop(f"the milestone was configured from {self.original_pc}, which is not "
+                       f"{TREE}/pc under {root}")
+        if not self.original_pc:
+            self.note("the milestone has no CMake cache, so the root given with --original-root "
+                      "cannot be checked against what the milestone recorded")
+        if not os.path.isdir(root):
+            raise Stop(f"--same-path: {root} does not exist as a directory here. The work folder "
+                       "can only be shown at a place that exists, and this tool creates nothing "
+                       "outside the work folder: create that empty directory yourself, or run on "
+                       "the machine the milestone was built on")
+        real = os.path.realpath(root)
+        if covers(os.path.realpath(self.work), real):
+            raise Stop(f"--same-path: {root} is inside the work folder")
+        if covers(self.milestone, real):
+            raise Stop(f"--same-path: {root} is inside the milestone")
+        for what, path in (("the SDK", self.sdk),
+                           ("the Python that runs this tool", os.path.realpath(sys.executable)),
+                           ("bubblewrap", os.path.realpath(self.bwrap))):
+            if covers(real, path):
+                raise Stop(f"--same-path: showing the work folder at {root} would hide {what}, "
+                           f"which is under it ({path})")
+
+    def sandbox(self, dest):
+        """bubblewrap's arguments: everything read-only; the work folder, shown at dest, writable.
+
+        No other place is writable. /dev is a minimal private one, so /dev/null works; /tmp is
+        the read-only one of the host, and TMPDIR points into the work folder.
+        """
+        argv = [self.bwrap, "--die-with-parent", "--cap-drop", "ALL", "--ro-bind", "/", "/",
+                "--dev", "/dev"]
+        if dest is not None:
+            argv += ["--bind", str(self.work), str(dest),
+                     "--setenv", "TMPDIR", str(Path(dest) / "tmp")]
+        return argv
+
+    def probe(self, tree):
+        """Looks from inside the confinement, and stops unless it is what it has to be."""
+        if tree:
+            dests = [self.work] + ([Path(self.original_root)] if self.same_path else [])
+        else:
+            dests = [None]
+        for dest in dests:
+            token = secrets.token_hex(16)
+            outside = [str(self.repo), os.path.expanduser("~"), "/", str(self.work.parent),
+                       str(self.sdk)]
+            marks = []
+            if dest is not None:
+                marks = [self.work / PROBE_FILE, self.work / (PROBE_FILE + ".inside")]
+                marks[0].write_text(token, encoding="utf-8")
+                if dest != self.work:
+                    outside.append(str(self.work))
+                outside = [path for path in outside if not covers(dest, path)]
+            request = {"milestone": str(self.milestone), "outside": sorted(set(outside)),
+                       "dest": str(dest) if dest is not None else "", "file": PROBE_FILE,
+                       "token": token}
+            try:
+                done = subprocess.run(self.sandbox(dest) + ["--", sys.executable, "-c", PROBE,
+                                                            json.dumps(request)],
+                                      capture_output=True, text=True, timeout=300)
+                landed = marks[1].read_text(encoding="utf-8") if marks and marks[1].is_file() else None
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                raise Stop(f"bubblewrap could not be run: {exc}") from exc
+            finally:
+                for mark in marks:
+                    if mark.is_file():
+                        mark.unlink()
+            try:
+                seen = json.loads(done.stdout) if done.returncode == 0 else None
+            except ValueError:
+                seen = None
+            if seen is None:
+                reason = (done.stderr.strip().splitlines() or ["no output"])[-1]
+                raise Stop(f"bubblewrap could not confine a command here ({reason}). Without it "
+                           "nothing protects the milestone from what this run would start: make "
+                           "bubblewrap work for this user, or mount the milestone read-only")
+            problems = []
+            if seen["milestone"] != "hidden" and seen["milestone"]:
+                problems.append("the milestone can be written there: " + ", ".join(seen["milestone"]))
+            if seen["outside"]:
+                problems.append("these places outside the work folder can be written there: "
+                                + ", ".join(seen["outside"]))
+            if dest is not None:
+                if seen.get("token") != token:
+                    problems.append(f"what appears at {dest} there is not the work folder")
+                if seen.get("wrote") is not True or landed != token:
+                    problems.append(f"a file written at {dest} there did not arrive in the work folder")
+            if problems:
+                raise Stop("the confinement is not what it has to be, so nothing was started: "
+                           + "; ".join(problems))
+        shown = ("what appears at " + " and at ".join(str(d) for d in dests) + " is the work folder"
+                 if tree else "no work folder was shown: there is none yet, or only 'check' was asked for")
+        self.ok("confined by bubblewrap, as seen from inside: the milestone cannot be written "
+                f"or is hidden, nothing outside the work folder can be written, and {shown}")
+
     # ---- commands
-    def command(self, argv, cwd, log_name, same_path=False):
-        """Runs argv in cwd (a path under the work folder); returns its exit code."""
+    def command(self, argv, cwd, log_name, at_original=False):
+        """Runs argv in cwd (a path under the work folder); returns its exit code.
+
+        Confined whenever the run is; at_original shows the work folder at the original root.
+        """
         cwd = Path(cwd)
-        if same_path:
-            original = Path(self.state()["original_root"])
-            inner_cwd = original / cwd.relative_to(self.work)
-            argv = [self.args.bwrap, "--dev-bind", "/", "/", "--bind", str(self.work),
-                    str(original), "--chdir", str(inner_cwd), "--"] + [
-                        str(original / Path(a).relative_to(self.work))
-                        if isinstance(a, Path) and self.work in a.parents else str(a)
-                        for a in argv]
+        if self.confined:
+            dest = Path(self.original_root) if at_original else self.work
+
+            def inner(path):
+                return dest / Path(path).relative_to(self.work)
+
+            argv = self.sandbox(dest) + ["--chdir", str(inner(cwd)), "--"] + [
+                str(inner(a)) if isinstance(a, Path) and covers(self.work, a) else str(a)
+                for a in argv]
             run_cwd = None
         else:
             argv, run_cwd = [str(a) for a in argv], str(cwd)
@@ -557,6 +943,30 @@ class Run:
                 f"the compiler the milestone was built with is {'present' if os.path.exists(compiler) else 'ABSENT'}: {compiler}")
         elif not self.old_cache:
             self.skip("the milestone has no bin/CMakeCache.txt, so its toolchain cannot be compared")
+
+        # What keeps the SDK in the store (docs/ROADMAP.md, arbitrage 8).
+        nix_store = shutil.which(self.args.nix_store)
+        if not nix_store:
+            self.skip("no nix-store here: whether a garbage-collector root holds the SDK was "
+                      "not checked")
+        else:
+            roots = subprocess.run([nix_store, "--query", "--roots", str(self.sdk)],
+                                   capture_output=True, text=True)
+            listed = [line for line in roots.stdout.splitlines() if line.strip()]
+            # A running process that has the SDK open is listed too (/proc/..., {temp:...});
+            # it holds the path only for as long as it runs, so it is not a protection.
+            kept = [line for line in listed if not line.startswith(("/proc/", "{"))]
+            if roots.returncode != 0:
+                self.skip("nix-store could not list the garbage-collector roots of the SDK")
+            elif kept:
+                self.ok(f"the SDK is held by {len(kept)} lasting garbage-collector root(s)")
+            else:
+                self.skip("no lasting root keeps the SDK from the garbage collector"
+                          + (f" ({len(listed)} running process(es) hold it for now)" if listed else "")
+                          + ": the protection decided for it is not in place on this machine. "
+                          "The binaries load it from the store; after a collection they would "
+                          "not start until it is built again. `nix-store --realise "
+                          f"{self.sdk} --add-root <a path you keep>` puts a root in place")
         self.say()
 
     # ---- step: prepare
@@ -565,22 +975,14 @@ class Run:
         self.say("## The pristine tree")
         if self.work.exists():
             raise Stop(f"{self.work} already exists; a pristine tree is made, never reused")
-        original_pc = self.old_cache.get("CMAKE_HOME_DIRECTORY")
-        original_root = self.args.original_root or (
-            str(Path(original_pc).parents[1]) if original_pc else None)
-        if self.args.same_path:
-            if not original_root:
-                raise Stop("--same-path needs the original private root: give --original-root")
-            if original_pc and Path(original_pc) != Path(original_root) / TREE / "pc":
-                raise Stop(f"the milestone was configured from {original_pc}, which is not "
-                           f"{TREE}/pc under {original_root}")
-            if not shutil.which(self.args.bwrap) and not os.path.isfile(self.args.bwrap):
-                raise Stop(f"--same-path needs bubblewrap, and '{self.args.bwrap}' was not found")
 
         self.work.mkdir(parents=True)
+        (self.work / "tmp").mkdir()                   # TMPDIR of the confined commands
         tree = self.tree
         for folder in ("pc/fixes", "config", "logs"):
             (tree / folder).mkdir(parents=True)
+        if self.confined:
+            self.probe(tree=True)                     # again, now that there is a folder to show
 
         # The repository, exported at the milestone's commit: nothing uncommitted can come along.
         export = self.work / "repo"
@@ -592,14 +994,7 @@ class Run:
             raise Stop("the export of the milestone's commit failed")
         self.ok(f"exported commit {m['commit'][:12]} to {export}")
 
-        # The links of docs/BUILDING_LINUX.md section 3, relative so they hold at any path.
-        for link, target in (("VERSION", "../repo/VERSION"),
-                             ("pc/CMakeLists.txt", "../../repo/pc/CMakeLists.txt"),
-                             ("pc/CMakePresets.json", "../../repo/pc/CMakePresets.json"),
-                             ("pc/src", "../../repo/pc/src"),
-                             ("pc/res", "../../repo/pc/res"),
-                             ("pc/config", "../config"),
-                             ("pc/generated", "../generated")):
+        for link, target in LINKS:
             os.symlink(target, tree / link)
         for link in ("VERSION", "pc/CMakeLists.txt", "pc/CMakePresets.json", "pc/src", "pc/res"):
             if not (tree / link).exists():
@@ -610,12 +1005,7 @@ class Run:
         for rel, expected in sorted(m["configuration"].items()):
             if rel in RUNTIME_ONLY:
                 continue
-            if rel == "fifawc10_manifest.toml":
-                target = tree / "pc" / rel                 # a real file, never a link
-            elif rel.startswith("fixes/"):
-                target = tree / "pc" / rel
-            else:
-                target = tree / "config" / rel
+            target = self.config_target(rel)
             target.parent.mkdir(parents=True, exist_ok=True)
             with open(self.milestone / "config" / rel, "rb") as source, open(target, "wb") as out:
                 shutil.copyfileobj(source, out)
@@ -635,7 +1025,8 @@ class Run:
             # stage_edition.py exits 0 when the modules are upstream's edition and 1 when they
             # are another one, which is the normal case here; only 2 is a failure. Which
             # modules they are is decided below, against the manifest, not by that verdict.
-            code = self.command([sys.executable, export / "tools" / "stage_edition.py",
+            # -B: the interpreter leaves no bytecode in the export, which is verified again later.
+            code = self.command([sys.executable, "-B", export / "tools" / "stage_edition.py",
                                  "--image", self.args.image, "--into", game],
                                 self.work, "stage_edition.log")
             if code not in (0, 1):
@@ -663,32 +1054,34 @@ class Run:
         self.save_state({"milestone": str(self.milestone), "commit": m["commit"],
                          "sdk": str(self.sdk), "done": ["prepare"],
                          "candidate": self.candidate,
-                         "same_path": bool(self.args.same_path),
-                         "original_root": original_root,
-                         "modules_from": "image" if self.args.image else "folder"})
+                         "same_path": self.same_path,
+                         "original_root": self.original_root,
+                         "modules_from": "image" if self.args.image else "folder",
+                         "inputs": {"seal": self.sealed, "export": tree_digest(export)}})
         self.say()
 
     # ---- step: generate
     def step_generate(self):
-        state = self.need_state("generate", "prepare")
         self.say("## Generation, in a tree that holds no generated code")
+        state = self.need_state("generate", "prepare")
         generated = self.tree / "generated"
         if generated.exists():
             raise Stop(f"{generated} already exists: a second run in the same tree would measure "
                        "incremental stability, which is another question")
         code = self.command([Path(state["sdk"]) / "bin" / "rexglue", "codegen", "--log-level=debug",
                              "--log-file=../logs/codegen.log", "fifawc10_manifest.toml"],
-                            self.tree / "pc", "codegen.stdout.log", same_path=state["same_path"])
+                            self.tree / "pc", "codegen.stdout.log", at_original=state["same_path"])
         if code != 0 or not generated.is_dir():
             raise Stop("the generator failed; see the logs. Nothing was built")
+        state["generated"] = self.generated_record()
         state["done"].append("generate")
         self.save_state(state)
         self.say()
 
     # ---- step: build
     def step_build(self):
-        state = self.need_state("build", "generate")
         self.say("## Build, in a tree that holds no build")
+        state = self.need_state("build", "generate")
         build = self.tree / "build"
         if build.exists():
             raise Stop(f"{build} already exists: a pristine build is configured once, from nothing")
@@ -704,20 +1097,26 @@ class Run:
         if self.old_cache.get("CMAKE_C_COMPILER"):
             configure.append(f"-DCMAKE_C_COMPILER={self.old_cache['CMAKE_C_COMPILER']}")
         if self.command(configure, self.tree, "cmake-configure.log",
-                        same_path=state["same_path"]) != 0:
+                        at_original=state["same_path"]) != 0:
             raise Stop("the configuration failed; see the log")
         if self.command([self.args.cmake, "--build", build, "--parallel", str(self.args.jobs)],
-                        self.tree, "cmake-build.log", same_path=state["same_path"]) != 0:
+                        self.tree, "cmake-build.log", at_original=state["same_path"]) != 0:
             raise Stop("the build failed; see the log")
+        after_build = self.generated_record()
+        if after_build != state["generated"]:
+            self.note("the build rewrote generated code: what 'compare' reads is the tree as the "
+                      "build left it, not as the generator did")
+            state["generated"] = after_build
+        state["built"] = self.built_record()
         state["done"].append("build")
         self.save_state(state)
         self.say()
 
     # ---- step: compare
     def step_compare(self):
+        self.say("## Outputs, against the manifest")
         state = self.need_state("compare", "build")
         m = self.manifest
-        self.say("## Outputs, against the manifest")
         where = ("at the ORIGINAL path, inside a mount namespace" if state["same_path"]
                  else "at a path that is not the original one")
         self.say(f"the tree was generated and built {where}")
@@ -771,16 +1170,19 @@ class Run:
             diff = byte_differences(old_bin / name, new, info["sections"])
             sections = ", ".join(f"{k} {v}" for k, v in sorted(diff["sections"].items(),
                                                               key=lambda kv: -kv[1])[:8])
-            self.bad(f"{name}: sha256 {got[:16]}…, recorded {m['binaries'][name][:16]}…; sizes "
-                     f"{diff['sizes'][0]} (milestone) and {diff['sizes'][1]} (rebuilt); "
-                     f"{diff['bytes']}{'+' if diff['truncated'] else ''} bytes differ in "
-                     f"{diff['runs']} run(s); by section of the milestone's file: {sections}")
+            embedded = count_occurrences(old_bin / name, original_root.encode()) if original_root else 0
+            # A difference at another path, in a file that holds its original path, establishes
+            # nothing yet: it is the one outcome that is neither a match nor a divergence.
+            (self.open_question if embedded and not state["same_path"] else self.bad)(
+                f"{name}: sha256 {got[:16]}…, recorded {m['binaries'][name][:16]}…; sizes "
+                f"{diff['sizes'][0]} (milestone) and {diff['sizes'][1]} (rebuilt); "
+                f"{diff['bytes']}{'+' if diff['truncated'] else ''} bytes differ in "
+                f"{diff['runs']} run(s); by section of the milestone's file: {sections}")
             if diff["sizes"][0] != diff["sizes"][1]:
                 self.note(f"{name}: the two files are not the same size, so everything after the "
                           "first inserted byte is shifted and the per-section count above is "
                           "only an indication of where the difference starts")
             if original_root:
-                embedded = count_occurrences(old_bin / name, original_root.encode())
                 rebuilt = count_occurrences(new, str(self.work).encode())
                 self.note(f"{name}: the milestone's file holds the original private path "
                           f"{embedded} time(s); the rebuilt one holds this work folder's path "
@@ -854,21 +1256,6 @@ class Run:
         for path in sorted(store_paths):
             (self.ok if os.path.isdir(path) else self.bad)(
                 f"store path {'present' if os.path.isdir(path) else 'ABSENT'}: {path}")
-        nix_store = shutil.which("nix-store")
-        if nix_store and os.path.isdir(state["sdk"]):
-            roots = subprocess.run([nix_store, "--query", "--roots", state["sdk"]],
-                                   capture_output=True, text=True)
-            kept = [line for line in roots.stdout.splitlines() if line.strip()]
-            if roots.returncode != 0:
-                self.skip("nix-store could not list the garbage-collector roots of the SDK")
-            elif kept:
-                self.ok(f"the SDK is held by {len(kept)} garbage-collector root(s)")
-            else:
-                self.note("NOTHING keeps the SDK from the garbage collector. The milestone's "
-                          "binaries load it from the store; after a collection they would not "
-                          "start until it is built again (same derivation, same path)")
-        else:
-            self.skip("no nix-store here: the garbage-collector roots of the SDK were not checked")
         self.say()
 
         self.say("## What this run established")
@@ -894,6 +1281,52 @@ class Run:
         self.save_state(state)
 
 
+    # ---- the verdict
+    def verdict(self, stopped):
+        """One of four, said in one line; returns its exit status."""
+        state = self.state() if self.work.is_dir() else None
+        done = (state or {}).get("done", [])
+        remaining = [s for s in ("prepare", "generate", "build") if s not in done]
+        if "compare" not in self.completed:
+            remaining.append("compare")
+        before_stop = (f" Before it stopped, {len(self.mismatches)} difference(s) were found, "
+                       "marked MISMATCH above." if self.mismatches else "")
+        if self.milestone_changed:
+            code = 1
+            text = ("THE MILESTONE CHANGED " + " and ".join(self.milestone_changed) + ". This "
+                    "outranks everything else this run did or found; see the lines above for what "
+                    "changed, and restore the milestone before anything else is concluded")
+        elif stopped:
+            code, text = 2, f"the run stopped: {stopped}.{before_stop}"
+        elif self.mismatches:
+            code = 1
+            text = f"{len(self.mismatches)} difference(s) established, marked MISMATCH above"
+        elif self.unsettled:
+            code = 2
+            text = (f"{len(self.unsettled)} finding(s) do not settle the question, marked "
+                    "UNSETTLED above; nothing may be called reproducible or irreproducible on "
+                    "this run")
+        elif remaining or self.not_done:
+            code, reasons = 3, []
+            if remaining:
+                reasons.append("not yet done in this work folder: " + ", ".join(remaining))
+            if self.not_done:
+                reasons.append(f"{len(self.not_done)} thing(s) marked NOT DONE above")
+            text = ("everything this run did succeeded and matched, and it is not the whole "
+                    "answer -- " + "; ".join(reasons))
+        elif self.candidate:
+            code = 0
+            text = ("the candidate was built from the milestone's inputs in a pristine tree, and "
+                    "its generated code is the milestone's. This is NOT a verdict on the "
+                    "reproducibility of the milestone, and the candidate has NOT been run")
+        else:
+            code = 0
+            text = ("the milestone was rebuilt from a pristine tree and everything compared is "
+                    "identical: the generated code and the three binaries")
+        self.say(f"VERDICT: {VERDICTS[code]} -- {text}")
+        return code
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -913,7 +1346,11 @@ def main(argv):
     ap.add_argument("--original-root", help="with --same-path: the original private root")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--cmake", default="cmake", help=argparse.SUPPRESS)
-    ap.add_argument("--bwrap", default="bwrap", help=argparse.SUPPRESS)
+    ap.add_argument("--bwrap", default="bwrap",
+                    help="bubblewrap, when it is not on the PATH: it confines every command the "
+                         "run starts whenever the milestone is not otherwise protected, and "
+                         "always with --same-path")
+    ap.add_argument("--nix-store", default="nix-store", help=argparse.SUPPRESS)
     ap.add_argument("--references", default=str(check_sdk_variant.REFERENCES), help=argparse.SUPPRESS)
     ap.add_argument("--patches", default=str(check_sdk_variant.PATCHES), help=argparse.SUPPRESS)
     args = ap.parse_args(argv[1:])
@@ -922,52 +1359,49 @@ def main(argv):
     unknown = [s for s in steps if s not in STEPS]
     if unknown or not steps:
         ap.error(f"--steps takes a comma-separated subset of {', '.join(STEPS)}")
-    if "prepare" in steps and "check" not in steps:
-        steps.append("check")                         # a tree is never prepared from unchecked inputs
-    steps = [s for s in STEPS if s in steps]          # always in order
+    # 'check' runs first in every invocation: no step runs on inputs this run did not check.
+    steps = ["check"] + [s for s in STEPS[1:] if s in steps]
     if "prepare" in steps and not (args.image or args.modules):
         ap.error("'prepare' needs --image or --modules")
     if args.candidate and args.same_path:
         ap.error("--candidate is not compared byte for byte, so --same-path has nothing to show")
-    if args.candidate and "check" in steps and not args.sdk:
+    prepared = (Path(args.work) / STATE).is_file()    # then the tree says which SDK it keeps
+    if args.candidate and not args.sdk and not prepared:
         ap.error("--candidate needs --sdk: the eleven-patch SDK to build against")
 
     run = Run(args)
-    code = 0
+    run.only_check = steps == ["check"]
+    stopped = None
     try:
         run.load()
-        run.say(f"# {'Candidate build from the inputs' if args.candidate else 'Rebuild'} of "
+        run.say(f"# {'Candidate build from the inputs' if run.candidate else 'Rebuild'} of "
                 f"{run.milestone.name}")
         run.say(f"steps: {', '.join(steps)}")
-        loose = writable_entries(run.milestone)
-        if loose:
-            run.note(f"{len(loose)} entr(ies) of the milestone are writable by this user; this "
-                     "script does not write to it and does not change that either")
+        run.protect()
         before = seal(run.milestone)
-        run.say(f"milestone sealed: {len(before)} entries, digest {seal_digest(before)[:16]}…")
+        run.sealed = seal_digest(before)
+        run.say(f"milestone sealed: {len(before)} entries, digest {run.sealed[:16]}…")
         run.say()
         try:
             for step in steps:
                 getattr(run, f"step_{step}")()
+                run.completed.append(step)
         finally:
             after = seal(run.milestone)
             changes = seal_differences(before, after)
             if changes:
-                run.bad(f"THE MILESTONE CHANGED during this run ({len(changes)} entr(ies)): "
-                        + "; ".join(changes[:10]))
+                run.milestone_changed.append("during this run")
+                run.say(f"MISMATCH  THE MILESTONE CHANGED during this run ({len(changes)} "
+                        "entr(ies)): " + "; ".join(changes[:10]))
             else:
                 run.ok(f"the milestone is untouched: {len(after)} entries, digest "
                        f"{seal_digest(after)[:16]}…, as before the first step")
     except Stop as exc:
         run.say(f"STOPPED   {exc}")
-        code = 2
+        stopped = str(exc)
     if run.not_done:
         run.say(f"{len(run.not_done)} thing(s) this run did NOT do are marked NOT DONE above")
-    if run.mismatches and code == 0:
-        code = 1
-    run.say({0: "RESULT: everything requested was done and everything compared matched",
-             1: f"RESULT: {len(run.mismatches)} mismatch(es)",
-             2: "RESULT: the run could not be carried out"}[code])
+    code = run.verdict(stopped)
     if run.work.is_dir() and (run.work / STATE).is_file():
         report = run.work / "REBUILD_REPORT.md"
         with open(report, "a", encoding="utf-8") as handle:

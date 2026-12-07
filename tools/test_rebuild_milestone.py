@@ -5,18 +5,25 @@ Nothing here is the game, the SDK or a compiler. The "generator" and the "cmake"
 scripts that turn their inputs into files deterministically, the "binaries" are minimal ELF
 files, and the "milestone" is made by running them once in an "original" tree. What is tested
 is what the rebuild tool does with them: that an honest rebuild is recognised, that every way
-of not matching is reported, and above all that the milestone is never written to and that a
-write by anything else is noticed.
+of not matching is reported, that each run ends with one of four verdicts, and above all that
+the milestone is never written to, that a command the run starts CANNOT write to it or to
+anything else outside the work folder, and that a write by anything else is noticed.
+
+One thing here is real: bubblewrap. The confinement is what protects the milestone, so it is
+tested and not imitated -- these tests need a bwrap that works for the user running them, on
+the PATH or named by WC2010_TEST_BWRAP, and fail at once without it rather than skip anything.
 
     python3 tools/test_rebuild_milestone.py
 """
 
 import hashlib
 import os
+import shutil
 import stat
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -25,6 +32,18 @@ sys.path.insert(0, str(HERE))
 import rebuild_milestone as rm  # noqa: E402
 
 failures = []
+
+BWRAP = os.environ.get("WC2010_TEST_BWRAP") or shutil.which("bwrap")
+try:
+    _works = BWRAP and subprocess.run([BWRAP, "--ro-bind", "/", "/", "--", "/bin/sh", "-c", ":"],
+                                      capture_output=True, text=True)
+    _reason = "none was found" if not BWRAP else _works.stderr.strip() if _works.returncode else ""
+except OSError as exc:
+    _reason = str(exc)
+if _reason:
+    print("FAILED: these tests need a working bubblewrap, on the PATH or named by "
+          f"WC2010_TEST_BWRAP ({_reason}). Nothing was tested")
+    sys.exit(1)
 
 # --------------------------------------------------------------------------- the stand-ins
 
@@ -67,6 +86,20 @@ if os.environ.get("FAKE_TAMPER"):            # something writing into the milest
     target = os.environ["FAKE_TAMPER"]
     os.chmod(os.path.dirname(target), 0o755); os.chmod(target, 0o644)
     open(target, "a").write("tampered\n")
+if os.environ.get("FAKE_WRITE_OUTSIDE"):     # something writing where it has no business
+    open(os.environ["FAKE_WRITE_OUTSIDE"], "w").write("written by a step of the run\n")
+if os.environ.get("FAKE_WAIT"):              # lets the test act while a step is running
+    import time
+    os.makedirs("../logs", exist_ok=True)
+    open("../logs/waiting", "w").write("")
+    for _ in range(1200):
+        if os.path.exists("../logs/go"):
+            break
+        time.sleep(0.05)
+    else:
+        sys.exit("nobody said go")
+if os.environ.get("FAKE_FAIL"):
+    sys.exit("the generator fails on request")
 for module, count in (("default", 3), ("fifadllzf", 5)):
     os.makedirs(os.path.join(out, module))
     for i in range(count):
@@ -124,16 +157,38 @@ else:
     sys.exit("unexpected cmake arguments: " + " ".join(args))
 '''
 
-# bwrap --dev-bind / / --bind REAL SHOWN --chdir DIR -- command...
+# An impostor: it takes bubblewrap's arguments, runs the command, and confines nothing. The
+# tool must not be taken in by it -- that is what its probe is for.
 FAKE_BWRAP = "#!" + sys.executable + "\n" + r'''
 import os, sys
 a = sys.argv[1:]
-assert a[:3] == ["--dev-bind", "/", "/"] and a[3] == "--bind" and a[6] == "--chdir" and a[8] == "--", a
-real, shown, cwd, command = a[4], a[5], a[7], a[9:]
-unmap = lambda p: real + p[len(shown):] if (p == shown or p.startswith(shown + "/")) else p
-os.environ["FAKE_PATH_MAP"] = f"{real}={shown}"
-os.chdir(unmap(cwd))
+options, command = a[:a.index("--")], a[a.index("--") + 1:]
+real = shown = cwd = None
+if "--bind" in options:
+    real, shown = options[options.index("--bind") + 1], options[options.index("--bind") + 2]
+if "--chdir" in options:
+    cwd = options[options.index("--chdir") + 1]
+unmap = lambda p: real + p[len(shown):] if shown and (p == shown or p.startswith(shown + "/")) else p
+if cwd:
+    os.chdir(unmap(cwd))
 os.execv(command[0], [unmap(c) for c in command])
+'''
+
+# A bubblewrap that cannot set its namespace up, as on a machine that forbids it.
+BROKEN_BWRAP = "#!/bin/sh\necho 'bwrap: setting up uid map: Permission denied' >&2\nexit 1\n"
+
+# nix-store --query --roots PATH
+FAKE_NIX_STORE = "#!" + sys.executable + "\n" + r'''
+import os, sys
+assert sys.argv[1:3] == ["--query", "--roots"], sys.argv
+mode = os.environ.get("FAKE_GC", "rooted")
+if mode == "rooted":
+    print(f"/somewhere/kept/gcroots/sdk -> {sys.argv[3]}")
+elif mode == "process":
+    print(f"/proc/4242/cwd -> {sys.argv[3]}")
+    print("{temp:4242} -> " + sys.argv[3])
+elif mode == "error":
+    sys.exit(1)
 '''
 
 
@@ -173,11 +228,13 @@ def sha(path):
 class World:
     """A repository, a ten-patch SDK, a game, an original private tree and its milestone."""
 
-    def __init__(self, root, embed_path=False):
+    def __init__(self, root, embed_path=False, cache=True):
         self.root = root
         root.mkdir(parents=True)
         self.fake_cmake = script(root / "fake-cmake", FAKE_CMAKE)
         self.fake_bwrap = script(root / "fake-bwrap", FAKE_BWRAP)
+        self.broken_bwrap = script(root / "broken-bwrap", BROKEN_BWRAP)
+        self.fake_nix_store = script(root / "fake-nix-store", FAKE_NIX_STORE)
 
         # The repository, with one commit.
         self.repo = root / "repo"
@@ -256,7 +313,7 @@ class World:
         (self.milestone / "config" / "fixes" / "boot_fixes.cpp").write_bytes(
             (tree / "pc" / "fixes" / "boot_fixes.cpp").read_bytes())
         (self.milestone / "config" / "host-fifawc10.toml").write_text("game_data_root = 'x'\n")
-        for name in rm.BINARIES + ("CMakeCache.txt",):
+        for name in rm.BINARIES + (("CMakeCache.txt",) if cache else ()):
             (self.milestone / "bin" / name).write_bytes((tree / "build" / name).read_bytes())
         self.write_manifest(original_fingerprint(tree / "generated"))
         self.protect()
@@ -316,18 +373,38 @@ class World:
             for n in names:
                 os.chmod(os.path.join(d, n), 0o644)
 
-    def run(self, work, *extra, env=None, modules=None, sdk=None, steps=None):
+    def command(self, work, *extra, modules=None, sdk=None, steps=None):
         cmd = [sys.executable, str(SCRIPT), "--milestone", str(self.milestone), "--work", str(work),
                "--repo", str(self.repo), "--modules", str(modules or self.modules),
-               "--cmake", str(self.fake_cmake), "--bwrap", str(self.fake_bwrap),
+               "--cmake", str(self.fake_cmake), "--bwrap", BWRAP,
+               "--nix-store", str(self.fake_nix_store),
                "--references", str(self.references), "--patches", str(self.patches), "--jobs", "2"]
         if sdk:
             cmd += ["--sdk", str(sdk)]
         if steps:
             cmd += ["--steps", steps]
-        r = subprocess.run(cmd + list(extra), capture_output=True, text=True,
+        return cmd + list(extra)
+
+    def run(self, work, *extra, env=None, **options):
+        r = subprocess.run(self.command(work, *extra, **options), capture_output=True, text=True,
                            env={**os.environ, **(env or {})})
         return r.returncode, r.stdout + r.stderr
+
+    def run_and_act(self, work, act, env=None, **options):
+        """A run whose generator waits; act() is called while it waits, then it goes on."""
+        proc = subprocess.Popen(self.command(work, **options), stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True,
+                                env={**os.environ, "FAKE_WAIT": "1", **(env or {})})
+        waiting = Path(work) / "fifawc10-ours" / "logs" / "waiting"
+        for _ in range(2400):
+            if waiting.exists() or proc.poll() is not None:
+                break
+            time.sleep(0.05)
+        if waiting.exists():
+            act()
+            (waiting.parent / "go").write_text("")
+        out, _ = proc.communicate(timeout=300)
+        return proc.returncode, out
 
     def snapshot(self):
         return rm.seal_digest(rm.seal(self.milestone))
@@ -360,7 +437,10 @@ with tempfile.TemporaryDirectory() as d:
            "SDK reproducibility: NOT measured", "Incremental stability: NOT measured",
            "does not name them", "NOT covered by the recorded fingerprint", "rexglue.cmake",
            "host-fifawc10.toml is the runtime configuration",
-           "RESULT: everything requested was done")
+           "It is left exactly as it is", "confined by bubblewrap, as seen from inside",
+           "held by 1 lasting garbage-collector root",
+           "VERDICT: COMPLETE SUCCESS -- the milestone was rebuilt from a pristine tree",
+           absent=("MISMATCH", "UNSETTLED", "NOT DONE"))
     if w.snapshot() != before:
         failures.append("an honest rebuild changed the milestone")
     report = w.root / "work1" / "REBUILD_REPORT.md"
@@ -371,10 +451,13 @@ with tempfile.TemporaryDirectory() as d:
         failures.append("the generator manifest of the rebuilt tree must be a real file")
     if (w.root / "work1" / "fifawc10-ours" / "config" / "host-fifawc10.toml").exists():
         failures.append("the runtime configuration was copied into the build tree")
+    if [n for n in os.listdir(w.root / "work1") if n.startswith(".rebuild-probe")]:
+        failures.append("the probe left a file behind in the work folder")
 
     # ---- pristine means pristine
     code, out = w.run(w.root / "work1")
-    expect("a work folder that already exists", code, out, 2, "already exists")
+    expect("a work folder that already exists", code, out, 2, "already exists",
+           "VERDICT: CANNOT CONCLUDE -- the run stopped")
     code, out = w.run(w.root / "work1", steps="generate")
     expect("a second generation in the same tree", code, out, 2,
            "incremental stability, which is another question")
@@ -387,20 +470,25 @@ with tempfile.TemporaryDirectory() as d:
     if (w.milestone / "inside").exists() or (w.repo / "inside").exists():
         failures.append("a refused work folder was created all the same")
 
-    # ---- steps can be run one at a time, and each needs the one before
+    # ---- steps can be run one at a time, each needs the one before, and 'check' runs every time
     code, out = w.run(w.root / "work-steps", steps="prepare")
-    expect("prepare alone (check comes with it)", code, out, 0, "## Inputs", "## The pristine tree")
+    expect("prepare alone (check comes with it)", code, out, 3, "## Inputs", "## The pristine tree",
+           "VERDICT: PARTIAL SUCCESS", "not yet done in this work folder: generate, build, compare")
     code, out = w.run(w.root / "work-steps", steps="build")
     expect("build before generate", code, out, 2, "comes after 'generate'")
     code, out = w.run(w.root / "work-steps", steps="generate,build,compare")
-    expect("the remaining steps afterwards", code, out, 0, "binaries: 3 of 3 identical")
+    expect("the remaining steps afterwards", code, out, 0, "## Inputs", "binaries: 3 of 3 identical",
+           "before 'generate': the modules, the configuration, the exported repository and the links are",
+           "the links, the generated code and the binaries are",
+           "before 'build':", "before 'compare':", "VERDICT: COMPLETE SUCCESS")
 
     # ---- the generated code differs
     code, out = w.run(w.root / "work2", env={"FAKE_GENERATOR_SALT": "another generator"})
     expect("a generator that writes something else", code, out, 1,
            "MISMATCH  generated/default", "MISMATCH  generated/fifadllzf",
            "generated code: DIFFERENT", "binaries: 0 of 3 identical", "bytes differ",
-           ".rodata", "the milestone is untouched")
+           ".rodata", "the milestone is untouched",
+           "VERDICT: DIVERGENCE -- 5 difference(s) established", absent=("UNSETTLED",))
 
     # ---- the inputs are not the milestone's
     other = w.root / "other-modules"
@@ -409,7 +497,8 @@ with tempfile.TemporaryDirectory() as d:
     (other / "fifadllzf.xex").write_bytes((w.modules / "fifadllzf.xex").read_bytes())
     code, out = w.run(w.root / "work3", modules=other)
     expect("a module of another edition", code, out, 2,
-           "default.xex is not the module the milestone was built from", "nothing was generated")
+           "default.xex is not the module the milestone was built from", "nothing was generated",
+           "VERDICT: CANNOT CONCLUDE", "Before it stopped, 1 difference(s) were found")
     if (w.root / "work3" / "fifawc10-ours" / "generated").exists():
         failures.append("code was generated from a module that is not the milestone's")
     code, out = w.run(w.root / "work4", sdk=w.sdk_eleven)
@@ -427,7 +516,10 @@ with tempfile.TemporaryDirectory() as d:
            "binaries: 0 of 3 identical", "as expected of a build against another SDK",
            "no bare-name link beside the executable", "It has NOT been run",
            "NOT measured by this run", "the milestone is untouched",
-           absent=("MISMATCH", "3. Complete reproducibility, from a pristine tree"))
+           "VERDICT: COMPLETE SUCCESS -- the candidate was built",
+           "NOT a verdict on the reproducibility of the milestone",
+           absent=("MISMATCH", "3. Complete reproducibility, from a pristine tree",
+                   "the milestone was rebuilt from a pristine tree"))
     if w.snapshot() != before_candidate:
         failures.append("a candidate build changed the milestone")
     if not (w.root / "cand1" / "fifawc10-ours" / "build" / "fifawc10").is_file():
@@ -444,35 +536,234 @@ with tempfile.TemporaryDirectory() as d:
     expect("a candidate with --same-path", code, out, 2, "--same-path has nothing to show")
     # A tree keeps its purpose: a rebuild cannot be finished as a candidate, and a candidate's
     # later steps know what it is without being told again.
-    code, out = w.run(w.root / "cand6", sdk=w.sdk_eleven, steps="prepare", *["--candidate"])
-    expect("a candidate prepared alone", code, out, 0, "candidate: the SDK is the eleven-patch build")
+    code, out = w.run(w.root / "cand6", "--candidate", sdk=w.sdk_eleven, steps="prepare")
+    expect("a candidate prepared alone", code, out, 3, "candidate: the SDK is the eleven-patch build",
+           "VERDICT: PARTIAL SUCCESS")
     code, out = w.run(w.root / "cand6", steps="generate,build,compare")
     expect("a candidate finished without repeating the flag", code, out, 0,
+           "Candidate build from the inputs", "candidate: the SDK is the eleven-patch build",
            "It has NOT been run", absent=("MISMATCH",))
     code, out = w.run(w.root / "cand7", steps="prepare")
-    expect("a rebuild prepared alone", code, out, 0)
+    expect("a rebuild prepared alone", code, out, 3)
     code, out = w.run(w.root / "cand7", "--candidate", steps="generate")
     expect("a rebuild continued as a candidate", code, out, 2, "keeps the purpose it was made for")
     # A candidate whose generator does not give the milestone's code is a finding.
     code, out = w.run(w.root / "cand8", "--candidate", sdk=w.sdk_eleven,
                       env={"FAKE_GENERATOR_SALT": "another generator"})
     expect("a candidate whose generated code differs", code, out, 1,
-           "MISMATCH  generated/", "DIFFERENT from the fingerprints recorded for the milestone")
+           "MISMATCH  generated/", "DIFFERENT from the fingerprints recorded for the milestone",
+           "VERDICT: DIVERGENCE")
     # Route A's link in a candidate's folder is refused: the point is to load without it.
     code, out = w.run(w.root / "cand9", "--candidate", sdk=w.sdk_eleven, steps="prepare,generate,build")
-    expect("a candidate built, not yet compared", code, out, 0)
+    expect("a candidate built, not yet compared", code, out, 3,
+           "not yet done in this work folder: compare")
     os.symlink("libfifawc10_fifadllzf.so",
                w.root / "cand9" / "fifawc10-ours" / "build" / "fifawc10_fifadllzf")
     code, out = w.run(w.root / "cand9", steps="compare")
     expect("a candidate with the link of route A beside it", code, out, 1, "the link of route A")
 
-    # ---- something writes into the milestone during the run
+    # ---- R-13: a command the run starts cannot write into the milestone, whatever it tries
     victim = w.milestone / "config" / "default.toml"
+    before_tamper = w.snapshot()
     code, out = w.run(w.root / "work6", env={"FAKE_TAMPER": str(victim)})
-    expect("a write into the milestone by a tool the run started", code, out, 1,
-           "THE MILESTONE CHANGED", "changed: config/default.toml")
-    if "the milestone is untouched" in out:
-        failures.append("a changed milestone was reported untouched")
+    expect("a tool of the run that lifts the permissions and writes into the milestone", code, out, 2,
+           "the generator failed", "the milestone is untouched", "VERDICT: CANNOT CONCLUDE",
+           absent=("THE MILESTONE CHANGED",))
+    if w.snapshot() != before_tamper:
+        failures.append("a tool the run started changed the milestone: the confinement did not hold")
+    log = (w.root / "work6" / "logs" / "codegen.stdout.log").read_text()
+    if "Read-only file system" not in log:
+        failures.append(f"the write into the milestone was not refused by a read-only mount: {log[-300:]}")
+
+    # ---- R-12: the one writable place is the work folder
+    for label, target in (("beside the work folder", w.root / "written-outside.txt"),
+                          ("in the repository", w.repo / "written-outside.txt"),
+                          ("beside the milestone", w.private / "written-outside.txt")):
+        code, out = w.run(w.root / ("work-out-" + label.split()[-1]),
+                          env={"FAKE_WRITE_OUTSIDE": str(target)})
+        expect(f"a tool of the run that writes {label}", code, out, 2, "the generator failed",
+               "the milestone is untouched")
+        if target.exists():
+            failures.append(f"a tool the run started wrote {label}: {target}")
+    inside = w.root / "work-in" / "fifawc10-ours" / "written-inside.txt"
+    code, out = w.run(w.root / "work-in", env={"FAKE_WRITE_OUTSIDE": str(inside)})
+    expect("a tool of the run that writes inside the work folder", code, out, 0, "VERDICT: COMPLETE SUCCESS")
+    if not inside.is_file():
+        failures.append("a write inside the work folder did not arrive there")
+
+    # ---- R-12/R-13: a bubblewrap that does not confine, or cannot, stops the run before any step
+    code, out = w.run(w.root / "work-impostor", "--bwrap", str(w.fake_bwrap))
+    expect("a bubblewrap that confines nothing", code, out, 2,
+           "the confinement is not what it has to be, so nothing was started",
+           absent=("## Inputs",))
+    code, out = w.run(w.root / "work-broken", "--bwrap", str(w.broken_bwrap))
+    expect("a bubblewrap that cannot set its namespace up", code, out, 2,
+           "could not confine a command here (bwrap: setting up uid map: Permission denied)",
+           "or mount the milestone read-only")
+    code, out = w.run(w.root / "work-nobwrap", "--bwrap", str(w.root / "no-such-bwrap"))
+    expect("a milestone only its permission bits protect, and no bubblewrap", code, out, 2,
+           "needs bubblewrap", "does not go on without protection", absent=("## Inputs",))
+    for name in ("work-impostor", "work-broken", "work-nobwrap"):
+        if (w.root / name).exists():
+            failures.append(f"{name}: a run that was refused its protection created its work folder")
+
+    # ---- R-13: an unprotected milestone is neither written to nor "fixed"
+    u = World(root / "unprotected")
+    u.unprotect()
+    before_u = u.snapshot()
+    code, out = u.run(u.root / "work")
+    expect("a milestone with every permission bit open, and bubblewrap", code, out, 0,
+           "is not protected from this user by its own state", "It is left exactly as it is",
+           "confined by bubblewrap", "VERDICT: COMPLETE SUCCESS")
+    code, out = u.run(u.root / "work-nobwrap", "--bwrap", str(u.root / "no-such-bwrap"), steps="check")
+    expect("the same milestone and no bubblewrap, for 'check' alone", code, out, 2,
+           "needs bubblewrap", "does not go on without protection")
+    if u.snapshot() != before_u:
+        failures.append("an unprotected milestone was changed -- its permissions are part of it")
+
+    # A read-only mount is protection whatever the permission bits say, and needs no bubblewrap.
+    code, out = (lambda r: (r.returncode, r.stdout + r.stderr))(subprocess.run(
+        [BWRAP, "--bind", "/", "/", "--dev", "/dev", "--ro-bind", str(u.milestone), str(u.milestone),
+         "--"] + u.command(u.root / "work-ro", "--bwrap", str(u.root / "no-such-bwrap")),
+        capture_output=True, text=True))
+    expect("the same milestone on a read-only mount, without bubblewrap", code, out, 0,
+           "the milestone is protected from this user by a read-only mount",
+           "VERDICT: COMPLETE SUCCESS", absent=("confined by bubblewrap",))
+
+    for args, want in (((True, 0, {0}, ["x"]), "a read-only mount"),
+                       ((False, 0, {1000}, []), None),          # root: bits are no barrier
+                       ((False, 1000, {2000}, ["config"]), None),   # writable now
+                       ((False, 1000, {1000, 2000}, []), None),     # the owner can lift them
+                       ((False, 1000, {2000}, []),
+                        "permissions this user can neither write through nor change")):
+        got = rm.protection_kind(*args)
+        if got[0] != want or (want is None) != bool(got[1]):
+            failures.append(f"protection_kind{args} said {got}")
+
+    # ---- the seal still notices what the confinement cannot prevent: a write from outside the run
+    t = World(root / "changed-from-outside")
+
+    def add_to_milestone(name):
+        def act():
+            os.chmod(t.milestone / "logs", 0o755)
+            (t.milestone / "logs" / name).write_text("not written by the run\n")
+        return act
+
+    code, out = t.run_and_act(t.root / "work1", add_to_milestone("one.txt"))
+    expect("the milestone changed by something else while an honest rebuild ran", code, out, 1,
+           "MISMATCH  THE MILESTONE CHANGED during this run", "new: logs/one.txt",
+           "binaries: 3 of 3 identical",
+           "VERDICT: DIVERGENCE -- THE MILESTONE CHANGED during this run",
+           "outranks everything else", absent=("the milestone is untouched", "COMPLETE SUCCESS"))
+    code, out = t.run_and_act(t.root / "work2", add_to_milestone("two.txt"), env={"FAKE_FAIL": "1"})
+    expect("the milestone changed while a run that then stopped was running", code, out, 1,
+           "STOPPED   the generator failed", "VERDICT: DIVERGENCE -- THE MILESTONE CHANGED during this run",
+           absent=("CANNOT CONCLUDE",))
+
+    # ---- R-14: a tree continued in a later invocation is verified again
+    r = World(root / "resumed")
+
+    def prepared(name, upto="prepare"):
+        work = r.root / name
+        code, out = r.run(work, steps=upto)
+        expect(f"{name}: prepared up to {upto.split(',')[-1]}", code, out, 3)
+        return work
+
+    def writable(path):
+        os.chmod(path, 0o644)
+        return path
+
+    work = prepared("module-changed")
+    writable(work / "game" / "default.xex").write_bytes(b"swapped after prepare")
+    code, out = r.run(work, steps="generate")
+    expect("a module swapped between prepare and generate", code, out, 2,
+           "'generate' was not started", "game/default.xex is not the module the manifest hashes")
+    if (work / "fifawc10-ours" / "generated").exists():
+        failures.append("code was generated from a module swapped after 'prepare'")
+
+    work = prepared("config-changed")
+    writable(work / "fifawc10-ours" / "config" / "default.toml").write_text("# edited after prepare\n")
+    code, out = r.run(work, steps="generate,build,compare")
+    expect("a configuration file edited between prepare and generate", code, out, 2,
+           "fifawc10-ours/config/default.toml is not the file the manifest hashes")
+
+    work = prepared("fix-changed", "prepare,generate")
+    writable(work / "fifawc10-ours" / "pc" / "fixes" / "boot_fixes.cpp").write_text("// another fix\n")
+    code, out = r.run(work, steps="build")
+    expect("a host fix edited between generate and build", code, out, 2,
+           "'build' was not started", "fifawc10-ours/pc/fixes/boot_fixes.cpp is not the file")
+
+    work = prepared("export-changed", "prepare,generate")
+    (work / "repo" / "pc" / "src" / "main.cpp").write_text("int main() { return 1; }\n")
+    code, out = r.run(work, steps="build,compare")
+    expect("a source of the exported repository edited before the build", code, out, 2,
+           "the exported repository is not what 'prepare' exported")
+    if (work / "fifawc10-ours" / "build").exists():
+        failures.append("a build was made from an exported repository edited after 'prepare'")
+
+    work = prepared("link-changed")
+    os.remove(work / "fifawc10-ours" / "pc" / "src")
+    os.symlink(str(r.repo / "pc" / "src"), work / "fifawc10-ours" / "pc" / "src")
+    code, out = r.run(work, steps="generate")
+    expect("a link of the tree pointed elsewhere", code, out, 2,
+           "fifawc10-ours/pc/src is not the link 'prepare' made")
+
+    work = prepared("generated-changed", "prepare,generate")
+    with open(work / "fifawc10-ours" / "generated" / "default" / "default_0.cpp", "a") as handle:
+        handle.write("// edited after generate\n")
+    code, out = r.run(work, steps="build,compare")
+    expect("generated code edited between generate and build", code, out, 2,
+           "'build' was not started", "the generated code is not what the last step that wrote it left")
+
+    work = prepared("binary-changed", "prepare,generate,build")
+    with open(work / "fifawc10-ours" / "build" / "fifawc10", "ab") as handle:
+        handle.write(b"appended after build")
+    code, out = r.run(work, steps="compare")
+    expect("a binary changed between build and compare", code, out, 2,
+           "'compare' was not started", "the binaries are not what 'build' left",
+           absent=("MISMATCH  fifawc10",))
+
+    work = prepared("other-sdk")
+    code, out = r.run(work, steps="generate", sdk=r.sdk_eleven)
+    expect("another SDK named when a tree is continued", code, out, 2,
+           "a tree keeps the SDK it was prepared for")
+    code, out = r.run(work, "--same-path", steps="generate")
+    expect("--same-path asked of a tree prepared without it", code, out, 2,
+           "a tree keeps the path it was prepared for")
+    code, out = r.run(work, steps="generate,build,compare")
+    expect("the same tree, continued as it was prepared", code, out, 0, "VERDICT: COMPLETE SUCCESS")
+    code, out = r.run(work, steps="check")
+    expect("'check' alone on a tree that is complete", code, out, 3,
+           "not yet done in this work folder: compare")
+
+    work = prepared("milestone-changed-between")
+    os.chmod(r.milestone / "logs", 0o755)
+    (r.milestone / "logs" / "later.txt").write_text("added between two invocations\n")
+    code, out = r.run(work, steps="generate,build,compare")
+    expect("the milestone changed between two invocations", code, out, 1,
+           "'generate' was not started: THE MILESTONE IS NOT WHAT IT WAS",
+           "VERDICT: DIVERGENCE -- THE MILESTONE CHANGED since this work folder was prepared")
+    if (work / "fifawc10-ours" / "generated").exists():
+        failures.append("a step ran although the milestone had changed since 'prepare'")
+
+    # ---- R-15: what is not the whole answer is not called a success without saying so
+    code, out = w.run(w.root / "verdict-check", steps="check")
+    expect("'check' alone, with nothing wrong", code, out, 3, "VERDICT: PARTIAL SUCCESS",
+           "not yet done in this work folder: prepare, generate, build, compare",
+           "no work folder was shown")
+    if (w.root / "verdict-check").exists():
+        failures.append("'check' created the work folder; it must write nothing")
+    code, out = w.run(w.root / "verdict-gc-none", env={"FAKE_GC": "none"})
+    expect("a full rebuild that matches, with no root holding the SDK", code, out, 3,
+           "binaries: 3 of 3 identical", "NOT DONE  no lasting root keeps the SDK",
+           "VERDICT: PARTIAL SUCCESS", "1 thing(s) marked NOT DONE above",
+           absent=("COMPLETE SUCCESS",))
+    code, out = w.run(w.root / "verdict-gc-process", env={"FAKE_GC": "process"}, steps="check")
+    expect("an SDK held only by running processes", code, out, 3,
+           "no lasting root keeps the SDK from the garbage collector (2 running process(es) hold it for now)")
+    code, out = w.run(w.root / "verdict-gc-error", env={"FAKE_GC": "error"}, steps="check")
+    expect("a nix-store that cannot answer", code, out, 3,
+           "NOT DONE  nix-store could not list the garbage-collector roots")
 
     # ---- the milestone disagrees with its own manifest
     w2 = World(root / "inconsistent")
@@ -481,7 +772,8 @@ with tempfile.TemporaryDirectory() as d:
     w2.protect()
     code, out = w2.run(w2.root / "work", steps="check")
     expect("a milestone file that is not what its manifest hashes", code, out, 1,
-           "config/default.toml in the milestone is not the file its manifest hashes")
+           "config/default.toml in the milestone is not the file its manifest hashes",
+           "VERDICT: DIVERGENCE -- 1 difference(s) established")
     if (w2.root / "work").exists():
         failures.append("'check' created the work folder; it must write nothing")
 
@@ -499,7 +791,8 @@ with tempfile.TemporaryDirectory() as d:
         w4.write_manifest(original_fingerprint(w4.private / "fifawc10-ours" / "generated"), drop=dropped)
         w4.protect()
         code, out = w4.run(w4.root / "work", steps="check")
-        expect(f"a manifest without its '{dropped}' section", code, out, 2, "the manifest cannot be used")
+        expect(f"a manifest without its '{dropped}' section", code, out, 2, "the manifest cannot be used",
+               "VERDICT: CANNOT CONCLUDE")
 
     w5 = World(root / "unknown-commit")
     w5.unprotect()
@@ -509,17 +802,27 @@ with tempfile.TemporaryDirectory() as d:
     code, out = w5.run(w5.root / "work", steps="check")
     expect("a commit the repository does not have", code, out, 2, "does not have commit")
 
-    # ---- a build that embeds the path it was built at
+    # ---- a build that embeds the path it was built at: unsettled at another path, settled at its own
     e = World(root / "embeds", embed_path=True)
+    original_tree = rm.tree_digest(e.private)
     code, out = e.run(e.root / "work1")
-    expect("a path-embedding build, rebuilt at another path", code, out, 1,
+    expect("a path-embedding build, rebuilt at another path", code, out, 2,
            "binaries: 0 of 3 identical", "generated code: identical",
-           "embeds the path it was built at", "--same-path", "holds the original private path 1 time",
-           "the milestone is untouched")
+           "UNSETTLED fifawc10:", "embeds the path it was built at", "--same-path",
+           "holds the original private path 1 time", "the milestone is untouched",
+           "VERDICT: CANNOT CONCLUDE -- 3 finding(s) do not settle the question",
+           absent=("MISMATCH", "DIVERGENCE"))
     code, out = e.run(e.root / "work2", "--same-path")
     expect("the same build, rebuilt at the original path in a namespace", code, out, 0,
            "binaries: 3 of 3 identical", "at the ORIGINAL path, inside a mount namespace",
-           "the milestone is untouched")
+           f"what appears at {e.root / 'work2'} and at {e.private} is the work folder",
+           "the milestone is untouched", "VERDICT: COMPLETE SUCCESS", absent=("UNSETTLED",))
+    if rm.tree_digest(e.private) != original_tree:
+        failures.append("--same-path changed the original private tree; it may only hide it")
+    # At the original path a difference is a divergence: there is nothing left to wait for.
+    code, out = e.run(e.root / "work2b", "--same-path", env={"FAKE_GENERATOR_SALT": "another generator"})
+    expect("a differing build at the original path", code, out, 1,
+           "MISMATCH  fifawc10:", "VERDICT: DIVERGENCE", absent=("UNSETTLED",))
     original_generated = rm.fingerprint(e.private / "fifawc10-ours" / "generated", "default", True)
     if original_fingerprint(e.private / "fifawc10-ours" / "generated")["default"] != original_generated:
         failures.append("the tool's fingerprint is not the original algorithm's on a flat tree")
@@ -530,6 +833,46 @@ with tempfile.TemporaryDirectory() as d:
     code, out = e.run(e.root / "work4", "--same-path", "--original-root", str(e.root / "elsewhere"))
     expect("--same-path with a root the milestone was not built under", code, out, 2,
            "which is not")
+
+    # ---- R-12: the place the work folder is shown at
+    n = World(root / "no-cache", cache=False)     # nothing recorded, so the root has to be given
+    (n.root / "empty").mkdir()
+    code, out = n.run(n.root / "d0", "--same-path")
+    expect("--same-path with no root recorded and none given", code, out, 2, "give --original-root")
+    for label, place, needle in (
+            ("a relative place", "private", "must be an absolute path"),
+            ("the root of the file system", "/", "must be an absolute path"),
+            ("a place written with '..'", str(n.private / ".." / "private"), "must be an absolute path"),
+            ("a place that does not exist", str(n.root / "missing" / "deep"),
+             "does not exist as a directory here"),
+            ("a place inside the milestone", str(n.milestone / "config"), "is inside the milestone"),
+            ("a place that holds the SDK", str(n.root), "would hide the SDK")):
+        code, out = n.run(n.root / "d1", "--same-path", "--original-root", place)
+        expect(f"--same-path shown at {label}", code, out, 2, needle, absent=("## Inputs",))
+        if (n.root / "d1").exists():
+            failures.append(f"{label}: a refused place left a work folder behind")
+    if (n.root / "missing").exists():
+        failures.append("a place that did not exist was created: nothing is created outside the work folder")
+    code, out = n.run(n.root / "d2", "--same-path", "--original-root", str(n.root / "empty"))
+    # It matches, and it is still not a complete success: with no CMake cache in the milestone
+    # two comparisons could not be made, and the verdict says so instead of rounding up.
+    expect("--same-path shown at an empty directory that exists", code, out, 3,
+           "cannot be checked against what the milestone recorded",
+           f"and at {n.root / 'empty'} is the work folder", "binaries: 3 of 3 identical",
+           "VERDICT: PARTIAL SUCCESS", "2 thing(s) marked NOT DONE above",
+           absent=("COMPLETE SUCCESS",))
+    if os.listdir(n.root / "empty"):
+        failures.append("the place the work folder was shown at is no longer empty outside the namespace")
+    code, out = n.run(n.root / "d3", "--same-path", "--original-root", str(n.root / "empty"),
+                      steps="prepare")
+    expect("a --same-path tree prepared alone", code, out, 3)
+    code, out = n.run(n.root / "d3", "--original-root", str(n.private), steps="generate")
+    expect("another original root named when a tree is continued", code, out, 2,
+           "was prepared for the original root")
+    os.rmdir(n.root / "empty")
+    code, out = n.run(n.root / "d3", steps="generate")
+    expect("the place a tree was prepared for is gone when it is continued", code, out, 2,
+           "does not exist as a directory here")
 
     # ---- the pieces, directly
     sample = (w.milestone / "MANIFEST.txt").read_text()
@@ -546,7 +889,7 @@ with tempfile.TemporaryDirectory() as d:
     info = rm.elf_info(w.milestone / "bin" / "fifawc10")
     if info["needed"] != ["librexruntime.so"] or info["runpath"] != ["$ORIGIN", f"{w.sdk_ten}/lib"]:
         failures.append(f"elf_info misread the dynamic section: {info['needed']} {info['runpath']}")
-    if [n for n, _, _ in info["sections"]] != [".dynstr", ".dynamic", ".rodata", ".shstrtab"]:
+    if [n2 for n2, _, _ in info["sections"]] != [".dynstr", ".dynamic", ".rodata", ".shstrtab"]:
         failures.append(f"elf_info misread the sections: {info['sections']}")
 
     nested = root / "nested" / "generated"
@@ -564,14 +907,17 @@ with tempfile.TemporaryDirectory() as d:
     if rm.generated_inventory(nested)["nested"]["default"] != ["a", "b"]:
         failures.append("generated_inventory did not list the sub-folders")
 
+    first = rm.tree_digest(nested)
+    (nested / "default" / "top.cpp").chmod(0o755)
+    if rm.tree_digest(nested) == first:
+        failures.append("tree_digest does not see an executable bit")
+
     blob = root / "blob"
     blob.write_bytes(b"x" * ((1 << 20) - 3) + b"NEEDLE" + b"y" * 10 + b"NEEDLE")
     if rm.count_occurrences(blob, b"NEEDLE") != 2:
         failures.append("count_occurrences missed an occurrence across a block boundary")
 
-    for world in (w, w2, w3, e):               # so the temporary folder can be removed
-        world.unprotect()
-    for d2, subs, names in os.walk(root):
+    for d2, subs, names in os.walk(root):          # so the temporary folder can be removed
         os.chmod(d2, os.stat(d2).st_mode | stat.S_IWUSR | stat.S_IXUSR)
 
 if failures:
@@ -579,5 +925,6 @@ if failures:
     for f in failures:
         print(f"  {f}")
     sys.exit(1)
-print("OK: an honest rebuild is recognised, every mismatch is reported, and the milestone is "
-      "never written to")
+print("OK: an honest rebuild is recognised, every mismatch is reported, each run ends with one of "
+      "four verdicts, a continued tree is verified again, and the milestone is never written to: "
+      "what the run starts cannot write outside the work folder, and a write from elsewhere is noticed")
