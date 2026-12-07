@@ -47,7 +47,7 @@ Three ways out, for the owner to choose:
 | | Route | Cost | Risk |
 |---|---|---|---|
 | A | Obtain the exact disc the project was built from (Europe, En/Es/Nl, the published hashes) | the price of a disc, plus ripping | **lowest**: everything downstream is then validated work |
-| B | Revalidate the configuration against our image with the project's own tools (`autofix_codegen.py`, `find_code_pointers.py`, `find_setjmp.py`) | days to weeks, by our own earlier estimate | medium: it is the same job the referential did, with better tools |
+| B | Revalidate the configuration against our image with the project's own tools | **measured at 1.4 s** for the pointers (F-017); the real cost was `setjmp`/`longjmp`, the hook addresses and the ten boundaries | **this is the route that was taken**, and it worked |
 | C | Measure first how far apart the two images really are: compare section layout, entry point, import tables and a sample of function starts | 1–2 days | none; it is only a measurement, and it tells us whether B is small or large |
 
 **Recommendation: C, then A or B with the answer in hand.** C is cheap and it turns the choice from
@@ -90,7 +90,7 @@ unchanged — that is part of done.
 
 **Done when**: the executable links on Linux, and the Windows presets are untouched.
 
-## LOT-04 — First Vulkan run
+## LOT-04 — First Vulkan run  *(done)*
 
 **Depends on**: LOT-01 (a valid configuration), LOT-02, LOT-03.
 
@@ -101,9 +101,14 @@ lots: `ApplyGameGpuDefaults()` has to take effect under the renamed or original 
 **Done when**: a window, a rendered menu, and the log line this project already prints —
 *unclipped draws on CPU=…, invalid fetch constants=…* — showing both settings on.
 
-## LOT-05 — First playable match on Linux
+## LOT-05 — First playable match on Linux  *(DONE, 2026-12-07)*
 
-**Depends on**: LOT-04. **This is the goal.**
+**Depends on**: LOT-04. **This was the goal, and it is reached.**
+
+> Validated by the owner after the second trial, in their words: *"tout fonctionne parfaitement"*.
+> The state is snapshotted as a read-only milestone and recorded in `docs/DECISIONS.md` F-028, with
+> what the log measured, what it could not measure, and the two imprecisions of the trial script
+> that came out of it.
 
 Kick off and play a match: players visible, the pitch drawn, input working, no stall.
 
@@ -132,4 +137,5 @@ Avalonia UI as the WPF replacement, then packaging. Nothing before a match runs.
 | 2 | Keep the SDK at `bd833a2` or move to v0.11.0+? | **keep**, and cherry-pick `71275d3`; move only once a match runs (`FEASIBILITY.md` §4) |
 | 3 | Make the GitHub fork now or after LOT-01? | **now**: it costs nothing and it is where this work lands |
 | 4 | Carry the Nix machinery and the data protections across? | **yes**, both; they are the referential's real assets |
-| 5 | Keep the Windows build working? | **yes** — it is the only build known to play matches, so it is our reference, not a courtesy |
+| 5 | Keep the Windows build working? | **yes**. It was the only build known to play matches when this was written; since 2026-12-07 the Linux one plays too, which makes Windows a comparison rather than the sole reference |
+| 6 | Integrate patch 0011 (F-030) now or after LOT-02 closes? | **after**: it changes the SDK's test totals, so it deserves its own step rather than riding along |

@@ -32,6 +32,9 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-025 | `luaD_throw` for our edition is `0x82965DC8`, found through the callers of our own `longjmp` | **Measured** (2026-12-06) |
 | F-026 | Upstream's boot fix gets **no** hook in our edition: its target is not a function here and nobody knows whether we fault there | **Accepted** (2026-12-06) |
 | F-027 | A first Linux executable for our edition exists, with zero undefined symbols | **Done** (2026-12-06) |
+| F-028 | **The first playable match under Linux**, validated by the owner on 2026-12-07; the state is snapshotted as a milestone | **Validated** (2026-12-07) |
+| F-029 | Route A: a correctly named link beside the executable and `LD_LIBRARY_PATH` for the game process only | **Accepted** (2026-12-07) |
+| F-030 | Route B is prepared as patch 0011 with its own tests and is **not** integrated | **Proposed** (2026-12-07) |
 
 ## F-001 — The reference project changes
 
@@ -636,3 +639,95 @@ Three things this does **not** establish: that it starts; that upstream's two gr
 effect (the log line is read, never assumed); and anything whatever about the technical
 referential's absent players — that build has a different disc, a different configuration and
 5 373 extra seeds, so the two are not an experiment with one variable.
+
+## F-028 — The first playable match under Linux
+
+**Validated by the owner on 2026-12-07**, in their words: *"tout fonctionne parfaitement"*. That
+judgement is theirs alone and nothing below substitutes for it: the assistant never looked at the
+image, and no counter can say whether the players are there, whether they animate, or whether the
+controls move them.
+
+### What the log measured, over 538 s of play
+
+| | |
+|---|---|
+| The module | `Registered recompiled module: pe='fifadllzf.xex' lib='fifawc10_fifadllzf'`; **0** load failures |
+| The two graphics settings | `unclipped draws on CPU=true, invalid fetch constants=true`, read from the app's own line |
+| Invalid indirect calls | **0** |
+| Access violations | **0** |
+| Invalid fetch constants | **0** |
+| Dropped draws | **0** |
+| Errors | **2**, both `ResolvePath(E:\dvdini) failed - device not found` — the title probing a drive that does not exist |
+| Audio | XMA MMIO handlers registered, an audio client registered, `AudioWorker` dispatching its callbacks |
+| Presentation | 20 604 swap lines |
+
+**Worth recording rather than glossing**: invalid fetch constants came to **zero**. The setting is on
+and nothing exercised it in this session, so it is kept because upstream requires it and as a
+precaution — not because we measured that our edition needs it. `docs/GRAPHICS_SETTINGS.md` §3.2
+should be read with that in mind.
+
+### The milestone
+
+`$WC2010_PRIVATE_DIR/milestones-fifawc10/first-playable-match-linux-20261207`, 227 MiB, read-only:
+the three binaries, the whole configuration, our two host fixes, the host config, the trial script
+and its tools, the trial logs and the game's own logs, and a `MANIFEST.txt` giving the edition, the
+SDK store path, the repository commit, and a hash for every input and output.
+
+### Reproducibility, measured
+
+| | |
+|---|---|
+| The SDK | bit reproducible; `nix build --rebuild` returns 0 (F-014) |
+| The generated C++ | **byte identical**: a second generator run on the same inputs reported `0 written, 702 unchanged, 0 deleted` in 134 s |
+| The identifier of the state | a sha256 over every generated file in path order, **excluding `codegen.stamp`** |
+
+The exclusion is a correction of my own manifest. The stamp is rewritten on every run and its bytes
+are **not** stable, so the stamp hashes I first recorded could not have identified this state. The
+702 files they describe are stable, and those are what the fingerprint covers now.
+
+### Two imprecisions of my own checks, both corrected
+
+1. The trial reported *"the scope survives"*. The unit was `Result=timeout` — `RuntimeMaxSec`
+   doing exactly its job — with **no process and no control group**. The check confused a failed
+   unit record with something still running. It now inspects the control group, names the timeout
+   for what it is, and clears the record.
+2. The owner signalled the kick-off **in conversation** rather than through the file the script
+   watches, so the mechanical guarantee of "at least 60 s after the signal" never engaged. The
+   540 s budget covered it amply, but the rule did not apply and saying otherwise would be false.
+
+## F-029 — Route A, and what it is worth
+
+**Decided 2026-12-07 by the owner**, after the first trial ended on
+`Failed to load shared library for module 'fifadllzf.xex'`.
+
+The generated registry declares `shared_lib_name = "fifawc10_fifadllzf"` and the runtime passes it
+to `dlopen` verbatim. Windows' `LoadLibrary` appends `.dll`; POSIX `dlopen` appends nothing, so the
+bare name matches no file.
+
+Route A changes no code: a link of exactly that name beside the executable, and
+`LD_LIBRARY_PATH` set **through `systemd-run --setenv`, so for the game process only**. Four
+preconditions check it before every launch — the link exists, it is the same inode as the built
+module, the loader resolves it with both entry points present, and it does **not** resolve without
+the path, which proves nothing was installed system-wide.
+
+It fixes our launch and nothing else. Any other Linux port of this SDK will meet the same wall,
+which is what F-030 is for.
+
+## F-030 — Route B, prepared and not integrated
+
+**Proposed 2026-12-07.** `patches/rexglue-sdk/0011-dlopen-decorates-a-bare-module-name.patch.prepared`,
+named so no glob and no build picks it up.
+
+On POSIX, a module name with **no directory and no extension** gets candidates tried in order: the
+name as given, then `lib<name>.so` (or `.dylib` on Apple), then both beside the executable, which
+`dlopen` does not search on its own. A name that is already a filename is passed through untouched,
+so no existing caller changes behaviour.
+
+`tools/test_dlname_candidates.py` lifts `LoadCandidates` out of the patch itself, compiles it and
+checks five cases: a bare name reaches `lib<name>.so`; a full path is tried first; a name with an
+extension is **not** decorated; nor is a name with a directory; and an unknown name fails rather
+than lingering. All five pass.
+
+**Integrating it would change the SDK's test totals**, which `tools/check_ctest.py` asserts exactly
+(F-012), so the expected figures move with it. That is a reason to do it deliberately, not a reason
+not to.
