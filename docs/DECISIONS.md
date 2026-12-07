@@ -7,23 +7,23 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 |---|---|---|
 | F-001 | The reference project becomes CalinGraphics' port; independent recompilation is suspended, not deleted | **Accepted** (2026-12-06) by the owner |
 | F-002 | Fork preserving history, the BSD 3-Clause licence and the credits; upstream read-only | **Accepted** (2026-12-06) |
-| F-003 | Keep the SDK pinned at `bd833a2`, cherry-pick the SPIR-V exponent-bias fix | **Proposed**, awaiting the owner |
-| F-004 | The disc version mismatch is the first blocker; measure the distance between the two images before choosing | **Proposed**, awaiting the owner |
-| F-005 | Nix is the Linux build path; the Windows build is kept working as the reference | **Proposed**, awaiting the owner |
-| F-006 | The launcher and packaging come after a playable match; Avalonia UI is a candidate, not a commitment | **Proposed**, awaiting the owner |
+| F-003 | Keep the SDK pinned at `bd833a2`, cherry-pick the SPIR-V exponent-bias fix | **Accepted** (2026-12-06) by the owner; carried out as patch `0009` |
+| F-004 | The disc version mismatch is the first blocker; measure the distance between the two images before choosing | **Accepted** (2026-12-06) by the owner; measured (F-016, F-017) and closed by F-020 |
+| F-005 | Nix is the Linux build path; the Windows build is kept working as the reference | **Accepted** (2026-12-06) by the owner |
+| F-006 | The launcher and packaging come after a playable match; Avalonia UI is a candidate, not a commitment | **Proposed**; never arbitrated, and it belongs to LOT-07 |
 | F-007 | Acquire the European En/Es/Nl disc the project was built from, rather than re-derive 17 024 addresses against ours | **Superseded** (2026-12-06) by **F-020** |
 | F-008 | The pinned SDK's prebuilt PowerPC binutils are made runnable in the Nix build instead of being replaced | **Accepted** (2026-12-06), a build fact |
 | F-009 | The five tests this SDK version fails on Linux are listed by name, not excluded | **Accepted** (2026-12-06) |
 | F-010 | The four time failures are a Linux nanosecond-range overflow, not a sign error, and are left unfixed | **Accepted** (2026-12-06), measured |
-| F-011 | The request to the upstream author about his disc edition is drafted and awaits the owner's word | **Proposed** (2026-12-06) |
+| F-011 | The request to the upstream author about his disc edition, limited to metadata | **Accepted** (2026-12-06) by the owner, then **moot**: F-016 answered it from a public source and F-020 withdrew the purchase. Nothing records that it was sent |
 | F-012 | A test run is checked for completeness against two independent records and ctest's exit code, not trusted | **Accepted** (2026-12-06) |
 | F-013 | Every verification tool carries tests that prove it refuses what it must | **Accepted** (2026-12-06) |
 | F-014 | The SDK output installs a normalised verdict list instead of ctest's timing-bearing logs, so the build is bit reproducible | **Accepted** (2026-12-06), **verified** |
-| F-015 | A second Vulkan backport is prepared and **not** registered: the pinned SDK skips requesting the shared memory range for a vertex fetch whose address and size are unchanged | **Proposed** (2026-12-06), awaiting the owner |
+| F-015 | A second Vulkan backport, prepared: the pinned SDK skips requesting the shared memory range for a vertex fetch whose address and size are unchanged | **Accepted** (2026-12-06) by the owner; **registered by F-021** as patch `0010` |
 | F-016 | The reference edition is version 0.0.0.2, Media ID 24473D52; ours is 0.0.0.3, 6CCD3565 — the same PAL release, built twice | **Established** (2026-12-06) |
 | F-017 | Re-deriving the pointer configuration costs 1.4 seconds with upstream's own tools, not days; `default.xex`'s transfers exactly, `fifadllzf.xex`'s does not | **Measured** (2026-12-06) |
-| F-018 | F-015 is corroborated independently by the third port, on the other renderer | **Measured** (2026-12-06); the arbitrage is still the owner's |
-| F-019 | CalinGraphics remains the reference project; the third port contributes identity, method and corroboration, not a base | **Proposed** (2026-12-06) |
+| F-018 | F-015 is corroborated independently by the third port, on the other renderer | **Measured** (2026-12-06); taken into account by the owner the same day, without presuming it responsible for any symptom |
+| F-019 | CalinGraphics remains the reference project; the third port contributes identity, method and corroboration, not a base | **Accepted** (2026-12-06) by the owner |
 | F-020 | **Replaces F-007**: our own 0.0.0.3 copy is kept and its configuration rebuilt; the search for another disc is abandoned | **Accepted** (2026-12-06) by the owner |
 | F-021 | Patch 0010 is registered, extended to the Direct3D side as upstream did, with a build-time check and a nine-patch reference kept buildable | **Accepted** (2026-12-06) |
 | F-022 | `setjmp` and `longjmp` for our edition are derived from our own image: `0x8283D260` and `0x8283D530` | **Measured** (2026-12-06) |
@@ -31,10 +31,18 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-024 | Ten function boundaries declared one by one with their evidence; a seed is never added to silence a diagnostic | **Accepted** (2026-12-06) |
 | F-025 | `luaD_throw` for our edition is `0x82965DC8`, found through the callers of our own `longjmp` | **Measured** (2026-12-06) |
 | F-026 | Upstream's boot fix gets **no** hook in our edition: its target is not a function here and nobody knows whether we fault there | **Accepted** (2026-12-06) |
-| F-027 | A first Linux executable for our edition exists, with zero undefined symbols | **Done** (2026-12-06) |
-| F-028 | **The first playable match under Linux**, validated by the owner on 2026-12-07; the state is snapshotted as a milestone | **Validated** (2026-12-07) |
-| F-029 | Route A: a correctly named link beside the executable and `LD_LIBRARY_PATH` for the game process only | **Accepted** (2026-12-07) |
-| F-030 | Route B is prepared as patch 0011 with its own tests and is **not** integrated | **Proposed** (2026-12-07) |
+| F-027 | A first Linux executable for our edition exists, with zero undefined symbols | **Done** (2026-12-06); run and validated since (F-028) |
+| F-028 | **The first playable match under Linux**, validated by the owner on 2026-12-07; the state is snapshotted as a milestone | **Validated** (2026-12-07); the functional reference since F-031 |
+| F-029 | Route A: a correctly named link beside the executable and `LD_LIBRARY_PATH` for the game process only | **Accepted** (2026-12-07); it is how the milestone runs, and a build against the eleven-patch SDK should not need it (F-032, to be confirmed by a launch) |
+| F-030 | Route B is prepared as patch 0011 with its own tests and is **not** integrated | **Superseded** (2026-12-07) by **F-032**, which integrates a different design |
+| F-031 | **The initial phase is closed**: lots 00 to 05 are done, and the milestone `first-playable-match-linux-20261207` is the functional reference, never modified | **Accepted** (2026-12-07) by the owner |
+| F-032 | **Patch 0011 is integrated**: a recompiled module is loaded from the folder of the executable and from nowhere else, on Linux and macOS | **Accepted** (2026-12-07) by the owner, subject to R-08 to R-11; built and measured, awaiting independent review |
+| F-033 | No test is omitted silently: the tool tests run through a runner that knows the list, and the SDK's skipped tests are named | **Accepted** (2026-12-07), ordered by the same mandate |
+| F-034 | The two guard rails of F-021: what was treated, and the reserve that remains | **Treated in part** (2026-12-07); one limit stated, not removed |
+| F-035 | **Correction**: the old port and this one use the same disc, our 0.0.0.3 copy. What differed was the configuration, the SDK and the patches | **Corrected** (2026-12-07) on the owner's word |
+| F-036 | Three notions of reproducibility are kept apart; the complete rebuild from a pristine private tree is **prepared**, not measured | **Prepared** (2026-12-07), awaiting the owner's machine |
+| F-037 | The functional validation campaign is prepared: seven trials, each with what the log can say and what only the owner can | **Prepared** (2026-12-07), awaiting the owner's availability |
+| F-038 | LOT-06 (macOS on Apple Silicon) is prepared and **not started** | **Prepared** (2026-12-07) |
 
 ## F-001 — The reference project changes
 
@@ -67,7 +75,8 @@ A clone carrying the whole original history, `LICENSE` and its copyright notice 
 
 ## F-003 — Keep the pinned SDK, carry the Vulkan fix onto it
 
-**Proposed 2026-12-06.** Awaiting the owner.
+**Proposed 2026-12-06 and accepted by the owner the same day** (mandate closing LOT-01). Carried
+out as patch `0009`; the pin has not moved since.
 
 The project pins ReXGlue at `bd833a2` and ships Direct3D 12. Linux and macOS must use Vulkan, and at
 that commit the SPIR-V translator reads a texture fetch's exponent adjust from fetch-constant **word
@@ -86,7 +95,8 @@ must not be written down as a measurement.
 
 ## F-004 — The disc version mismatch comes first
 
-**Proposed 2026-12-06.** Awaiting the owner.
+**Proposed 2026-12-06 and accepted by the owner the same day.** The measurement it asked for was
+made (F-016, F-017) and the question it opened was closed by F-020: our copy is kept.
 
 Our two XEX fingerprints differ from the ones the project publishes, and padding does not explain
 it. The project's launcher refuses a differing copy by design, and its 17 027 lines of code-pointer
@@ -104,7 +114,8 @@ disc and revalidating the configuration into a decision instead of a guess.
 
 ## F-005 — Nix for Linux, Windows kept working
 
-**Proposed 2026-12-06.** Awaiting the owner.
+**Proposed 2026-12-06 and accepted by the owner the same day.** The patch count below is the one
+of that day; the derivation now carries eleven (F-021, F-032).
 
 Nix replaces `setup_sdk.ps1` and the SDK build on Linux: the pin, the eight patches and the
 cherry-pick become one reproducible expression. The Windows presets and `build.ps1` stay untouched,
@@ -113,7 +124,8 @@ something looks wrong on Linux.
 
 ## F-006 — The launcher waits
 
-**Proposed 2026-12-06.** Awaiting the owner.
+**Proposed 2026-12-06.** Never arbitrated, and nothing depended on it: the first match was played
+from a configuration file. It stays a proposal and belongs to LOT-07.
 
 The game needs the launcher only when no copy is set up. A first match on Linux can read a
 configuration file the user wrote. Avalonia UI is the candidate to replace WPF — cross-platform,
@@ -122,7 +134,9 @@ nothing is to be built until a match runs.
 
 ## F-007 — Acquire the edition rather than re-derive the addresses
 
-**Proposed 2026-12-06.** Awaiting the owner. Rests on `docs/LOT-01_EXECUTABLE_COMPARISON.md`.
+**Proposed 2026-12-06, accepted in principle by the owner the same day, and withdrawn by F-020 that
+evening.** Kept as written, because the measurements in it stand; its recommendation does not.
+Rests on `docs/LOT-01_EXECUTABLE_COMPARISON.md`.
 
 The two copies are **the same game built twice**. Of the **thirteen** instructions the other
 project published from its own image, **eleven are identical in ours** at a displacement of `+0x600`
@@ -229,6 +243,9 @@ Three consequences, all of which change the diagnosis:
 
 1. The failures are **specific to Linux and macOS**. The reference Windows build, on this same SDK
    commit, does not have them.
+   *Reserve added 2026-12-07 (F-038): "and macOS" was an inference, never a measurement. The
+   overflow needs a system clock that ticks in nanoseconds; Apple's standard library ticks in
+   microseconds, so on macOS these four tests may well pass. To be measured in LOT-06.*
 2. They bite only outside roughly **1678–2262**. Every date this game can hold is far inside.
 3. The incidence is nonetheless **reachable**: the game imports `RtlTimeToTimeFields` (8 call sites)
    and `RtlTimeFieldsToTime` (8), so a sentinel timestamp of `0` would decompose to **2185-07**
@@ -241,7 +258,11 @@ a match runs. Until then F-009 keeps watch.
 
 ## F-011 — The request to the upstream author
 
-**Proposed 2026-12-06.** Awaiting the owner's word before it is sent.
+**Proposed 2026-12-06 and accepted by the owner the same day**, limited to metadata and technical
+findings. **Moot since**: the media id and the version it asked for were found in a public
+repository (F-016), and the purchase it was meant to de-risk was abandoned (F-020). Nothing in this
+repository or in its history records that the request was sent; whether to send the two SDK
+findings anyway, as a courtesy, is the owner's call.
 
 `docs/UPSTREAM_EDITION_REQUEST.md` asks for six things, all metadata: title id, media id, executable
 version, commercial reference and barcode, region and languages, and how the two SHA-256 values were
@@ -340,9 +361,10 @@ or across nixpkgs revisions; that is a different claim and has not been measured
 
 ## F-015 — A stale cache on the Vulkan vertex path, prepared and not applied
 
-**Proposed 2026-12-06.** Awaiting the owner. **Not registered** in the patch list: the file is
+**Proposed 2026-12-06, accepted by the owner the same day, and registered by F-021** as patch
+`0010`. What follows is the state of that morning, kept for its reasoning: the file was then
 `patches/rexglue-sdk/0010-request-the-range-when-a-vertex-fetch-goes-out-of-sync.patch.prepared`,
-named so that no glob and no build picks it up.
+named so that no glob and no build picked it up.
 
 Reading the four upstream Vulkan fixes that `docs/FEASIBILITY.md` §4 listed from their subjects
 alone found one that matters and corrected the list:
@@ -459,7 +481,7 @@ is why the first-launch protocol reads the settings back from the app's own log 
 
 ## F-019 — The reference project does not change
 
-**Proposed 2026-12-06.** CalinGraphics remains the base: it reaches a match, its host surface is 16
+**Proposed 2026-12-06 and accepted by the owner the same day.** CalinGraphics remains the base: it reaches a match, its host surface is 16
 files of which three touch a Windows API, its eight SDK patches are small and local, its
 configuration method is static tooling this study has just run successfully, and its launcher
 validates the copy by hash — which the third port does not do at all.
@@ -510,6 +532,12 @@ Two things keep it honest:
 
 Both build; both report 1 677 tests, 1 668 passed, the five known failures, 4 skipped.
 
+**Reserves on both guard rails, recorded 2026-12-07 (F-034).** The build-time check searches for one
+identifier, and *"unconditionally"* says more than it checks and more than the fix does. And *"stays
+reproducible"* should read *"its SDK stays buildable"*: nothing has shown that state can be
+reproduced. Since 0011 there is also a third build, and `rexglue-sdk` no longer names the ten-patch
+one — it is `rexglue-sdk-ten` (F-031).
+
 ## F-022 — `setjmp` and `longjmp`, derived and cross-checked
 
 **Measured 2026-12-06.** Upstream's `find_setjmp.py` finds **no** candidate in our module, and their
@@ -557,7 +585,8 @@ upstream's own configuration carries **thirteen** of them for this module, under
 `# --- autofix ---` marker.
 
 Nine for us against thirteen for them is itself evidence the re-derivation is sound. The technical
-referential's 5 373 came from a configuration derived from the wrong image.
+referential's 5 373 came from a configuration that was not derived from the image it was applied
+to — the disc itself being the same 0.0.0.3 copy this port uses (F-035).
 
 Every one was checked against all six criteria of the mandate, and all ten pass:
 
@@ -631,14 +660,19 @@ to get there and what each one was.
 | `librexgpu-xenos.so` | 6 687 144 bytes |
 | undefined symbols | **0** in the executable and **0** in the game module |
 
-**It has not been run.** The launch protocol is `docs/LOT-02_PROTOCOL.md` §2bis and it needs the
-owner, who alone can answer the only question that matters: whether the players are there, whether
-they animate, and whether the controls move them.
+**On 2026-12-06 it had not been run.** It has been since: the owner played a match with it on
+2026-12-07 (F-028), following the launch protocol of `docs/LOT-02_PROTOCOL.md` §2bis.
 
-Three things this does **not** establish: that it starts; that upstream's two graphics settings take
-effect (the log line is read, never assumed); and anything whatever about the technical
-referential's absent players — that build has a different disc, a different configuration and
-5 373 extra seeds, so the two are not an experiment with one variable.
+What a build alone did **not** establish, and what was said that day: that it starts; that
+upstream's two graphics settings take effect (the log line is read, never assumed); and anything
+whatever about the technical referential's absent players.
+
+**Corrected 2026-12-07 (F-035).** This section first said the referential's build *"has a
+different disc"*. **That was false.** Both ports are built from the same disc, our 0.0.0.3 copy.
+What differs is the configuration (the referential's was not derived from that image), the SDK
+version (v0.11.0 there, the `bd833a2` pin here), the patches (55 there, ten at the time here) and
+the 5 373 extra seeds. The conclusion survives the correction, for a better reason: the two builds
+differ by several variables, so one playing a match explains nothing about the other.
 
 ## F-028 — The first playable match under Linux
 
@@ -673,17 +707,26 @@ the three binaries, the whole configuration, our two host fixes, the host config
 and its tools, the trial logs and the game's own logs, and a `MANIFEST.txt` giving the edition, the
 SDK store path, the repository commit, and a hash for every input and output.
 
-### Reproducibility, measured
+### What was measured about reproducibility, and what was not
 
-| | |
-|---|---|
-| The SDK | bit reproducible; `nix build --rebuild` returns 0 (F-014) |
-| The generated C++ | **byte identical**: a second generator run on the same inputs reported `0 written, 702 unchanged, 0 deleted` in 134 s |
-| The identifier of the state | a sha256 over every generated file in path order, **excluding `codegen.stamp`** |
+**Reworded 2026-12-07 (F-036).** This subsection was headed *"Reproducibility, measured"* and put
+three different things in one table, as if together they made the executable reproducible. They do
+not, and they are separated here:
 
-The exclusion is a correction of my own manifest. The stamp is rewritten on every run and its bytes
-are **not** stable, so the stamp hashes I first recorded could not have identified this state. The
-702 files they describe are stable, and those are what the fingerprint covers now.
+| | What was measured | What it does **not** say |
+|---|---|---|
+| Reproducibility of the **SDK** | the same derivation built twice on one machine gives the same bytes: `nix build --rebuild` returns 0 (F-014) | anything about the game's generated code or its binaries |
+| Stability of an **incremental generation** | a second generator run **in the same output tree**, on the same inputs, reported `0 written, 702 unchanged, 0 deleted` in 134 s | that a **new** tree would come out identical: the run compared the generator's output with files already on disk, and wrote none |
+| Complete reproducibility of the **executable** | **nothing**. No second tree was ever built, so no second executable exists to compare | — |
+
+The identifier of the generated state is a sha256 over every generated file in path order,
+**excluding `codegen.stamp`**. The exclusion is a correction of my own manifest: the stamp is
+rewritten on every run and its bytes are **not** stable, so the stamp hashes I first recorded could
+not have identified this state.
+
+I then wrote *"the 702 files they describe are stable"*. That sentence claimed more than the run
+showed — one idempotent second run in place — and the figure itself does not agree with the other
+records of the same state. F-036 lists the four counts and what each one counts.
 
 ### Two imprecisions of my own checks, both corrected
 
@@ -711,12 +754,19 @@ module, the loader resolves it with both entry points present, and it does **not
 the path, which proves nothing was installed system-wide.
 
 It fixes our launch and nothing else. Any other Linux port of this SDK will meet the same wall,
-which is what F-030 is for.
+which is what F-030 was for and what F-032 now does.
+
+**Route A is not retired.** The milestone was built against the ten-patch SDK, whose runtime
+still hands `dlopen` the bare name, so the milestone runs with the link and the variable and must
+go on doing so: changing how it is launched would be changing it.
 
 ## F-030 — Route B, prepared and not integrated
 
-**Proposed 2026-12-07.** `patches/rexglue-sdk/0011-dlopen-decorates-a-bare-module-name.patch.prepared`,
-named so no glob and no build picks it up.
+**Proposed 2026-12-07, superseded the same day by F-032.** The owner validated the integration of
+a patch 0011 subject to four reserves, and treating them changed the design, so the file described
+here — `patches/rexglue-sdk/0011-dlopen-decorates-a-bare-module-name.patch.prepared` — and its test
+`tools/test_dlname_candidates.py` are **no longer in the repository**. The text is kept because
+F-032 explains what was wrong with it.
 
 On POSIX, a module name with **no directory and no extension** gets candidates tried in order: the
 name as given, then `lib<name>.so` (or `.dylib` on Apple), then both beside the executable, which
@@ -731,3 +781,347 @@ than lingering. All five pass.
 **Integrating it would change the SDK's test totals**, which `tools/check_ctest.py` asserts exactly
 (F-012), so the expected figures move with it. That is a reason to do it deliberately, not a reason
 not to.
+
+## F-031 — The initial phase is closed, and the milestone is the functional reference
+
+**Decided 2026-12-07 by the owner**, in the mandate that opens LOT-05B: *"Je valide formellement le
+premier match jouable sous Linux. Le jalon first-playable-match-linux-20261207 devient notre
+référence fonctionnelle et doit rester intact."*
+
+Lots 00 to 05 of `docs/ROADMAP.md` are closed. The roadmap carries, for each, what closed it and
+what it left open; nothing is repeated here.
+
+### What "functional reference" binds
+
+| | |
+|---|---|
+| It is never modified | not its binaries, not its configuration, not its manifest, not the way it is launched (F-029). A correction to what was *said* about it goes in this register, never in the milestone |
+| Later states are compared **to** it | a new build is judged against what the milestone does, and a difference is a finding to explain, not an improvement to assume |
+| Its SDK stays buildable | the milestone's binaries name `/nix/store/l8k5skhgg30vvdnm26pyl28z7msr19jd-rexglue-sdk-0.10.1`. That derivation is kept as `nix build .#rexglue-sdk-ten`, its path is recorded in `nix/reference-sdk.json`, and `tools/check_sdk_variant.py --evaluate` — run by CI — fails if the flake stops evaluating to it |
+| No tool writes to it | `tools/rebuild_milestone.py` opens it read-only, refuses a work folder inside it, and records every path, size, mode and hash before its first step and after its last; any difference fails the run |
+
+### Three SDKs, and which one is which
+
+Integrating patch 0011 (F-032) gave the project a third build of the same pin. They must not be
+taken for one another, and since the first of them has no suffix in its name, a name is not accepted
+as evidence anywhere (F-034).
+
+| Attribute | Patches | Version string | What it is for |
+|---|---|---|---|
+| `rexglue-sdk-nine` | 0001–0009 | `0.10.1-nine` | the comparison build for 0010 |
+| `rexglue-sdk-ten` | 0001–0010 | `0.10.1` | **the milestone's SDK**, and the only one it can be rebuilt with |
+| `rexglue-sdk` (`rexglue-sdk-eleven`) | 0001–0011 | `0.10.1-eleven` | what the project builds with from now on |
+
+### What this session could and could not see
+
+The milestone lives in the owner's private environment. This closure was written from a cloud
+session with no access to that machine: the milestone was **not** inspected, hashed or even listed
+here. That it is intact is therefore true of this work by construction — nothing here could reach
+it — and is **not** a verification of its present state. `tools/rebuild_milestone.py --steps check`
+is that verification, and it is the owner's to run (`docs/REPRODUCIBILITY.md`).
+
+### What the closure does not change
+
+The four standing rules of the mandate: no major version change of the SDK, no modification of the
+old port, no merge before independent review, no publication of proprietary data.
+
+## F-032 — Patch 0011: a recompiled module is loaded from the folder of the executable
+
+**Decided 2026-12-07 by the owner**: *"Je valide son intégration sous réserve de traiter R-08 à
+R-11."* Replaces F-030.
+
+### The reserves, and an assumption that has to be stated
+
+**The wording of R-08 to R-11 was not available to this session.** It is not in this repository, and
+the review that issued the reserves could not be read from here. The mandate lists seven
+requirements directly under its validation; **they are taken to be the content of the four
+reserves**, and each is answered below. Which number goes with which requirement is not known, so
+none is assigned. If a reserve said something these seven do not, it is still open.
+
+| The mandate asks | What was done | Evidence |
+|---|---|---|
+| a resolution that works on Linux and macOS | one rule for both: `<folder of the executable>/lib<name>.so`, `.dylib` on macOS | read on both branches; **run on Linux only** — there is no Apple machine here |
+| reuse of the SDK's cross-platform abstractions | the folder comes from `rex::filesystem::GetExecutableFolder()`, which the SDK already implements with `/proc/self/exe` on Linux and `_NSGetExecutablePath` on macOS; the load goes through the existing `DynamicLibrary::Load` | the patch adds no platform call of its own |
+| an explicitly defined search order | see below: one place, and a list of what is deliberately not searched | five tests, three of them about what must **not** be found |
+| a real load from the folder of the executable, without `LD_LIBRARY_PATH` | a probe program and fixture libraries in the SDK's own suite, and a stand-in consumer built against the **installed** SDK | `nix/sdk-consumer-check.nix`; both run with the variable unset |
+| the tests in CI | the SDK build runs them; CI then re-reads the installed verdict list by name and builds the consumer check | `.github/workflows/linux.yml` |
+| no silent omission of tests | F-033 | — |
+| the new CTest counts verified | **1 682 tests, 1 673 passed, 5 failed, 4 skipped**, measured | below |
+
+### Why the prepared patch was not the one integrated
+
+F-030's patch tried the bare name first and decorated it afterwards. A bare name sends `dlopen`
+through `LD_LIBRARY_PATH`, the cache and the system folders — so **whatever the environment held
+won over the file sitting beside the executable**, and the order of search was the dynamic loader's,
+not ours. That is the opposite of an explicitly defined order. It also kept a chain of fallbacks,
+and a fallback is how a wrong library gets loaded quietly.
+
+The integrated patch follows the shape upstream itself gave this later (`DynamicLibrary::LoadNamed`,
+v0.13.1), cut down to what the pin needs:
+
+```cpp
+bool LoadNamed(std::string_view name, SymbolResolution mode = SymbolResolution::kLazy);
+std::filesystem::path NamedLibraryPath(std::string_view name);
+```
+
+`Load` is untouched, so no existing caller changes behaviour. The one call site that changes is the
+recompiled-module loader in `kernel_state.cpp`, and its error now says where it looked.
+
+### The search order, in full
+
+| Platform | What the loader is handed |
+|---|---|
+| Linux | `<folder of the executable>/lib<name>.so` — an absolute path |
+| macOS | `<folder of the executable>/lib<name>.dylib` — an absolute path |
+| Windows | `<name>`, unchanged: `LoadLibrary` completes it with `.dll` and searches the application's folder first, as it always did |
+
+On Linux and macOS that is the **only** candidate. Not searched, by construction, because `dlopen`
+never sees a bare name: `LD_LIBRARY_PATH` and `DYLD_LIBRARY_PATH`, any `RUNPATH`, the loader cache,
+the system library folders, and the current directory. There is no second attempt. A name that is
+empty, or that holds a `/`, or an executable whose folder cannot be determined, is **refused without
+calling the loader**.
+
+This is the order for the module itself. The libraries the module in turn *needs* are resolved by
+the dynamic loader in the usual way, through the module's own `RUNPATH`; 0011 does not touch that.
+
+The folder of the executable is where `rexglue_configure_module_target` already puts a recompiled
+module, and where the SDK's GPU plugin loader already looks for its own library. No per-configuration
+postfix is applied: upstream added one later, and it does not exist at this pin.
+
+### The tests
+
+Five CTest cases in the SDK's own suite, driven by a probe that asks `dladdr` **which file** was
+opened — a load that succeeds from the wrong place is a failure:
+
+| Test | What it shows |
+|---|---|
+| `unit.LoadNamed turns a library name into one path beside the executable` | the path is absolute, in the executable's folder, `lib<name>` plus the platform's extension; empty and pathy names give nothing |
+| `unit.LoadNamed loads from the folder of the executable with no LD_LIBRARY_PATH` | the real load, with the variable removed from the environment and the working directory elsewhere |
+| `unit.LoadNamed refuses a name it cannot place beside the executable` | an absent name, a name that is already a file name (`lib<name>.so`), and the full path of a library that exists are each refused, with no fallback; a refusal empties an object that held a library |
+| `unit.LoadNamed refuses a library only LD_LIBRARY_PATH can reach` | the control first: a bare-name `dlopen` **does** find it through the variable; `LoadNamed` does not |
+| `unit.LoadNamed prefers the folder of the executable to LD_LIBRARY_PATH` | two libraries of the same file name with different contents; the variable points at the wrong one; the one beside the executable is opened |
+
+Each of the last two proves its own hazard before testing against it, and **fails rather than
+passes** when that precondition cannot be established — a test of "the environment is ignored" that
+ran in an environment with nothing to ignore would otherwise pass for no reason.
+
+**Tried against wrong implementations.** In a harness outside the Nix build, five deliberately wrong
+versions of `NamedLibraryPath`/`LoadNamed` were each substituted and each was caught by at least one
+of the five tests: the bare name handed to `dlopen`; the environment searched first (F-030's order);
+a fallback to the bare name after the explicit path; a path relative to the current directory; and
+names with a directory accepted.
+
+**A consumer, not only the SDK's own tree.** `nix/sdk-consumer-check.nix` builds a stand-in for the
+game against the **installed** SDK with `find_package(rexglue)`: a host linked to the runtime, and a
+module placed by the SDK's own `rexglue_configure_module_target`. It is the milestone's geometry —
+the runtime in the Nix store, the host and its module somewhere else — and it runs with
+`LD_LIBRARY_PATH` unset: the module beside the host loads, a lone copy of the host in another folder
+refuses even with the module in the current directory, and, as the control, the bare name handed to
+plain `Load` loads nothing — F-029's defect, reproduced without a game.
+
+### The counts
+
+| | Tests | Passed | Failed | Skipped | `ppc.*` | `unit.*` |
+|---|---|---|---|---|---|---|
+| ten patches | 1 677 | 1 668 | 5 | 4 | 1 462 | 215 |
+| eleven patches | **1 682** | **1 673** | 5 | 4 | 1 462 | **220** |
+
+Measured on the build of 2026-12-07 in the Nix sandbox: `ctest exited with 8`, and
+`tools/check_ctest.py` reports *1682 tests, 1673 passed, 5 failed as expected, 4 skipped; the log and
+the JUnit report agree*. The difference is exactly the five new tests, all passed; the five failures
+are the same five by name (F-009) and are still never counted as passes; the four skipped are the
+same four, now named (F-033).
+
+The two reference builds were rebuilt in the same session, from nothing, and report the figures
+they always did: 1 677 / 1 668 / 5 / 4, with *"0010: both command processors request the range
+unconditionally"* for ten and *"the vertex buffer cache is present, as at the pin"* for nine.
+
+### What was not verified
+
+| | |
+|---|---|
+| **Windows** | the patch adds two small functions to `dynlib_win.cpp`. They were **read, not compiled**: there is no Windows toolchain here. `tools/setup_sdk.ps1` applies `patches/rexglue-sdk/*.patch` by glob, so the Windows reference build picks 0011 up at its next SDK setup — as it did 0009 and 0010 |
+| **macOS** | the `.dylib` branch and `_NSGetExecutablePath` were read, not run. The five tests are registered under `if(UNIX)`, so they will run on macOS the day the SDK is built there; whether a hardened macOS strips `DYLD_LIBRARY_PATH` before the two environment tests can use it is unknown, and if it does they will fail, loudly, rather than pass |
+| **The game** | no build of the game against the eleven-patch SDK exists. That a real `libfifawc10_fifadllzf.so` loads without the link and the variable of route A is expected from the consumer check and is **not** measured. It is the first trial of `docs/LOT-05B_VALIDATION.md` |
+
+## F-033 — No test is omitted silently
+
+**Decided 2026-12-07**, ordered by the same mandate: *"Refuse les omissions silencieuses de tests."*
+
+It answers something that had already happened. The CI workflow named the tool tests one by one, so
+a test file nobody added to the list was never run — and `tools/test_dlname_candidates.py`, the test
+of the prepared patch 0011, **was exactly that**: present in the repository, absent from CI, for as
+long as it existed.
+
+| Where | The rule | How it is enforced |
+|---|---|---|
+| The tools' own tests | every `tools/test_*.py` on disk must be on a list, and every name on the list must be on disk | `tools/run_tool_tests.py` compares the two before running anything; CI runs that script and nothing else |
+| | a test must exit 0 **and say so** | its last line must start with `OK:`; silence is not a pass |
+| | a test may not announce a skip | a line starting with *skip*, *skipped* or *skipping*, or the word `SKIPPED`, is refused even with exit 0: these tests need nothing but Python, so one that cannot do its work must fail |
+| The SDK's suite | the five new tests must each be present **and** passed, by name | `tools/check_test_verdicts.py --require-passed`, in the build and again in CI on the installed list |
+| | the set of skipped tests must be exactly the four known ones, by name | `--expect-skipped`; with none named, no skip is allowed |
+| | every test must belong to a counted family | `--count ppc.=1462 --count unit.=220`; a test under neither prefix is refused |
+
+The second half exists because a total can hold while its contents change. `tools/check_ctest.py`
+(F-012) counts the skipped tests; it never named them, so one test starting to be skipped while
+another stopped would have kept `4` and passed. The four are:
+`unit.BitStream Write 16-bit value`, `… byte-aligned`, `… non-byte-aligned` and
+`… preserves surrounding bits`.
+
+`tools/check_ctest.py` itself is **not modified**: the ten- and nine-patch builds are derived from
+its bytes, and changing it would move the store path the milestone names (F-031). The new checks
+are a second script for the same reason.
+
+Each new tool carries tests that prove it refuses (F-013): the runner is tested against an unlisted
+file, a missing one, a failing one, a silent one, a skipping one and one that never ends; the verdict
+checker against a required test that is missing, failed or skipped, a skip nobody named, a
+different test skipped at the same count, a miscounted family and a duplicate.
+
+## F-034 — The two guard rails of F-021: what was treated, and what remains
+
+**Recorded 2026-12-07**, in answer to *"Traite également les réserves résiduelles relatives aux
+deux garde-fous."* The two guard rails are F-021's: the build-time check for patch 0010, and the
+nine-patch reference with its inverse check. **The wording of the residual reserves was not
+available either**; what follows is what a re-reading of the two guard rails found wrong with them.
+
+### The build-time check said more than it checked
+
+Its message is *"both command processors request the range unconditionally"*. Two things are wrong
+with that sentence, and both are mine:
+
+1. **The check is a search for one identifier.** It requires the string `vertex_buffer_states_` to
+   be gone from four files and `kVertexFetchCount` to be present in two. A cache brought back under
+   another name passes it.
+2. **"Unconditionally" is not what the code does**, and not what the fix is. After 0010 a slot whose
+   in-sync bit is set is still skipped — that bit is cleared whenever the fetch constant is written.
+   What 0010 removes is the *second* cache, which set the bit again **without requesting the range**
+   when address and size were unchanged. Upstream's own subject line says it correctly: *request the
+   range when a vertex fetch goes out of sync*.
+
+**Treated**, for the current SDK: `tools/check_vertex_fetch_sync.py` reads the loop in both command
+processors and checks the invariant itself — *a slot is marked in sync only directly after its own
+range was requested, and nothing else lets an out-of-sync slot skip that request*. The eleven-patch
+build runs it. Its tests accept the loop as 0010 leaves it and refuse eleven ways of breaking it in
+each renderer, the first of which is the renamed cache the old check could not see. On real sources
+it recognises the pinned tree as cached and the patched tree as fixed.
+
+**Not changed**: the old check and its message, in the ten- and nine-patch builds. Their store paths
+are derived from those very strings, so the imprecise sentence stays in their logs, and this entry
+is its correction.
+
+**The reserve that remains.** The new check is still a reading of source. **No test runs a draw
+against a shared-memory range that went stale**, in this repository or in the SDK at this pin, and
+none can be written for a sandbox with no GPU without building a harness around the command
+processor that would be larger than the fix. A defect with the same effect, written in a shape the
+script does not look for, would pass. And nothing measured so far says the defect 0010 removes ever
+occurred in this game: the owner's match (F-028) ran with the fix, and no run without it exists.
+
+### The nine-patch reference
+
+| Residual reserve | Treatment |
+|---|---|
+| A built SDK could be taken for another through a `result` link. `docs/BUILDING_LINUX.md` guarded against it by refusing a path ending in `-nine` — a test on a **name**, which a third variant defeats, since the ten-patch build has no suffix at all | `tools/check_sdk_variant.py --sdk PATH --expect nine\|ten\|eleven` decides on evidence: the current build carries `share/rexglue-sdk/patch-set.txt` and is accepted only if that list is exactly this repository's patches; a reference build is accepted only at its recorded store path. An unknown SDK with the right name is refused, and a test pins that |
+| A reference could move without anyone noticing: its store path is derived from strings in `nix/rexglue-sdk.nix`, and an edit to a shared string moves it silently | the two paths are recorded in `nix/reference-sdk.json` and CI evaluates the flake against them on every push. Everything 0011 added to the derivation was added through a flag and by concatenation; both paths were verified unchanged |
+| F-021 said the nine-patch build keeps *"the state the owner validated earlier reproducible"* | **that sentence confused two things.** The nine-patch build keeps that state's **SDK buildable**. Nothing has shown the state itself can be reproduced (F-036) |
+| *"The effect of 0010 is comparable"* | comparable, and **never compared**: no run of the game against the nine-patch SDK exists. It stays a possibility, to be used the day a regression is suspected |
+
+Both references were rebuilt here from nothing on 2026-12-07 and came out at their recorded paths,
+with their checks and their figures.
+
+## F-035 — Correction: both ports are built from the same disc
+
+**Corrected 2026-12-07, on the owner's word**: *"les deux portages utilisent notre édition
+0.0.0.3."*
+
+Two documents said the technical referential's build *"has a different disc"*: F-027 above, and
+`docs/LOT-02_PROTOCOL.md` §2bis.4. **Both were wrong, and both were mine.** The old port and this
+one are built from the same copy: title `454108E4`, media id `6CCD3565`, version 0.0.0.3, PAL.
+
+What actually differs between the two builds:
+
+| | The technical referential | This port, at the milestone |
+|---|---|---|
+| Disc | our 0.0.0.3 copy | **the same** |
+| Configuration | not derived from that image (F-004, F-024) | re-derived from it (F-017, F-022 to F-026) |
+| Function-start seeds added | 5 373 | 10, each with its evidence (F-024) |
+| SDK | v0.11.0 | the `bd833a2` pin (v0.10.1) |
+| SDK patches | 55 | 10 |
+
+The correction matters beyond accuracy. *"A different disc"* offered an explanation for the old
+port's absent players that cost nothing and was false. With the disc equal, what is left is a
+configuration that did not fit the image it was applied to — which is the explanation this port's
+whole method rests on — together with a different SDK and a different patch set. It is still **not
+an experiment with one variable**, and this port reaching a match still proves nothing about the
+old one. The old port is not modified, and nothing here proposes to.
+
+The other mentions of the two copies in these documents were re-read: they compare **our copy with
+upstream's** (0.0.0.3 against 0.0.0.2, F-016), which is a real difference and stands.
+
+## F-036 — Three notions of reproducibility, and a complete rebuild that is prepared
+
+**Recorded 2026-12-07**, in answer to *"Ne confonds pas reproductibilité du SDK, stabilité d'une
+génération incrémentale et reproductibilité complète de l'exécutable."* F-028 did confuse them, in a
+table headed *"Reproducibility, measured"*; it is reworded there. `docs/REPRODUCIBILITY.md` is the
+full account and the procedure.
+
+| | Notion | State |
+|---|---|---|
+| 1 | **Reproducibility of the SDK**: the same derivation, built twice, gives the same bytes | **measured on one machine** for the ten-patch build (F-014), and on a second machine for the eleven-patch build (`--rebuild` returned 0 there on 2026-12-07). That second machine also built the ten-patch SDK from nothing; comparing its result with the owner's is one command on the owner's side and has **not** been done, so nothing is measured *across* machines |
+| 2 | **Stability of an incremental generation**: a second generator run in the same tree writes nothing | **measured once** (F-028): `0 written, 702 unchanged, 0 deleted` |
+| 3 | **Complete reproducibility of the executable**: a new tree, from the recorded inputs alone, gives the same generated code and the same three binaries | **never measured.** `tools/rebuild_milestone.py` is the instrument; it has run on synthetic data only |
+
+1 and 2 do not add up to 3. An idempotent generator can still depend on the path of its tree, on
+the order a filesystem lists files in, or on what an earlier run left behind; a reproducible SDK
+says nothing about the compiler's output for 91 637 generated functions.
+
+### What the milestone's record does and does not pin down
+
+Found while preparing the rebuild, from the record alone:
+
+- **Four counts of the generated files, not reconciled.** The generator's log says *343 output
+  files*; the two `codegen.stamp` files list *700* (45 + 655); the second run reported *702
+  unchanged*; the manifest's fingerprint walks *704* (49 + 655). Each counts something slightly
+  different and nobody has said what. A fresh generation, counted the same four ways, settles it.
+- **The fingerprint does not cover everything the build reads.** It walks the two module folders.
+  Files the generator writes beside them — a top-level CMake fragment, for one — are outside it, so
+  two trees could share a fingerprint and still differ in a build input.
+- **The repository state is a commit plus "2 change(s)" that are not named.** The manifest records
+  commit `1f5f9fe` and a working tree with two uncommitted changes. Between that commit and the
+  next, only two documents, the prepared patch and its test changed — none of them an input of the
+  game's build or of the ten-patch SDK — but the manifest does not say the two changes were among
+  those. A rebuild from the bare commit is the test: equal binaries clear it.
+- **The manifest was rewritten once.** Its section on the generated code was replaced after the
+  stamp correction of F-028, by making the file writable and read-only again. That was before the
+  owner's formal validation; since F-031 the milestone is not written to at all.
+- **Absolute paths.** A compiler can embed the path of what it compiles. If it did, a tree at
+  another path cannot give the same bytes, and that would be a property of the path, not a failure
+  to reproduce. The rebuild tool separates the two cases instead of guessing (`--same-path`).
+
+None of this says the milestone is wrong. It says what its record leaves undetermined, and each
+point is something the complete rebuild either confirms or exposes.
+
+## F-037 — The functional validation campaign, prepared
+
+**Prepared 2026-12-07.** `docs/LOT-05B_VALIDATION.md` holds seven trials — a full match; save, close
+and reload; the World Cup competition; several consecutive matches; audio and commentary; keyboard
+and gamepad; performance and memory — and one that comes before them: the first launch of a build
+against the eleven-patch SDK, without route A.
+
+Each says what must be in place, what the log can establish, what **only the owner** can judge, and
+when to stop. None has been run. Every one needs the owner at the machine, and the mandate says to
+wait for their availability; the rule that the assistant never looks at the image is unchanged.
+
+The reference is not what gets tested first, and not what gets changed: the campaign runs on a
+**new** build, in its own folder, and the milestone stays where it is as the thing to compare with.
+
+## F-038 — LOT-06 is prepared, and not started
+
+**Prepared 2026-12-07.** `docs/LOT-06_MACOS_PREPARATION.md` orders what has to be measured on an
+Apple Silicon machine, what would stop the lot, and what must not be done to get there — above all,
+**no major version change of the SDK**: the pin already carries the `mac-arm64` presets, the
+MoltenVK staging and the ARM64 code path, so macOS is attempted on `bd833a2` with the same eleven
+patches.
+
+No macOS build was attempted, no preset was added, and no file outside `docs/` changed for it. There
+is no Apple machine in this environment, so every statement in that document about macOS is a
+reading of source and says so.

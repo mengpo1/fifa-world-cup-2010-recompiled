@@ -68,8 +68,9 @@ The existing `src/*.h` headers stay exactly as they are, so no call site changes
 sees no change. The `RC` language and the icon resource move inside `if(WIN32)`.
 
 **Nix is the Linux path on purpose.** It is the one asset the technical referential has that upstream
-does not, and it makes the SDK's pin, its eight patches and the cherry-picked Vulkan fix a single
-reproducible expression instead of a script that mutates a checkout.
+does not, and it makes the SDK's pin, upstream's eight patches and this fork's backports a single
+expression — one whose SDK output was measured bit-identical when built twice
+(`docs/REPRODUCIBILITY.md` §2) — instead of a script that mutates a checkout.
 
 ## 5. The launcher, later
 

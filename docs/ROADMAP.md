@@ -1,141 +1,172 @@
 # Roadmap
 
-Ordered by what stands between us and a **first playable match on Linux**. Every lot says what it
-depends on, what it costs, and what proves it done. Nothing after LOT-00 starts without the owner's
-go-ahead.
+The goal this roadmap was ordered by — a **first playable match on Linux** — was reached on
+2026-12-07. Lots 00 to 05 are **closed** (`docs/DECISIONS.md` F-031). What is open is LOT-05B, the
+stabilisation of that result, and after it macOS and the launcher.
 
-## The critical path
+Every lot says what it depends on, what proves it done, and — for a closed one — what it left
+behind. Nothing after LOT-05B starts without the owner's go-ahead.
+
+## The numbering, and the names that do not follow it
+
+**The numbering of this document is the official one**, and the closure is made against it. Two
+other uses of the same labels exist and are not renamed, because they are history:
+
+| Name in use | Where | What it is in this roadmap |
+|---|---|---|
+| "LOT-01" | `docs/LOT-01_EXECUTABLE_COMPARISON.md`, `docs/LOT-01_SDK_ON_LINUX.md`; the mandate *"LOT-01 — Compatibilité des exécutables et préparation Linux"* | LOT-01 (the comparison of the two copies) **and** LOT-02 (the SDK under Nix) |
+| "LOT-02" | `docs/LOT-02_PROTOCOL.md`; the mandates of 2026-12-06 and 2026-12-07 on the edition, the first generation and the two launches; *"Prépare la clôture de LOT-02"* | the resolution of LOT-01, then LOT-04 and LOT-05. Its §3 is LOT-06 material |
+
+So the *"clôture de LOT-02"* the owner asked to have prepared on 2026-12-07 is, in this numbering,
+the closure of lots 01, 04 and 05 — which the table below carries out together with the rest.
+
+## The path
 
 ```
-LOT-00 feasibility  ──►  LOT-01 the disc question  ──►  LOT-02 SDK under Nix
+LOT-00 feasibility  ──►  LOT-01 the disc question  ──►  LOT-02 SDK under Nix        all closed
                                                           │
                             LOT-03 the platform seam  ◄───┤
                                                           │
                             LOT-04 first Vulkan run   ◄───┘
                                      │
-                            LOT-05 first match on Linux
+                            LOT-05 first match on Linux                      closed 2026-12-07
+                                     │
+                            LOT-05B Linux stabilisation                               open
                                      │
                      ┌───────────────┴───────────────┐
-            LOT-06 macOS/MoltenVK            LOT-07 launcher and packaging
+            LOT-06 macOS/MoltenVK            LOT-07 launcher and packaging     prepared / not started
 ```
 
-`LOT-01` is on the critical path and nothing technical removes it.
+## The closure of lots 00 to 05
 
-## LOT-00 — Feasibility *(this mandate, done)*
+| Lot | Its "done when" | Verdict | Evidence | Left behind, and where it went |
+|---|---|---|---|---|
+| **00** Feasibility | the five study documents exist and the two deciding findings are named | **closed** 2026-12-06, validated by the owner | `docs/FEASIBILITY.md`; F-001, F-002 | nothing |
+| **01** The disc question | the owner has chosen, and the configuration is known valid against our image | **closed** 2026-12-06 by the owner's choice (F-020): our 0.0.0.3 copy is kept | route C measured (`docs/LOT-01_EXECUTABLE_COMPARISON.md`, F-016); route B taken and costed (F-017); the configuration rebuilt with its evidence (F-022 to F-026) | "known valid" rests on a clean generation, a clean link and one played match. LOT-05B's trials widen it. The request to upstream (F-011) is moot and was not recorded as sent |
+| **02** The SDK under Nix | the SDK builds under `nix build` with its own suite green, and the fetch exponent reads word 3 | **closed** 2026-12-06, with its criterion **restated**: the suite is not green and was never going to be | F-008, F-012, F-014; patch `0009`; then `0010` (F-021) | the suite's verdict is *1 668 passed, 5 failed by name, 4 skipped* (F-009), not "green". The four time failures stay unfixed (F-010) and reachable only outside 1678–2262 |
+| **03** The platform seam | the executable links on Linux, and the Windows presets are untouched | **closed** 2026-12-06 | three changes instead of the four planned: the data folder, the launcher hand-off, CMake | **the Windows build has not been made from this fork.** The presets gained a host condition, `RC` and the icon moved inside `if(WIN32)`, and `tools/setup_sdk.ps1` applies the SDK patches by glob, so Windows receives 0009, 0010 and 0011 untested there. Arbitrage 9 below |
+| **04** First Vulkan run | a window, a rendered menu, and the app's log line showing both settings on | **closed** 2026-12-07 | `unclipped draws on CPU=true, invalid fetch constants=true`, read from the log (F-028) | the boot-fix hook of F-026 was never needed: no access violation in 538 s. Invalid fetch constants measured **0**, so that setting is kept as upstream's precaution, not on a measurement of ours |
+| **05** First playable match | the owner says they played a match | **closed** 2026-12-07: *"tout fonctionne parfaitement"*, formally validated the same day | F-028; the milestone `first-playable-match-linux-20261207` | one match, one session. The executable's reproducibility was **not** measured (F-036). Route A (F-029) is how that build runs |
+
+**What the closure is not.** It is not a claim that the port is finished, that every mode works, or
+that the build can be reproduced. It says the six lots met their criteria as recorded above, with
+the reserves in the last column carried forward rather than dropped.
+
+## LOT-00 — Feasibility  *(closed)*
 
 The reference commit is pinned, the project is read file by file, the Windows coupling is counted,
 the two GPU settings are checked on the Vulkan path at both SDK versions, our XEX hashes are
 measured against the expected ones, and the five documents exist.
 
-**Outcome**: feasible. Two findings decide the rest — the pinned SDK's Vulkan exponent-bias bug, and
-the disc mismatch. See `docs/FEASIBILITY.md` §0.
+**Outcome**: feasible. Two findings decided the rest — the pinned SDK's Vulkan exponent-bias bug, and
+the mismatch between our copy and the one upstream was built from. See `docs/FEASIBILITY.md` §0.
 
-## LOT-01 — The disc question  *(route C done; the arbitrage is the owner's)*
+## LOT-01 — The disc question  *(closed: route C measured, then route B taken)*
 
-**Depends on**: LOT-00. **Blocks**: everything downstream that generates code.
+**Depended on**: LOT-00. **Blocked**: everything downstream that generates code.
 
-> Route C — measure first — is **done**: `docs/LOT-01_EXECUTABLE_COMPARISON.md`. Verdict:
-> **adaptation substantielle**, and F-007 recommends route A (acquire the edition) over route B.
-
-Our two XEX hashes differ from the ones this project was built from, and its 17 027 lines of code
+Our two XEX hashes differ from the ones upstream was built from, and its 17 027 lines of code
 pointers are tied to its image. The technical referential's own audit already ruled that such a
-configuration *"cannot be assumed valid"*, and the referential's state is what happens when it is
-used anyway: 5 373 extra function seeds, 1 146 one-instruction function fragments.
+configuration *"cannot be assumed valid"*, and the referential's state is what happens when one is
+used anyway: 5 373 extra function seeds, 1 146 one-instruction function fragments. That project was
+built from **the same disc as this one** — what did not fit was its configuration (F-035).
 
-Three ways out, for the owner to choose:
+| | Route | What happened |
+|---|---|---|
+| C | Measure first how far apart the two images are | **done first**: the same release built twice, 0.0.0.2 against our 0.0.0.3 (F-016) |
+| A | Obtain the exact disc upstream was built from | recommended by F-007 on an *estimate* of route B's cost, accepted in principle, then **abandoned** when the cost was measured (F-020) |
+| B | Rebuild the configuration against our image with upstream's own tools | **taken.** 1.4 s for the pointers (F-017); the real work was `setjmp`/`longjmp`, `function_table_base`, the hooks and ten boundaries (F-022 to F-026) |
 
-| | Route | Cost | Risk |
-|---|---|---|---|
-| A | Obtain the exact disc the project was built from (Europe, En/Es/Nl, the published hashes) | the price of a disc, plus ripping | **lowest**: everything downstream is then validated work |
-| B | Revalidate the configuration against our image with the project's own tools | **measured at 1.4 s** for the pointers (F-017); the real cost was `setjmp`/`longjmp`, the hook addresses and the ten boundaries | **this is the route that was taken**, and it worked |
-| C | Measure first how far apart the two images really are: compare section layout, entry point, import tables and a sample of function starts | 1–2 days | none; it is only a measurement, and it tells us whether B is small or large |
+## LOT-02 — The SDK under Nix, with the Vulkan fix  *(closed)*
 
-**Recommendation: C, then A or B with the answer in hand.** C is cheap and it turns the choice from
-a guess into a decision. If the two images share their code sections and differ only in data or
-language resources, B is hours; if the code moved, A becomes worth the price of a disc.
+**Depended on**: nothing. Ran in parallel with LOT-01.
 
-**Done when**: the owner has chosen, and either the hashes match or the configuration is known
-valid against our image.
+`flake.nix` pins `bd833a2` with submodules — a tree **identical to the `v0.10.1` tag** — and
+`nix/rexglue-sdk.nix` applies upstream's eight patches and the backported
+`0009-spirv-fetch-exp-adjust-word`. The build found and fixed one real Linux defect (F-008). `0010`
+was registered later the same day (F-021), and `0011` on 2026-12-07 (F-032): three builds of the
+same pin now exist, and F-031 says which is which.
 
-## LOT-02 — The SDK under Nix, with the Vulkan fix  *(done)*
+## LOT-03 — The platform seam  *(closed, and smaller than planned)*
 
-**Depends on**: nothing. Ran in parallel with LOT-01. **Blocks**: LOT-04.
+**Depended on**: nothing.
 
-> Done: `flake.nix` pins `bd833a2` with submodules, `nix/rexglue-sdk.nix` applies the project's
-> eight patches and the backported `0009-spirv-fetch-exp-adjust-word`, and the build found and
-> fixed one real Linux defect (F-008). The pinned tree is **identical to the `v0.10.1` tag**.
+Upstream already guards `crash_handler.cpp` and `debug_watch.cpp` with `#ifdef _WIN32` and a no-op
+`#else`, so only **three** changes were needed: the data folder (XDG on Linux,
+`~/Library/Application Support` on macOS), the launcher hand-off (a message instead of
+`ShellExecute`), and CMake (the `RC` language and the icon resource inside `if(WIN32)`, plus
+`linux-x64` presets). The Windows presets carry a host condition so a Linux shell does not list
+them.
 
-A Nix derivation that pins `bd833a2`, applies the project's eight patches in order, cherry-picks
-`71275d3` (the SPIR-V exponent-bias word), and builds with the Vulkan backend. The ordered-patch-list
-derivation from the technical referential is the starting point.
+## LOT-04 — First Vulkan run  *(closed)*
 
-**Done when**: the SDK builds under `nix build` with its own test suite green, and the fetch
-exponent adjust reads word 3 (checked by reading the built source, not assumed).
+**Depended on**: LOT-01, LOT-02, LOT-03.
 
-## LOT-03 — The platform seam  *(done, and smaller than planned)*
+Generated, built and started on Linux, with the private build tree of `docs/BUILDING_LINUX.md`.
+The first launch stopped on the module's file name (F-029); the second reached the menus and a
+match.
 
-**Depends on**: nothing. **Blocks**: LOT-04.
+## LOT-05 — First playable match on Linux  *(closed 2026-12-07)*
 
-> Upstream already guards `crash_handler.cpp` and `debug_watch.cpp` with `#ifdef _WIN32` and a
-> no-op `#else`, so only **three** changes were needed: the data folder (XDG on Linux,
-> `~/Library/Application Support` on macOS), the launcher hand-off (a message instead of
-> `ShellExecute`), and CMake (the `RC` language and the icon resource inside `if(WIN32)`, plus
-> `linux-x64` presets). The Windows presets are untouched and now carry a host condition so a
-> Linux shell does not list them.
+**Depended on**: LOT-04. **This was the goal, and it is reached.**
 
-Four small platform files and one CMake change (`docs/ARCHITECTURE.md` §3): the data folder, the
-crash handler, the launcher hand-off, the guest write watch; `RC` and the icon resource move inside
-`if(WIN32)`; `linux-x64` presets are added. The Windows build must still configure and build
-unchanged — that is part of done.
+> Validated by the owner after the second trial, in their words: *"tout fonctionne parfaitement"*,
+> and formally on the same day: *"Je valide formellement le premier match jouable sous Linux."*
+> The state is a read-only milestone, the project's **functional reference** (F-031). F-028 records
+> what the log measured and what it could not.
 
-**Done when**: the executable links on Linux, and the Windows presets are untouched.
+## LOT-05B — Linux stabilisation  *(open)*
 
-## LOT-04 — First Vulkan run  *(done)*
+**Depends on**: LOT-05. Ordered by the owner on 2026-12-07 in five parts.
 
-**Depends on**: LOT-01 (a valid configuration), LOT-02, LOT-03.
+| Part | What it is | State |
+|---|---|---|
+| A | Closure of lots 00 to 05; documents, decisions and protocols harmonised | written (this document, F-031, F-035); awaiting independent review |
+| B | Patch 0011: the module is loaded from the folder of the executable | integrated, built and measured: 1 682 tests, 1 673 passed, 5 failed, 4 skipped (F-032, F-033, F-034). **Not yet run with the game** |
+| C | A complete build from a pristine private tree | **prepared**: `tools/rebuild_milestone.py` and `docs/REPRODUCIBILITY.md`. Run on synthetic data only; the real run needs the owner's machine (F-036) |
+| D | Functional validation: seven trials | **prepared**: `docs/LOT-05B_VALIDATION.md`. Every trial waits for the owner's availability (F-037) |
+| E | LOT-06 prepared, not started | written: `docs/LOT-06_MACOS_PREPARATION.md` (F-038) |
 
-Generate, build and start the game on Linux. Expect to spend the time here, not in the previous
-lots: `ApplyGameGpuDefaults()` has to take effect under the renamed or original setting names, and
-`FEASIBILITY.md` §7 R3 is the open risk.
+**Done when**: the independent review has passed and the owner has merged; the complete rebuild has
+been run and its verdict recorded **whatever it is**; the trials have been run by the owner and
+their results recorded; and the milestone is byte for byte what it was.
 
-**Done when**: a window, a rendered menu, and the log line this project already prints —
-*unclipped draws on CPU=…, invalid fetch constants=…* — showing both settings on.
+**What it must not do**: change the SDK's major version, modify the old port, merge before review,
+publish anything proprietary, or touch the milestone.
 
-## LOT-05 — First playable match on Linux  *(DONE, 2026-12-07)*
+## LOT-06 — macOS Apple Silicon  *(prepared, not started)*
 
-**Depends on**: LOT-04. **This was the goal, and it is reached.**
+**Depends on**: LOT-05B, and the owner's go-ahead.
 
-> Validated by the owner after the second trial, in their words: *"tout fonctionne parfaitement"*.
-> The state is snapshotted as a read-only milestone and recorded in `docs/DECISIONS.md` F-028, with
-> what the log measured, what it could not measure, and the two imprecisions of the trial script
-> that came out of it.
-
-Kick off and play a match: players visible, the pitch drawn, input working, no stall.
-
-**Done when**: the owner says they played a match.
-
-## LOT-06 — macOS Apple Silicon
-
-**Depends on**: LOT-05.
-
-Build the SDK's Vulkan backend under MoltenVK and read what it refuses. The largest unknown of the
-whole plan (`FEASIBILITY.md` §7 R2) and the reason it comes after Linux: it must not delay the first
-match. The ARM64 code path itself is less of a worry — the SDK builds `mac-arm64` and the generated
-code goes through SIMDe.
+Build the pinned SDK's Vulkan backend under MoltenVK and read what it refuses. Still the largest
+unknown of the plan (`FEASIBILITY.md` §7 R2). `docs/LOT-06_MACOS_PREPARATION.md` orders the
+measurements and the stop criteria; no implementation exists.
 
 ## LOT-07 — Launcher and distribution
 
 **Depends on**: LOT-05, and LOT-06 for the macOS half.
 
-Avalonia UI as the WPF replacement, then packaging. Nothing before a match runs.
+Avalonia UI as the WPF replacement, then packaging. F-006 is still a proposal.
 
-## Arbitrages the owner needs to make
+## Arbitrages
+
+### Settled
+
+| | Question | Answer |
+|---|---|---|
+| 1 | LOT-01: disc A, revalidation B, or measure first C? | C, then **B** (F-020) |
+| 2 | Keep the SDK at `bd833a2` or move to v0.11.0+? | **kept**; the mandate of 2026-12-07 rules out a major version change |
+| 3 | Make the GitHub fork now or after LOT-01? | made on 2026-12-06 (F-002) |
+| 4 | Carry the Nix machinery and the data protections across? | both carried (F-005, F-013) |
+| 5 | Keep the Windows build working? | **yes** (F-005) — see arbitrage 9 for what that has not yet been checked against |
+| 6 | Integrate patch 0011 now or after the first match is secured? | integrated on 2026-12-07 as its own step, on the owner's validation (F-032) |
+
+### Open, for the owner
 
 | | Question | Our recommendation |
 |---|---|---|
-| 1 | **LOT-01**: disc A, revalidation B, or measure first C? | **C**, then decide with the answer |
-| 2 | Keep the SDK at `bd833a2` or move to v0.11.0+? | **keep**, and cherry-pick `71275d3`; move only once a match runs (`FEASIBILITY.md` §4) |
-| 3 | Make the GitHub fork now or after LOT-01? | **now**: it costs nothing and it is where this work lands |
-| 4 | Carry the Nix machinery and the data protections across? | **yes**, both; they are the referential's real assets |
-| 5 | Keep the Windows build working? | **yes**. It was the only build known to play matches when this was written; since 2026-12-07 the Linux one plays too, which makes Windows a comparison rather than the sole reference |
-| 6 | Integrate patch 0011 (F-030) now or after LOT-02 closes? | **after**: it changes the SDK's test totals, so it deserves its own step rather than riding along |
+| 7 | Tag the commit the milestone was built from (`1f5f9fe`) in git? | **yes**: a tag costs nothing and keeps the commit reachable whatever happens to branches. Not done here — a tag is published, so it is the owner's to order |
+| 8 | Keep a garbage-collection root for the ten-patch SDK on the owner's machine? | **yes**: the milestone's binaries name its store path, and a collected path can be rebuilt but only if that rebuild is itself reproducible, which is measured on one machine only (F-036) |
+| 9 | Check the Windows build of this fork — on a Windows machine, or as a CI job? | **decide before LOT-07.** Until then "kept working" is a reading, not a build: 0009 to 0011 reach Windows through `setup_sdk.ps1` and none was compiled there |
+| 10 | Send upstream the two SDK findings of F-011 anyway, now that the edition question is closed? | the owner's call; nothing depends on it |
+| 11 | Compare the ten-patch SDK's content hash between the owner's machine and the second build of 2026-12-07? | **yes**, one command (`docs/REPRODUCIBILITY.md` §2): it would be the first measurement of the SDK's reproducibility across machines |
