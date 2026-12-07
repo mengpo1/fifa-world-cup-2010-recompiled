@@ -39,6 +39,7 @@ code is no longer there and what replaced it was read; it does not mean a test w
 | 5 | The PowerPC instruction tests use prebuilt binutils at a fixed path, which cannot run on NixOS, and nothing says so until the build fails (F-008) | present | **handled**: a cache variable, `REXGLUE_PPC_BINUTILS_DIR`, and a check that the assembler runs, whose message names the variable | no |
 | 6 | Those tests are compiled with `-msse4.1 -mssse3` whatever the host | present | **gone**: no such flag in the test's build, which links `simde` | no. It matters to LOT-06 only while this fork stays on the pin |
 | 7 | A recompiled module is loaded by bare name, so where it is found is left to the dynamic loader's search path (F-029, F-032, patch `0011`) | present | **changed upstream**, in its own way: `DynamicLibrary::LoadNamed` builds `lib<name>.so` / `.dylib` and looks in the folder of the SDK's library, then in the folder of the executable | no. Patch `0011` is this fork's narrower answer for the pin and is not an upstream proposal |
+| 8 | Five test cases of `FileHandle::OpenExisting` share one temporary file name across processes, so the suite fails now and then under `ctest -j` (F-042) | present | **gone**: the same cases each take a uniquely named temporary folder | no |
 
 **The outcome for the SDK's developers: nothing to send.** Every defect this fork found in the pin
 is already corrected or handled at their head — the first two by the very commits that patches
@@ -135,4 +136,4 @@ recorded with its date, separating what the author measured from what he recalls
   `cf75b89` there is nothing left to send;
 * this fork moving its own pin (not before LOT-06 has been decided: the mandate of 2026-12-07 keeps
   it at `bd833a2`): patches `0009` and `0010` then fall away, `0011` is to be compared with
-  upstream's own `LoadNamed`, and findings 3 to 6 disappear with the pin.
+  upstream's own `LoadNamed`, and findings 3 to 6 and 8 disappear with the pin.

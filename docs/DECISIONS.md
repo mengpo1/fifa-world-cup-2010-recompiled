@@ -46,6 +46,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-039 | **The four reserves of the independent review, R-12 to R-15, are treated** in the rebuild tool: confined writes, no run on an unprotected milestone, a continued tree verified again, four verdicts | **Treated** (2026-12-07) on the owner's mandate; tested with the real bubblewrap on synthetic data, never run on the milestone |
 | F-040 | **Arbitrages 7 to 12 are decided** by the owner: tag, garbage-collection root, Windows CI before LOT-07, defects sent upstream after verification, ten-patch hash compared, reproducibility check kept informative | **Decided** (2026-12-07); carried out as far as this side reaches — the tag is **not published** and the message upstream is **not sent**, each for a stated reason |
 | F-041 | **The order of the Linux validation, and what follows it**: the ten-patch rebuild, the eleven-patch candidate, the module-load trial first, then the campaign with the owner; LOT-06 next; the SDK's tests are not a validation of the game | **Decided** (2026-12-07) by the owner; nothing of it has been run |
+| F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07), observed once in CI; what to do about it is an open arbitrage (13) |
 
 ## F-001 — The reference project changes
 
@@ -1370,3 +1371,75 @@ validation is done.
 milestone was not reachable from the session that prepared it, so no generation, no build and no
 launch took place, on the milestone or beside it. What exists is the instrument, reviewed and
 corrected, and the procedures.
+
+## F-042 — A sixth failure, intermittent: a race inside the pinned SDK's own tests
+
+**Recorded 2026-12-07**, the day it was first seen. Nothing was changed because of it.
+
+### What happened
+
+One CI build of the ten-patch SDK failed in its check phase. The test run had **six** failures
+instead of five: the five of F-009, and
+
+```
+unit.OpenExisting write-only handle writes at the requested offset
+    filesystem_test.cpp:114  CHECK( bytes_read == kPayload.size() )   0 == 7
+    filesystem_test.cpp:115  CHECK( buffer[1] == patch )              0 == 'Q'
+```
+
+`tools/check_ctest.py` refused the run — *1667 tests passed, expected 1668*, and the unexpected
+name, in the log and in the JUnit report — and the build produced **no SDK**. That is the guard of
+F-009 and F-012 doing what it was written for: a sixth failure breaks the build instead of being
+averaged into a percentage.
+
+It is the only such failure in the 31 CI builds of the SDK completed so far; the builds made in the
+cloud container are not counted there, and all of them passed. The same commit's other build of
+the same derivation passed, minutes apart, on another runner.
+
+### Why, read in the pinned source
+
+`tests/unit/core/filesystem_test.cpp` gives each test case a temporary file named from a counter:
+
+```cpp
+path_ = std::filesystem::temp_directory_path() /
+        ("rexglue_filesystem_test_" + std::to_string(counter_++) + ".bin");
+...
+static inline int counter_ = 0;
+```
+
+The counter is per process and starts at 0. The suite is registered with `catch_discover_tests`,
+so **each test case is its own process**, and the build runs them with `ctest -j`. Every one of the
+five `OpenExisting …` cases therefore creates, truncates, reads and deletes the same
+`rexglue_filesystem_test_0.bin`, and two of them running at the same moment can interleave. In the
+failed run the log shows exactly that: this case and *OpenExisting read+write handle retains read
+access* were started together; one passed, and the other read zero bytes — which is what that file
+holds at the instant a neighbour has reopened it for writing. The interleaving itself was not
+observed; the shared name and the simultaneous start were.
+
+So it is a defect of the **tests**, at the pin, not of `FileHandle::OpenExisting` and not of
+anything this fork added. It is timing-dependent, which is why thirty builds passed first.
+Upstream no longer has it: at v0.13.1 the same cases take a uniquely named temporary folder each
+(`docs/UPSTREAM_REPORTS.md`, finding 8).
+
+### What it changes, and what it does not
+
+| | |
+|---|---|
+| The SDK's bytes | **nothing.** A build that hits the race fails and yields no output; a build that passes is checked as strictly as before. The content hashes of `docs/REPRODUCIBILITY.md` §2 all come from complete, accepted runs |
+| The figures | 1 677 / 1 668 / 5 / 4 and 1 682 / 1 673 / 5 / 4 are still what an accepted run must show |
+| What a failed SDK build means | no longer only "something changed": it can also be this race. **The log tells them apart**: the run is refused with one unexpected name, and that name is an `OpenExisting …` case |
+| The owner's machine | rebuilding an SDK there — the ten-patch one after a collection, say — can fail the same way. The answer is to build again, and the lasting root of arbitrage 8 makes that rebuild rare |
+
+### What was decided here, and what was not
+
+* **It is not added to the expected failures.** A test that fails one time in thirty is not a known
+  failure; listing it would make its absence a mismatch, and tolerating it "when it happens" would
+  hide the day `OpenExisting` really breaks.
+* **No SDK derivation is changed.** The ten- and nine-patch builds cannot be: their store paths are
+  recorded, the milestone's binaries name one of them, and both the test invocation and the checker
+  are inputs of those paths. The eleven-patch build could be, and that is not this entry's to
+  decide — it would move its store path days before the candidate is built on it.
+* **Nothing retries automatically.** A CI job that fails this way is run again by hand, once, and
+  the occurrence is recorded.
+
+What to do beyond that is arbitrage 13 of the roadmap, for the owner.

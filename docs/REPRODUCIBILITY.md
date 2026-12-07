@@ -123,6 +123,12 @@ store path on the owner's machine, and only the owner's command says whether tha
 bytes. If it has, a collected path can be recovered by rebuilding it anywhere; if it has not, the
 root of arbitrage 8 is all that keeps it.
 
+**A build of the SDK can also fail without anything having changed** (F-042). The pinned SDK's own
+suite has a race between test cases that share a temporary file; it failed one CI build in
+thirty-one. Such a build is refused by the test-run check and produces no SDK at all, so it cannot
+put different bytes behind a store path: every hash above comes from a complete, accepted run. The
+remedy is to build again.
+
 **Which SDK a path is** is never read from its name. `python3 tools/check_sdk_variant.py --sdk PATH
 --expect ten` decides from evidence, and `--evaluate` checks that the flake still evaluates to the
 two recorded reference paths (F-034).

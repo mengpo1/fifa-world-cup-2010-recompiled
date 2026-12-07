@@ -201,3 +201,9 @@ Avalonia UI as the WPF replacement, then packaging. F-006 is still a proposal.
 | 10 | Send the relevant defects to the upstream developers? | **yes, after verification** | verified against both upstreams at their head: **nothing is left to tell the SDK's developers**, and one finding concerns the port's author. The message is written and **not sent** — `docs/UPSTREAM_REPORTS.md` |
 | 11 | Compare the ten-patch SDK's content hash between machines? | **yes** | **measured between three machines that are not the owner's**: the CI job `sdk-ten` built it on two hosted runners and both report the content hash recorded from the cloud container. **The owner's machine has not been read**: one command (`docs/REPRODUCIBILITY.md` §2) |
 | 12 | Make CI fail, and not only report, when an SDK it builds has the recorded store path and other bytes? | **not yet: the check stays informative for now** | unchanged, and now said in the workflow itself. To be asked again once the observation is longer |
+
+### Open, for the owner
+
+| | Question | Our recommendation |
+|---|---|---|
+| 13 | The pinned SDK's own test suite has a race that failed one CI build in thirty-one (F-042). Leave it, retry it in CI, or patch it in the eleven-patch SDK? | **leave it, and run a failed job again by hand**, for now. The ten-patch SDK cannot be changed at all — its store path is the milestone's — so the race has to be lived with there whatever is done elsewhere. A twelfth, test-only patch would cure the eleven-patch build and **move its store path**; if the owner wants it, the moment is **before the candidate is built** (step 3 of LOT-05B), not after. A narrow automatic retry in CI — only when the one unexpected failure is an `OpenExisting` case — is the middle course, and is a tool to write and test, not a line of YAML |
