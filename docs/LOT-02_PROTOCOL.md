@@ -35,6 +35,9 @@ sufficient**:
 **So the request of `docs/UPSTREAM_EDITION_REQUEST.md` is on the critical path**: without his media
 id, version and barcode, a purchase is a gamble on the sleeve languages alone.
 
+*Overtaken, and kept as it was written: the purchase was abandoned (F-020), the request was never
+sent, and neither upstream is contacted (F-043, F-044). That document is now an internal note.*
+
 ### 1.1bis Getting the disc into the environment
 
 **This needs the owner.** There is no optical device in this environment — `/dev/sr*` and

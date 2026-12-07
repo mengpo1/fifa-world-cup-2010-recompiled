@@ -4,9 +4,10 @@ Prepared 2026-12-07 (`docs/DECISIONS.md` F-038), on the owner's order: *"Prépar
 Apple Silicon, sans commencer son implémentation."*
 
 **Its place in the order** (the owner, 2026-12-07, F-041): *"LOT-06 macOS devient la priorité après
-la stabilisation Linux."* It is what comes next, it is still not started, and nothing peripheral is
-to be opened before it that this transition does not need. The Windows CI validation of arbitrage 9
-belongs before LOT-07, not here.
+la stabilisation Linux."* And, the same day (F-044): *"Après la clôture de LOT-05B, la priorité
+absolue devient LOT-06 : le portage natif sous macOS Apple Silicon."* It is what comes next, it is
+still not started, and nothing peripheral is to be opened before it. The Windows CI validation of
+arbitrage 9 comes **after** this lot and before LOT-07, not here.
 
 **Nothing in this document has been built, run or changed.** There is no Apple machine in the
 environment it was written from. Every statement about macOS below is a **reading of the pinned

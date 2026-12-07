@@ -17,7 +17,7 @@ called by its own name everywhere in this repository.
 | | … across machines, the eleven-patch SDK | **yes, on three machines** (2026-12-07): the same content hash | the CI step that prints it (§2) |
 | | … across machines, the ten-patch SDK — the milestone's | **yes, on three machines that are not the owner's** (2026-12-07): the same content hash. **The owner's machine — the one the milestone was built on — has not been read** | §2 — the `sdk-ten` job, and one command on the owner's side |
 | 2 | **Stability of an incremental generation** — a second generator run in the same tree writes nothing | **yes, once** | `0 written, 702 unchanged, 0 deleted` (F-028) |
-| 3 | **Complete reproducibility of the executable** — a new tree from the recorded inputs gives the same generated code and the same three binaries | **no** | `tools/rebuild_milestone.py`, prepared and reviewed (reserves R-12 to R-15 treated, F-039), run on synthetic data only (§4) |
+| 3 | **Complete reproducibility of the executable** — a new tree from the recorded inputs gives the same generated code and the same three binaries | **no** | `tools/rebuild_milestone.py`, prepared and reviewed (reserves R-12 to R-15 treated, F-039; taken as treated by the owner after review of the code, their operational validation still to be done, F-044), run on synthetic data only (§4) |
 
 **1 and 2 do not add up to 3**, and no sentence in this repository may say they do.
 
@@ -127,7 +127,9 @@ root of arbitrage 8 is all that keeps it.
 suite has a race between test cases that share a temporary file; it failed one CI build in
 thirty-one. Such a build is refused by the test-run check and produces no SDK at all, so it cannot
 put different bytes behind a store path: every hash above comes from a complete, accepted run. The
-remedy is to build again.
+remedy is to build again — **once, by hand**, after the log has shown that it is this defect and
+nothing else: the owner's rule (arbitrage 13, F-044). Nothing builds again by itself, the five
+expected failures are not extended to cover it, and no patch is added for it.
 
 **Which SDK a path is** is never read from its name. `python3 tools/check_sdk_variant.py --sdk PATH
 --expect ten` decides from evidence, and `--evaluate` checks that the flake still evaluates to the
@@ -190,6 +192,17 @@ Nothing below writes to the milestone, and **nothing below is started without th
 mandate of 2026-12-07 is *"Aucun lancement sans ma disponibilité"*. `W` is a new folder under the
 private root; it must not exist, and it may be deleted afterwards. It needs room for a second
 generated tree and a second build. Every command is run from a checkout of this branch.
+
+**In the owner's order of eight operations** (F-044; the table is in `docs/ROADMAP.md`):
+
+| Operation | Here |
+|---|---|
+| 1 — protect the ten-patch SDK | step 0, the lasting root |
+| 2 — compare its content hash | the `nix path-info` command of §2, and its table |
+| 3 — verify the confinement and the milestone's integrity | step 0, bubblewrap, then step 1 |
+| 4 — rebuild the ten-patch milestone | steps 2 and 3, and step 4 if step 3 calls for it |
+
+None of them starts before the owner has confirmed availability.
 
 ```bash
 export M="$WC2010_PRIVATE_DIR/milestones-fifawc10/first-playable-match-linux-20261207"
@@ -423,6 +436,10 @@ protected there, whether unprivileged user namespaces are available there, and h
 build takes are all unknown until step 1 says so. The format it parses was taken from the
 milestone's manifest as recorded in the session that created it; if the file differs from that
 record, step 1 will stop on it, which is what step 1 is for.
+
+**This is what the owner calls the reserves' operational validation** (F-044): R-12 to R-15 are
+taken as treated after review of the code, and they are not reported as closed before the
+procedure of §4.4 has run on the real milestone and its result is recorded here.
 
 ## 5. What the milestone's record leaves undetermined
 

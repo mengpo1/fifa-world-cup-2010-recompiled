@@ -4,7 +4,9 @@
 
 This document was begun on 2026-12-07 under arbitrage 10 of `docs/ROADMAP.md`, when the owner had
 ordered the relevant defects to be passed on to the upstream developers after verification
-(`docs/DECISIONS.md` F-040). The owner amended that arbitrage the same day and closed it (F-043):
+(`docs/DECISIONS.md` F-040). The owner amended that arbitrage the same day and closed it (F-043),
+and confirmed it in the mandate that followed (F-044: *"aucune communication externe […] Conserver
+uniquement la documentation interne"*):
 
 > Conserver le rapport dans notre documentation, sans publication externe.
 
@@ -43,7 +45,7 @@ code is no longer there and what replaced it was read; it does not mean a test w
 | 5 | The PowerPC instruction tests use prebuilt binutils at a fixed path, which cannot run on NixOS, and nothing says so until the build fails (F-008) | present | **handled**: a cache variable, `REXGLUE_PPC_BINUTILS_DIR`, and a check that the assembler runs, whose message names the variable | handled in the Nix build (F-008) |
 | 6 | Those tests are compiled with `-msse4.1 -mssse3` whatever the host | present | **gone**: no such flag in the test's build, which links `simde` | matters to LOT-06, on Apple Silicon, for as long as this fork stays on the pin |
 | 7 | A recompiled module is loaded by bare name, so where it is found is left to the dynamic loader's search path (F-029, F-032, patch `0011`) | present | **changed upstream**, in its own way: `DynamicLibrary::LoadNamed` builds `lib<name>.so` / `.dylib` and looks in the folder of the SDK's library, then in the folder of the executable | patch `0011` is this fork's narrower answer for the pin; to be compared with upstream's own the day the pin moves |
-| 8 | Five test cases of `FileHandle::OpenExisting` share one temporary file name across processes, so the suite fails now and then under `ctest -j` (F-042) | present | **gone**: the same cases each take a uniquely named temporary folder | recorded, not excluded; arbitrage 13 |
+| 8 | Five test cases of `FileHandle::OpenExisting` share one temporary file name across processes, so the suite fails now and then under `ctest -j` (F-042) | present | **gone**: the same cases each take a uniquely named temporary folder | recorded, not excluded, not patched; one re-run by hand when it shows in isolation (arbitrage 13, F-044) |
 
 **What the table says, in one line each:**
 
@@ -93,7 +95,7 @@ document takes it for a to-do list:
 | No contact | no issue, no pull request, no comment and no message is addressed to the port's author or to the SDK's developers, on any channel, by the owner or on the owner's behalf |
 | What was sent before the decision | **nothing.** The one step ever taken was a request, from the session that wrote this document, for access to the port's repository; it was refused and nothing followed. No issue, comment or message exists anywhere |
 | The message that had been drafted | withdrawn from this document when the arbitrage was closed. Its technical content is §3, addressed to no one |
-| The earlier request about the disc edition | `docs/UPSTREAM_EDITION_REQUEST.md`: moot since F-016 and F-020, never sent, and not to be sent either |
+| The earlier request about the disc edition | `docs/UPSTREAM_EDITION_REQUEST.md`: moot since F-016 and F-020, never sent, and not to be sent either. Its letter and the instructions for posting it were removed on the owner's confirmation that only internal documentation is kept (F-044); what remains says what was going to be asked, and why it never was |
 | What stays | this record, in this repository, for the project's own decisions — the move of the pin first among them |
 | LOT-05B | **this is not a condition of its closure**, in either direction: nothing has to be sent, and nothing has to be answered, for the lot to close |
 

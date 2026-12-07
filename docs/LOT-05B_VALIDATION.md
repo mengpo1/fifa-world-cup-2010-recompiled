@@ -5,7 +5,15 @@ mandate (F-041): the real rebuild of the ten-patch milestone, then the eleven-pa
 **the module-load trial first**, then the campaign, *"avec mon concours"*. **Nothing here has been
 run.** Every step from P1 on happens on the owner's machine and every trial needs the owner at it;
 the mandates are explicit: *"Attends ma disponibilité pour les essais nécessitant une intervention
-humaine"* and *"Aucun lancement sans ma disponibilité."*
+humaine"*, *"Aucun lancement sans ma disponibilité"*, and, on the last one (F-044): *"Attends ma
+confirmation de disponibilité avant les opérations sur ma machine."*
+
+**Where this document sits in the owner's eight operations** (F-044; the table is in
+`docs/ROADMAP.md`): operations 1 to 4 — protect the ten-patch SDK, compare its hash, verify the
+confinement and the milestone's integrity, rebuild the ten-patch milestone — are P0 and P1 below
+and are written out in `docs/REPRODUCIBILITY.md`; **operation 5** is P2, the candidate;
+**operation 6** is Trial 0; **operation 7** is trials 1 to 7; operation 8, the submission to the
+owner's final validation, is what §10 and §12 prepare the record for.
 
 **The SDK's tests do not validate the game**, and nothing in this repository may say they do. What
 they establish is listed in §2 beside what they cannot; the game is validated by the owner, at the
@@ -44,9 +52,9 @@ None of this needs the owner at the screen, but all of it happens on the owner's
 
 | | Step | Done when |
 |---|---|---|
-| P0 | Step 0 of `docs/REPRODUCIBILITY.md` §4.4: a lasting root for the ten-patch SDK, and in `$BWRAP` a bubblewrap this machine allows a user namespace | `nix-store --query --roots` lists the link; `"$BWRAP" --ro-bind / / true` returns 0 |
-| P1 | The complete rebuild of the **ten-patch milestone**, `docs/REPRODUCIBILITY.md` §4.4, first | it has one of the four verdicts of §4.5 there, **whatever it is**, and the milestone is reported untouched. It is first because it proves the instrument on real data before the campaign depends on it. A `DIVERGENCE` in the rebuilt code or binaries, or a `CANNOT CONCLUDE`, is recorded and reported, and **the owner decides whether P2 goes ahead**: the candidate is judged on its generated code and on the trials, not on the milestone's reproducibility, but that is the owner's call to make with the verdict in hand. **A milestone that no longer matches its own manifest, or `THE MILESTONE CHANGED`, stops everything** (§11) |
-| P2 | The candidate build | see below |
+| P0 | **Operations 1 to 3.** Step 0 of `docs/REPRODUCIBILITY.md` §4.4 — a lasting root for the ten-patch SDK, its content hash read (§2 there), and in `$BWRAP` a bubblewrap this machine allows a user namespace — then step 1, the tool's check alone | `nix-store --query --roots` lists the link; the hash is recorded beside the three others, equal or not; `"$BWRAP" --ro-bind / / true` returns 0; the check has said that the milestone matches its manifest and how it is protected, having generated and built nothing |
+| P1 | **Operation 4.** The complete rebuild of the **ten-patch milestone**, `docs/REPRODUCIBILITY.md` §4.4, first | it has one of the four verdicts of §4.5 there, **whatever it is**, and the milestone is reported untouched. It is first because it proves the instrument on real data before the campaign depends on it. A `DIVERGENCE` in the rebuilt code or binaries, or a `CANNOT CONCLUDE`, is recorded and reported, and **the owner decides whether P2 goes ahead**: the candidate is judged on its generated code and on the trials, not on the milestone's reproducibility, but that is the owner's call to make with the verdict in hand. **A milestone that no longer matches its own manifest, or `THE MILESTONE CHANGED`, stops everything** (§11) |
+| P2 | **Operation 5.** The candidate build | see below |
 | P3 | The candidate's folder is made self-contained | an empty `portable.txt` beside the executable, and the runtime configuration copied **from** the milestone into `userdata/fifawc10.toml`. Saves, cache and logs then live under `userdata/` there and nowhere else |
 | P4 | A copy of the trial script adapted to the candidate | the copy, not the milestone's: budget per trial, **no `LD_LIBRARY_PATH`**, the phase files of rule 7, memory accounting on the scope |
 | P5 | Dry run of every instrument against a dummy process | the deadline fires and is reported as a deadline; the memory figures are read from the scope's control group; a touched phase file is seen |
@@ -367,24 +375,33 @@ P0 ─► P1 rebuild (ten) ─► P2 candidate (eleven) ─► P3–P5 ─► Tr
                                                                                                Trial 7 (reduction)
 ```
 
-The order up to Trial 0 is the owner's mandate of 2026-12-07 (F-041): the rebuild of the ten-patch
-milestone, the eleven-patch candidate, the module-load trial, then the campaign. The order after
-Trial 1 is the owner's to change. Two things stop everything:
+The order up to Trial 0 is the owner's, of 2026-12-07 (F-041, then F-044 in eight operations): the
+ten-patch SDK protected and its hash compared, the confinement and the milestone's integrity
+verified, the rebuild of the ten-patch milestone, the eleven-patch candidate, the module-load
+trial, then the campaign. The order after Trial 1 is the owner's to change. Two things stop
+everything:
 
 - **Trial 0 fails** — the candidate is not usable as it stands (§2);
 - **the milestone is found changed**, or no longer matching its own manifest, by any run of the
   rebuild tool — everything stops until it is understood, because the reference is what every
   result is compared with.
 
+**If building the eleven-patch SDK fails on the owner's machine** (P2 builds it when it is not in
+the store, and its build runs the SDK's tests): the log is read first. If it is the defect of F-042
+in isolation — one unexpected failure, an `OpenExisting …` case, nothing else — the same command is
+run again **once**, by hand, with the owner (arbitrage 13, F-044). If that fails too, or if the
+failure is anything else, nothing is tried a third time and the owner decides.
+
 ## 12. What is ready, and what waits
 
 | | State on 2026-12-07 |
 |---|---|
-| The rebuild tool, with the review's reserves R-12 to R-15 treated | ready; tested on synthetic data with the real bubblewrap, never run on the milestone (F-039) |
+| The rebuild tool, with the review's reserves R-12 to R-15 treated | ready; tested on synthetic data with the real bubblewrap, never run on the milestone (F-039). The owner takes the reserves as treated after review of the code; **their operational validation is operations 3 to 5** (F-044) |
 | P0 to P2: the commands | written here and in `docs/REPRODUCIBILITY.md` §4.4; the two `nix` commands of P0 were run on another machine, where they do what is said |
 | P3 to P5: the candidate's folder, the trial script, the dry run | **not written**: each depends on the candidate existing and on how the owner's machine runs a scope. They are made with the owner, after P2 |
 | Trials 0 to 7 | defined; none run |
-| The owner's machine | **not reachable from where this was prepared.** Nothing was generated, built or launched there, and nothing will be until the owner is available and says so |
+| The owner's machine | **not reachable from where this was prepared, and not asked for.** Nothing was generated, built or launched there, and nothing will be until the owner confirms availability |
+| Operation 8, the submission to the owner's final validation | waits for operations 1 to 7. What is submitted is their record: each verdict whatever it is, the milestone shown untouched, the owner's words for each trial |
 
 **What may be said today**: the eleven-patch SDK builds, passes its suite with the five known
 failures and the four named skips, and loads a stand-in module from the folder of an executable.

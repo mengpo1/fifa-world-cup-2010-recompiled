@@ -90,6 +90,13 @@ jobs:
       # present and Passed by name, and the skipped tests must be exactly the four named.
       # Before compiling anything it runs tools/check_vertex_fetch_sync.py on the patched
       # tree: the invariant of patch 0010, read from the structure of both command processors.
+      #
+      # This step can also fail with nothing changed: the pinned SDK's own tests have a race
+      # (docs/DECISIONS.md F-042). By the owner's decision of 2026-12-07 (arbitrage 13, F-044)
+      # nothing here retries, the expected failures are not extended and no patch is added.
+      # When the one unexpected failure is an "OpenExisting ..." case and nothing else
+      # differs, the job is run again ONCE, by hand, and the occurrence is recorded in F-042.
+      # A second refusal, or any other failure, is reported and is the owner's to decide.
       - name: The pinned SDK builds on Linux, and its test run is complete
         run: nix build .#rexglue-sdk -L
 
@@ -185,6 +192,8 @@ jobs:
 
       # Its checkPhase is the one the milestone's SDK went through: ctest, then
       # tools/check_ctest.py -- 1 677 tests, 1 668 passed, the five known failures, 4 skipped.
+      # The rule of arbitrage 13 applies here as above: no retry in this workflow; one re-run
+      # by hand when the failure is the race of F-042 and nothing else.
       - name: The ten-patch SDK, the milestone's, builds from nothing
         run: nix build .#rexglue-sdk-ten -L --out-link result-ten
 

@@ -43,11 +43,12 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-036 | Three notions of reproducibility are kept apart; the complete rebuild from a pristine private tree is **prepared**, not measured | **Prepared** (2026-12-07), awaiting the owner's machine; the review's reserves on its tool are treated by F-039 |
 | F-037 | The functional validation campaign is prepared: seven trials, each with what the log can say and what only the owner can | **Prepared** (2026-12-07), awaiting the owner's availability |
 | F-038 | LOT-06 (macOS on Apple Silicon) is prepared and **not started** | **Prepared** (2026-12-07) |
-| F-039 | **The four reserves of the independent review, R-12 to R-15, are treated** in the rebuild tool: confined writes, no run on an unprotected milestone, a continued tree verified again, four verdicts | **Treated** (2026-12-07) on the owner's mandate; tested with the real bubblewrap on synthetic data, never run on the milestone |
-| F-040 | **Arbitrages 7 to 12 are decided** by the owner: tag, garbage-collection root, Windows CI before LOT-07, defects sent upstream after verification, ten-patch hash compared, reproducibility check kept informative | **Decided** (2026-12-07); carried out as far as this side reaches — the tag is **not published**, for a stated reason. **Arbitrage 10 was amended and closed the same day by F-043**: nothing is sent upstream |
+| F-039 | **The four reserves of the independent review, R-12 to R-15, are treated** in the rebuild tool: confined writes, no run on an unprotected milestone, a continued tree verified again, four verdicts | **Treated** (2026-12-07) on the owner's mandate; tested with the real bubblewrap on synthetic data, never run on the milestone. **Taken as treated by the owner after review of the code (F-044); their operational validation is still to be done** |
+| F-040 | **Arbitrages 7 to 12 are decided** by the owner: tag, garbage-collection root, Windows CI before LOT-07, defects sent upstream after verification, ten-patch hash compared, reproducibility check kept informative | **Decided** (2026-12-07); carried out as far as this side reaches — the tag is **not published**, for a stated reason. **Arbitrage 10 was amended and closed the same day by F-043**: nothing is sent upstream. All of them validated again by F-044, which places arbitrage 9 after LOT-06 |
 | F-041 | **The order of the Linux validation, and what follows it**: the ten-patch rebuild, the eleven-patch candidate, the module-load trial first, then the campaign with the owner; LOT-06 next; the SDK's tests are not a validation of the game | **Decided** (2026-12-07) by the owner; nothing of it has been run |
-| F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07), observed once in CI; what to do about it is an open arbitrage (13) |
-| F-043 | **Arbitrage 10 is amended and closed**: neither upstream is contacted; the report is kept as internal documentation, with no external publication; this is not a condition of LOT-05B's closure | **Decided** (2026-12-07) by the owner; closed |
+| F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07), observed once in CI. **Arbitrage 13 is decided (F-044)**: nothing is changed, nothing retries by itself, and one re-run by hand is allowed for an isolated reappearance |
+| F-043 | **Arbitrage 10 is amended and closed**: neither upstream is contacted; the report is kept as internal documentation, with no external publication; this is not a condition of LOT-05B's closure | **Decided** (2026-12-07) by the owner; closed, and confirmed by F-044 |
+| F-044 | **The arbitrages 7 to 13 are validated, the reserves R-12 to R-15 are taken as treated after review of the code, and the order of closure is set**: eight operations, the first seven on the owner's machine and none before the owner confirms availability; LOT-06 is the absolute priority once LOT-05B is closed | **Decided** (2026-12-07) by the owner. Recorded; **none of the eight operations has been run**. The tag of arbitrage 7 is still not published: its push was refused a second time |
 
 ## F-001 — The reference project changes
 
@@ -269,7 +270,9 @@ repository (F-016), and the purchase it was meant to de-risk was abandoned (F-02
 repository or in its history records that the request was sent; whether to send the two SDK
 findings anyway, as a courtesy, is the owner's call.
 
-*That call was made on 2026-12-07 (F-043): nothing is sent, neither this request nor the findings.*
+*That call was made on 2026-12-07 (F-043): nothing is sent, neither this request nor the findings.
+Since F-044 the document no longer holds the letter: it records what was going to be asked, and
+why it never was.*
 
 `docs/UPSTREAM_EDITION_REQUEST.md` asks for six things, all metadata: title id, media id, executable
 version, commercial reference and barcode, region and languages, and how the two SHA-256 values were
@@ -1257,6 +1260,10 @@ consumer of the eleven-patch SDK there.
   still only noticed, by the seal — which is why the seal stays.
 * The reserves are treated; **whether they are closed is the reviewer's to say**, not this entry's.
 
+*Said on 2026-12-07 (F-044): the reserves are taken as treated after review of the code, and
+their operational validation — on the real milestone, on the owner's machine — is still to be
+done. F-044 says which operation exercises which reserve.*
+
 ## F-040 — Arbitrages 7 to 12
 
 **Decided 2026-12-07 by the owner**: *"Je valide les arbitrages suivants"*, six of them, each in a
@@ -1289,6 +1296,9 @@ The third command is the check: it must answer with one line naming the tag. Unt
 is reachable from the two published branches that contain it, and from no tag. The tag names the
 commit and nothing private: the milestone's files, hashes and paths are not in it.
 
+*Ordered again by the owner the same day (F-044), and tried again: the push of the tag was refused
+a second time, in the same way. The three commands above are still how it gets published.*
+
 ### 8 — *"protection du SDK à dix correctifs contre le ramasse-miettes de Nix"*
 
 The root has to exist on the machine that holds the milestone, so this is a command for the owner
@@ -1308,6 +1318,9 @@ mandate makes LOT-06 the priority and rules out side projects the transition doe
 the job will have to show is already known — that `tools/setup_sdk.ps1` applies the eleven patches
 to the pin and that the SDK and the port build on Windows, where 0010's Direct3D half and 0011's
 two functions have only ever been read.
+
+*Made precise by the owner the same day (F-044): "avant LOT-07, mais après LOT-06". The job is
+not opened before LOT-06.*
 
 ### 10 — *"transmission des défauts pertinents aux développeurs amont, après vérification"*
 
@@ -1449,6 +1462,18 @@ Upstream no longer has it: at v0.13.1 the same cases take a uniquely named tempo
 
 What to do beyond that is arbitrage 13 of the roadmap, for the owner.
 
+*Decided on 2026-12-07 (F-044): the three points above stand as the owner's decision — no twelfth
+patch, the expected failures unchanged, no automatic retry — and **one** re-run by hand is
+allowed when the defect reappears in isolation. F-044 says what counts as isolated.*
+
+### Occurrences
+
+Every reappearance is added here, with what the single re-run gave.
+
+| Date | Where | Commit | The unexpected failure | The re-run |
+|---|---|---|---|---|
+| 2026-12-07 | CI, job `sdk-ten`, `pull_request` run | `022de50` | *OpenExisting write-only handle writes at the requested offset* | none was made: the occurrence was diagnosed first, and every later run of the job on the next commits passed |
+
 ## F-043 — Arbitrage 10 is amended and closed: nothing is sent upstream
 
 **Decided 2026-12-07 by the owner**, a few hours after F-040, in these words:
@@ -1469,7 +1494,7 @@ replaces the part of F-040 that ordered the defects to be passed on.
 | **No contact** | no issue, no pull request, no comment and no message is addressed to `CalinGraphics` or to the developers of ReXGlue, on any channel, by the owner or on the owner's behalf. A session working on this repository posts nothing on a repository that is not the owner's |
 | **The report stays, inside** | `docs/UPSTREAM_REPORTS.md` is kept as this project's own reference: what was verified against both upstreams, finding by finding. It is not addressed to anyone |
 | **Not a condition of LOT-05B** | the lot closes on its reserves, its rebuild verdict and its trials (`docs/ROADMAP.md`). Nothing has to be sent, and nothing has to be answered, for it to close |
-| **The other arbitrages** | 7, 8, 9, 11 and 12 stand as decided in F-040. Arbitrage 13 (F-042) is still open |
+| **The other arbitrages** | 7, 8, 9, 11 and 12 stand as decided in F-040. Arbitrage 13 (F-042) was still open on that day's second mandate, and was decided by the third (F-044) |
 | **The priority** | the Linux stabilisation, then macOS on Apple Silicon — as F-041 already had it |
 
 ### What had been done, and what was undone
@@ -1485,7 +1510,9 @@ What changed in this repository on the decision:
   post it at and the instructions for posting it are removed; the technical content of the one
   finding that concerned the port is kept, addressed to no one;
 * `docs/UPSTREAM_EDITION_REQUEST.md` — the older draft of F-011, moot since F-016 and F-020 — is
-  marked as not to be sent either. It is kept as history and is otherwise unchanged;
+  marked as not to be sent either. It is kept as history and is otherwise unchanged *(until F-044:
+  the letter and the instructions for posting it were then removed, and the document is an
+  internal note)*;
 * `docs/UPSTREAM.md` no longer says that fixes to shared code are to be offered upstream as pull
   requests: they are carried here;
 * the roadmap lists arbitrage 10 as closed, and says that it is no part of what closes LOT-05B.
@@ -1498,3 +1525,104 @@ work itself is unaffected: every fix this project needs from the SDK is carried 
 pin, and none of them waited on an answer from anyone.
 
 **Closed.** Reopening it is the owner's decision alone.
+
+## F-044 — The arbitrages are validated, the review is taken as treated, and the order of closure is set
+
+**Decided 2026-12-07 by the owner**, in the mandate *"LOT-05B — Validation des arbitrages et
+clôture"*. It confirms F-040 and F-043, decides the one arbitrage that was open, says where the
+review stands, and orders what remains. **None of what it orders on the owner's machine has been
+run**: *"Attends ma confirmation de disponibilité avant les opérations sur ma machine."*
+
+### The seven arbitrages, in the owner's words
+
+| | The decision | What it changes | Where it stands |
+|---|---|---|---|
+| 7 | *"publier l'étiquette "first-playable-match-linux-20261207" sur le commit "1f5f9fe""* | nothing: F-040 already had it | **not published.** The push was tried again on this order and refused again: the session may push its branch, and the push of a tag reference is denied to it. A denial of that kind is reported, not routed around. The owner's three commands are in F-040 |
+| 8 | *"protéger le SDK à dix correctifs contre le ramasse-miettes de Nix"* | nothing; it becomes the first operation below | the command is verified on another machine, and **not run on the owner's** |
+| 9 | *"validation CI Windows avant LOT-07, mais après LOT-06"* | **its place is made precise**: F-040 said *before LOT-07*; it is now also *after LOT-06* | not started, and not to be opened before LOT-06 |
+| 10 | *"aucune communication externe avec CalinGraphics ou ReXGlue. Conserver uniquement la documentation interne"* | confirms F-043, and settles what was left of the older draft: `docs/UPSTREAM_EDITION_REQUEST.md` still held a letter and the instructions for posting it | **closed.** The letter and the instructions are removed; the document says what was going to be asked and why it never was. Nothing was ever sent |
+| 11 | *"comparer l'empreinte du SDK installé sur ma machine avec celles des autres machines"* | nothing; it is the half that was missing, and the second operation below | three machines that are not the owner's agree; **the owner's has not been read** |
+| 12 | *"conserver le contrôle de reproductibilité en mode informatif"* | nothing | the two hash steps report and do not gate |
+| 13 | *"conserver le SDK à onze correctifs. Aucun correctif 0012, aucune modification des échecs attendus, aucune relance automatique. Autoriser une seule relance manuelle en cas de réapparition isolée du défaut F-042."* | **decides the arbitrage F-042 left open** | closed; the rule is below |
+
+### Arbitrage 13: what is done when F-042 shows again
+
+| | |
+|---|---|
+| The eleven-patch SDK | **kept as it is**: the same eleven patches, the same store path, the same recorded content hash. The candidate is built on it |
+| A twelfth patch | **none.** The race stays in the pinned SDK's tests, in all three builds |
+| The expected failures | **unchanged**: five, by name. `tools/check_ctest.py` is not touched, and a sixth failure still refuses the build |
+| An automatic retry | **none**: no workflow, no script and no tool runs a refused SDK build again by itself |
+| A re-run by hand | **one**, when the defect reappears in isolation |
+
+How that last line is applied — **a reading of the owner's sentence, written down so that it can
+be corrected**:
+
+* **the defect of F-042, in isolation**, means a build of the SDK refused by its test-run check
+  with *exactly one* unexpected failure, that failure being one of the five `OpenExisting …` cases
+  of `tests/unit/core/filesystem_test.cpp`, the five expected failures all present, and nothing
+  else different. The log and the JUnit report are read before anything is started again;
+* **by hand** means started deliberately, after that reading: in CI, the failed job run again; on
+  the owner's machine, the same build command again, with the owner. Never by a rule;
+* **one** means one. If the re-run is refused too — for the same reason or for another — there is
+  no third: the build is reported as failed and the owner decides;
+* **anything else** that fails an SDK build — another name, two unexpected failures, another
+  count — is not F-042 and gets no re-run on this authorisation;
+* every occurrence is added to the table at the end of F-042, with what the re-run gave. If they
+  stop being isolated, the arbitrage goes back to the owner.
+
+### The review
+
+> Les réserves R-12 à R-15 sont considérées comme traitées après revue du code. Leur validation
+> opérationnelle reste à effectuer.
+
+So two things are kept apart from now on. **Treated in the code**: accepted, after review —
+F-039 is what was reviewed. **Validated in operation**: not yet, because the tool has never run on
+the real milestone or on the owner's machine (`docs/REPRODUCIBILITY.md` §4.7). The operations below
+are where each reserve meets real data:
+
+| Reserve | What its operational validation is | Operation |
+|---|---|---|
+| R-12, confined writes | the real generation and the real build run inside the confinement, with the work folder as the only writable place; the destination of the same-path mount is checked on the real private root if that mode is used | 3, 4 and 5 |
+| R-13, no run on an unprotected milestone | how the tool finds the milestone protected **on that machine** — by its mount, by permissions, or by the confinement it probes from inside — and that it leaves the milestone's modes alone | 3 |
+| R-14, a continued tree verified again | the real run is made in steps, so the tree is verified again between them | 4 |
+| R-15, four verdicts | the verdict the real run ends with, **whatever it is**, with its exit status | 4 and 5 |
+
+The reserves are not reported as closed before those operations have been run and recorded.
+
+### The order of the next operations
+
+| | The owner's words | What it is here | Where it runs |
+|---|---|---|---|
+| 1 | *"Protéger le SDK à dix correctifs"* | a lasting garbage-collection root for the store path the milestone names — `docs/REPRODUCIBILITY.md` §4.4, step 0 | the owner's machine |
+| 2 | *"Comparer son empreinte"* | the content hash of that copy, one read-only command, set beside the three already measured — `docs/REPRODUCIBILITY.md` §2 | the owner's machine |
+| 3 | *"Vérifier le confinement et l'intégrité du jalon"* | a bubblewrap that confines there, then the tool's first step alone: the milestone against its own manifest, how it is protected, the SDK and its root — §4.4, steps 0 and 1. It generates nothing and builds nothing | the owner's machine |
+| 4 | *"Reconstruire le jalon à dix correctifs"* | the complete rebuild in a new folder, in steps, and its verdict — §4.4, steps 2 to 4 | the owner's machine |
+| 5 | *"Construire le candidat à onze correctifs"* | the same commit, modules and configuration against the eleven-patch SDK — `docs/LOT-05B_VALIDATION.md` §1, P2 | the owner's machine |
+| 6 | *"Tester le chargement du module sans contournement"* | Trial 0: no `LD_LIBRARY_PATH`, no link under the bare name — `docs/LOT-05B_VALIDATION.md` §2 | the owner's machine, the owner present |
+| 7 | *"Réaliser la campagne de validation fonctionnelle"* | Trials 1 to 7 — `docs/LOT-05B_VALIDATION.md` §3 to §9 | the owner's machine, the owner playing |
+| 8 | *"Soumettre LOT-05B à la validation finale"* | the record of operations 1 to 7 — each verdict whatever it is, the milestone shown untouched, the reserves' operational validation — put before the owner on the pull request | the pull request; **the decision is the owner's** |
+
+Operations 1 to 7 wait for the owner's confirmation of availability, and the machine is not asked
+for before it. Each one stops on the conditions already written for it; a milestone found changed,
+or no longer matching its manifest, stops everything (`docs/LOT-05B_VALIDATION.md` §11).
+
+### Governance, restated by the owner
+
+> Ne pas modifier le jalon fonctionnel. Ne pas modifier l'ancien portage. Ne rien publier chez les
+> développeurs externes. Ne pas fusionner prématurément. Ne pas ouvrir de nouveau chantier
+> périphérique.
+
+And what follows the lot: *"Après la clôture de LOT-05B, la priorité absolue devient LOT-06 : le
+portage natif sous macOS Apple Silicon."* The Windows CI validation of arbitrage 9 comes after
+it, and before LOT-07.
+
+### What was done on this decision, and what was not
+
+* **Done**: this entry; the roadmap, the validation protocol and the reproducibility document set
+  in the order above; the second attempt at publishing the tag, refused; the letter of F-011 and
+  the instructions for posting it removed from `docs/UPSTREAM_EDITION_REQUEST.md`; a comment in the
+  CI workflow, beside the SDK builds, stating the rule of arbitrage 13 — a comment, not a
+  behaviour.
+* **Not done**: any of the eight operations. No SDK derivation, patch, checker or expected-failure
+  list was changed; nothing was sent to anyone; nothing was merged.
