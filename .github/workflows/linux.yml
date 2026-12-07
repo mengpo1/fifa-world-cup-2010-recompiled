@@ -26,8 +26,9 @@ jobs:
       # fails, rather than skip, where there is none (reserves R-12 and R-13). So the runner
       # gets one, and this step shows that it confines here before any test relies on it: a
       # command inside must run, and must not be able to write outside. Hosted runners restrict
-      # unprivileged user namespaces through AppArmor; that restriction is lifted only if the
-      # first attempt fails, and the step says so.
+      # unprivileged user namespaces through AppArmor, with an exception for the system's own
+      # bubblewrap; the restriction is lifted only if the first attempt fails, and the step
+      # says so.
       - name: Bubblewrap confines on this runner
         run: |
           command -v bwrap >/dev/null || { sudo apt-get update -q; sudo apt-get install -y -q bubblewrap; }
@@ -57,14 +58,23 @@ jobs:
       - name: The flake inputs match flake.lock
         run: nix flake metadata --no-update-lock-file
 
-      # docs/REPRODUCIBILITY.md gives the owner one command for the bubblewrap the rebuild is
-      # confined by: the one of the nixpkgs revision flake.lock pins. The tests above ran with
-      # the runner's; this runs the rebuild tool's again with that one, so the documented
-      # command and the documented confinement are both exercised before the owner needs them.
-      - name: The rebuild tool's tests again, with the bubblewrap the procedure names
+      # docs/REPRODUCIBILITY.md names two bubblewraps for the rebuild: the machine's own when
+      # it has one, and otherwise the one of the nixpkgs revision flake.lock pins. The tests
+      # above ran with the runner's own; this runs the rebuild tool's again with the pinned
+      # one, so that both documented commands are exercised before the owner needs them.
+      # Measured here on 2026-12-07: the runner's AppArmor policy lets /usr/bin/bwrap create a
+      # user namespace and refuses one to a bubblewrap from the Nix store ("setting up uid
+      # map: Permission denied"). The restriction is lifted for this job only when that
+      # happens, and the step says so; the tests themselves are what show the confinement.
+      - name: The rebuild tool's tests again, with the pinned bubblewrap
         run: |
           bwrap="$(nix build --inputs-from . nixpkgs#bubblewrap --no-link --print-out-paths)/bin/bwrap"
           "$bwrap" --version
+          if ! "$bwrap" --ro-bind / / true 2>/dev/null; then
+            echo "::notice::a bubblewrap that is not the system's own is refused a user namespace here; lifting the AppArmor restriction for this job"
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          "$bwrap" --ro-bind / / true
           WC2010_TEST_BWRAP="$bwrap" python3 tools/test_rebuild_milestone.py
 
       # The first playable match was built against the ten-patch SDK and its binaries name

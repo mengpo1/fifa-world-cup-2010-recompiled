@@ -199,12 +199,29 @@ removes the root.
 
 *Bubblewrap* (reserves R-12 and R-13, F-039). The milestone is read-only by permission bits its
 own owner set, which stops an accident and not a program: any command running as that user can
-lift them. So the tool confines everything it starts, and for that it needs `bwrap`. This takes
-the one of the nixpkgs revision `flake.lock` pins, the same one CI runs the tool's tests with:
+lift them. So the tool confines everything it starts, and for that it needs a `bwrap` that is
+allowed to create a user namespace on this machine. Which one depends on the machine, and CI runs
+the tool's tests with both:
+
+```bash
+export BWRAP="$(command -v bwrap)"
+```
 
 ```bash
 export BWRAP="$(nix build --inputs-from . nixpkgs#bubblewrap --no-link --print-out-paths)/bin/bwrap"
 ```
+
+The first is the machine's own, when it has one; the second is the one of the nixpkgs revision
+`flake.lock` pins, for a machine that has none. **They are not interchangeable everywhere**,
+measured on a hosted runner on 2026-12-07: a distribution that restricts unprivileged user
+namespaces through AppArmor — recent Ubuntu does — makes an exception for its own `/usr/bin/bwrap`
+and refuses a bubblewrap from the Nix store with *setting up uid map: Permission denied*. NixOS has
+no such restriction by default. Nothing has to be guessed: step 1 says which case this machine is in before
+anything is built, because a confinement that cannot be set up stops the run there, with
+bubblewrap's own message, as `CANNOT CONCLUDE`. **Do not lift a system restriction to get past
+it** without deciding to. The other `bwrap` is the first thing to try. A read-only mount of the
+milestone is the alternative: the tool accepts it as protection and then needs no bubblewrap for a
+rebuild at another path — but a mount is the owner's to make, and the tool makes none.
 
 **Step 1 — check, and nothing else.** Reads the manifest, verifies the milestone against it,
 identifies the SDK, finds the commit, reports the toolchain, says how the milestone is protected
@@ -347,8 +364,8 @@ change made by something this run did not start.
 **Verified, on synthetic data**: `tools/test_rebuild_milestone.py` builds a synthetic repository, a
 synthetic milestone with a manifest in the real format, a stand-in SDK, generator and CMake, and
 minimal ELF files. **Bubblewrap is not a stand-in: the tests run the real one**, fail rather than
-skip where there is none, and CI runs them twice — with the runner's bubblewrap and with the one
-step 0 names. They check:
+skip where there is none, and CI runs them twice — with the runner's own bubblewrap and with the
+pinned one, the two that step 0 names. They check:
 
 * the four verdicts and their exit statuses, each reached by its own case, and their precedence: a
   changed milestone outranks a stop, a stop outranks a mismatch found before it;

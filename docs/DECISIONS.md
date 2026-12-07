@@ -1233,8 +1233,8 @@ into the milestone and gets *Read-only file system*, an impostor bubblewrap that
 unconfined and is caught by the probe, a milestone changed from outside during a run, and each of
 the seven things R-14 verifies changed between two invocations. They pass as root and as an
 unprivileged user. CI installs bubblewrap, shows that it confines on the runner, and runs the tests
-with it; it then runs them again with the bubblewrap of the pinned nixpkgs, the one the procedure
-gives the owner.
+with it; it then runs them again with the bubblewrap of the pinned nixpkgs. Those are the two the
+procedure names for the owner.
 
 Outside the tests, and without the game: the SDK's real code generator starts inside the
 confinement as it does outside, and a real CMake, Ninja and Clang configure and build a small
@@ -1245,6 +1245,10 @@ consumer of the eleven-patch SDK there.
 * **The tool has still never run on the milestone**, nor on the owner's machine. Whether
   unprivileged user namespaces are available there, how the milestone is found protected, and how
   long a confined build of the game takes are unknown until the first step says so.
+* **Which bubblewrap works depends on the machine**, and CI showed it on its first run: the hosted
+  runner let its own `/usr/bin/bwrap` create a user namespace and refused one to the bubblewrap of
+  the pinned nixpkgs, through an AppArmor restriction. The procedure names both and says how to
+  tell; the tool stops with bubblewrap's own message when the one it is given cannot confine.
 * The confinement covers what the run **starts**. A change to the milestone by anything else is
   still only noticed, by the seal — which is why the seal stays.
 * The reserves are treated; **whether they are closed is the reviewer's to say**, not this entry's.

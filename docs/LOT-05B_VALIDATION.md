@@ -44,7 +44,7 @@ None of this needs the owner at the screen, but all of it happens on the owner's
 
 | | Step | Done when |
 |---|---|---|
-| P0 | Step 0 of `docs/REPRODUCIBILITY.md` §4.4: a lasting root for the ten-patch SDK, and bubblewrap in `$BWRAP` | `nix-store --query --roots` lists the link; `"$BWRAP" --version` answers |
+| P0 | Step 0 of `docs/REPRODUCIBILITY.md` §4.4: a lasting root for the ten-patch SDK, and in `$BWRAP` a bubblewrap this machine allows a user namespace | `nix-store --query --roots` lists the link; `"$BWRAP" --ro-bind / / true` returns 0 |
 | P1 | The complete rebuild of the **ten-patch milestone**, `docs/REPRODUCIBILITY.md` §4.4, first | it has one of the four verdicts of §4.5 there, **whatever it is**, and the milestone is reported untouched. It is first because it proves the instrument on real data before the campaign depends on it. A `DIVERGENCE` or a `CANNOT CONCLUDE` is recorded and does not by itself stop P2: the candidate is judged on its generated code and on the trials, not on the milestone's reproducibility. **`THE MILESTONE CHANGED` stops everything** (§11) |
 | P2 | The candidate build | see below |
 | P3 | The candidate's folder is made self-contained | an empty `portable.txt` beside the executable, and the runtime configuration copied **from** the milestone into `userdata/fifawc10.toml`. Saves, cache and logs then live under `userdata/` there and nowhere else |
