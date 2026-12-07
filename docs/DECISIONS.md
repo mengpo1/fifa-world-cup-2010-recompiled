@@ -1069,7 +1069,7 @@ full account and the procedure.
 
 | | Notion | State |
 |---|---|---|
-| 1 | **Reproducibility of the SDK**: the same derivation, built twice, gives the same bytes | **measured on one machine** for the ten-patch build (F-014), and on a second machine for the eleven-patch build (`--rebuild` returned 0 there on 2026-12-07). **Across machines it is measured for the eleven-patch build only**: two CI runners and that second machine report the same content hash (2026-12-07, `docs/REPRODUCIBILITY.md` §2). The second machine also built the ten-patch SDK — the milestone's — from nothing; comparing its result with the owner's is one command on the owner's side and has **not** been done |
+| 1 | **Reproducibility of the SDK**: the same derivation, built twice, gives the same bytes | **measured on one machine** for the ten-patch build (F-014), and on a second machine for the eleven-patch build (`--rebuild` returned 0 there on 2026-12-07). **Across machines it is measured for the eleven-patch build only**: two CI runners and that second machine report the same content hash (2026-12-07, `docs/REPRODUCIBILITY.md` §2). The second machine also built the ten-patch SDK — the milestone's — from nothing; comparing its result with the owner's is one command on the owner's side and has **not** been done. *Added the same day (F-040): two CI runners have since built the ten-patch SDK too and report that second machine's content hash, so it is measured across three machines, none of them the owner's* |
 | 2 | **Stability of an incremental generation**: a second generator run in the same tree writes nothing | **measured once** (F-028): `0 written, 702 unchanged, 0 deleted` |
 | 3 | **Complete reproducibility of the executable**: a new tree, from the recorded inputs alone, gives the same generated code and the same three binaries | **never measured.** `tools/rebuild_milestone.py` is the instrument; it has run on synthetic data only |
 
@@ -1327,6 +1327,12 @@ Two halves. CI gained a job, `sdk-ten`, that builds the ten-patch SDK from nothi
 runner and prints its content hash beside the one recorded in `docs/REPRODUCIBILITY.md` §2 — that
 compares machines that are not the owner's. The owner's machine is one read-only command, in the
 same section. Each result is recorded there when it exists.
+
+**The first half is measured** (2026-12-07): two hosted runners each built the ten-patch SDK from
+nothing and reported the content hash recorded from the cloud container,
+`sha256-8fjZIJ/DHw5QI5ymYBc+V4gk67pf3qInt/79dRcMA2Q=` — three machines, the same bytes. **The
+second half is not**: the copy on the owner's machine, the one the milestone's binaries were linked
+against, has not been read.
 
 ### 12 — *"maintien provisoire du contrôle de reproductibilité en mode informatif"*
 

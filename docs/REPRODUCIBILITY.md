@@ -15,7 +15,7 @@ called by its own name everywhere in this repository.
 |---|---|---|---|
 | 1 | **Reproducibility of the SDK** — one derivation, built twice, the same bytes | **yes, on one machine** | `nix build --rebuild` (F-014) |
 | | … across machines, the eleven-patch SDK | **yes, on three machines** (2026-12-07): the same content hash | the CI step that prints it (§2) |
-| | … across machines, the ten-patch SDK — the milestone's | **not yet recorded**: CI now builds it on a hosted runner and prints its content hash beside the recorded one (arbitrage 11); the owner's machine is one command away | §2 — the `sdk-ten` job, and one command on the owner's side |
+| | … across machines, the ten-patch SDK — the milestone's | **yes, on three machines that are not the owner's** (2026-12-07): the same content hash. **The owner's machine — the one the milestone was built on — has not been read** | §2 — the `sdk-ten` job, and one command on the owner's side |
 | 2 | **Stability of an incremental generation** — a second generator run in the same tree writes nothing | **yes, once** | `0 written, 702 unchanged, 0 deleted` (F-028) |
 | 3 | **Complete reproducibility of the executable** — a new tree from the recorded inputs gives the same generated code and the same three binaries | **no** | `tools/rebuild_milestone.py`, prepared and reviewed (reserves R-12 to R-15 treated, F-039), run on synthetic data only (§4) |
 
@@ -106,6 +106,22 @@ table above. It reports and does not gate, like the step for the eleven-patch SD
 establish is that the SDK the milestone names has the same bytes on machines that are not the
 owner's; the owner's machine remains the owner's command, above, and the two answers are separate
 lines of the same measurement.
+
+Its first runs, on 2026-12-07 — each a build from nothing, in about twelve minutes, with the test
+run of the milestone's SDK: 1 677 tests, 1 668 passed, the five known failures, 4 skipped:
+
+| Machine | System image | Content hash of `rexglue-sdk-ten` |
+|---|---|---|
+| the cloud container of the table above | Ubuntu 24.04 | `sha256-8fjZIJ/DHw5QI5ymYBc+V4gk67pf3qInt/79dRcMA2Q=` |
+| CI runner, `push` run | `ubuntu-26.04` | the same |
+| CI runner, `pull_request` run | `ubuntu-26.04` | the same |
+| **the owner's machine**, where the milestone was built | — | **not read yet** |
+
+So the ten-patch SDK is bit-identical on three x86-64 machines, as the eleven-patch one is. **That
+is not yet a statement about the milestone**: its binaries were linked against the copy of that
+store path on the owner's machine, and only the owner's command says whether that copy has these
+bytes. If it has, a collected path can be recovered by rebuilding it anywhere; if it has not, the
+root of arbitrage 8 is all that keeps it.
 
 **Which SDK a path is** is never read from its name. `python3 tools/check_sdk_variant.py --sdk PATH
 --expect ten` decides from evidence, and `--evaluate` checks that the flake still evaluates to the
