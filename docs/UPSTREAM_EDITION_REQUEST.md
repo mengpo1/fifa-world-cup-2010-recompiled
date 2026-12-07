@@ -1,12 +1,12 @@
 # A request to the upstream author about the disc his port was built from
 
-**Draft. Not sent.** It goes out only on the owner's word, and it asks for **no file**: every item
-below is metadata that can be read from a plaintext XEX header or off a sleeve.
+**Draft. Never sent, and not to be sent.** The owner decided on 2026-12-07 that neither upstream is
+contacted (`docs/DECISIONS.md` F-043). What follows is kept as history, as it was written on
+2026-12-06, and none of it is an instruction to anyone.
 
-**Moot since F-016 and F-020, and kept as history.** The question it asks was answered from a public
+**It was moot before that**, since F-016 and F-020: the question it asks was answered from a public
 source and the purchase it prepared was withdrawn. The two SDK findings it offered in exchange were
-verified again on 2026-12-07 and are dealt with separately, in `docs/UPSTREAM_REPORTS.md`: that
-document, not this one, holds what is to be sent.
+verified again on 2026-12-07; they are in `docs/UPSTREAM_REPORTS.md`, an internal record.
 
 ## Why it is worth sending before anything is bought
 

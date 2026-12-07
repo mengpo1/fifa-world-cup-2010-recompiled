@@ -44,9 +44,10 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-037 | The functional validation campaign is prepared: seven trials, each with what the log can say and what only the owner can | **Prepared** (2026-12-07), awaiting the owner's availability |
 | F-038 | LOT-06 (macOS on Apple Silicon) is prepared and **not started** | **Prepared** (2026-12-07) |
 | F-039 | **The four reserves of the independent review, R-12 to R-15, are treated** in the rebuild tool: confined writes, no run on an unprotected milestone, a continued tree verified again, four verdicts | **Treated** (2026-12-07) on the owner's mandate; tested with the real bubblewrap on synthetic data, never run on the milestone |
-| F-040 | **Arbitrages 7 to 12 are decided** by the owner: tag, garbage-collection root, Windows CI before LOT-07, defects sent upstream after verification, ten-patch hash compared, reproducibility check kept informative | **Decided** (2026-12-07); carried out as far as this side reaches — the tag is **not published** and the message upstream is **not sent**, each for a stated reason |
+| F-040 | **Arbitrages 7 to 12 are decided** by the owner: tag, garbage-collection root, Windows CI before LOT-07, defects sent upstream after verification, ten-patch hash compared, reproducibility check kept informative | **Decided** (2026-12-07); carried out as far as this side reaches — the tag is **not published**, for a stated reason. **Arbitrage 10 was amended and closed the same day by F-043**: nothing is sent upstream |
 | F-041 | **The order of the Linux validation, and what follows it**: the ten-patch rebuild, the eleven-patch candidate, the module-load trial first, then the campaign with the owner; LOT-06 next; the SDK's tests are not a validation of the game | **Decided** (2026-12-07) by the owner; nothing of it has been run |
 | F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07), observed once in CI; what to do about it is an open arbitrage (13) |
+| F-043 | **Arbitrage 10 is amended and closed**: neither upstream is contacted; the report is kept as internal documentation, with no external publication; this is not a condition of LOT-05B's closure | **Decided** (2026-12-07) by the owner; closed |
 
 ## F-001 — The reference project changes
 
@@ -267,6 +268,8 @@ findings. **Moot since**: the media id and the version it asked for were found i
 repository (F-016), and the purchase it was meant to de-risk was abandoned (F-020). Nothing in this
 repository or in its history records that the request was sent; whether to send the two SDK
 findings anyway, as a courtesy, is the owner's call.
+
+*That call was made on 2026-12-07 (F-043): nothing is sent, neither this request nor the findings.*
 
 `docs/UPSTREAM_EDITION_REQUEST.md` asks for six things, all metadata: title id, media id, executable
 version, commercial reference and barcode, region and languages, and how the two SHA-256 values were
@@ -1318,9 +1321,11 @@ table. The result is not the one arbitrage 10 was first worded for:
   `0010` removes here. The message says plainly that this is a code reading, that no symptom was
   observed in his build, and that our backport's Direct3D half was never compiled.
 
-**The message is written and not sent.** It goes on a repository that is not the owner's; the
-session's request for access to it was refused, and it stopped there. The text and the link are in
-that document for the owner to post.
+**A message was written and not sent.** It would have gone on a repository that is not the
+owner's; the session's request for access to it was refused, and it stopped there.
+
+*Amended and closed the same day by F-043: the owner decided that neither upstream is contacted.
+The drafted message was withdrawn, and `docs/UPSTREAM_REPORTS.md` is kept as an internal record.*
 
 ### 11 — *"comparaison des empreintes du SDK à dix correctifs entre machines"*
 
@@ -1443,3 +1448,53 @@ Upstream no longer has it: at v0.13.1 the same cases take a uniquely named tempo
   the occurrence is recorded.
 
 What to do beyond that is arbitrage 13 of the roadmap, for the owner.
+
+## F-043 — Arbitrage 10 is amended and closed: nothing is sent upstream
+
+**Decided 2026-12-07 by the owner**, a few hours after F-040, in these words:
+
+> Je modifie l'arbitrage 10. […] Conserver le rapport dans notre documentation, sans publication
+> externe. Consigner cette décision dans le registre et clôturer cet arbitrage. Cette décision ne
+> doit pas constituer un prérequis à la clôture de LOT-05B. Tous les autres arbitrages restent
+> validés. Notre priorité demeure la stabilisation Linux, puis le portage macOS Apple Silicon.
+
+The owner does not wish to open an exchange with either project — the port's author or the SDK's
+developers — whose technical follow-up could not be assured. That is the owner's to decide, and it
+replaces the part of F-040 that ordered the defects to be passed on.
+
+### What it establishes
+
+| | |
+|---|---|
+| **No contact** | no issue, no pull request, no comment and no message is addressed to `CalinGraphics` or to the developers of ReXGlue, on any channel, by the owner or on the owner's behalf. A session working on this repository posts nothing on a repository that is not the owner's |
+| **The report stays, inside** | `docs/UPSTREAM_REPORTS.md` is kept as this project's own reference: what was verified against both upstreams, finding by finding. It is not addressed to anyone |
+| **Not a condition of LOT-05B** | the lot closes on its reserves, its rebuild verdict and its trials (`docs/ROADMAP.md`). Nothing has to be sent, and nothing has to be answered, for it to close |
+| **The other arbitrages** | 7, 8, 9, 11 and 12 stand as decided in F-040. Arbitrage 13 (F-042) is still open |
+| **The priority** | the Linux stabilisation, then macOS on Apple Silicon — as F-041 already had it |
+
+### What had been done, and what was undone
+
+**Nothing was ever sent.** Under F-040 the findings were verified and a message for the port's
+author was drafted. The one step taken towards sending it was a request for access to the port's
+repository, made from the session that drafted it; it was refused, and nothing followed. No issue,
+comment or message exists on either upstream.
+
+What changed in this repository on the decision:
+
+* `docs/UPSTREAM_REPORTS.md` is rewritten as an internal record. The drafted message, the link to
+  post it at and the instructions for posting it are removed; the technical content of the one
+  finding that concerned the port is kept, addressed to no one;
+* `docs/UPSTREAM_EDITION_REQUEST.md` — the older draft of F-011, moot since F-016 and F-020 — is
+  marked as not to be sent either. It is kept as history and is otherwise unchanged;
+* `docs/UPSTREAM.md` no longer says that fixes to shared code are to be offered upstream as pull
+  requests: they are carried here;
+* the roadmap lists arbitrage 10 as closed, and says that it is no part of what closes LOT-05B.
+
+### What it does not change
+
+The fork still reads both upstreams, and still credits them: `docs/UPSTREAM.md` keeps the remotes,
+the licence, the credits and the rule that nothing is pushed there. Reading is not contact. And the
+work itself is unaffected: every fix this project needs from the SDK is carried as a patch on the
+pin, and none of them waited on an answer from anyone.
+
+**Closed.** Reopening it is the owner's decision alone.

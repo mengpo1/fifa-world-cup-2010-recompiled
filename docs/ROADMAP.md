@@ -153,7 +153,9 @@ and 5, by the owner.
 **Done when**: the reserves of the review are closed; the complete rebuild has been run and its
 verdict recorded **whatever it is**; the trials have been run by the owner and their results
 recorded; the milestone is byte for byte what it was; and the owner has merged. No merge before
-the reserves are closed and the validation is done (the mandate of 2026-12-07).
+the reserves are closed and the validation is done (the mandate of 2026-12-07). **Nothing about
+the upstream projects is among these conditions**: arbitrage 10 is closed, and by the owner's
+decision it is no prerequisite of this lot's closure (F-043).
 
 **What it must not do**: move the SDK from `bd833a2`, modify the old port, modify the milestone,
 start anything on the owner's machine without the owner, publish anything private, or merge early.
@@ -198,7 +200,7 @@ Avalonia UI as the WPF replacement, then packaging. F-006 is still a proposal.
 | 7 | Tag the commit the milestone was built from (`1f5f9fe`) in git? | **yes: create and publish the tag** | the annotated tag `first-playable-match-linux-20261207` was created on `1f5f9fe`, and **its publication was refused** to the session that made it: that session may push its branch and no tag. The two commands are in F-040 for the owner. Until then the commit is reachable from two published branches, and from no tag |
 | 8 | Keep a garbage-collection root for the ten-patch SDK on the owner's machine? | **yes** | the command is `docs/REPRODUCIBILITY.md` §4.4 step 0; it was run on another machine, where it roots the path without building anything. **Not run on the owner's machine.** The rebuild tool now reports an SDK that no lasting root keeps |
 | 9 | Check the Windows build of this fork? | **yes, as a CI job, before LOT-07** | recorded as a precondition of LOT-07. **Not started**, deliberately: LOT-06 comes first |
-| 10 | Send the relevant defects to the upstream developers? | **yes, after verification** | verified against both upstreams at their head: **nothing is left to tell the SDK's developers**, and one finding concerns the port's author. The message is written and **not sent** — `docs/UPSTREAM_REPORTS.md` |
+| 10 | Send the relevant defects to the upstream developers? | first **yes, after verification**; then **amended by the owner the same day: no contact with either upstream, the report kept as internal documentation with no external publication** (F-043) | **closed.** The verification was made and is kept in `docs/UPSTREAM_REPORTS.md`; nothing was sent and nothing is to be. **Not a condition of LOT-05B's closure** |
 | 11 | Compare the ten-patch SDK's content hash between machines? | **yes** | **measured between three machines that are not the owner's**: the CI job `sdk-ten` built it on two hosted runners and both report the content hash recorded from the cloud container. **The owner's machine has not been read**: one command (`docs/REPRODUCIBILITY.md` §2) |
 | 12 | Make CI fail, and not only report, when an SDK it builds has the recorded store path and other bytes? | **not yet: the check stays informative for now** | unchanged, and now said in the workflow itself. To be asked again once the observation is longer |
 
