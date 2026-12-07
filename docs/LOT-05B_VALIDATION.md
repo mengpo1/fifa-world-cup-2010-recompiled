@@ -45,7 +45,7 @@ None of this needs the owner at the screen, but all of it happens on the owner's
 | | Step | Done when |
 |---|---|---|
 | P0 | Step 0 of `docs/REPRODUCIBILITY.md` §4.4: a lasting root for the ten-patch SDK, and in `$BWRAP` a bubblewrap this machine allows a user namespace | `nix-store --query --roots` lists the link; `"$BWRAP" --ro-bind / / true` returns 0 |
-| P1 | The complete rebuild of the **ten-patch milestone**, `docs/REPRODUCIBILITY.md` §4.4, first | it has one of the four verdicts of §4.5 there, **whatever it is**, and the milestone is reported untouched. It is first because it proves the instrument on real data before the campaign depends on it. A `DIVERGENCE` or a `CANNOT CONCLUDE` is recorded and does not by itself stop P2: the candidate is judged on its generated code and on the trials, not on the milestone's reproducibility. **`THE MILESTONE CHANGED` stops everything** (§11) |
+| P1 | The complete rebuild of the **ten-patch milestone**, `docs/REPRODUCIBILITY.md` §4.4, first | it has one of the four verdicts of §4.5 there, **whatever it is**, and the milestone is reported untouched. It is first because it proves the instrument on real data before the campaign depends on it. A `DIVERGENCE` in the rebuilt code or binaries, or a `CANNOT CONCLUDE`, is recorded and reported, and **the owner decides whether P2 goes ahead**: the candidate is judged on its generated code and on the trials, not on the milestone's reproducibility, but that is the owner's call to make with the verdict in hand. **A milestone that no longer matches its own manifest, or `THE MILESTONE CHANGED`, stops everything** (§11) |
 | P2 | The candidate build | see below |
 | P3 | The candidate's folder is made self-contained | an empty `portable.txt` beside the executable, and the runtime configuration copied **from** the milestone into `userdata/fifawc10.toml`. Saves, cache and logs then live under `userdata/` there and nowhere else |
 | P4 | A copy of the trial script adapted to the candidate | the copy, not the milestone's: budget per trial, **no `LD_LIBRARY_PATH`**, the phase files of rule 7, memory accounting on the scope |
@@ -372,8 +372,9 @@ milestone, the eleven-patch candidate, the module-load trial, then the campaign.
 Trial 1 is the owner's to change. Two things stop everything:
 
 - **Trial 0 fails** — the candidate is not usable as it stands (§2);
-- **the milestone is found changed** by any run of the rebuild tool — everything stops until it is
-  understood, because the reference is what every result is compared with.
+- **the milestone is found changed**, or no longer matching its own manifest, by any run of the
+  rebuild tool — everything stops until it is understood, because the reference is what every
+  result is compared with.
 
 ## 12. What is ready, and what waits
 
