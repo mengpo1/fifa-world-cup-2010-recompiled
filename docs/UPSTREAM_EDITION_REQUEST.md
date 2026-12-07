@@ -3,6 +3,11 @@
 **Draft. Not sent.** It goes out only on the owner's word, and it asks for **no file**: every item
 below is metadata that can be read from a plaintext XEX header or off a sleeve.
 
+**Moot since F-016 and F-020, and kept as history.** The question it asks was answered from a public
+source and the purchase it prepared was withdrawn. The two SDK findings it offered in exchange were
+verified again on 2026-12-07 and are dealt with separately, in `docs/UPSTREAM_REPORTS.md`: that
+document, not this one, holds what is to be sent.
+
 ## Why it is worth sending before anything is bought
 
 `docs/LOT-01_EXECUTABLE_COMPARISON.md` establishes that our copy and his are **the same game built

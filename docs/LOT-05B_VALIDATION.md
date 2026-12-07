@@ -1,8 +1,15 @@
 # LOT-05B — The functional validation campaign
 
-Prepared 2026-12-07 (`docs/DECISIONS.md` F-037). **Nothing here has been run.** Every trial needs the
-owner at the machine, and the mandate is explicit: *"Attends ma disponibilité pour les essais
-nécessitant une intervention humaine."*
+Prepared 2026-12-07 (`docs/DECISIONS.md` F-037), and ordered the same day by the owner's second
+mandate (F-041): the real rebuild of the ten-patch milestone, then the eleven-patch candidate, then
+**the module-load trial first**, then the campaign, *"avec mon concours"*. **Nothing here has been
+run.** Every step from P1 on happens on the owner's machine and every trial needs the owner at it;
+the mandates are explicit: *"Attends ma disponibilité pour les essais nécessitant une intervention
+humaine"* and *"Aucun lancement sans ma disponibilité."*
+
+**The SDK's tests do not validate the game**, and nothing in this repository may say they do. What
+they establish is listed in §2 beside what they cannot; the game is validated by the owner, at the
+screen, trial by trial.
 
 The first match (F-028) was one match in one session. This campaign widens what is known, one
 question at a time: a whole match, a save that survives a restart, the World Cup competition,
@@ -22,6 +29,8 @@ several matches in a row, sound, controls, and how fast and how heavy it all is.
 | 8 | A log can count; it cannot see. Every trial below separates what the log establishes from what only the owner can say, and the second column is never filled in from the first | F-028 |
 | 9 | Each instrument is first run against a dummy process, the same day, before it is trusted on the game | the two imprecisions of F-028 were both instruments |
 | 10 | What is published is verdicts and aggregate figures. Trial folders, logs, save listings and anything naming a private path stay private | governance |
+| 11 | **Nothing is started without the owner's availability** — not a generation, not a build, not a launch. Preparing a command is not running it | the mandate of 2026-12-07, F-041 |
+| 12 | **A passed SDK test is never reported as a validated game.** A trial is passed by the owner's statement, and by nothing else | same |
 
 ### What "the owner's words" means
 
@@ -35,7 +44,8 @@ None of this needs the owner at the screen, but all of it happens on the owner's
 
 | | Step | Done when |
 |---|---|---|
-| P1 | The complete rebuild of `docs/REPRODUCIBILITY.md` §4, first | it has a verdict, whatever it is. It is first because it proves the instrument on real data before the campaign depends on it |
+| P0 | Step 0 of `docs/REPRODUCIBILITY.md` §4.4: a lasting root for the ten-patch SDK, and bubblewrap in `$BWRAP` | `nix-store --query --roots` lists the link; `"$BWRAP" --version` answers |
+| P1 | The complete rebuild of the **ten-patch milestone**, `docs/REPRODUCIBILITY.md` §4.4, first | it has one of the four verdicts of §4.5 there, **whatever it is**, and the milestone is reported untouched. It is first because it proves the instrument on real data before the campaign depends on it. A `DIVERGENCE` or a `CANNOT CONCLUDE` is recorded and does not by itself stop P2: the candidate is judged on its generated code and on the trials, not on the milestone's reproducibility. **`THE MILESTONE CHANGED` stops everything** (§11) |
 | P2 | The candidate build | see below |
 | P3 | The candidate's folder is made self-contained | an empty `portable.txt` beside the executable, and the runtime configuration copied **from** the milestone into `userdata/fifawc10.toml`. Saves, cache and logs then live under `userdata/` there and nowhere else |
 | P4 | A copy of the trial script adapted to the candidate | the copy, not the milestone's: budget per trial, **no `LD_LIBRARY_PATH`**, the phase files of rule 7, memory accounting on the scope |
@@ -49,20 +59,27 @@ the **eleven-patch SDK** in a pristine tree. One variable changes: the SDK's run
 ```bash
 export M="$WC2010_PRIVATE_DIR/milestones-fifawc10/first-playable-match-linux-20261207"
 export C="$WC2010_PRIVATE_DIR/candidate-$(date +%Y%m%d-%H%M)"
-SDK=$(nix build .#rexglue-sdk --no-link --print-out-paths | tail -1)
+export SDK="$(nix build .#rexglue-sdk --print-out-paths \
+              --out-link "$WC2010_PRIVATE_DIR/gcroots/rexglue-sdk-eleven" | tail -1)"
 ```
+
+The `--out-link` is deliberate: the candidate's binaries will name that store path, as the
+milestone's name the ten-patch one, and the link is what keeps it from the garbage collector.
+`$BWRAP` is the one of P0.
 
 ```bash
 python3 tools/check_sdk_variant.py --sdk "$SDK" --expect eleven
 ```
 
 ```bash
-python3 tools/rebuild_milestone.py --milestone "$M" --work "$C" --candidate --sdk "$SDK" \
-        --image "$WC2010_PRIVATE_DIR/iso/<your>.iso"
+nix develop --command \
+    python3 tools/rebuild_milestone.py --milestone "$M" --work "$C" --candidate --sdk "$SDK" \
+            --bwrap "$BWRAP" --image "$WC2010_PRIVATE_DIR/iso/<your>.iso"
 ```
 
-Run from a shell that has the compiler — `nix develop` on this branch is the right one here, since
-its SDK is the eleven-patch build the candidate links.
+`nix develop` on this branch is the right shell here, since its SDK is the eleven-patch build the
+candidate links. The run is confined like the rebuild: what it starts can write to `$C` and to
+nothing else, the milestone least of all (`docs/REPRODUCIBILITY.md` §4.6).
 
 What the run reports, and what each line is worth:
 
@@ -72,6 +89,7 @@ What the run reports, and what each line is worth:
 | *binaries … not the milestone's, as expected* | not a verdict on anything |
 | *the module is beside the executable* and *no bare-name link* | the two things patch 0011 needs and route A's leftovers would hide |
 | *the milestone is untouched* | the seal before and after the run agree |
+| `VERDICT: COMPLETE SUCCESS` | **the candidate was built, and its generated code is the milestone's. Nothing more**: the line itself says that this is not a verdict on the milestone's reproducibility and that the candidate has not been run. `PARTIAL SUCCESS` names what was left undone; `DIVERGENCE` or `CANNOT CONCLUDE` means there is no candidate to try |
 
 This is a generation and a full build. **It is the one new generation the campaign needs**, and it
 is not avoidable without running the trials in the very tree the milestone describes, which rule 1
@@ -85,9 +103,17 @@ forbids.
 link and no `LD_LIBRARY_PATH`? The SDK's tests and the consumer check say it should (F-032); nothing
 has shown it with the game.
 
+**What is known before this trial, and what is not:**
+
+| Established, without the game | Not established by any of it |
+|---|---|
+| five tests in the SDK's own suite pass: a library is found beside the executable with `LD_LIBRARY_PATH` unset, one only that variable could reach is refused, the folder of the executable wins over the variable | that the game's own module — recompiled code of the title, not a fixture of a few lines — loads that way |
+| a stand-in consumer built against the *installed* eleven-patch SDK loads its module from the folder of its executable (CI, every run) | that the process then starts the title, reaches a menu, draws anything, or plays |
+| the candidate's generated code is the milestone's, if P2 said so | that the candidate behaves as the milestone did: one variable changed, and this trial is its first observation |
+
 | | |
 |---|---|
-| Before | P1–P5 done. `LD_LIBRARY_PATH` is **absent** from the scope's environment, and that is read back from the running process's own environment, not from the command that started it |
+| Before | P0–P5 done. Three things are read, not assumed: **no bare-name link** beside the candidate's executable (P2 reports it, and the folder is listed again now); **`LD_LIBRARY_PATH` absent** from the scope's environment, read back from the running process's own environment (`/proc/<pid>/environ`), not from the command that started it; and, once the process is up, **which file it mapped** — the `libfifawc10_fifadllzf.so` line of `/proc/<pid>/maps` must name the candidate's folder and no other |
 | The owner | starts on their word; waits for the main menu; quits |
 | Budget | 10 minutes, stop included |
 
@@ -97,6 +123,10 @@ has shown it with the game.
 | `unclipped draws on CPU=true, invalid fetch constants=true` — the two settings, read from the app's own line | an access violation; an invalid indirect call |
 
 **Only the owner can say**: that the menus appear and respond.
+
+**What a pass is worth.** That the module loads with neither workaround, on this machine, once, and
+that the owner saw the menus. It is the gate to the campaign, not the campaign: no match has been
+played on the candidate at that point.
 
 **If it fails.** The error line now says where the runtime looked (`looked for '…'`). Record that
 path and stop. **Do not put route A's link or variable on the candidate to get past it**: that
@@ -330,15 +360,32 @@ verdict, the owner's words, and the figures that are not private.
 ## 11. Order, and what would stop the campaign
 
 ```
-P1 rebuild ─► P2 candidate ─► P3–P5 ─► Trial 0 ─► Trial 1 ─► Trial 2 ─► Trial 6
-                                          │                      │
-                                       (gate)                 Trial 3 ─► Trial 4 ─► Trial 5
-                                                                             │
-                                                                          Trial 7 (reduction)
+P0 ─► P1 rebuild (ten) ─► P2 candidate (eleven) ─► P3–P5 ─► Trial 0 ─► Trial 1 ─► Trial 2 ─► Trial 6
+                                                               │                      │
+                                                            (gate)                 Trial 3 ─► Trial 4 ─► Trial 5
+                                                                                                  │
+                                                                                               Trial 7 (reduction)
 ```
 
-The order after Trial 1 is the owner's to change. Two things stop everything:
+The order up to Trial 0 is the owner's mandate of 2026-12-07 (F-041): the rebuild of the ten-patch
+milestone, the eleven-patch candidate, the module-load trial, then the campaign. The order after
+Trial 1 is the owner's to change. Two things stop everything:
 
 - **Trial 0 fails** — the candidate is not usable as it stands (§2);
 - **the milestone is found changed** by any run of the rebuild tool — everything stops until it is
   understood, because the reference is what every result is compared with.
+
+## 12. What is ready, and what waits
+
+| | State on 2026-12-07 |
+|---|---|
+| The rebuild tool, with the review's reserves R-12 to R-15 treated | ready; tested on synthetic data with the real bubblewrap, never run on the milestone (F-039) |
+| P0 to P2: the commands | written here and in `docs/REPRODUCIBILITY.md` §4.4; the two `nix` commands of P0 were run on another machine, where they do what is said |
+| P3 to P5: the candidate's folder, the trial script, the dry run | **not written**: each depends on the candidate existing and on how the owner's machine runs a scope. They are made with the owner, after P2 |
+| Trials 0 to 7 | defined; none run |
+| The owner's machine | **not reachable from where this was prepared.** Nothing was generated, built or launched there, and nothing will be until the owner is available and says so |
+
+**What may be said today**: the eleven-patch SDK builds, passes its suite with the five known
+failures and the four named skips, and loads a stand-in module from the folder of an executable.
+**What may not**: that the game runs on it. That sentence belongs to the owner, after Trial 0 for
+the start-up and after Trial 1 for a match.

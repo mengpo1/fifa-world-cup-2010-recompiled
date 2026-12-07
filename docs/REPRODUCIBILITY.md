@@ -15,9 +15,9 @@ called by its own name everywhere in this repository.
 |---|---|---|---|
 | 1 | **Reproducibility of the SDK** — one derivation, built twice, the same bytes | **yes, on one machine** | `nix build --rebuild` (F-014) |
 | | … across machines, the eleven-patch SDK | **yes, on three machines** (2026-12-07): the same content hash | the CI step that prints it (§2) |
-| | … across machines, the ten-patch SDK — the milestone's | **not yet**: a second machine has built it; the two results have not been compared | §2 — one command on the owner's side |
+| | … across machines, the ten-patch SDK — the milestone's | **not yet recorded**: CI now builds it on a hosted runner and prints its content hash beside the recorded one (arbitrage 11); the owner's machine is one command away | §2 — the `sdk-ten` job, and one command on the owner's side |
 | 2 | **Stability of an incremental generation** — a second generator run in the same tree writes nothing | **yes, once** | `0 written, 702 unchanged, 0 deleted` (F-028) |
-| 3 | **Complete reproducibility of the executable** — a new tree from the recorded inputs gives the same generated code and the same three binaries | **no** | `tools/rebuild_milestone.py`, prepared, run on synthetic data only (§4) |
+| 3 | **Complete reproducibility of the executable** — a new tree from the recorded inputs gives the same generated code and the same three binaries | **no** | `tools/rebuild_milestone.py`, prepared and reviewed (reserves R-12 to R-15 treated, F-039), run on synthetic data only (§4) |
 
 **1 and 2 do not add up to 3**, and no sentence in this repository may say they do.
 
@@ -88,15 +88,24 @@ That is notion 1 measured across machines, for this SDK. What it does and does n
 
 * three x86-64 machines, all of them hosted virtual machines, two versions of Nix, one revision of
   nixpkgs (the one `flake.lock` pins). Not another architecture, not another nixpkgs;
-* the **eleven**-patch SDK. The ten-patch SDK — the one the milestone's binaries name — is evaluated
-  by CI and not built there; for it the comparison above is still the owner's to make;
+* the **eleven**-patch SDK. The ten-patch SDK — the one the milestone's binaries name — has its own
+  job since 2026-12-07 (below);
 * the SDK. Nothing about the game's generated code or its binaries: notions 2 and 3 are untouched.
 
-The step reports and does not gate, and whether it should is left to the owner (arbitrage 12 of the
-roadmap). It reads the recorded hash from the table above, on the line that carries the store path:
+The step reports and does not gate. The owner decided on 2026-12-07 that it stays so for now
+(arbitrage 12, F-040): a property is required after it has been observed for a while, and the
+observation has only begun. It reads the recorded hash from the table above, on the line that carries the store path:
 when the path moves — any change to a patch or to a check the build runs — it finds no recorded
 hash, says there is nothing to compare, and the table is to be re-measured. A hash it cannot read
 fails the step.
+
+**The ten-patch SDK, across machines — a job since 2026-12-07** (arbitrage 11, F-040). The workflow
+has a second job, `sdk-ten`, which builds `rexglue-sdk-ten` from nothing on a hosted runner, checks
+by its own record that it is the ten-patch SDK, and prints its content hash beside the one in the
+table above. It reports and does not gate, like the step for the eleven-patch SDK. What it can
+establish is that the SDK the milestone names has the same bytes on machines that are not the
+owner's; the owner's machine remains the owner's command, above, and the two answers are separate
+lines of the same measurement.
 
 **Which SDK a path is** is never read from its name. `python3 tools/check_sdk_variant.py --sdk PATH
 --expect ten` decides from evidence, and `--evaluate` checks that the flake still evaluates to the
@@ -155,34 +164,66 @@ roots is one `nix-collect-garbage` away from not starting.
 
 ### 4.4 The procedure, on the owner's machine
 
-Nothing below writes to the milestone. `W` is a new folder under the private root; it must not
-exist, and it may be deleted afterwards. It needs room for a second generated tree and a second
-build.
+Nothing below writes to the milestone, and **nothing below is started without the owner**: the
+mandate of 2026-12-07 is *"Aucun lancement sans ma disponibilité"*. `W` is a new folder under the
+private root; it must not exist, and it may be deleted afterwards. It needs room for a second
+generated tree and a second build. Every command is run from a checkout of this branch.
 
 ```bash
 export M="$WC2010_PRIVATE_DIR/milestones-fifawc10/first-playable-match-linux-20261207"
 export W="$WC2010_PRIVATE_DIR/rebuild-$(date +%Y%m%d-%H%M)"
 ```
 
+**Step 0 — two things the run needs. Neither touches the milestone.**
+
+*A lasting root for the ten-patch SDK* (arbitrage 8, F-040). The milestone's binaries name that
+store path, and until something roots it one `nix-collect-garbage` removes it. The command builds
+nothing: it registers a root for the path that is already there, and creates the folder of the link
+if it has to.
+
+```bash
+nix-store --realise /nix/store/l8k5skhgg30vvdnm26pyl28z7msr19jd-rexglue-sdk-0.10.1 \
+          --add-root "$WC2010_PRIVATE_DIR/gcroots/rexglue-sdk-ten"
+```
+
+```bash
+nix-store --query --roots /nix/store/l8k5skhgg30vvdnm26pyl28z7msr19jd-rexglue-sdk-0.10.1
+```
+
+The second command lists what keeps the path; the link just made must be in it. If the first one
+answers that the path *is required, but there is no substituter that can build it*, the path has
+already been collected: `nix build .#rexglue-sdk-ten --out-link
+"$WC2010_PRIVATE_DIR/gcroots/rexglue-sdk-ten"` builds it again and roots it, and whether it came
+back with the same bytes is the comparison of §2. The link must stay where it is: removing it
+removes the root.
+
+*Bubblewrap* (reserves R-12 and R-13, F-039). The milestone is read-only by permission bits its
+own owner set, which stops an accident and not a program: any command running as that user can
+lift them. So the tool confines everything it starts, and for that it needs `bwrap`. This takes
+the one of the nixpkgs revision `flake.lock` pins, the same one CI runs the tool's tests with:
+
+```bash
+export BWRAP="$(nix build --inputs-from . nixpkgs#bubblewrap --no-link --print-out-paths)/bin/bwrap"
+```
+
 **Step 1 — check, and nothing else.** Reads the manifest, verifies the milestone against it,
-identifies the SDK, finds the commit, reports the toolchain. Writes nothing anywhere.
+identifies the SDK, finds the commit, reports the toolchain, says how the milestone is protected
+and whether the SDK has a lasting root. Writes nothing anywhere.
 
 ```bash
-nix build .#rexglue-sdk-ten --out-link "$WC2010_PRIVATE_DIR/gcroots/rexglue-sdk-ten"
+python3 tools/rebuild_milestone.py --milestone "$M" --work "$W" --bwrap "$BWRAP" --steps check
 ```
 
-```bash
-python3 tools/rebuild_milestone.py --milestone "$M" --work "$W" --steps check
-```
-
-The `--out-link` is deliberate: it makes the ten-patch SDK a garbage-collection root (arbitrage 8).
-If the check reports a mismatch, **stop there**: a milestone that no longer matches its own manifest
-is a finding to report before anything is built.
+It ends with `VERDICT: PARTIAL SUCCESS` when all is well — nothing differs and nothing has been
+rebuilt yet (§4.5). If it ends with `DIVERGENCE`, **stop there**: a milestone that no longer matches
+its own manifest is a finding to report before anything is built. If it ends with `CANNOT
+CONCLUDE`, the line says what stopped it; a confinement that cannot be set up is one such case,
+and the tool does not go on without it.
 
 **Step 2 — prepare the pristine tree.**
 
 ```bash
-python3 tools/rebuild_milestone.py --milestone "$M" --work "$W" \
+python3 tools/rebuild_milestone.py --milestone "$M" --work "$W" --bwrap "$BWRAP" \
         --image "$WC2010_PRIVATE_DIR/iso/<your>.iso" --steps prepare
 ```
 
@@ -190,78 +231,159 @@ python3 tools/rebuild_milestone.py --milestone "$M" --work "$W" \
 
 ```bash
 nix develop "path:$W/repo" --command \
-    python3 tools/rebuild_milestone.py --milestone "$M" --work "$W" --steps generate,build,compare
+    python3 tools/rebuild_milestone.py --milestone "$M" --work "$W" --bwrap "$BWRAP" \
+            --steps generate,build,compare
 ```
 
 If the milestone was built from another shell, use that one instead; the cache comparison of step 3
 will say whether the compilers agree. The generation took about 130 s the first time and the build
 considerably longer.
 
-**Step 4 — only if step 3 reports binaries that differ *and* embedded paths.** Start again in a new
-folder, with the tree shown to the compiler at its original path:
+Every invocation runs `check` again first, and steps 2 and 3 verify the tree they continue: the
+modules and the configuration against the manifest, the exported repository, the links, the
+generated code and the binaries against what the earlier step recorded, and the milestone against
+the seal taken when the tree was prepared (reserve R-14). A tree that is not what its earlier steps
+left is not continued; start a new one.
+
+**Step 4 — only if step 3 ends with `CANNOT CONCLUDE` on binaries that differ while the milestone's
+embed the original path.** Start again in a new folder, with the tree shown to the compiler at its
+original path:
 
 ```bash
 export W2="$WC2010_PRIVATE_DIR/rebuild-samepath-$(date +%Y%m%d-%H%M)"
 ```
 
 ```bash
-python3 tools/rebuild_milestone.py --milestone "$M" --work "$W2" \
+python3 tools/rebuild_milestone.py --milestone "$M" --work "$W2" --bwrap "$BWRAP" \
         --image "$WC2010_PRIVATE_DIR/iso/<your>.iso" --steps prepare \
         --same-path --original-root "$WC2010_PRIVATE_DIR"
 ```
 
 ```bash
 nix develop "path:$W2/repo" --command \
-    python3 tools/rebuild_milestone.py --milestone "$M" --work "$W2" --steps generate,build,compare
+    python3 tools/rebuild_milestone.py --milestone "$M" --work "$W2" --bwrap "$BWRAP" \
+            --steps generate,build,compare
 ```
 
-`--same-path` runs the generator and the build inside a mount namespace (bubblewrap) in which `W2`
-appears at the original private root. **Inside that namespace the original tree and the milestone
-are hidden, not changed**; outside it nothing moves. It needs `bwrap` on the path.
+`--same-path` runs the generator and the build with `W2` appearing at the original private root.
+**Inside the namespace the original tree and the milestone are hidden, not changed**; outside it
+nothing moves. The tool creates nothing outside the work folder, so that place must already exist
+as a directory; it must be the root the milestone's own build recorded, and may not be inside the
+work folder or inside the milestone (reserve R-12). A tree prepared with `--same-path` stays so:
+the later invocation need not repeat the flag, and may not contradict it.
 
 Each run appends to `W/REBUILD_REPORT.md`. That report names private paths and hashes and **stays
 private**; what comes back to this repository is the verdict, in words.
 
 ### 4.5 Reading the verdict
 
-| Generated code | Binaries, at another path | Binaries, at the same path | What it means |
-|---|---|---|---|
-| equal | equal | — | **the executable is completely reproducible, and independent of its path.** Notion 3, measured |
-| equal | differ, paths embedded | equal | reproducible **given its path**. Worth recording as such; a path-independent build is then a possible improvement, not a defect |
-| equal | differ | differ | the generation reproduces and the compilation does not. The per-section report says where; an unnamed input (§5) or a non-deterministic step is the suspect |
-| differ | — | — | the generated code itself does not reproduce from the recorded inputs. Stop: the milestone's inputs are not fully recorded, and that is the finding |
+Every run ends with one line, `VERDICT: …`, and an exit status that says the same thing (reserve
+R-15). There are four, and they are not degrees of one another:
 
-Any of the four is a result. **Only the first two rows may be reported as "reproducible"**, and the
+| Verdict | Exit | It means | What may be said afterwards |
+|---|---|---|---|
+| **COMPLETE SUCCESS** | 0 | the five steps are done in this tree, the generated code and the three binaries are identical to the milestone's, and nothing was left unchecked | *the executable is completely reproducible* — independent of its path if the tree was at another path, **given its path** if it was prepared with `--same-path` |
+| **PARTIAL SUCCESS** | 3 | everything this run did succeeded and matched, and it is not the whole answer: steps remain to be done in the tree, or a line is marked `NOT DONE` — the SDK has no lasting root, for instance | nothing about reproducibility yet. It is the normal end of steps 1 and 2 |
+| **DIVERGENCE** | 1 | a difference is established: the generated code, a binary for which no path effect can be the cause, the milestone against its own manifest — or **the milestone changed**, which outranks every other outcome, including a stop | *does not reproduce*, with what differs; or, for a changed milestone, nothing until it is restored |
+| **CANNOT CONCLUDE** | 2 | the run stopped — a refusal, a command that failed, a protection that could not be set up — or what it found does not settle the question: a binary differs at another path while the milestone's embeds the original one | nothing. For the embedded path, step 4 is what settles it |
+
+How the outcomes of steps 3 and 4 combine:
+
+| Generated code | Binaries, at another path | Binaries, at the same path | Verdicts | What it means |
+|---|---|---|---|---|
+| equal | equal | — | COMPLETE SUCCESS | **the executable is completely reproducible, and independent of its path.** Notion 3, measured |
+| equal | differ, the milestone's embed the path | equal | CANNOT CONCLUDE, then COMPLETE SUCCESS | reproducible **given its path**. Worth recording as such; a path-independent build is then a possible improvement, not a defect |
+| equal | differ, the milestone's embed the path | differ | CANNOT CONCLUDE, then DIVERGENCE | the generation reproduces and the compilation does not. The per-section report says where; an unnamed input (§5) or a non-deterministic step is the suspect |
+| equal | differ, no path embedded | — | DIVERGENCE | the same, and no second run is needed to know it |
+| differ | — | — | DIVERGENCE | the generated code itself does not reproduce from the recorded inputs. Stop: the milestone's inputs are not fully recorded, and that is the finding |
+
+Any of these is a result. **Only the first two rows may be reported as "reproducible"**, and the
 second only with its condition attached.
 
+A candidate build (`--candidate`, `docs/LOT-05B_VALIDATION.md`) ends with the same four verdicts
+and they mean less: its `COMPLETE SUCCESS` says that the candidate was built from the milestone's
+inputs and that its generated code is the milestone's. It says nothing of the milestone's
+reproducibility, and nothing of whether the candidate runs.
+
 ### 4.6 What protects the milestone
+
+The tool never writes to the milestone and never changes it in order to protect it — not a mode
+bit, not a mount. What it does instead:
 
 - every file of the milestone is opened for reading only;
 - a work folder inside the milestone, or holding it, is refused, and so is one inside the
   repository;
+- **it does not go on unless the milestone is effectively protected from what it starts**
+  (reserve R-13). Protection is one of three things, and the run says which: a read-only mount;
+  permissions that deny this user and that this user cannot lift — the files are someone else's
+  and the user is not root; or, failing both, confinement. Permission bits set by the same user
+  are **not** counted as protection. No protection and no bubblewrap: the run stops, and says that
+  it does not change the milestone to protect it;
+- **confined, a command can write to the work folder and to nothing else** (reserve R-12): the
+  whole file system is read-only there, all capabilities are dropped, and the one writable place
+  is the work folder — at its own path, or with `--same-path` at the original root. Staging, the
+  generator, the configuration and the build all run that way;
+- **the confinement is tested before it is trusted.** Before anything is started, a probe runs
+  inside it and must report, from the inside, that no entry of the milestone can be written, that
+  places outside the work folder cannot be written either, and that what appears at the work
+  folder's place is the work folder. A bubblewrap that runs commands without confining them is
+  caught by that probe;
+- with `--same-path`, the destination of the mount is checked before any namespace exists: it
+  must already be a directory, it must be the root the milestone's build recorded, and it may not
+  be inside the work folder, inside the milestone, or over the SDK, the interpreter or bubblewrap
+  itself. Nothing is created outside the work folder to make a mount possible;
 - before the first step the tool records every path, size, mode and SHA-256 of the milestone, and
   compares after the last, **including when a step fails**; any difference is reported as
-  `THE MILESTONE CHANGED` and fails the run whatever else succeeded;
-- a work folder that already exists is refused, and so are an existing `generated/` and an existing
-  `build/` — a second run in the same tree would measure notion 2 again.
+  `THE MILESTONE CHANGED` and decides the verdict whatever else succeeded. A tree continued in a
+  later invocation also compares the milestone with the seal taken when the tree was prepared;
+- a work folder that already exists is refused for `prepare`, and so are an existing `generated/`
+  and an existing `build/` — a second run in the same tree would measure notion 2 again.
+
+The confinement prevents; the seal notices. Neither replaces the other: the seal is what catches a
+change made by something this run did not start.
 
 ### 4.7 What has been verified about the tool, and what has not
 
-**Verified**: `tools/test_rebuild_milestone.py` builds a synthetic repository, a synthetic milestone
-with a manifest in the real format, a stand-in SDK, generator, CMake and bubblewrap, and minimal ELF
-files. It checks that an honest rebuild at another path is recognised; that a generator writing
-something else, a module of another edition, the eleven-patch SDK offered for a ten-patch milestone,
-an unknown SDK that merely has the reference's name, a milestone file that is not what its manifest
-hashes, a file the manifest does not list and a commit the repository does not have are each
-reported; that a write into the milestone by a tool the run started is caught; that a build which
-embeds its path differs at another path and matches at the original one inside a namespace; and
-that the refusals of §4.6 hold. The mount-namespace arguments were also run once against the real
-bubblewrap (0.13.1), on synthetic data.
+**Verified, on synthetic data**: `tools/test_rebuild_milestone.py` builds a synthetic repository, a
+synthetic milestone with a manifest in the real format, a stand-in SDK, generator and CMake, and
+minimal ELF files. **Bubblewrap is not a stand-in: the tests run the real one**, fail rather than
+skip where there is none, and CI runs them twice — with the runner's bubblewrap and with the one
+step 0 names. They check:
 
-**Not verified**: the tool has **never run on the real milestone**, the real generator or the real
-build. The format it parses was taken from the milestone's manifest as recorded in the session that
-created it; if the file differs from that record, step 1 will stop on it, which is what step 1 is
-for.
+* the four verdicts and their exit statuses, each reached by its own case, and their precedence: a
+  changed milestone outranks a stop, a stop outranks a mismatch found before it;
+* that an honest rebuild at another path is recognised; that a generator writing something else, a
+  module of another edition, the eleven-patch SDK offered for a ten-patch milestone, an unknown SDK
+  that merely has the reference's name, a milestone file that is not what its manifest hashes, a
+  file the manifest does not list and a commit the repository does not have are each reported;
+* R-12: a tool the run starts **cannot** write into the milestone, beside it, or anywhere outside
+  the work folder — the write fails with *Read-only file system* — and can write inside it; a
+  `--same-path` destination that is relative, is `/`, is written with `..`, does not exist, is not
+  the recorded root, is inside the milestone or would hide the SDK is refused each time, and
+  nothing is created there; shown at an empty directory that exists, the tree is rebuilt and that
+  directory is still empty outside the namespace;
+* R-13: a writable milestone with no bubblewrap, with one that does not start, and with an
+  impostor that runs commands unconfined, each stop the run before anything is started, and the
+  milestone's modes are afterwards what they were; a milestone on a read-only mount is accepted as
+  protected; which permissions count is decided by a function tested case by case;
+* R-14: a module, a configuration file, a host fix, the exported repository, a link, the generated
+  code or a binary changed between two invocations each stop the continuation, and so do another
+  SDK, a `--same-path` that the tree was not prepared with, and a milestone changed in between;
+* a build that embeds its path cannot be concluded at another path, matches at the original one
+  inside the namespace, and diverges there when it really differs.
+
+**Verified with real tools, without the game**: inside the same confinement, the real code
+generator of the SDK starts and answers as it does outside, and a real CMake, Ninja and Clang
+configure and build a small consumer of the eleven-patch SDK, with the build tree as the only
+writable place. That shows the confinement does not break the toolchain; it shows nothing about
+this game's generation or build.
+
+**Not verified**: the tool has **never run on the real milestone**, the real generation or the real
+build of the game, and has never been run on the owner's machine: how the milestone is found
+protected there, whether unprivileged user namespaces are available there, and how long a confined
+build takes are all unknown until step 1 says so. The format it parses was taken from the
+milestone's manifest as recorded in the session that created it; if the file differs from that
+record, step 1 will stop on it, which is what step 1 is for.
 
 ## 5. What the milestone's record leaves undetermined
 

@@ -36,13 +36,16 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-029 | Route A: a correctly named link beside the executable and `LD_LIBRARY_PATH` for the game process only | **Accepted** (2026-12-07); it is how the milestone runs, and a build against the eleven-patch SDK should not need it (F-032, to be confirmed by a launch) |
 | F-030 | Route B is prepared as patch 0011 with its own tests and is **not** integrated | **Superseded** (2026-12-07) by **F-032**, which integrates a different design |
 | F-031 | **The initial phase is closed**: lots 00 to 05 are done, and the milestone `first-playable-match-linux-20261207` is the functional reference, never modified | **Accepted** (2026-12-07) by the owner |
-| F-032 | **Patch 0011 is integrated**: a recompiled module is loaded from the folder of the executable and from nowhere else, on Linux and macOS | **Accepted** (2026-12-07) by the owner, subject to R-08 to R-11; built and measured, awaiting independent review |
+| F-032 | **Patch 0011 is integrated**: a recompiled module is loaded from the folder of the executable and from nowhere else, on Linux and macOS | **Accepted** (2026-12-07) by the owner, subject to R-08 to R-11; built and measured. The independent review has taken place since: the reserves it returned, R-12 to R-15, are on the rebuild tool (F-039). **Not yet run with the game** |
 | F-033 | No test is omitted silently: the tool tests run through a runner that knows the list, and the SDK's skipped tests are named | **Accepted** (2026-12-07), ordered by the same mandate |
 | F-034 | The two guard rails of F-021: what was treated, and the reserve that remains | **Treated in part** (2026-12-07); one limit stated, not removed |
 | F-035 | **Correction**: the old port and this one use the same disc, our 0.0.0.3 copy. What differed was the configuration, the SDK and the patches | **Corrected** (2026-12-07) on the owner's word |
-| F-036 | Three notions of reproducibility are kept apart; the complete rebuild from a pristine private tree is **prepared**, not measured | **Prepared** (2026-12-07), awaiting the owner's machine |
+| F-036 | Three notions of reproducibility are kept apart; the complete rebuild from a pristine private tree is **prepared**, not measured | **Prepared** (2026-12-07), awaiting the owner's machine; the review's reserves on its tool are treated by F-039 |
 | F-037 | The functional validation campaign is prepared: seven trials, each with what the log can say and what only the owner can | **Prepared** (2026-12-07), awaiting the owner's availability |
 | F-038 | LOT-06 (macOS on Apple Silicon) is prepared and **not started** | **Prepared** (2026-12-07) |
+| F-039 | **The four reserves of the independent review, R-12 to R-15, are treated** in the rebuild tool: confined writes, no run on an unprotected milestone, a continued tree verified again, four verdicts | **Treated** (2026-12-07) on the owner's mandate; tested with the real bubblewrap on synthetic data, never run on the milestone |
+| F-040 | **Arbitrages 7 to 12 are decided** by the owner: tag, garbage-collection root, Windows CI before LOT-07, defects sent upstream after verification, ten-patch hash compared, reproducibility check kept informative | **Decided** (2026-12-07); carried out as far as this side reaches — the tag is **not published** and the message upstream is **not sent**, each for a stated reason |
+| F-041 | **The order of the Linux validation, and what follows it**: the ten-patch rebuild, the eleven-patch candidate, the module-load trial first, then the campaign with the owner; LOT-06 next; the SDK's tests are not a validation of the game | **Decided** (2026-12-07) by the owner; nothing of it has been run |
 
 ## F-001 — The reference project changes
 
@@ -1125,3 +1128,235 @@ patches.
 No macOS build was attempted, no preset was added, and no file outside `docs/` changed for it. There
 is no Apple machine in this environment, so every statement in that document about macOS is a
 reading of source and says so.
+
+## F-039 — The four reserves of the independent review on the rebuild tool
+
+**Treated 2026-12-07**, on the owner's mandate *"LOT-05B — Revue indépendante et arbitrages"*, whose
+wording is kept here because each word of it was used:
+
+> R-12 : limiter les écritures autorisées dans le mode Bubblewrap à l'arbre de reconstruction.
+> Vérifier également la destination du montage original_root.
+>
+> R-13 : ne pas poursuivre si le jalon est accessible en écriture sans protection effective. Ne pas
+> modifier le jalon pour le protéger.
+>
+> R-14 : vérifier de nouveau les entrées pertinentes lors d'une reprise par étapes.
+>
+> R-15 : distinguer explicitement réussite complète, réussite partielle, divergence et
+> impossibilité de conclure dans les verdicts finaux.
+
+The mandate also said *"Ajouter des tests ciblés"* and *"Aucune refonte générale du harnais."* The
+change is in `tools/rebuild_milestone.py` and its test, and nowhere else in the tools. The five
+steps, the layout of the work folder, the reading of the manifest, the comparisons and the report
+are what they were.
+
+### R-12 — what the confinement allowed, and what it does now
+
+The reserve was right, and the re-reading found more than it named. The `--same-path` mode started
+its commands with the whole file system bound **read-write** and the work folder bound over the
+original root: inside the namespace a command could write anywhere its user could, the milestone
+included once its permission bits were lifted. And one thing was found only by running the real
+bubblewrap: **given a destination that did not exist, it created that directory on the host**,
+outside the work folder, as a side effect of mounting onto it.
+
+| | Before | Now |
+|---|---|---|
+| What a confined command can write | anything the user can | **the work folder and nothing else**: the file system is bound read-only, every capability is dropped, `/dev` is a fresh one, and the work folder is the one read-write bind. `TMPDIR` points inside it |
+| When the confinement applies | with `--same-path` only | with `--same-path`, **and whenever the milestone is not otherwise protected** (R-13) — staging, the generator, the configuration and the build |
+| The destination of the mount | taken as given | must be absolute and normalised, must not be `/`, must be **the root the milestone's own build recorded**, must already exist as a directory — nothing is created outside the work folder — and may not be inside the work folder, inside the milestone, or over the SDK, the interpreter or bubblewrap |
+| Trust in the confinement | assumed from the command line | **probed from inside** before anything is started: the probe must report that no entry of the milestone can be written, that places outside the work folder cannot be either, and that what is at the work folder's place is the work folder |
+
+### R-13 — what counts as protection
+
+The seal taken before and after a run notices a write; it does not prevent one. So the run now
+stops unless the milestone is **effectively** protected from what it starts, and "effectively" is
+decided, not assumed:
+
+| The milestone is… | Protected? |
+|---|---|
+| on a read-only mount | yes |
+| denied to this user by permissions this user cannot lift — someone else's files, and the user is not root | yes |
+| read-only by permission bits **its own owner set** | **no**: any command running as that user can lift them. This is the milestone's actual state, as far as its record says |
+| writable, or the run is root | no |
+
+Where it is not protected, every command is confined as under R-12 and the probe has to pass.
+Without bubblewrap, or with one that fails the probe, the run stops and says that *this tool does
+not change the milestone to protect it, and does not go on without protection*. **The tool never
+changes a mode, an owner or a mount of the milestone**, and a test checks that the modes of an
+unprotected milestone are, after a refused run, what they were.
+
+### R-14 — a tree that is continued is verified again
+
+A tree prepared in one invocation and continued in another was trusted on the word of its state
+file. Now `check` runs first in **every** invocation, whatever `--steps` says, and each later step
+verifies what it builds on:
+
+| What | Against |
+|---|---|
+| the two modules, the configuration files, the two host fixes | the milestone's manifest |
+| the exported repository, the links | what `prepare` recorded |
+| the generated code | what `generate` recorded |
+| the binaries | what `build` recorded |
+| the SDK | identified again by evidence, and it must be the one the tree was prepared with |
+| the milestone | the seal taken when the tree was prepared — a change **between** two invocations is seen |
+| `--same-path`, `--original-root`, the purpose (rebuild or candidate) | what the tree was prepared with; a contradiction stops the run |
+
+A tree that is not what its earlier steps left is not continued, and the message names what
+differs.
+
+### R-15 — four verdicts
+
+The run used to end with a count of mismatches and an exit status that was 0 whenever none had been
+found — including when only the first step had been run. It now ends with one line, `VERDICT: …`,
+and an exit status of its own for each:
+
+| Verdict | Exit | |
+|---|---|---|
+| COMPLETE SUCCESS | 0 | the five steps are done in the tree and everything compared is identical |
+| PARTIAL SUCCESS | 3 | what was done matched, and steps remain or something is marked `NOT DONE` |
+| DIVERGENCE | 1 | a difference is established — or the milestone changed, which outranks everything |
+| CANNOT CONCLUDE | 2 | the run stopped, or what it found does not settle the question |
+
+Two consequences worth stating. **A binary that differs at another path while the milestone's
+embeds the original path is no longer a mismatch**: it is `CANNOT CONCLUDE`, because it is neither
+shown reproducible nor shown irreproducible until the tree has been rebuilt at the original path.
+And **exit status 0 now means the whole answer**: a `--steps check` that finds nothing wrong ends
+with 3, where it used to end with 0. Nothing in this repository relied on the old meaning.
+
+### How it is tested
+
+`tools/test_rebuild_milestone.py` keeps its synthetic repository, milestone, SDK, generator and
+CMake. **Bubblewrap is no longer imitated**: the tests run the real one, and fail at once — they do
+not skip — where there is none, because a confinement that is only simulated protects nothing. The
+cases are listed in `docs/REPRODUCIBILITY.md` §4.7; among them a tool of the run that tries to write
+into the milestone and gets *Read-only file system*, an impostor bubblewrap that runs commands
+unconfined and is caught by the probe, a milestone changed from outside during a run, and each of
+the seven things R-14 verifies changed between two invocations. They pass as root and as an
+unprivileged user. CI installs bubblewrap, shows that it confines on the runner, and runs the tests
+with it; it then runs them again with the bubblewrap of the pinned nixpkgs, the one the procedure
+gives the owner.
+
+Outside the tests, and without the game: the SDK's real code generator starts inside the
+confinement as it does outside, and a real CMake, Ninja and Clang configure and build a small
+consumer of the eleven-patch SDK there.
+
+### What remains
+
+* **The tool has still never run on the milestone**, nor on the owner's machine. Whether
+  unprivileged user namespaces are available there, how the milestone is found protected, and how
+  long a confined build of the game takes are unknown until the first step says so.
+* The confinement covers what the run **starts**. A change to the milestone by anything else is
+  still only noticed, by the seal — which is why the seal stays.
+* The reserves are treated; **whether they are closed is the reviewer's to say**, not this entry's.
+
+## F-040 — Arbitrages 7 to 12
+
+**Decided 2026-12-07 by the owner**: *"Je valide les arbitrages suivants"*, six of them, each in a
+line. What was done about each, and what was not:
+
+### 7 — *"création et publication du tag Git correspondant au jalon 1f5f9fe"*
+
+The annotated tag `first-playable-match-linux-20261207` was created on
+`1f5f9fe810fd8d832ef96204840311d2192e43c0`. **It is not published.** The session that created it
+may push its working branch; its push of a tag was refused by the access it runs under, and a
+refusal of that kind is reported, not worked around. The tag therefore exists nowhere that lasts.
+
+For the owner, from any clone that has the commit:
+
+```bash
+git tag -a first-playable-match-linux-20261207 1f5f9fe810fd8d832ef96204840311d2192e43c0 \
+    -m "The commit the milestone first-playable-match-linux-20261207 was built from" \
+    -m "The milestone itself is private and is not in this repository. Its manifest also records two uncommitted changes that it does not name: docs/REPRODUCIBILITY.md says what follows from that. Tagged on the owner's decision of 2026-12-07 (arbitrage 7)."
+```
+
+```bash
+git push origin first-playable-match-linux-20261207
+```
+
+```bash
+git ls-remote --tags origin first-playable-match-linux-20261207
+```
+
+The third command is the check: it must answer with one line naming the tag. Until then the commit
+is reachable from the two published branches that contain it, and from no tag. The tag names the
+commit and nothing private: the milestone's files, hashes and paths are not in it.
+
+### 8 — *"protection du SDK à dix correctifs contre le ramasse-miettes de Nix"*
+
+The root has to exist on the machine that holds the milestone, so this is a command for the owner
+— `docs/REPRODUCIBILITY.md` §4.4, step 0. It was run on another machine first: it registers a
+lasting root for the exact store path without building anything, creates the folder of the link if
+needed, and `nix-store --query --roots` then lists it; on a path that is no longer in the store it
+fails and says so. **It has not been run on the owner's machine.**
+
+So that a missing root cannot go unnoticed, the rebuild tool's first step now reports it: an SDK
+that only running processes hold, or that nothing holds, is marked `NOT DONE`, and the run cannot
+end as a complete success.
+
+### 9 — *"ajout d'une validation CI Windows avant LOT-07"*
+
+Recorded in the roadmap as a precondition of LOT-07. **Not started**, and deliberately: the same
+mandate makes LOT-06 the priority and rules out side projects the transition does not need. What
+the job will have to show is already known — that `tools/setup_sdk.ps1` applies the eleven patches
+to the pin and that the SDK and the port build on Windows, where 0010's Direct3D half and 0011's
+two functions have only ever been read.
+
+### 10 — *"transmission des défauts pertinents aux développeurs amont, après vérification"*
+
+Verified on 2026-12-07 against both upstreams at their head; `docs/UPSTREAM_REPORTS.md` has the
+table. The result is not the one arbitrage 10 was first worded for:
+
+* **for the SDK's developers there is nothing left to send.** At v0.13.1 every defect this fork
+  found in the pin is already corrected or handled — the two the F-011 draft offered among them;
+* **for the port's author there is one finding**: his pin predates upstream's `cf75b89`, which
+  removes from the Direct3D 12 command processor — the renderer he ships — the same shortcut patch
+  `0010` removes here. The message says plainly that this is a code reading, that no symptom was
+  observed in his build, and that our backport's Direct3D half was never compiled.
+
+**The message is written and not sent.** It goes on a repository that is not the owner's; the
+session's request for access to it was refused, and it stopped there. The text and the link are in
+that document for the owner to post.
+
+### 11 — *"comparaison des empreintes du SDK à dix correctifs entre machines"*
+
+Two halves. CI gained a job, `sdk-ten`, that builds the ten-patch SDK from nothing on a hosted
+runner and prints its content hash beside the one recorded in `docs/REPRODUCIBILITY.md` §2 — that
+compares machines that are not the owner's. The owner's machine is one read-only command, in the
+same section. Each result is recorded there when it exists.
+
+### 12 — *"maintien provisoire du contrôle de reproductibilité en mode informatif"*
+
+Nothing changes: the hash steps report and do not gate, for both SDKs. The workflow now says that
+this is a decision and whose. *Provisoire* is kept in mind: the question comes back when the
+observation is longer than a handful of runs.
+
+## F-041 — The order of the Linux validation, and what follows it
+
+**Decided 2026-12-07 by the owner**, parts B, C and D of the same mandate.
+
+**The order** (B): the real rebuild of the ten-patch milestone; then the eleven-patch candidate;
+then, first of the trials, *"l'essai de chargement du module sans LD_LIBRARY_PATH ni lien de
+contournement"*; then the campaign already defined, *"avec mon concours"*. The milestone is kept
+whole throughout. `docs/REPRODUCIBILITY.md` §4.4 and `docs/LOT-05B_VALIDATION.md` are written in
+that order and their commands carry the confinement of F-039.
+
+**What may be claimed** (B): *"Ne pas prétendre avoir validé le jeu sur la seule base des tests
+SDK."* The SDK's suite, the five tests of patch 0011 and the stand-in consumer establish that the
+SDK builds and that a library is loaded from the folder of an executable. They establish nothing
+about the title. `docs/LOT-05B_VALIDATION.md` §2 sets the two side by side, and the candidate's own
+verdict line says that the candidate has not been run.
+
+**What comes next** (C): LOT-06, macOS, is the priority after the Linux stabilisation, and no side
+project is opened that the transition does not need. Two things were left undone on that ground:
+the Windows CI job of arbitrage 9, and any work on the SDK's newer versions beyond reading them for
+arbitrage 10.
+
+**Governance** (D), unchanged and restated: the SDK stays pinned at `bd833a2`; the old port is not
+modified; the milestone is not modified; nothing private is published; **nothing is started
+without the owner's availability**; nothing is merged before the reserves are closed and the
+validation is done.
+
+**Where this stands.** Nothing of the order above has been run. The machine that holds the
+milestone was not reachable from the session that prepared it, so no generation, no build and no
+launch took place, on the milestone or beside it. What exists is the instrument, reviewed and
+corrected, and the procedures.

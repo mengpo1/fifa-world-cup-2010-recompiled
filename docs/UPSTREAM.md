@@ -29,6 +29,9 @@ Nothing is ever pushed to `upstream`. Changes that are not Linux or macOS specif
 to shared code — are worth offering to the original project as a pull request rather than carried
 here for ever.
 
+What has been verified as worth telling either upstream — the port's author or the SDK's developers
+— and the one message that is ready to be sent, are in `docs/UPSTREAM_REPORTS.md` (F-040).
+
 ## The reference commit
 
 | | |

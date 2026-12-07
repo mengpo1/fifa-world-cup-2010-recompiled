@@ -3,6 +3,11 @@
 Prepared 2026-12-07 (`docs/DECISIONS.md` F-038), on the owner's order: *"Prépare LOT-06 pour macOS
 Apple Silicon, sans commencer son implémentation."*
 
+**Its place in the order** (the owner, 2026-12-07, F-041): *"LOT-06 macOS devient la priorité après
+la stabilisation Linux."* It is what comes next, it is still not started, and nothing peripheral is
+to be opened before it that this transition does not need. The Windows CI validation of arbitrage 9
+belongs before LOT-07, not here.
+
 **Nothing in this document has been built, run or changed.** There is no Apple machine in the
 environment it was written from. Every statement about macOS below is a **reading of the pinned
 SDK's source** (`bd833a2`, a tree identical to `v0.10.1`) or of this repository, and is marked as
@@ -143,4 +148,4 @@ upstream in that version"* is a complete answer to LOT-06 and the input to the n
 - no claim about macOS from a reading — every row of §1 stays "read" until a build says otherwise;
 - nothing of the game, of the generated code or of a private path in this repository, on any
   platform;
-- no merge before independent review.
+- no merge before the review's reserves are closed and the Linux validation is done (F-041).

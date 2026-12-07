@@ -7,6 +7,10 @@ stabilisation of that result, and after it macOS and the launcher.
 Every lot says what it depends on, what proves it done, and — for a closed one — what it left
 behind. Nothing after LOT-05B starts without the owner's go-ahead.
 
+**The order after LOT-05B is set** (the owner, 2026-12-07, F-041): **LOT-06, macOS, is the priority
+once Linux is stabilised**, and no side project that this transition does not need is to be opened
+before it. A Windows build check comes before LOT-07, not before LOT-06 (arbitrage 9).
+
 ## The numbering, and the names that do not follow it
 
 **The numbering of this document is the official one**, and the closure is made against it. Two
@@ -33,8 +37,11 @@ LOT-00 feasibility  ──►  LOT-01 the disc question  ──►  LOT-02 SDK u
                                      │
                             LOT-05B Linux stabilisation                               open
                                      │
-                     ┌───────────────┴───────────────┐
-            LOT-06 macOS/MoltenVK            LOT-07 launcher and packaging     prepared / not started
+                            LOT-06 macOS/MoltenVK                the priority after LOT-05B; prepared
+                                     │
+                            Windows CI validation                        before LOT-07 (arbitrage 9)
+                                     │
+                            LOT-07 launcher and packaging                              not started
 ```
 
 ## The closure of lots 00 to 05
@@ -117,34 +124,57 @@ match.
 
 ## LOT-05B — Linux stabilisation  *(open)*
 
-**Depends on**: LOT-05. Ordered by the owner on 2026-12-07 in five parts.
+**Depends on**: LOT-05. Ordered by the owner on 2026-12-07 in five parts, then, after the
+independent review, by a second mandate the same day: four reserves on the rebuild tool, six
+arbitrages, and the order of the validation (F-039, F-040, F-041).
 
 | Part | What it is | State |
 |---|---|---|
-| A | Closure of lots 00 to 05; documents, decisions and protocols harmonised | written (this document, F-031, F-035); awaiting independent review |
+| A | Closure of lots 00 to 05; documents, decisions and protocols harmonised | written (this document, F-031, F-035). The independent review returned four reserves, R-12 to R-15, all of them on part C |
 | B | Patch 0011: the module is loaded from the folder of the executable | integrated, built and measured: 1 682 tests, 1 673 passed, 5 failed, 4 skipped (F-032, F-033, F-034). **Not yet run with the game** |
-| C | A complete build from a pristine private tree | **prepared**: `tools/rebuild_milestone.py` and `docs/REPRODUCIBILITY.md`. Run on synthetic data only; the real run needs the owner's machine (F-036) |
-| D | Functional validation: seven trials | **prepared**: `docs/LOT-05B_VALIDATION.md`. Every trial waits for the owner's availability (F-037) |
+| C | A complete build from a pristine private tree | **prepared, and the review's four reserves treated** (F-039): `tools/rebuild_milestone.py` confines what it starts to the work folder, refuses to run on an unprotected milestone without changing it, verifies a continued tree again, and ends with one of four verdicts. Run on synthetic data only; the real run needs the owner's machine (F-036) |
+| D | Functional validation: the module-load trial first, then seven trials | **prepared**: `docs/LOT-05B_VALIDATION.md`. Every step waits for the owner's availability (F-037, F-041) |
 | E | LOT-06 prepared, not started | written: `docs/LOT-06_MACOS_PREPARATION.md` (F-038) |
 
-**Done when**: the independent review has passed and the owner has merged; the complete rebuild has
-been run and its verdict recorded **whatever it is**; the trials have been run by the owner and
-their results recorded; and the milestone is byte for byte what it was.
+### The order of what remains, all of it on the owner's machine and with the owner
 
-**What it must not do**: change the SDK's major version, modify the old port, merge before review,
-publish anything proprietary, or touch the milestone.
+| | Step | Where it is written | State |
+|---|---|---|---|
+| 1 | A lasting garbage-collection root for the ten-patch SDK (arbitrage 8), and its content hash read there (arbitrage 11) | `docs/REPRODUCIBILITY.md` §4.4 step 0, §2 | commands verified on another machine; **not run on the owner's** |
+| 2 | The real rebuild of the **ten-patch milestone** | `docs/REPRODUCIBILITY.md` §4.4 | not run |
+| 3 | The **eleven-patch candidate** | `docs/LOT-05B_VALIDATION.md` §1, P2 | not run |
+| 4 | **Trial 0**: the module loads with no `LD_LIBRARY_PATH` and no workaround link | `docs/LOT-05B_VALIDATION.md` §2 | not run |
+| 5 | The campaign, trials 1 to 7 | `docs/LOT-05B_VALIDATION.md` §3 to §9 | not run |
 
-## LOT-06 — macOS Apple Silicon  *(prepared, not started)*
+**The SDK's tests are not a validation of the game**, and this roadmap does not count them as one:
+parts B and C are measured on the SDK and on synthetic data, and the game is validated by steps 4
+and 5, by the owner.
 
-**Depends on**: LOT-05B, and the owner's go-ahead.
+**Done when**: the reserves of the review are closed; the complete rebuild has been run and its
+verdict recorded **whatever it is**; the trials have been run by the owner and their results
+recorded; the milestone is byte for byte what it was; and the owner has merged. No merge before
+the reserves are closed and the validation is done (the mandate of 2026-12-07).
+
+**What it must not do**: move the SDK from `bd833a2`, modify the old port, modify the milestone,
+start anything on the owner's machine without the owner, publish anything private, or merge early.
+
+## LOT-06 — macOS Apple Silicon  *(the priority after LOT-05B; prepared, not started)*
+
+**Depends on**: LOT-05B, and the owner's go-ahead. **It is what comes next** (the owner,
+2026-12-07, F-041): nothing peripheral is opened between the Linux stabilisation and this lot
+unless the transition itself needs it.
 
 Build the pinned SDK's Vulkan backend under MoltenVK and read what it refuses. Still the largest
 unknown of the plan (`FEASIBILITY.md` §7 R2). `docs/LOT-06_MACOS_PREPARATION.md` orders the
-measurements and the stop criteria; no implementation exists.
+measurements and the stop criteria; no implementation exists. The SDK stays at `bd833a2` for it.
 
 ## LOT-07 — Launcher and distribution
 
-**Depends on**: LOT-05, and LOT-06 for the macOS half.
+**Depends on**: LOT-05, LOT-06 for the macOS half, **and a Windows build of this fork validated in
+CI** (arbitrage 9, decided 2026-12-07). Until that job exists and passes, "the Windows build is kept
+working" is a reading of the changes, not a build: patches 0009 to 0011 reach Windows through
+`tools/setup_sdk.ps1` and none has been compiled there. The job is **not started**: it is a
+precondition of this lot, not a part of LOT-05B or of LOT-06.
 
 Avalonia UI as the WPF replacement, then packaging. F-006 is still a proposal.
 
@@ -161,13 +191,13 @@ Avalonia UI as the WPF replacement, then packaging. F-006 is still a proposal.
 | 5 | Keep the Windows build working? | **yes** (F-005) — see arbitrage 9 for what that has not yet been checked against |
 | 6 | Integrate patch 0011 now or after the first match is secured? | integrated on 2026-12-07 as its own step, on the owner's validation (F-032) |
 
-### Open, for the owner
+### Decided by the owner on 2026-12-07 (F-040), and where each stands
 
-| | Question | Our recommendation |
-|---|---|---|
-| 7 | Tag the commit the milestone was built from (`1f5f9fe`) in git? | **yes**: a tag costs nothing and keeps the commit reachable whatever happens to branches. Not done here — a tag is published, so it is the owner's to order |
-| 8 | Keep a garbage-collection root for the ten-patch SDK on the owner's machine? | **yes**: the milestone's binaries name its store path, and a collected path can be rebuilt but only if that rebuild is itself reproducible, which is measured across machines for the eleven-patch SDK and on one machine only for this one (F-036) |
-| 9 | Check the Windows build of this fork — on a Windows machine, or as a CI job? | **decide before LOT-07.** Until then "kept working" is a reading, not a build: 0009 to 0011 reach Windows through `setup_sdk.ps1` and none was compiled there |
-| 10 | Send upstream the two SDK findings of F-011 anyway, now that the edition question is closed? | the owner's call; nothing depends on it |
-| 11 | Compare the ten-patch SDK's content hash between the owner's machine and the second build of 2026-12-07? | **yes**, one command (`docs/REPRODUCIBILITY.md` §2): it would extend to the SDK the milestone names what CI measured on 2026-12-07 for the eleven-patch one, whose content hash is the same on three machines |
-| 12 | Make CI fail, and not only report, when the SDK it builds has the recorded store path and other bytes? | **yes, once the owner has seen a few runs**: the step can only fire on real non-determinism, since a moved store path has no recorded hash to differ from. Left reporting-only here because a property is required after it has been observed, and two runs is a short observation |
+| | Question | Decision | State |
+|---|---|---|---|
+| 7 | Tag the commit the milestone was built from (`1f5f9fe`) in git? | **yes: create and publish the tag** | the annotated tag `first-playable-match-linux-20261207` was created on `1f5f9fe`, and **its publication was refused** to the session that made it: that session may push its branch and no tag. The two commands are in F-040 for the owner. Until then the commit is reachable from two published branches, and from no tag |
+| 8 | Keep a garbage-collection root for the ten-patch SDK on the owner's machine? | **yes** | the command is `docs/REPRODUCIBILITY.md` §4.4 step 0; it was run on another machine, where it roots the path without building anything. **Not run on the owner's machine.** The rebuild tool now reports an SDK that no lasting root keeps |
+| 9 | Check the Windows build of this fork? | **yes, as a CI job, before LOT-07** | recorded as a precondition of LOT-07. **Not started**, deliberately: LOT-06 comes first |
+| 10 | Send the relevant defects to the upstream developers? | **yes, after verification** | verified against both upstreams at their head: **nothing is left to tell the SDK's developers**, and one finding concerns the port's author. The message is written and **not sent** — `docs/UPSTREAM_REPORTS.md` |
+| 11 | Compare the ten-patch SDK's content hash between machines? | **yes** | a CI job, `sdk-ten`, builds it on a hosted runner and prints its hash beside the recorded one; the owner's machine is one command (`docs/REPRODUCIBILITY.md` §2). Results are recorded there as they come |
+| 12 | Make CI fail, and not only report, when an SDK it builds has the recorded store path and other bytes? | **not yet: the check stays informative for now** | unchanged, and now said in the workflow itself. To be asked again once the observation is longer |
