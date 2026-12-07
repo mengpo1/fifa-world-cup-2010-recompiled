@@ -22,12 +22,11 @@ jobs:
       - name: The Python tools parse
         run: python3 -m compileall -q tools
 
-      - name: The tools' own tests
-        run: |
-          python3 tools/test_check_no_game_data.py
-          python3 tools/test_check_ctest.py
-          python3 tools/test_check_edition.py
-          python3 tools/test_stage_edition.py
+      # Every tools/test_*.py, found on disk rather than listed here by hand. The runner
+      # fails if a test file is in no list, if a listed one is missing, if one announces a
+      # skip, or if one does not end by stating a pass (tools/run_tool_tests.py).
+      - name: The tools' own tests, none omitted
+        run: python3 tools/run_tool_tests.py
 
       - uses: cachix/install-nix-action@v27
         with:
@@ -37,11 +36,46 @@ jobs:
       - name: The flake inputs match flake.lock
         run: nix flake metadata --no-update-lock-file
 
+      # The first playable match was built against the ten-patch SDK and its binaries name
+      # that store path. Evaluating is enough to know whether it has moved: the path is
+      # derived from the inputs, and nothing has to be built to compare it.
+      - name: The two reference SDK builds still evaluate to their recorded store paths
+        run: python3 tools/check_sdk_variant.py --evaluate
+
       # The derivation's own checkPhase runs ctest and then tools/check_ctest.py against
-      # the console log, the JUnit report and ctest's exit code: 1 677 tests, 1 668 passed,
+      # the console log, the JUnit report and ctest's exit code: 1 682 tests, 1 673 passed,
       # the five known upstream failures by name, 4 skipped. Any other outcome fails here.
+      # It then runs tools/check_test_verdicts.py: the five tests patch 0011 adds must be
+      # present and Passed by name, and the skipped tests must be exactly the four named.
+      # Before compiling anything it runs tools/check_vertex_fetch_sync.py on the patched
+      # tree: the invariant of patch 0010, read from the structure of both command processors.
       - name: The pinned SDK builds on Linux, and its test run is complete
         run: nix build .#rexglue-sdk -L
+
+      - name: What was built is the eleven-patch SDK, by its own record
+        run: python3 tools/check_sdk_variant.py --sdk result --expect eleven
+
+      # The same check the build made, made again here on the record the build installed, so
+      # that the names are in this file and a build that stopped checking them is noticed.
+      - name: The tests of patch 0011 ran and passed, and no skip is unnamed
+        run: |
+          python3 tools/check_test_verdicts.py \
+            --verdicts result/share/rexglue-sdk/test-verdicts.txt \
+            --count ppc.=1462 --count unit.=220 \
+            --require-passed "unit.LoadNamed turns a library name into one path beside the executable" \
+            --require-passed "unit.LoadNamed loads from the folder of the executable with no LD_LIBRARY_PATH" \
+            --require-passed "unit.LoadNamed refuses a name it cannot place beside the executable" \
+            --require-passed "unit.LoadNamed refuses a library only LD_LIBRARY_PATH can reach" \
+            --require-passed "unit.LoadNamed prefers the folder of the executable to LD_LIBRARY_PATH" \
+            --expect-skipped "unit.BitStream Write 16-bit value" \
+            --expect-skipped "unit.BitStream Write byte-aligned" \
+            --expect-skipped "unit.BitStream Write non-byte-aligned" \
+            --expect-skipped "unit.BitStream Write preserves surrounding bits"
+
+      # The installed geometry: the runtime in the SDK, a host executable and its module
+      # somewhere else, LD_LIBRARY_PATH unset. A stand-in for the game, with no game in it.
+      - name: A consumer of the installed SDK loads its module from the folder of its executable
+        run: nix build .#checks.x86_64-linux.sdk-consumer-loads-a-module -L --no-link
 
       - name: The build carries the Vulkan backend and the fetch fix
         run: |
@@ -57,5 +91,7 @@ jobs:
         if: always()
         with:
           name: sdk-test-verdicts
-          path: result/share/rexglue-sdk/test-verdicts.txt
+          path: |
+            result/share/rexglue-sdk/test-verdicts.txt
+            result/share/rexglue-sdk/patch-set.txt
           if-no-files-found: ignore
