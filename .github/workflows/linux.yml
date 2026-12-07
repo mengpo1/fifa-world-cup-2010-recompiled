@@ -55,6 +55,34 @@ jobs:
       - name: What was built is the eleven-patch SDK, by its own record
         run: python3 tools/check_sdk_variant.py --sdk result --expect eleven
 
+      # The store path says which derivation was built; the content hash says which bytes came
+      # out of it. docs/REPRODUCIBILITY.md records, on one line with the store path, the hash
+      # measured where that document was written. This step prints the hash of the SDK built
+      # on this runner beside it.
+      # It reports and does not gate. Whether the SDK is the same on two machines is a
+      # measurement to record (F-036), not a property this repository may require yet. What
+      # does fail is a hash that cannot be read: a comparison that silently did not happen.
+      # When the store path has moved since the document was written there is nothing to
+      # compare, and the step says so.
+      - name: The content hash of the SDK built here, beside the one recorded
+        run: |
+          path="$(readlink -f result)"
+          here="$(nix path-info --json "$path" | grep -o '"narHash": *"sha256-[^"]*"' | head -1 | grep -o 'sha256-[^"]*')" || true
+          recorded="$(grep -F "\`$path\`" docs/REPRODUCIBILITY.md | grep -o 'sha256-[A-Za-z0-9+/=]*' | head -1)" || true
+          echo "store path : $path"
+          echo "built here : ${here:-could not be read}"
+          echo "recorded   : ${recorded:-none for this store path}"
+          if [ -z "$here" ]; then
+            echo "::error::the content hash of the SDK built here could not be read"
+            exit 1
+          elif [ -z "$recorded" ]; then
+            echo "::notice::docs/REPRODUCIBILITY.md records no hash for this store path: nothing to compare"
+          elif [ "$here" = "$recorded" ]; then
+            echo "::notice::SAME: the SDK built on this runner has the bytes recorded on another machine"
+          else
+            echo "::warning::DIFFERENT: the SDK built on this runner does not have the bytes recorded on another machine"
+          fi
+
       # The same check the build made, made again here on the record the build installed, so
       # that the names are in this file and a build that stopped checking them is noticed.
       - name: The tests of patch 0011 ran and passed, and no skip is unnamed
