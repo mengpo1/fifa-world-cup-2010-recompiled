@@ -11,6 +11,10 @@
 *.sprx
 *.prx
 
+# Nix build results (flake.nix): symlinks into /nix/store, never committed
+/result
+/result-*
+
 # Local only: the SDK (tools/setup_sdk.ps1), everything built (out/)
 # and the C++ generated from the game (pc/generated/)
 /rexglue-sdk/

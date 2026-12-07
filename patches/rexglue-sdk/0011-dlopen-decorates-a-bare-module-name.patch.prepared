@@ -1,0 +1,71 @@
+diff --git a/src/core/dynlib_posix.cpp b/src/core/dynlib_posix.cpp
+--- a/src/core/dynlib_posix.cpp
++++ b/src/core/dynlib_posix.cpp
+@@ -5,6 +5,10 @@
+ 
+ #include <dlfcn.h>
+ 
++#include <string>
++#include <system_error>
++#include <vector>
++
+ namespace rex::platform {
+ 
+ DynamicLibrary::~DynamicLibrary() {
+@@ -24,11 +28,54 @@
+   return *this;
+ }
+ 
++namespace {
++
++// A module name with no directory and no extension, as the generated module registry writes
++// it ("project_module"), is not a filename on POSIX. Windows' LoadLibrary appends .dll, so the
++// bare name works there; dlopen appends nothing, so it matches no file and the module silently
++// fails to load. These are the candidates to try, in order, for such a name.
++std::vector<std::string> LoadCandidates(const std::filesystem::path& path) {
++  std::vector<std::string> out;
++  out.push_back(path.string());
++  const bool bare = !path.has_parent_path() && !path.has_extension();
++  if (!bare) {
++    return out;
++  }
++  const std::string stem = path.string();
++#if REX_PLATFORM_MAC
++  out.push_back("lib" + stem + ".dylib");
++  out.push_back(stem + ".dylib");
++#else
++  out.push_back("lib" + stem + ".so");
++  out.push_back(stem + ".so");
++#endif
++  // Beside the executable, which is where a recompiled module is installed and which dlopen
++  // does not search on its own.
++  std::error_code ec;
++  const auto self = std::filesystem::read_symlink("/proc/self/exe", ec);
++  if (!ec && self.has_parent_path()) {
++    const auto dir = self.parent_path();
++    const size_t decorated = out.size();
++    for (size_t i = 1; i < decorated; ++i) {
++      out.push_back((dir / out[i]).string());
++    }
++    out.push_back((dir / stem).string());
++  }
++  return out;
++}
++
++}  // namespace
++
+ bool DynamicLibrary::Load(const std::filesystem::path& path, SymbolResolution mode) {
+   Close();
+   int flags = (mode == SymbolResolution::kImmediate) ? RTLD_NOW : RTLD_LAZY;
+-  handle_ = dlopen(path.c_str(), flags);
+-  return handle_ != nullptr;
++  for (const std::string& candidate : LoadCandidates(path)) {
++    handle_ = dlopen(candidate.c_str(), flags);
++    if (handle_) {
++      return true;
++    }
++  }
++  return false;
+ }
+ 
+ void DynamicLibrary::Close() {
