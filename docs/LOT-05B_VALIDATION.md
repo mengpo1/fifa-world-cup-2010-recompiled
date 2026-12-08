@@ -65,7 +65,10 @@ among files. By the rule of P1 the owner decided whether P2 goes ahead, and it d
 criterion restated** (F-047): *"J'autorise l'opération 5 avec le nouveau critère proposé."* The
 candidate's generated code is judged against the pristine ten-patch rebuild of operation 4, not
 against the milestone's fingerprints, which no pristine tree can give. **P2 is done, and that
-criterion is met** (F-048): `IDENTICAL`. The candidate has not been run; P3 to P5 and Trial 0 are next.
+criterion is met** (F-048): `IDENTICAL`. **P3 to P5 are done, and Trial 0 was run once** (F-049):
+the module loads with neither workaround, and the trial as a whole is **not passed** — the owner
+saw the menu, the keyboard did not answer, no gamepad was tried, and rule 6 failed on a file the
+game left in `/dev/shm`. A new Trial 0 and the wording of rule 6 are put to the owner.
 
 ### P2 — the candidate
 
@@ -157,12 +160,12 @@ has shown it with the game.
 | | |
 |---|---|
 | Before | P0–P5 done. Three things are read, not assumed: **no bare-name link** beside the candidate's executable (P2 reports it, and the folder is listed again now); **`LD_LIBRARY_PATH` absent** from the scope's environment, read back from the running process's own environment (`/proc/<pid>/environ`), not from the command that started it; and, once the process is up, **which file it mapped** — the `libfifawc10_fifadllzf.so` line of `/proc/<pid>/maps` must name the candidate's folder and no other |
-| The owner | starts on their word; waits for the main menu; quits |
+| The owner | starts on their word; waits for the main menu; quits. **With the configuration of the milestone the device is the gamepad**: the keyboard is off unless the configuration turns it on (§8), and the game has no way out but its window being closed |
 | Budget | 10 minutes, stop included |
 
 | The log must show | The log must not show |
 |---|---|
-| `Registered recompiled module: pe='fifadllzf.xex' lib='fifawc10_fifadllzf'` | `Failed to load shared library for module` |
+| `Registered recompiled module: pe='fifadllzf.xex' guest='fifadllzf.xex' lib='fifawc10_fifadllzf'` — the line has three fields; it was quoted here without the second until Trial 0 showed it (F-049) | `Failed to load shared library for module` |
 | `unclipped draws on CPU=true, invalid fetch constants=true` — the two settings, read from the app's own line | an access violation; an invalid indirect call |
 
 **Only the owner can say**: that the menus appear and respond.

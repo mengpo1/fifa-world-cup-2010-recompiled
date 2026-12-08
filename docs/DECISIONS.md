@@ -53,6 +53,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-046 | **Operation 4 has its verdict: `DIVERGENCE`.** A pristine tree gives the same functions, each with the same code, **distributed differently among the files** of the second module: the milestone's generated code carries the history of the tree it was generated in, which its record does not hold | **Recorded** (2026-12-08), whatever it is. The milestone is not completely reproducible from its recorded inputs; function by function its code is. Whether operation 5 goes ahead, and against what the candidate is judged, was the owner's decision: **taken the same day, F-047** |
 | F-047 | **Arbitrage 14: operation 5 goes ahead, and the candidate's generated code is judged against the pristine ten-patch rebuild**, not against the milestone's fingerprints. `tools/compare_generated_trees.py` is the instrument | **Decided** (2026-12-08) by the owner. The tool is added and tested on synthetic trees. Used the same day on real trees: **F-048** |
 | F-048 | **Operation 5 is done and the criterion of F-047 is met**: the candidate's generated code is identical, file for file, to the pristine ten-patch rebuild's. The eleven-patch SDK was built on the owner's machine after the one re-run arbitrage 13 allows | **Recorded** (2026-12-08). The candidate exists and **has not been run**; the milestone is untouched. Trial 0 is next, with the owner |
+| F-049 | **Trial 0, run once: the game's module loads from the folder of the executable with neither workaround** — and the trial as a whole is **not passed**: the owner saw the menu and the keyboard did not answer, no gamepad was tried, and the game left a file in shared memory | **Recorded** (2026-12-08). Nothing was relaunched. Two decisions are put to the owner (arbitrage 15) |
 
 ## F-001 — The reference project changes
 
@@ -1972,3 +1973,113 @@ file that differs is the dependency list that holds each tree's own path.
 The candidate's generation and build ran confined as the rebuild's had, the milestone's seal is the
 same before and after, and the verdict was reported for what it is. Operation 5 is the third real
 run of the tool after operations 3 and 4.
+
+*Trial 0 followed the same day: F-049.*
+
+## F-049 — Trial 0: the module loads with neither workaround; the trial as a whole is not passed
+
+**Recorded 2026-12-08.** On the owner's machine, started on the owner's word, the owner at the
+screen. The assistant read the logs and the process's own records and never looked at the image.
+
+### Before it: P3 to P5
+
+| | |
+|---|---|
+| P3 | an empty `portable.txt` beside the candidate's executable, and the milestone's runtime configuration copied to `userdata/fifawc10.toml`; the copy has the hash the milestone's manifest records. The configuration names one path, sets neither graphics setting, and **does not choose an input device** |
+| P4 | the trial script, adapted from the milestone's, in a new private folder: no `LD_LIBRARY_PATH`, no link, the deadline carried by the scope, memory read from the scope's control group, phase files, the checks of rule 6, one new folder per trial |
+| P5 | preconditions alone: 10 of 10, nothing started. A dummy of 200 MiB under a 12 s deadline: *ended by the deadline*, peak 205 MiB read from the control group, a touched phase file seen at 4 s, nothing left. A dummy that exits by itself: reported as such. **A dummy that leaves a file in `/dev/shm` on purpose: caught** |
+
+### The trial
+
+| | |
+|---|---|
+| The owner's word | the answer *"Oui, démarrer"*, chosen by the owner to the question put on their machine; the start followed at once, 17:35:05 +0100 |
+| Preconditions | 10 of 10: the game's two modules are those the milestone's manifest names, the build is against the eleven-patch SDK, the configuration is the milestone's, **no bare-name link beside the executable** (the folder listed at that moment), `LD_LIBRARY_PATH` not set |
+| The running process's own environment | `LD_LIBRARY_PATH` **absent** |
+| What the running process mapped | `libfifawc10_fifadllzf.so` **from the candidate's folder, and from nowhere else** |
+| Duration | 211 s of the 540 s allowed |
+| Peak memory of the scope | 689 MiB |
+
+| The log must show | |
+|---|---|
+| the module registered | **once**: `Registered recompiled module: pe='fifadllzf.xex' guest='fifadllzf.xex' lib='fifawc10_fifadllzf'`, and the module's functions registered after it |
+| `unclipped draws on CPU=true, invalid fetch constants=true` | **once** |
+
+| The log must not show | |
+|---|---|
+| `Failed to load shared library for module` | **0** |
+| an access violation | **0** |
+| an invalid indirect call | **0** |
+
+Errors: **2**, both `ResolvePath(E:\dvdini) failed - device not found` — the two of the first match
+(F-028). Warnings: 35.
+
+### The owner's statement
+
+Verbatim, 2026-12-08 17:37:57 +0100, while the game was running:
+
+> *"Cela fonctionne mais pas les touches"*
+
+Asked what had been tried, the owner chose, among the answers offered: the main menu is displayed;
+the **keyboard** was tried and does not answer; **no gamepad was tried**. Asked how to end the trial,
+the owner chose that the assistant stop the scope, which it did on that word.
+
+### The verdict: not passed as a whole
+
+| | |
+|---|---|
+| The question of the trial — does the game's own module load from the folder of the executable, with no link and no `LD_LIBRARY_PATH`? | **yes**: established by the process's own records and by the log, once, on this machine |
+| The menu appears | said by the owner |
+| The menus respond | **not established**: the keyboard did not answer, and the device the first match was played with was not tried |
+| Rule 6 — nothing left after the trial | **failed**: no process, no control group and no scope remained, and the game left **one file in `/dev/shm`**, 258 MiB of it resident. No process held it; it was removed on the owner's word |
+
+Rule 12 decides: a trial is passed by the owner's statement, and the statement does not say that the
+menus respond. **Nothing was relaunched** (rule 4), route A was not put on the candidate, and the
+milestone, the tree it was built in and the control rebuild were not touched.
+
+### Three things read afterwards in the pinned SDK's source
+
+Read, not observed; and none of the eleven patches touches any of them.
+
+1. **The keyboard is off unless the configuration turns it on.** The setting that makes the keyboard
+   act as a controller defaults to `false`, and the milestone's configuration — the candidate's,
+   unchanged — does not set it. So a keyboard that does not answer is what this configuration gives,
+   on any build. Whether the keyboard works under Linux once it is turned on has never been tried on
+   any build: that is Trial 6.
+2. **The game cannot end without leaving that file.** When its window closes — and systemd's stop
+   reaches it as exactly that — the SDK ends the process at once, on purpose, without running its
+   teardown; its comment says the teardown can deadlock and that *"the OS reclaims the rest"*. The
+   shared-memory file that backs the guest's address space is removed only by that teardown, and the
+   operating system does not reclaim a named file in `/dev/shm`. Every run of every build against
+   this SDK that ends by its window closing therefore leaves one, the milestone's included — by this
+   reading. Nothing in the record of F-028 says `/dev/shm` was looked at after the first match.
+3. **The registration line has a third field**, `guest='…'`. The protocol, and the table of F-028
+   before it, quoted the line without it, so the script's exact count said 0 while the line was there
+   once. The protocol is corrected; F-028's table is an abridged quotation.
+
+### Two imprecisions of the instruments
+
+* the exact-text count above;
+* the script wrote *"ended by itself (Result=success)"* for a stop the owner had asked for: the game
+  exits with status 0 when its window is closed, and the script took that for an exit of its own.
+
+Both are corrected in the private trial script before any next trial, and the corrected script is run
+against dummy processes again first (rule 9).
+
+### What this is worth
+
+**The module loads with neither workaround**: that was the question of the owner's sixth operation,
+and it is answered once, on one machine. **It is not the gate passed**: §2 of the protocol opens the
+campaign on the owner having seen the menus respond, and that has not been said.
+
+### Put to the owner (arbitrage 15)
+
+1. **A new Trial 0 with the gamepad**, connected before the start, the configuration unchanged — the
+   like-for-like comparison with the first match. The other way, turning the keyboard on with one
+   line in the candidate's configuration, would make Trial 0 answer two questions at once, the second
+   of which is Trial 6's.
+2. **Rule 6**: that the one file the game's own process creates in `/dev/shm` be recorded, then
+   removed after each trial once nothing holds it, anything else left remaining a failure. No SDK
+   patch: arbitrage 13 keeps the SDK at eleven.
+
+No answer yet.
