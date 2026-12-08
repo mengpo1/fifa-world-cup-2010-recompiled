@@ -49,7 +49,8 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07), observed once in CI. **Arbitrage 13 is decided (F-044)**: nothing is changed, nothing retries by itself, and one re-run by hand is allowed for an isolated reappearance |
 | F-043 | **Arbitrage 10 is amended and closed**: neither upstream is contacted; the report is kept as internal documentation, with no external publication; this is not a condition of LOT-05B's closure | **Decided** (2026-12-07) by the owner; closed, and confirmed by F-044 |
 | F-044 | **The arbitrages 7 to 13 are validated, the reserves R-12 to R-15 are taken as treated after review of the code, and the order of closure is set**: eight operations, the first seven on the owner's machine and none before the owner confirms availability; LOT-06 is the absolute priority once LOT-05B is closed | **Decided** (2026-12-07) by the owner. Recorded. The tag of arbitrage 7 is still not published: its push was refused a second time, and the owner moved its publication to the session on the owner's machine. **The operations began on 2026-12-08: F-045** |
-| F-045 | **Operations 1 to 3 are done on the owner's machine; the first rebuild of the real milestone (operation 4) stopped in the instrument**, not on a difference: the tool prepared the link `pc/generated` and not the folder it leads to, and the real generator stopped on it | **Recorded** (2026-12-08). The tool is corrected and its tests now write where the real generator writes. **Operation 4 has no verdict on the milestone yet**: it is run again in a new folder. The milestone is untouched |
+| F-045 | **Operations 1 to 3 are done on the owner's machine; the first rebuild of the real milestone (operation 4) stopped in the instrument**, not on a difference: the tool prepared the link `pc/generated` and not the folder it leads to, and the real generator stopped on it | **Recorded** (2026-12-08). The tool is corrected and its tests now write where the real generator writes. Run again with the corrected tool the same day: **F-046**. The milestone is untouched |
+| F-046 | **Operation 4 has its verdict: `DIVERGENCE`.** A pristine tree gives the same functions, each with the same code, **distributed differently among the files** of the second module: the milestone's generated code carries the history of the tree it was generated in, which its record does not hold | **Recorded** (2026-12-08), whatever it is. The milestone is not completely reproducible from its recorded inputs; function by function its code is. **Whether operation 5 goes ahead, and against what the candidate is judged, is the owner's decision: not taken** |
 
 ## F-001 — The reference project changes
 
@@ -1709,3 +1710,123 @@ Unchanged: the milestone is not modified; the old port is not touched; nothing i
 nothing is merged. `docs/LOT-05B_VALIDATION.md` §1 says a `CANNOT CONCLUDE` is recorded and
 reported and that the owner decides whether operation 5 goes ahead: operation 5 is **not** started
 on this result.
+
+*Operation 4 was run again the same day with the corrected tool, and has a verdict: F-046.*
+
+## F-046 — Operation 4's verdict is DIVERGENCE: the same functions, distributed differently
+
+**Recorded 2026-12-08.** `docs/REPRODUCIBILITY.md` §6, rule 4: *a verdict is reported whatever it
+is*; rule 2: *if they differ, the milestone stays what it is and the difference is what gets
+explained*.
+
+### The run
+
+The corrected tool (F-045), a new work folder, the same disc image, the owner's go-ahead.
+
+| Step | Time | Result |
+|---|---|---|
+| `prepare` | — | exit status 3, `PARTIAL SUCCESS`: both modules are the ones the manifest hashes |
+| `generate` | 154 s | exit status 0 |
+| configure | 1 s | exit status 0 |
+| build | 299 s | exit status 0; *"the build rewrote generated code"* |
+| `compare` | — | **`VERDICT: DIVERGENCE -- 2 difference(s) established, marked MISMATCH above`**, exit status 1 |
+
+| Compared | Result |
+|---|---|
+| `generated/default` | **MISMATCH**: 49 files on both sides; 198 bytes more than recorded |
+| `generated/fifadllzf` | **MISMATCH**: 655 files on both sides; 1 002 bytes fewer than recorded |
+| `fifawc10` | `UNSETTLED`: differs; the milestone's holds the original path 48 times, the rebuilt one its own 48 times |
+| `libfifawc10_fifadllzf.so` | `UNSETTLED`: differs; the path 657 times on each side |
+| `librexgpu-xenos.so` | **identical** |
+| The six CMake settings | the milestone's, all six |
+| The store paths the binaries name | all present |
+| The milestone | *"untouched: 31 entries, … as before the first step"* |
+
+### What the difference is
+
+Read on the owner's machine, read-only, by comparing the rebuilt tree with **the tree the milestone
+was built in — which still gives the two fingerprints the manifest records.** Measured with scripts
+written for the occasion, not with a tool of this repository.
+
+| | Files that differ | What differs in them |
+|---|---|---|
+| `generated/default` | **2 of 49**: `codegen.d`, `codegen.build.stamp` | bookkeeping the **build** writes when it runs the generator again: a dependency list that holds the tree's absolute path nine times — 9 × 22 characters is the 198 bytes — with its lines in another order, and a stamp of two digests. **Every file of code is identical** |
+| `generated/fifadllzf` | **641 of 655**: `codegen.partition.json`, 319 of the 324 `fifawc10_funcs.N.h`, 321 of the 324 `fifawc10_recomp.N.cpp` | **which file each function is in.** The same 86 885 functions are defined on both sides, and **all 86 885 bodies are identical**; 24 185 of them — one contiguous range, to the end of the module — are in another file. The headers differ because each declares what its file uses |
+| `generated/rexglue.cmake` | none | — |
+
+No path of the work folder appears in any of the 641 files, and none of the 643 becomes identical
+when the path is substituted.
+
+### Why: the generator remembers
+
+**Deduced, not observed.** The generator writes `codegen.partition.json` beside the code — which
+function goes in which file — and its own messages say that it reads the one it finds:
+*"Ignoring partition sidecar from another version"*, *"Byte budget changed ({} -> {}),
+repartitioning from scratch"*. The dates in the original tree say the rest: the second module was
+generated, `fifadllzf.toml` was changed within two minutes, and it was generated again four minutes
+after the first time. The second generation kept the distribution of the first wherever it could.
+A pristine tree has no such file and distributes from nothing.
+
+It cannot be replayed: the configuration as it was before that change no longer exists.
+
+### What it means
+
+* **Notion 3 is measured, and the answer is no**: a new tree made from the milestone's recorded
+  inputs does not give the milestone's generated code, and so cannot give its binaries. By
+  `docs/REPRODUCIBILITY.md` §4.5 this is the last row: *the milestone's inputs are not fully
+  recorded, and that is the finding*. **The input the record lacks is the history of the tree**,
+  held in one file the generator wrote for itself;
+* **what does reproduce is every function's code**, in both modules, from the image, the
+  configuration, the commit and the SDK the manifest names;
+* **notion 2 was never a promise of notion 3**, and here is the case: `0 written, 702 unchanged`
+  (F-028) was true and said nothing of a new tree. F-028's correction is what kept this from being
+  a surprise about a claim;
+* **the recorded fingerprint could not have been matched at another path in any case**: it covers
+  two bookkeeping files that hold the tree's path and a digest of the run;
+* **this says nothing about how the game runs.** It is the milestone the owner validated, byte for
+  byte what it was. A different distribution of the same functions gives the compiler other
+  neighbours to optimise across, so other machine code; whether that changes anything observable
+  is a question for trials, not for this comparison.
+
+### The binaries
+
+`fifawc10` is built from code that is identical file for file, so its difference is probably the
+embedded path alone — **not verified**: the run at the original path was not made, since by §4.5 a
+difference in the generated code needs no second run. `libfifawc10_fifadllzf.so` cannot match at
+any path: its compilation units are not the same.
+
+### Counts the record had left unreconciled
+
+| | Now |
+|---|---|
+| 45 files in the first module's stamp, 49 in its folder | the four others are written beside the generator's own list: `codegen.build.stamp`, `codegen.d`, `dll_targets.cmake`, `module_registry.cpp` |
+| 655 and 655 for the second module | every file is in the stamp |
+| *"the build rewrote generated code"* | the build runs the generator again, with the manifest's absolute path and without the log options; it rewrote the two bookkeeping files and the two stamps, and **no file of code** |
+| 86 884 functions in the earlier record | 86 885 are defined, and the generator's file lists 86 888 entries. **Not reconciled** |
+
+### The reserves, on real data
+
+| | What operations 3 and 4 showed |
+|---|---|
+| R-12 | a real generation and a real build ran confined, the work folder their only writable place; afterwards the milestone is untouched and the repository checkout is clean. That nothing was written anywhere else is what the confinement enforces, not something measured apart |
+| R-13 | the milestone, which its own permissions do not protect from its owner, was accepted only through a confinement probed from inside, and is untouched after three runs — one of which aborted |
+| R-14 | before `generate`, `build` and `compare`, the continued tree was verified again against the manifest and against what the earlier step had left |
+| R-15 | a stop was reported as `CANNOT CONCLUDE`, a difference as `DIVERGENCE`, and a binary whose difference the path may explain as `UNSETTLED` — neither a mismatch nor a success |
+
+Their validation is the owner's to pronounce, at operation 8.
+
+### What it changes for operation 5 — the owner's decision, not taken
+
+`docs/LOT-05B_VALIDATION.md` §1: after a `DIVERGENCE`, *the owner decides whether P2 goes ahead*.
+And P2 as written cannot succeed: it judges the candidate's generated code against the milestone's
+fingerprints, and **no pristine tree gives those, whatever the SDK** — the candidate would be
+refused for the milestone's history, not for patch 0011.
+
+What is put to the owner: build the candidate as planned and judge its generated code against
+**today's pristine ten-patch rebuild**, file for file. Both are new trees from the same inputs; the
+eleven-patch generator is expected to be the ten-patch one; and the rebuild is known to hold the
+milestone's functions. The candidate then differs from the milestone by patch 0011 **and** by the
+distribution of the same functions — and the ten-patch rebuild, kept, is the control that tells the
+two apart if a trial goes wrong.
+
+**Nothing of this is done before the owner says so.** Operation 5 is not started.

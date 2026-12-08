@@ -59,6 +59,12 @@ None of this needs the owner at the screen, but all of it happens on the owner's
 | P4 | A copy of the trial script adapted to the candidate | the copy, not the milestone's: budget per trial, **no `LD_LIBRARY_PATH`**, the phase files of rule 7, memory accounting on the scope |
 | P5 | Dry run of every instrument against a dummy process | the deadline fires and is reported as a deadline; the memory figures are read from the scope's control group; a touched phase file is seen |
 
+**State on 2026-12-08.** P0 is done (F-045). **P1 is done and its verdict is `DIVERGENCE`** (F-046):
+the generated code of a pristine tree holds the milestone's functions, distributed differently
+among files. By the rule of P1, **P2 waits for the owner's decision.** As written below, P2 judges
+the candidate against the milestone's fingerprints, which no pristine tree can give: the criterion
+has to be restated before P2 can mean anything, and that too is the owner's to decide (F-046).
+
 ### P2 — the candidate
 
 The same commit, the same two modules and the same configuration as the milestone, built against

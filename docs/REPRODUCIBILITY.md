@@ -17,7 +17,7 @@ called by its own name everywhere in this repository.
 | | … across machines, the eleven-patch SDK | **yes, on three machines** (2026-12-07): the same content hash | the CI step that prints it (§2) |
 | | … across machines, the ten-patch SDK — the milestone's | **yes, on four machines** — three on 2026-12-07, and **the owner's, the one the milestone was built on, on 2026-12-08** (F-045): the same content hash | §2 — the `sdk-ten` job, and one command on the owner's side |
 | 2 | **Stability of an incremental generation** — a second generator run in the same tree writes nothing | **yes, once** | `0 written, 702 unchanged, 0 deleted` (F-028) |
-| 3 | **Complete reproducibility of the executable** — a new tree from the recorded inputs gives the same generated code and the same three binaries | **no** | `tools/rebuild_milestone.py`, prepared and reviewed (reserves R-12 to R-15 treated, F-039; taken as treated by the owner after review of the code, their operational validation still to be done, F-044), run on synthetic data, and **once on the real milestone (2026-12-08): it stopped in the tool itself before anything was generated — `CANNOT CONCLUDE`, no verdict on the milestone (§4.7, F-045)**. To be run again |
+| 3 | **Complete reproducibility of the executable** — a new tree from the recorded inputs gives the same generated code and the same three binaries | **yes, measured on 2026-12-08, and the answer is no: `DIVERGENCE`** (F-046). The same functions, each with the same code; distributed differently among the files of the second module; one binary of three identical | `tools/rebuild_milestone.py` on the owner's machine (§4.7), and a read-only comparison of the two trees |
 
 **1 and 2 do not add up to 3**, and no sentence in this repository may say they do.
 
@@ -144,6 +144,12 @@ What it shows: on that day, in that tree, at that path, the generator regenerate
 compared to the same bytes. What it does not show is in §1. One caution about the figure itself:
 `702` is the generator's count of files *it compared*, and it does not agree with the three other
 counts recorded for the same state (§5).
+
+**What the complete rebuild added (F-046): an incremental generation is not only stable, it
+remembers.** The generator keeps, beside the code, the list of which function goes in which file,
+and reads it back on the next run. A tree that was generated, reconfigured and generated again
+carries the distribution of its first generation; a new tree does not. That is why notion 2,
+measured, never implied notion 3.
 
 ## 4. Notion 3 — the complete rebuild, prepared
 
@@ -447,6 +453,13 @@ the link leads to, and the stand-in generator of the tests wrote beside the link
 it, so no test could see it. Both are corrected. **Nothing has been learnt yet about the generated
 code or the binaries.**
 
+**The second real run, the same day (F-046).** With the tool corrected, the generation (154 s) and
+the build (299 s) ended without error, the continued tree was verified again before each step, and
+the comparison ended **`DIVERGENCE`**: both module folders differ from the recorded fingerprints,
+two binaries are `UNSETTLED` on an embedded path, the third is identical, the milestone untouched.
+The tool did what it is for; what it cannot do is say *what* differs inside a folder whose
+fingerprint differs — that was read by hand, and is in F-046.
+
 **This is what the owner calls the reserves' operational validation** (F-044): R-12 to R-15 are
 taken as treated after review of the code, and they are not reported as closed before the
 procedure of §4.4 has run on the real milestone and its result is recorded here.
@@ -457,8 +470,9 @@ Found while preparing the rebuild. None of it says the milestone is wrong.
 
 | | What the record says | What it does not settle |
 |---|---|---|
-| The number of generated files | *343 output files* (the generator's log); *700* (the two stamps, 45 + 655); *702 unchanged* (the second run); *704* (the fingerprint, 49 + 655) | which files each count includes. A fresh generation counted four ways settles it |
-| The fingerprint's coverage | it walks the two module folders | files the generator writes beside them — a top-level CMake fragment among them — are build inputs outside the fingerprint |
+| The number of generated files | *343 output files* (the generator's log); *700* (the two stamps, 45 + 655); *702 unchanged* (the second run); *704* (the fingerprint, 49 + 655) | **settled for three of them (F-046)**: the first module's stamp lists 45 files and four more are written beside it — `codegen.build.stamp`, `codegen.d`, `dll_targets.cmake` and `module_registry.cpp`; the second module's 655 are all in its stamp. *343* is still not accounted for |
+| The fingerprint's coverage | it walks the two module folders | files the generator writes beside them — a top-level CMake fragment among them — are build inputs outside the fingerprint. **And it covers too much (F-046)**: `codegen.d` and `codegen.build.stamp`, which hold the tree's absolute path and a digest of the run, so the first module's fingerprint cannot be matched at another path |
+| **The history of the tree** | nothing | **the input the record lacks (F-046).** `codegen.partition.json`, which the generator writes and reads back, decides which file each function is in; the milestone's came from a generation made before a configuration change. The milestone holds fingerprints of the generated code, not the code nor this file |
 | The repository state | commit `1f5f9fe`, *"tree 2 change(s)"* | which two. Between that commit and the next, the files that changed are two documents, the then-prepared patch 0011 and its test: none is an input of the game's build or of the ten-patch SDK. The rebuild uses the bare commit; equal binaries clear the question |
 | The manifest itself | rewritten once, to replace the stamp hashes with the fingerprints (F-028), before the owner's formal validation | nothing further: since F-031 the milestone is not written to |
 | The build's shell | the compiler's path, in the CMake cache | the environment it ran in (§4.1) |
