@@ -46,12 +46,13 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-039 | **The four reserves of the independent review, R-12 to R-15, are treated** in the rebuild tool: confined writes, no run on an unprotected milestone, a continued tree verified again, four verdicts | **Treated** (2026-12-07) on the owner's mandate; tested with the real bubblewrap on synthetic data, never run on the milestone. **Taken as treated by the owner after review of the code (F-044); their operational validation is still to be done** |
 | F-040 | **Arbitrages 7 to 12 are decided** by the owner: tag, garbage-collection root, Windows CI before LOT-07, defects sent upstream after verification, ten-patch hash compared, reproducibility check kept informative | **Decided** (2026-12-07); carried out as far as this side reaches — the tag is **not published**, for a stated reason. **Arbitrage 10 was amended and closed the same day by F-043**: nothing is sent upstream. All of them validated again by F-044, which places arbitrage 9 after LOT-06 |
 | F-041 | **The order of the Linux validation, and what follows it**: the ten-patch rebuild, the eleven-patch candidate, the module-load trial first, then the campaign with the owner; LOT-06 next; the SDK's tests are not a validation of the game | **Decided** (2026-12-07) by the owner; nothing of it has been run |
-| F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07), observed once in CI. **Arbitrage 13 is decided (F-044)**: nothing is changed, nothing retries by itself, and one re-run by hand is allowed for an isolated reappearance |
+| F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07). Observed twice: once in CI, and once on the owner's machine on 2026-12-08, where the one re-run passed (F-048). **Arbitrage 13 is decided (F-044)**: nothing is changed, nothing retries by itself, and one re-run by hand is allowed for an isolated reappearance |
 | F-043 | **Arbitrage 10 is amended and closed**: neither upstream is contacted; the report is kept as internal documentation, with no external publication; this is not a condition of LOT-05B's closure | **Decided** (2026-12-07) by the owner; closed, and confirmed by F-044 |
 | F-044 | **The arbitrages 7 to 13 are validated, the reserves R-12 to R-15 are taken as treated after review of the code, and the order of closure is set**: eight operations, the first seven on the owner's machine and none before the owner confirms availability; LOT-06 is the absolute priority once LOT-05B is closed | **Decided** (2026-12-07) by the owner. Recorded. The tag of arbitrage 7 is still not published: its push was refused a second time, and the owner moved its publication to the session on the owner's machine. **The operations began on 2026-12-08: F-045** |
 | F-045 | **Operations 1 to 3 are done on the owner's machine; the first rebuild of the real milestone (operation 4) stopped in the instrument**, not on a difference: the tool prepared the link `pc/generated` and not the folder it leads to, and the real generator stopped on it | **Recorded** (2026-12-08). The tool is corrected and its tests now write where the real generator writes. Run again with the corrected tool the same day: **F-046**. The milestone is untouched |
 | F-046 | **Operation 4 has its verdict: `DIVERGENCE`.** A pristine tree gives the same functions, each with the same code, **distributed differently among the files** of the second module: the milestone's generated code carries the history of the tree it was generated in, which its record does not hold | **Recorded** (2026-12-08), whatever it is. The milestone is not completely reproducible from its recorded inputs; function by function its code is. Whether operation 5 goes ahead, and against what the candidate is judged, was the owner's decision: **taken the same day, F-047** |
-| F-047 | **Arbitrage 14: operation 5 goes ahead, and the candidate's generated code is judged against the pristine ten-patch rebuild**, not against the milestone's fingerprints. `tools/compare_generated_trees.py` is the instrument | **Decided** (2026-12-08) by the owner. The tool is added and tested on synthetic trees; **it has not yet read a real tree, and operation 5 has not been run** |
+| F-047 | **Arbitrage 14: operation 5 goes ahead, and the candidate's generated code is judged against the pristine ten-patch rebuild**, not against the milestone's fingerprints. `tools/compare_generated_trees.py` is the instrument | **Decided** (2026-12-08) by the owner. The tool is added and tested on synthetic trees. Used the same day on real trees: **F-048** |
+| F-048 | **Operation 5 is done and the criterion of F-047 is met**: the candidate's generated code is identical, file for file, to the pristine ten-patch rebuild's. The eleven-patch SDK was built on the owner's machine after the one re-run arbitrage 13 allows | **Recorded** (2026-12-08). The candidate exists and **has not been run**; the milestone is untouched. Trial 0 is next, with the owner |
 
 ## F-001 — The reference project changes
 
@@ -1476,6 +1477,7 @@ Every reappearance is added here, with what the single re-run gave.
 | Date | Where | Commit | The unexpected failure | The re-run |
 |---|---|---|---|---|
 | 2026-12-07 | CI, job `sdk-ten`, `pull_request` run | `022de50` | *OpenExisting write-only handle writes at the requested offset* | none was made: the occurrence was diagnosed first, and every later run of the job on the next commits passed |
+| 2026-12-08 | the owner's machine, the build of the eleven-patch SDK for operation 5 | `01d317b` | the same case: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, nothing else different | **one, by hand, with the owner's agreement, after the log was read: accepted** — the five expected failures and no other (F-048) |
 
 ## F-043 — Arbitrage 10 is amended and closed: nothing is sent upstream
 
@@ -1890,3 +1892,83 @@ is expected and is no longer what judges the candidate — **provided those two 
 The milestone, the SDK, its patches, its expected failures, the rule of arbitrage 13 if the
 eleven-patch SDK's build meets F-042, the trials and their order. Nothing is sent to anyone;
 nothing is merged.
+
+*Carried out the same day: F-048.*
+
+## F-048 — Operation 5: the candidate is built, and its generated code is the pristine rebuild's
+
+**Recorded 2026-12-08.** On the owner's machine, with the owner's agreement at each step that
+writes.
+
+### The instrument, on real trees for the first time
+
+`tools/compare_generated_trees.py`, on the tree the milestone was built in and on the pristine
+ten-patch rebuild — before anything was built — in 3.7 s:
+
+```
+VERDICT: SAME FUNCTIONS, ANOTHER DISTRIBUTION -- the same 91638 function(s), every body identical;
+24185 of them are in another file. 641 file(s) differ in the folder(s) where functions moved; 320
+of them hold no function and were NOT analysed (fifadllzf/codegen.partition.json,
+fifadllzf/fifawc10_funcs.N.h x319)
+```
+
+707 files on each side. In the first module, the 47 files that are not bookkeeping are identical
+and its 4 753 functions are where they were; in the second, 641 of 655 files differ and its 86 885
+functions are all there with the same bodies. **These are the figures of F-046**, which had been
+read with scripts written for the occasion: the measurement now rests on an instrument of this
+repository.
+
+### The eleven-patch SDK
+
+| | |
+|---|---|
+| In the store before | no: built from source, its tests included |
+| First build | **refused by its test check: the defect of F-042, in isolation.** One unexpected failure, *OpenExisting write-only handle writes at the requested offset*; the five expected ones all present; nothing else different. The same case as in CI the day before |
+| The one re-run of arbitrage 13 | the log read first, the conditions of F-044 verified, the owner asked and agreeing: **accepted**, with the five expected failures and no other. Entered in the table of F-042 |
+| What was built | the store path this repository records for the eleven-patch SDK, and **the content hash it records** — a fourth machine, the owner's, beside the three of 2026-12-07 |
+| `tools/check_sdk_variant.py --expect eleven` | passes |
+| Protection | a lasting garbage-collection root, as for the ten-patch SDK |
+
+### The candidate
+
+`tools/rebuild_milestone.py --candidate`, in a new folder, confined: generation 118 s, build
+264 s.
+
+| Its lines | |
+|---|---|
+| `MISMATCH  generated/default`, `MISMATCH  generated/fifadllzf` | the two that F-047 expects, **and no other** |
+| the three binaries | *"not the milestone's, as expected of a build against another SDK"* |
+| *"libfifawc10_fifadllzf.so is beside fifawc10, which is the one place the eleven-patch runtime looks for it"* | ok |
+| *"no bare-name link beside the executable: nothing of route A is in place"* | ok |
+| *"the milestone is untouched: 31 entries, … as before the first step"* | ok |
+| `VERDICT: DIVERGENCE -- 2 difference(s) established` | expected since F-046; not what judges the candidate |
+
+### The criterion
+
+The pristine ten-patch rebuild against the candidate, in 3.7 s:
+
+```
+VERDICT: IDENTICAL -- 703 file(s), the same on both sides; 4 bookkeeping file(s) set aside, of
+which 1 differ
+```
+
+Both modules, every file; 4 753 and 86 885 functions, none in another file. The one bookkeeping
+file that differs is the dependency list that holds each tree's own path.
+
+### What it establishes, and what it does not
+
+* **the eleven-patch generator wrote what the ten-patch one writes**, from the same inputs, in
+  another tree at another path. Patch 0011 does not reach the generated code: measured;
+* **two pristine generations distributed the functions alike.** That is two runs, not a proof that
+  every pristine generation does;
+* **the candidate is the pristine rebuild plus one variable**, patch 0011 in the SDK's runtime; and
+  the pristine rebuild is the milestone's functions in another distribution (F-046). The rebuild is
+  kept as the control;
+* **nothing about how the candidate runs.** It has not been started. Whether the game's module
+  loads with neither workaround is Trial 0, and only the owner can say that a menu appears.
+
+### The reserves, once more
+
+The candidate's generation and build ran confined as the rebuild's had, the milestone's seal is the
+same before and after, and the verdict was reported for what it is. Operation 5 is the third real
+run of the tool after operations 3 and 4.

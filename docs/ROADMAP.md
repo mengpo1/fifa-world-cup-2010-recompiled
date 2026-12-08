@@ -142,7 +142,7 @@ eight operations that close the lot (F-044).
 ### The eight operations that close the lot, in the owner's order (F-044)
 
 **Operations 1 to 7 are on the owner's machine, and none starts before the owner confirms
-availability.** The owner confirmed it on 2026-12-08; the state below is of that day (F-045, F-046).
+availability.** The owner confirmed it on 2026-12-08; the state below is of that day (F-045 to F-048).
 
 | | Operation | Where it is written | State |
 |---|---|---|---|
@@ -150,7 +150,7 @@ availability.** The owner confirmed it on 2026-12-08; the state below is of that
 | 2 | **Compare its content hash** with the three machines already measured (arbitrage 11) | `docs/REPRODUCIBILITY.md` §2 | **done** (2026-12-08): **identical** on the owner's machine — four machines agree |
 | 3 | **Verify the confinement and the milestone's integrity**: a bubblewrap that confines there, then the tool's first step alone — it generates nothing and builds nothing | `docs/REPRODUCIBILITY.md` §4.4, steps 0 and 1 | **done** (2026-12-08): bubblewrap confines there; `check` ended `PARTIAL SUCCESS`, the milestone matches its manifest and is untouched |
 | 4 | **Rebuild the ten-patch milestone**, in a new folder, and record its verdict whatever it is | `docs/REPRODUCIBILITY.md` §4.4, steps 2 to 4 | **done** (2026-12-08): **`DIVERGENCE`** (F-046). A first attempt had stopped on a defect of the tool, corrected (F-045). Generated and built without error; the same functions with the same code, **distributed differently among the files** of the second module; one binary of three identical. The milestone is untouched |
-| 5 | **Build the eleven-patch candidate** | `docs/LOT-05B_VALIDATION.md` §1, P2 | **authorised by the owner on 2026-12-08, with the criterion of F-047**; not yet run |
+| 5 | **Build the eleven-patch candidate** | `docs/LOT-05B_VALIDATION.md` §1, P2 | **done** (2026-12-08, F-048): authorised by the owner with the criterion of F-047, and the criterion is met — the candidate's generated code is **identical**, file for file, to the pristine ten-patch rebuild's. The eleven-patch SDK was built there after the one re-run of arbitrage 13. **The candidate has not been run** |
 | 6 | **Trial 0**: the module loads with no `LD_LIBRARY_PATH` and no workaround link | `docs/LOT-05B_VALIDATION.md` §2 | not run |
 | 7 | **The functional campaign**, trials 1 to 7, the owner playing | `docs/LOT-05B_VALIDATION.md` §3 to §9 | not run |
 | 8 | **Submit LOT-05B to the owner's final validation**: the record of 1 to 7 on the pull request | F-044 | waits for 1 to 7 |

@@ -14,7 +14,7 @@ called by its own name everywhere in this repository.
 | | Notion | Measured? | By what |
 |---|---|---|---|
 | 1 | **Reproducibility of the SDK** — one derivation, built twice, the same bytes | **yes, on one machine** | `nix build --rebuild` (F-014) |
-| | … across machines, the eleven-patch SDK | **yes, on three machines** (2026-12-07): the same content hash | the CI step that prints it (§2) |
+| | … across machines, the eleven-patch SDK | **yes, on four machines**: three on 2026-12-07, and the owner's on 2026-12-08, built there from source (F-048). The same content hash | the CI step that prints it (§2), and one command on the owner's side |
 | | … across machines, the ten-patch SDK — the milestone's | **yes, on four machines** — three on 2026-12-07, and **the owner's, the one the milestone was built on, on 2026-12-08** (F-045): the same content hash | §2 — the `sdk-ten` job, and one command on the owner's side |
 | 2 | **Stability of an incremental generation** — a second generator run in the same tree writes nothing | **yes, once** | `0 written, 702 unchanged, 0 deleted` (F-028) |
 | 3 | **Complete reproducibility of the executable** — a new tree from the recorded inputs gives the same generated code and the same three binaries | **yes, measured on 2026-12-08, and the answer is no: `DIVERGENCE`** (F-046). The same functions, each with the same code; distributed differently among the files of the second module; one binary of three identical | `tools/rebuild_milestone.py` on the owner's machine (§4.7), and a read-only comparison of the two trees |

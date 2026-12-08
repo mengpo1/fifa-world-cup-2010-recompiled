@@ -64,7 +64,8 @@ the generated code of a pristine tree holds the milestone's functions, distribut
 among files. By the rule of P1 the owner decided whether P2 goes ahead, and it does, **with the
 criterion restated** (F-047): *"J'autorise l'opération 5 avec le nouveau critère proposé."* The
 candidate's generated code is judged against the pristine ten-patch rebuild of operation 4, not
-against the milestone's fingerprints, which no pristine tree can give.
+against the milestone's fingerprints, which no pristine tree can give. **P2 is done, and that
+criterion is met** (F-048): `IDENTICAL`. The candidate has not been run; P3 to P5 and Trial 0 are next.
 
 ### P2 — the candidate
 
