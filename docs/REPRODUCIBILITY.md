@@ -15,9 +15,9 @@ called by its own name everywhere in this repository.
 |---|---|---|---|
 | 1 | **Reproducibility of the SDK** — one derivation, built twice, the same bytes | **yes, on one machine** | `nix build --rebuild` (F-014) |
 | | … across machines, the eleven-patch SDK | **yes, on three machines** (2026-12-07): the same content hash | the CI step that prints it (§2) |
-| | … across machines, the ten-patch SDK — the milestone's | **yes, on three machines that are not the owner's** (2026-12-07): the same content hash. **The owner's machine — the one the milestone was built on — has not been read** | §2 — the `sdk-ten` job, and one command on the owner's side |
+| | … across machines, the ten-patch SDK — the milestone's | **yes, on four machines** — three on 2026-12-07, and **the owner's, the one the milestone was built on, on 2026-12-08** (F-045): the same content hash | §2 — the `sdk-ten` job, and one command on the owner's side |
 | 2 | **Stability of an incremental generation** — a second generator run in the same tree writes nothing | **yes, once** | `0 written, 702 unchanged, 0 deleted` (F-028) |
-| 3 | **Complete reproducibility of the executable** — a new tree from the recorded inputs gives the same generated code and the same three binaries | **no** | `tools/rebuild_milestone.py`, prepared and reviewed (reserves R-12 to R-15 treated, F-039; taken as treated by the owner after review of the code, their operational validation still to be done, F-044), run on synthetic data only (§4) |
+| 3 | **Complete reproducibility of the executable** — a new tree from the recorded inputs gives the same generated code and the same three binaries | **no** | `tools/rebuild_milestone.py`, prepared and reviewed (reserves R-12 to R-15 treated, F-039; taken as treated by the owner after review of the code, their operational validation still to be done, F-044), run on synthetic data, and **once on the real milestone (2026-12-08): it stopped in the tool itself before anything was generated — `CANNOT CONCLUDE`, no verdict on the milestone (§4.7, F-045)**. To be run again |
 
 **1 and 2 do not add up to 3**, and no sentence in this repository may say they do.
 
@@ -436,6 +436,16 @@ protected there, whether unprivileged user namespaces are available there, and h
 build takes are all unknown until step 1 says so. The format it parses was taken from the
 milestone's manifest as recorded in the session that created it; if the file differs from that
 record, step 1 will stop on it, which is what step 1 is for.
+
+**The first real run, 2026-12-08 (F-045).** On the owner's machine, step 0 and step 1 gave what
+they are for: bubblewrap confines there, the milestone matches its manifest, it is **not** protected
+by its own permission bits and was accepted through the confinement. Step 2 staged from the image
+the two modules the manifest hashes. Step 3 stopped in the generator after about 120 s — *cannot
+create directories: File exists [generated/default]* — and the run ended `CANNOT CONCLUDE`, the
+milestone untouched. The cause was in this tool: it made the link `pc/generated` and not the folder
+the link leads to, and the stand-in generator of the tests wrote beside the link instead of through
+it, so no test could see it. Both are corrected. **Nothing has been learnt yet about the generated
+code or the binaries.**
 
 **This is what the owner calls the reserves' operational validation** (F-044): R-12 to R-15 are
 taken as treated after review of the code, and they are not reported as closed before the

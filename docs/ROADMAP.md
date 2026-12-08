@@ -142,14 +142,14 @@ eight operations that close the lot (F-044).
 ### The eight operations that close the lot, in the owner's order (F-044)
 
 **Operations 1 to 7 are on the owner's machine, and none starts before the owner confirms
-availability.** Nothing below has been run.
+availability.** The owner confirmed it on 2026-12-08; the state below is of that day (F-045).
 
 | | Operation | Where it is written | State |
 |---|---|---|---|
-| 1 | **Protect the ten-patch SDK**: a lasting garbage-collection root (arbitrage 8) | `docs/REPRODUCIBILITY.md` §4.4, step 0 | command verified on another machine; **not run on the owner's** |
-| 2 | **Compare its content hash** with the three machines already measured (arbitrage 11) | `docs/REPRODUCIBILITY.md` §2 | three machines agree; **the owner's has not been read** |
-| 3 | **Verify the confinement and the milestone's integrity**: a bubblewrap that confines there, then the tool's first step alone — it generates nothing and builds nothing | `docs/REPRODUCIBILITY.md` §4.4, steps 0 and 1 | not run |
-| 4 | **Rebuild the ten-patch milestone**, in a new folder, and record its verdict whatever it is | `docs/REPRODUCIBILITY.md` §4.4, steps 2 to 4 | not run |
+| 1 | **Protect the ten-patch SDK**: a lasting garbage-collection root (arbitrage 8) | `docs/REPRODUCIBILITY.md` §4.4, step 0 | **done** (2026-12-08): the root is in place and listed |
+| 2 | **Compare its content hash** with the three machines already measured (arbitrage 11) | `docs/REPRODUCIBILITY.md` §2 | **done** (2026-12-08): **identical** on the owner's machine — four machines agree |
+| 3 | **Verify the confinement and the milestone's integrity**: a bubblewrap that confines there, then the tool's first step alone — it generates nothing and builds nothing | `docs/REPRODUCIBILITY.md` §4.4, steps 0 and 1 | **done** (2026-12-08): bubblewrap confines there; `check` ended `PARTIAL SUCCESS`, the milestone matches its manifest and is untouched |
+| 4 | **Rebuild the ten-patch milestone**, in a new folder, and record its verdict whatever it is | `docs/REPRODUCIBILITY.md` §4.4, steps 2 to 4 | **first attempt: `CANNOT CONCLUDE`** (2026-12-08) — the real generator stopped on a defect of the rebuild tool, corrected since (F-045). Nothing was built or compared; the milestone is untouched. **To be run again in a new folder** |
 | 5 | **Build the eleven-patch candidate** | `docs/LOT-05B_VALIDATION.md` §1, P2 | not run |
 | 6 | **Trial 0**: the module loads with no `LD_LIBRARY_PATH` and no workaround link | `docs/LOT-05B_VALIDATION.md` §2 | not run |
 | 7 | **The functional campaign**, trials 1 to 7, the owner playing | `docs/LOT-05B_VALIDATION.md` §3 to §9 | not run |

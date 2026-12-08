@@ -26,7 +26,9 @@ inputs? -- and keeps that question apart from two others it is easily mistaken f
             --steps says: no step runs on inputs that were not checked in the same run.
   prepare   creates W, which must not exist: an export of the milestone's commit, the staged
             game modules, the configuration copied out of the milestone, and the links.
-  generate  runs the code generator in W. The output tree must not exist yet.
+  generate  runs the code generator in W. The output tree must not exist yet: it is made here,
+            empty, because the generator writes through the link pc/generated and does not
+            make the folder that link leads to.
   build     configures and builds in W. The build tree must not exist yet.
   compare   compares modules, generated code and binaries with the manifest, lists what the
             milestone's binaries depend on, and writes W/REBUILD_REPORT.md.
@@ -1065,14 +1067,24 @@ class Run:
         self.say("## Generation, in a tree that holds no generated code")
         state = self.need_state("generate", "prepare")
         generated = self.tree / "generated"
-        if generated.exists():
+        if os.path.lexists(generated):
             raise Stop(f"{generated} already exists: a second run in the same tree would measure "
                        "incremental stability, which is another question")
+        # The manifest names generated/<module> beside itself, so the generator writes THROUGH
+        # the link pc/generated. It makes the module's folder and not the link's target: on a
+        # link that leads nowhere it stops with "cannot create directories: File exists". The
+        # target is therefore made here, empty, a moment before the generator starts.
+        generated.mkdir()
         code = self.command([Path(state["sdk"]) / "bin" / "rexglue", "codegen", "--log-level=debug",
                              "--log-file=../logs/codegen.log", "fifawc10_manifest.toml"],
                             self.tree / "pc", "codegen.stdout.log", at_original=state["same_path"])
-        if code != 0 or not generated.is_dir():
+        if code != 0:
             raise Stop("the generator failed; see the logs. Nothing was built")
+        missing = [module for module in GENERATED_MODULES if not (generated / module).is_dir()]
+        if missing:
+            raise Stop("the generator ended without an error and left no "
+                       + " and no ".join(f"generated/{module}" for module in missing)
+                       + "; see the logs. Nothing was built")
         state["generated"] = self.generated_record()
         state["done"].append("generate")
         self.save_state(state)

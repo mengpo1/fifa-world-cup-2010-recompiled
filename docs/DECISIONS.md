@@ -48,7 +48,8 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-041 | **The order of the Linux validation, and what follows it**: the ten-patch rebuild, the eleven-patch candidate, the module-load trial first, then the campaign with the owner; LOT-06 next; the SDK's tests are not a validation of the game | **Decided** (2026-12-07) by the owner; nothing of it has been run |
 | F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07), observed once in CI. **Arbitrage 13 is decided (F-044)**: nothing is changed, nothing retries by itself, and one re-run by hand is allowed for an isolated reappearance |
 | F-043 | **Arbitrage 10 is amended and closed**: neither upstream is contacted; the report is kept as internal documentation, with no external publication; this is not a condition of LOT-05B's closure | **Decided** (2026-12-07) by the owner; closed, and confirmed by F-044 |
-| F-044 | **The arbitrages 7 to 13 are validated, the reserves R-12 to R-15 are taken as treated after review of the code, and the order of closure is set**: eight operations, the first seven on the owner's machine and none before the owner confirms availability; LOT-06 is the absolute priority once LOT-05B is closed | **Decided** (2026-12-07) by the owner. Recorded; **none of the eight operations has been run**. The tag of arbitrage 7 is still not published: its push was refused a second time |
+| F-044 | **The arbitrages 7 to 13 are validated, the reserves R-12 to R-15 are taken as treated after review of the code, and the order of closure is set**: eight operations, the first seven on the owner's machine and none before the owner confirms availability; LOT-06 is the absolute priority once LOT-05B is closed | **Decided** (2026-12-07) by the owner. Recorded. The tag of arbitrage 7 is still not published: its push was refused a second time, and the owner moved its publication to the session on the owner's machine. **The operations began on 2026-12-08: F-045** |
+| F-045 | **Operations 1 to 3 are done on the owner's machine; the first rebuild of the real milestone (operation 4) stopped in the instrument**, not on a difference: the tool prepared the link `pc/generated` and not the folder it leads to, and the real generator stopped on it | **Recorded** (2026-12-08). The tool is corrected and its tests now write where the real generator writes. **Operation 4 has no verdict on the milestone yet**: it is run again in a new folder. The milestone is untouched |
 
 ## F-001 — The reference project changes
 
@@ -1556,7 +1557,8 @@ run**: *"Attends ma confirmation de disponibilité avant les opérations sur ma 
 | A re-run by hand | **one**, when the defect reappears in isolation |
 
 How that last line is applied — **a reading of the owner's sentence, written down so that it can
-be corrected**:
+be corrected**, and **confirmed by the owner on 2026-12-08**: *"Je confirme votre interprétation de
+l'arbitrage 13 dans son intégralité."*
 
 * **the defect of F-042, in isolation**, means a build of the SDK refused by its test-run check
   with *exactly one* unexpected failure, that failure being one of the five `OpenExisting …` cases
@@ -1626,3 +1628,84 @@ it, and before LOT-07.
   behaviour.
 * **Not done**: any of the eight operations. No SDK derivation, patch, checker or expected-failure
   list was changed; nothing was sent to anyone; nothing was merged.
+
+*The operations began on 2026-12-08, once the owner had confirmed availability: F-045.*
+
+## F-045 — The operations begin: three are done, and the first real rebuild stopped in the instrument
+
+**Recorded 2026-12-08**, the day the owner confirmed availability: *"Je suis disponible. Tu peux
+commencer les opérations 1 à 7 de LOT-05B dans l'ordre validé."*
+
+### Said by the owner before the session
+
+* on arbitrage 13: *"Je confirme votre interprétation de l'arbitrage 13 dans son intégralité."*
+  The reading written in F-044 is therefore the rule;
+* on the tag of arbitrage 7: *"La publication de l'étiquette est reportée à la prochaine séance sur
+  ma machine. Elle ne constitue pas un blocage."*
+
+### Operations 1 to 3, on the owner's machine
+
+| | Operation | Result |
+|---|---|---|
+| 1 | Protect the ten-patch SDK | **done.** `nix-store --realise <the milestone's SDK> --add-root <a link in the private folder>` ended 0; `nix-store --query --roots` lists that link, and the tool's first step reports *"the SDK is held by 1 lasting garbage-collector root(s)"*. Nothing was built: the path was already in the store |
+| 2 | Compare its content hash | **done: identical.** `sha256-8fjZIJ/DHw5QI5ymYBc+V4gk67pf3qInt/79dRcMA2Q=`, the hash the three other machines gave (`docs/REPRODUCIBILITY.md` §2). The copy the milestone was built against is the copy CI builds |
+| 3 | Verify the confinement and the milestone's integrity | **done.** Bubblewrap 0.13.1 confines there with no system setting changed. `--steps check` ended with exit status 3 in about a second: `VERDICT: PARTIAL SUCCESS`, *"not yet done in this work folder: prepare, generate, build, compare"*. It found the milestone **not** protected by its own permission bits — its owner can lift them — and accepted it through the confinement, probed from inside (R-13); the nine configuration files and the three binaries match the manifest; the SDK is the ten-patch reference; the repository holds the milestone's commit; the milestone is untouched |
+
+### Operation 4: what happened
+
+The tree was prepared from the disc image (`--steps prepare`, exit status 3, `PARTIAL SUCCESS`):
+the commit exported, eight configuration files copied out of the milestone and verified, the
+runtime configuration left out, **both modules staged from the image equal to the ones the manifest
+hashes**. Then `--steps generate,build,compare`:
+
+```
+terminate called after throwing an instance of 'std::filesystem::__cxx11::filesystem_error'
+  what():  filesystem error: cannot create directories: File exists [generated/default]
+```
+
+after about 120 s, in the generator's Write phase for `default.xex`. The tool ended as it must:
+`STOPPED   the generator failed; see the logs. Nothing was built`, `VERDICT: CANNOT CONCLUDE`,
+exit status 2, *"the milestone is untouched"*.
+
+**This is not a verdict on the milestone.** Nothing was generated, built or compared.
+
+### The cause: a defect of the tool
+
+`prepare` made the link `pc/generated -> ../generated` of `docs/BUILDING_LINUX.md` §3 and never
+made the folder it leads to. The manifest names `generated/<module>` beside itself, so the
+generator writes **through that link**; it makes the module's folder, not the link's target, and on
+a link that leads nowhere it stops. The original tree had that folder; the documented layout did
+not say it must exist.
+
+**Why the tests had not seen it**: the stand-in generator of `tools/test_rebuild_milestone.py`
+wrote to `../generated` — beside the link, not through it. It was not faithful to the real one in
+exactly the place that mattered. F-039 said the tool had never run on the real generation; this is
+what that reservation was for.
+
+### What was changed
+
+| | |
+|---|---|
+| `tools/rebuild_milestone.py`, step `generate` | makes the empty folder `generated/` a moment before the generator starts — after the tree has been verified again, and after the refusal of a tree that already has one (a link that leads nowhere at that place is now refused too). A generator that ends without an error and leaves no `generated/<module>` is now a stop of its own |
+| `tools/test_rebuild_milestone.py` | the stand-in generator writes through `pc/generated`, as the real one does. With that alone and the tool unchanged, the honest rebuild fails with the verdict the owner's machine gave. Three cases are added: the code is reached through the link; a generator that writes nothing; a dangling link where the code goes |
+| `docs/BUILDING_LINUX.md` §3 | says that the folder the link leads to must exist |
+
+No SDK derivation, patch, checker or expected-failure list is changed: the tool, its test and the
+documents are not inputs of the SDK builds.
+
+### What it shows about the reserves, and what it does not
+
+* **R-13 and R-12, on real data**: an unprotected milestone was accepted only through a confinement
+  seen from inside, and a generator that ran for two minutes and aborted left it untouched;
+* **R-15**: a run that stopped was reported as `CANNOT CONCLUDE`, with its reason, not as anything
+  else;
+* **R-14** has not been exercised on real data beyond the passage from `prepare` to `generate`;
+* **nothing** is shown yet about the generated code or the binaries. Operation 4 is run again, in a
+  new work folder, with the corrected tool; the folder of the first attempt is not continued.
+
+### Governance
+
+Unchanged: the milestone is not modified; the old port is not touched; nothing is sent to anyone;
+nothing is merged. `docs/LOT-05B_VALIDATION.md` §1 says a `CANNOT CONCLUDE` is recorded and
+reported and that the owner decides whether operation 5 goes ahead: operation 5 is **not** started
+on this result.

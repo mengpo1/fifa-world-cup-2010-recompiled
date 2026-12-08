@@ -101,7 +101,14 @@ $WC2010_PRIVATE_DIR/fifawc10-ours/
   pc/fifawc10_manifest.toml      ours, a REAL file (see below)
   pc/config                   -> ../config
   pc/generated                -> ../generated
+  config/                        ours: the configuration files of our edition
+  generated/                     empty to begin with — and it must exist (see below)
 ```
+
+**The folder `generated/` must exist before the first generation.** The generator writes to
+`generated/<module>` beside the manifest, that is through the link `pc/generated`; it makes the
+module's folder and not the link's target. On a link that leads nowhere it stops, after two minutes
+of work, with `cannot create directories: File exists [generated/default]` (F-045).
 
 **The manifest must be a real file, not a symlink.** ReXGlue resolves every path in it relative to
 the directory the manifest is *in*, which for a symlink is the link's directory and not the target's.

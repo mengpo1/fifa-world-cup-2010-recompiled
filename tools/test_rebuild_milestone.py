@@ -81,7 +81,10 @@ for module in ("default.xex", "fifadllzf.xex"):
     seed.update(open(os.path.join("..", "..", "game", module), "rb").read())
 seed.update(os.environ.get("FAKE_GENERATOR_SALT", "").encode())
 seed = seed.hexdigest()
-out = os.path.join("..", "generated")
+# Where the real generator writes: the manifest says generated/<module>, relative to the manifest,
+# so every write goes THROUGH the link pc/generated. Like the real one, this makes the module's
+# folder and not the link's target: when the link dangles, it fails.
+out = "generated"
 if os.environ.get("FAKE_TAMPER"):            # something writing into the milestone
     target = os.environ["FAKE_TAMPER"]
     os.chmod(os.path.dirname(target), 0o755); os.chmod(target, 0o644)
@@ -100,6 +103,8 @@ if os.environ.get("FAKE_WAIT"):              # lets the test act while a step is
         sys.exit("nobody said go")
 if os.environ.get("FAKE_FAIL"):
     sys.exit("the generator fails on request")
+if os.environ.get("FAKE_SILENT"):          # ends well and writes no code at all
+    sys.exit(0)
 for module, count in (("default", 3), ("fifadllzf", 5)):
     os.makedirs(os.path.join(out, module))
     for i in range(count):
@@ -281,6 +286,7 @@ class World:
         tree = self.private / "fifawc10-ours"
         (tree / "pc" / "fixes").mkdir(parents=True)
         (tree / "config").mkdir()
+        (tree / "generated").mkdir()              # the target of pc/generated: made by hand
         (self.private / "game").mkdir()
         for name in ("default.xex", "fifadllzf.xex"):
             (self.private / "game" / name).write_bytes((self.modules / name).read_bytes())
@@ -453,6 +459,24 @@ with tempfile.TemporaryDirectory() as d:
         failures.append("the runtime configuration was copied into the build tree")
     if [n for n in os.listdir(w.root / "work1") if n.startswith(".rebuild-probe")]:
         failures.append("the probe left a file behind in the work folder")
+
+    # ---- the generator writes through the link pc/generated, which must lead somewhere
+    # Found by the first rebuild of the real milestone: the tree was prepared with that link
+    # and without its target, and the real generator stopped on it. The stand-in generator of
+    # these tests used to write beside the link, and so could not see it.
+    through_link = w.root / "work1" / "fifawc10-ours" / "pc" / "generated"
+    target = w.root / "work1" / "fifawc10-ours" / "generated"
+    if target.is_symlink() or not target.is_dir() or through_link.resolve() != target:
+        failures.append("pc/generated does not lead to a real folder of the tree")
+    for module in rm.GENERATED_MODULES:
+        if not (through_link / module / f"{module}_0.cpp").is_file():
+            failures.append(f"generated/{module} is not reached through the link pc/generated")
+    code, out = w.run(w.root / "work-silent", env={"FAKE_SILENT": "1"})
+    expect("a generator that ends well and writes no code", code, out, 2,
+           "the generator ended without an error and left no generated/default and no "
+           "generated/fifadllzf", "VERDICT: CANNOT CONCLUDE", absent=("COMPLETE SUCCESS",))
+    if (w.root / "work-silent" / "fifawc10-ours" / "build").exists():
+        failures.append("a build was started although the generator wrote no code")
 
     # ---- pristine means pristine
     code, out = w.run(w.root / "work1")
@@ -680,6 +704,12 @@ with tempfile.TemporaryDirectory() as d:
            "'generate' was not started", "game/default.xex is not the module the manifest hashes")
     if (work / "fifawc10-ours" / "generated").exists():
         failures.append("code was generated from a module swapped after 'prepare'")
+
+    work = prepared("generated-is-a-link")
+    os.symlink("nowhere", work / "fifawc10-ours" / "generated")
+    code, out = r.run(work, steps="generate")
+    expect("a link that leads nowhere put where the generated code goes", code, out, 2,
+           "already exists", "incremental stability, which is another question")
 
     work = prepared("config-changed")
     writable(work / "fifawc10-ours" / "config" / "default.toml").write_text("# edited after prepare\n")
