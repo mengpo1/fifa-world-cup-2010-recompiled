@@ -32,7 +32,7 @@ several matches in a row, sound, controls, and how fast and how heavy it all is.
 | 3 | Nothing is changed during a trial: no setting, no file, no rebuild | the mandates of 2026-12-07 |
 | 4 | **No automatic relaunch.** A trial that fails is recorded as failed. Starting again is a new trial, on the owner's word | same |
 | 5 | The game runs confined, in a transient systemd scope whose `RuntimeMaxSec` carries the deadline — systemd ends the trial, not the assistant's attention | F-028 |
-| 6 | After every trial: no process, no scope, nothing left in shared memory. Checked, not assumed, and checked on the control group, not on the unit's record | F-028, first imprecision |
+| 6 | After every trial: no process, no scope, nothing left in shared memory. Checked, not assumed, and checked on the control group, not on the unit's record. **Amended 2026-12-08 (arbitrage 15, F-049)**: the pinned SDK ends the process at once when its window closes and never removes the file that backs the guest's memory, so **that one file** — created in `/dev/shm` by the trial's own process — is recorded, then removed after the trial once it is verified that no process holds it. Held by a process, it fails the rule and is left alone. Anything else left fails the rule as before | F-028, first imprecision; F-049 |
 | 7 | **A phase boundary is a file, not a sentence.** `touch <trial folder>/<phase>` is what the instruments watch. If the owner says it in conversation instead, the assistant touches the file itself and records that the timestamp is its own, and late | F-028, second imprecision |
 | 8 | A log can count; it cannot see. Every trial below separates what the log establishes from what only the owner can say, and the second column is never filled in from the first | F-028 |
 | 9 | Each instrument is first run against a dummy process, the same day, before it is trusted on the game | the two imprecisions of F-028 were both instruments |
@@ -68,7 +68,8 @@ against the milestone's fingerprints, which no pristine tree can give. **P2 is d
 criterion is met** (F-048): `IDENTICAL`. **P3 to P5 are done, and Trial 0 was run once** (F-049):
 the module loads with neither workaround, and the trial as a whole is **not passed** — the owner
 saw the menu, the keyboard did not answer, no gamepad was tried, and rule 6 failed on a file the
-game left in `/dev/shm`. A new Trial 0 and the wording of rule 6 are put to the owner.
+game left in `/dev/shm`. **The owner decided the same day** (arbitrage 15): a new Trial 0 with the
+gamepad, the configuration unchanged, and rule 6 amended for that one file.
 
 ### P2 — the candidate
 

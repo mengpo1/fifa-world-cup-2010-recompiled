@@ -53,7 +53,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-046 | **Operation 4 has its verdict: `DIVERGENCE`.** A pristine tree gives the same functions, each with the same code, **distributed differently among the files** of the second module: the milestone's generated code carries the history of the tree it was generated in, which its record does not hold | **Recorded** (2026-12-08), whatever it is. The milestone is not completely reproducible from its recorded inputs; function by function its code is. Whether operation 5 goes ahead, and against what the candidate is judged, was the owner's decision: **taken the same day, F-047** |
 | F-047 | **Arbitrage 14: operation 5 goes ahead, and the candidate's generated code is judged against the pristine ten-patch rebuild**, not against the milestone's fingerprints. `tools/compare_generated_trees.py` is the instrument | **Decided** (2026-12-08) by the owner. The tool is added and tested on synthetic trees. Used the same day on real trees: **F-048** |
 | F-048 | **Operation 5 is done and the criterion of F-047 is met**: the candidate's generated code is identical, file for file, to the pristine ten-patch rebuild's. The eleven-patch SDK was built on the owner's machine after the one re-run arbitrage 13 allows | **Recorded** (2026-12-08). The candidate exists and **has not been run**; the milestone is untouched. Trial 0 is next, with the owner |
-| F-049 | **Trial 0, run once: the game's module loads from the folder of the executable with neither workaround** — and the trial as a whole is **not passed**: the owner saw the menu and the keyboard did not answer, no gamepad was tried, and the game left a file in shared memory | **Recorded** (2026-12-08). Nothing was relaunched. Two decisions are put to the owner (arbitrage 15) |
+| F-049 | **Trial 0, run once: the game's module loads from the folder of the executable with neither workaround** — and the trial as a whole is **not passed**: the owner saw the menu and the keyboard did not answer, no gamepad was tried, and the game left a file in shared memory | **Recorded** (2026-12-08). Nothing was relaunched. **Arbitrage 15 decided the same day**: a new Trial 0 with the gamepad, and rule 6 amended |
 
 ## F-001 — The reference project changes
 
@@ -2088,4 +2088,21 @@ campaign on the owner having seen the menus respond, and that has not been said.
    removed after each trial once nothing holds it, anything else left remaining a failure. No SDK
    patch: arbitrage 13 keeps the SDK at eleven.
 
-No answer yet.
+**Decided by the owner on 2026-12-08**, in their words:
+
+> *"J'autorise le nouvel essai 0 à la manette et la suppression proposée."*
+
+What it authorises, and nothing else:
+
+* **a new Trial 0** — a new trial in its own folder, on the owner's word at the moment of the
+  start, the gamepad connected before the game starts, **the configuration unchanged**: the
+  milestone's, in which the keyboard stays off. The first Trial 0 stays recorded as it ended;
+* **rule 6, amended**: the one file the game's own process creates in `/dev/shm` is recorded —
+  its name, its apparent and its resident size — then removed after the trial, once it is
+  verified that no process holds it. If a process holds it, nothing is removed and the rule
+  fails. Anything else left in shared memory fails the rule as before;
+* **not** the keyboard turned on, **not** a patch to the SDK, **not** a relaunch by rule: each
+  further trial is started on the owner's word.
+
+The private trial script is corrected for the two imprecisions above and for the amended rule,
+and run against dummy processes again before the new trial (rule 9).
