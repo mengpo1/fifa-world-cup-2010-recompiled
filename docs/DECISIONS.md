@@ -50,7 +50,8 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-043 | **Arbitrage 10 is amended and closed**: neither upstream is contacted; the report is kept as internal documentation, with no external publication; this is not a condition of LOT-05B's closure | **Decided** (2026-12-07) by the owner; closed, and confirmed by F-044 |
 | F-044 | **The arbitrages 7 to 13 are validated, the reserves R-12 to R-15 are taken as treated after review of the code, and the order of closure is set**: eight operations, the first seven on the owner's machine and none before the owner confirms availability; LOT-06 is the absolute priority once LOT-05B is closed | **Decided** (2026-12-07) by the owner. Recorded. The tag of arbitrage 7 is still not published: its push was refused a second time, and the owner moved its publication to the session on the owner's machine. **The operations began on 2026-12-08: F-045** |
 | F-045 | **Operations 1 to 3 are done on the owner's machine; the first rebuild of the real milestone (operation 4) stopped in the instrument**, not on a difference: the tool prepared the link `pc/generated` and not the folder it leads to, and the real generator stopped on it | **Recorded** (2026-12-08). The tool is corrected and its tests now write where the real generator writes. Run again with the corrected tool the same day: **F-046**. The milestone is untouched |
-| F-046 | **Operation 4 has its verdict: `DIVERGENCE`.** A pristine tree gives the same functions, each with the same code, **distributed differently among the files** of the second module: the milestone's generated code carries the history of the tree it was generated in, which its record does not hold | **Recorded** (2026-12-08), whatever it is. The milestone is not completely reproducible from its recorded inputs; function by function its code is. **Whether operation 5 goes ahead, and against what the candidate is judged, is the owner's decision: not taken** |
+| F-046 | **Operation 4 has its verdict: `DIVERGENCE`.** A pristine tree gives the same functions, each with the same code, **distributed differently among the files** of the second module: the milestone's generated code carries the history of the tree it was generated in, which its record does not hold | **Recorded** (2026-12-08), whatever it is. The milestone is not completely reproducible from its recorded inputs; function by function its code is. Whether operation 5 goes ahead, and against what the candidate is judged, was the owner's decision: **taken the same day, F-047** |
+| F-047 | **Arbitrage 14: operation 5 goes ahead, and the candidate's generated code is judged against the pristine ten-patch rebuild**, not against the milestone's fingerprints. `tools/compare_generated_trees.py` is the instrument | **Decided** (2026-12-08) by the owner. The tool is added and tested on synthetic trees; **it has not yet read a real tree, and operation 5 has not been run** |
 
 ## F-001 — The reference project changes
 
@@ -1830,3 +1831,62 @@ distribution of the same functions — and the ten-patch rebuild, kept, is the c
 two apart if a trial goes wrong.
 
 **Nothing of this is done before the owner says so.** Operation 5 is not started.
+
+*Decided by the owner the same day: F-047.*
+
+## F-047 — Arbitrage 14: the candidate is judged against the pristine rebuild
+
+**Decided 2026-12-08 by the owner**, with the verdict of F-046 in hand:
+
+> J'autorise l'opération 5 avec le nouveau critère proposé.
+
+### What had been proposed, in the words put to the owner
+
+*"… la construction du candidat à onze correctifs sur votre machine — avec ce nouveau critère : son
+code généré est comparé à celui de la reconstruction propre à dix correctifs du 8 décembre, au lieu
+des empreintes du jalon, au moyen d'un outil de comparaison que j'ajoute au dépôt."*
+
+### What it establishes
+
+| | |
+|---|---|
+| Operation 5 | **goes ahead**, as `docs/LOT-05B_VALIDATION.md` §1 P2 lays it out: the milestone's commit, modules and configuration, the eleven-patch SDK, a pristine tree, confined |
+| The criterion that is dropped | the candidate's generated code equal to the milestone's fingerprints. No pristine tree can meet it (F-046) |
+| The criterion that replaces it | the candidate's generated code **identical, file for file, to that of the pristine ten-patch rebuild** of operation 4 — the bookkeeping of a run, set aside by name, excepted |
+| The instrument | `tools/compare_generated_trees.py`, added here |
+| The control | the pristine ten-patch rebuild is **kept**. It differs from the milestone by the distribution of the functions alone; the candidate differs by that and by patch 0011 |
+
+### The instrument
+
+`tools/compare_generated_trees.py FIRST SECOND` reads two trees of generated code and writes
+nothing. Every file is compared by name and content; in every `.cpp` file, a line beginning with
+`DEFINE_REX_FUNC(name)` starts a function, and each function's body is compared wherever the
+function is. Three names are set aside and reported apart — `codegen.stamp`,
+`codegen.build.stamp`, `codegen.d` — and nothing else: the file that decides the distribution is
+compared like any other.
+
+| Verdict | Exit status | Says |
+|---|---|---|
+| `IDENTICAL` | 0 | every file is the same on both sides, the bookkeeping excepted |
+| `SAME FUNCTIONS, ANOTHER DISTRIBUTION` | 3 | the same functions, the same bodies, some in another file. The other files that differ where functions moved are listed and **not analysed** |
+| `DIFFERENT` | 1 | a function on one side only, a body that differs, or a file that differs where no function moved |
+| `CANNOT COMPARE` | 2 | a root that is not a folder, the same folder twice, a link, a function defined twice |
+
+`tools/test_compare_generated_trees.py` reaches each verdict by its own cases, on synthetic trees,
+and checks that nothing is written. **The tool has not yet read a real tree.** Its first two uses
+are on the owner's machine: the tree the milestone was built in against the rebuild — where the
+measurement of F-046, made with scripts written for the occasion, is repeated with an instrument of
+this repository — and then the rebuild against the candidate.
+
+### What the candidate's own run will say
+
+`tools/rebuild_milestone.py --candidate` is **not changed**: it still compares the candidate with
+the milestone's fingerprints, and will end `VERDICT: DIVERGENCE` on the two generated folders. That
+is expected and is no longer what judges the candidate — **provided those two are its only
+`MISMATCH` lines.** Anything else it reports stops the operation as before.
+
+### What it does not change
+
+The milestone, the SDK, its patches, its expected failures, the rule of arbitrage 13 if the
+eleven-patch SDK's build meets F-042, the trials and their order. Nothing is sent to anyone;
+nothing is merged.

@@ -61,9 +61,10 @@ None of this needs the owner at the screen, but all of it happens on the owner's
 
 **State on 2026-12-08.** P0 is done (F-045). **P1 is done and its verdict is `DIVERGENCE`** (F-046):
 the generated code of a pristine tree holds the milestone's functions, distributed differently
-among files. By the rule of P1, **P2 waits for the owner's decision.** As written below, P2 judges
-the candidate against the milestone's fingerprints, which no pristine tree can give: the criterion
-has to be restated before P2 can mean anything, and that too is the owner's to decide (F-046).
+among files. By the rule of P1 the owner decided whether P2 goes ahead, and it does, **with the
+criterion restated** (F-047): *"J'autorise l'opération 5 avec le nouveau critère proposé."* The
+candidate's generated code is judged against the pristine ten-patch rebuild of operation 4, not
+against the milestone's fingerprints, which no pristine tree can give.
 
 ### P2 — the candidate
 
@@ -99,11 +100,38 @@ What the run reports, and what each line is worth:
 
 | Line | Meaning |
 |---|---|
-| *generated code … identical to the fingerprints recorded for the milestone* | the eleven-patch generator, in a new tree, produced the code the milestone was built from. Expected — 0011 does not touch the generator — and **worth having measured**: it is a second generation of the same inputs in a different tree. If it says DIFFERENT, stop: the candidate is not the milestone plus one variable |
+| *generated code … DIFFERENT from the fingerprints recorded for the milestone*, and the two lines `MISMATCH  generated/default` and `MISMATCH  generated/fifadllzf` | **expected since F-046, and no longer the criterion**: no pristine tree gives those fingerprints, whatever the SDK. What judges the generated code is the comparison below (F-047) |
 | *binaries … not the milestone's, as expected* | not a verdict on anything |
 | *the module is beside the executable* and *no bare-name link* | the two things patch 0011 needs and route A's leftovers would hide |
 | *the milestone is untouched* | the seal before and after the run agree |
-| `VERDICT: COMPLETE SUCCESS` | **the candidate was built, and its generated code is the milestone's. Nothing more**: the line itself says that this is not a verdict on the milestone's reproducibility and that the candidate has not been run. `PARTIAL SUCCESS` names what was left undone; `DIVERGENCE` or `CANNOT CONCLUDE` means there is no candidate to try |
+| `VERDICT: DIVERGENCE -- 2 difference(s) established` | expected for that reason, **and only with exactly those two `MISMATCH` lines**. Any other `MISMATCH`, a `STOPPED`, a `CANNOT CONCLUDE` or `THE MILESTONE CHANGED` means there is no candidate to try. This line says nothing of the milestone's reproducibility — operation 4 did — and the candidate has not been run |
+
+**The criterion, since F-047.** `$W` is the work folder of operation 4's rebuild — the pristine
+ten-patch tree, kept:
+
+```bash
+python3 tools/compare_generated_trees.py "$W/fifawc10-ours/generated" "$C/fifawc10-ours/generated"
+```
+
+It reads both trees and writes nothing. It sets aside, by name, the bookkeeping of a run —
+`codegen.stamp`, `codegen.build.stamp`, `codegen.d` — and compares everything else file by file,
+then function by function.
+
+| Its verdict | For the candidate |
+|---|---|
+| `IDENTICAL` | **accepted for Trial 0.** Its generated code is, file for file, that of the pristine ten-patch rebuild, whose functions are the milestone's (F-046). The eleven-patch generator wrote what the ten-patch one writes |
+| `SAME FUNCTIONS, ANOTHER DISTRIBUTION` | the functions are the rebuild's, and two pristine generations did not distribute them alike. Recorded and reported; **the owner decides** |
+| `DIFFERENT` or `CANNOT COMPARE` | there is no candidate to try |
+
+**What the candidate is, then.** It differs from the milestone by two things: patch 0011 in the
+SDK's runtime, and the distribution of the same functions among files. The pristine ten-patch
+rebuild differs from the milestone by the second alone, **and is kept as the control**: if a trial
+fails on the candidate where the milestone passed, the same trial on the control says which of the
+two it was — before anything is concluded about patch 0011.
+
+The same tool, run on the tree the milestone was built in and on `$W`, puts the comparison of F-046
+on record with an instrument of this repository; its expected verdict there is
+`SAME FUNCTIONS, ANOTHER DISTRIBUTION`.
 
 This is a generation and a full build. **It is the one new generation the campaign needs**, and it
 is not avoidable without running the trials in the very tree the milestone describes, which rule 1

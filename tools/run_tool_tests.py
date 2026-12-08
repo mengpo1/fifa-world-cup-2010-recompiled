@@ -33,6 +33,7 @@ EXPECTED = [
     "test_check_sdk_variant.py",
     "test_check_test_verdicts.py",
     "test_check_vertex_fetch_sync.py",
+    "test_compare_generated_trees.py",
     "test_rebuild_milestone.py",
     "test_run_tool_tests.py",
     "test_stage_edition.py",

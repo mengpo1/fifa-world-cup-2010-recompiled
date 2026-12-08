@@ -361,7 +361,11 @@ second only with its condition attached.
 A candidate build (`--candidate`, `docs/LOT-05B_VALIDATION.md`) ends with the same four verdicts
 and they mean less: its `COMPLETE SUCCESS` says that the candidate was built from the milestone's
 inputs and that its generated code is the milestone's. It says nothing of the milestone's
-reproducibility, and nothing of whether the candidate runs.
+reproducibility, and nothing of whether the candidate runs. **Since F-046 that verdict cannot be
+reached**: no pristine tree gives the milestone's fingerprints. A candidate run is expected to end
+`DIVERGENCE` on exactly the two generated folders, and its generated code is judged by
+`tools/compare_generated_trees.py` against the pristine ten-patch rebuild instead (F-047,
+`docs/LOT-05B_VALIDATION.md` §1).
 
 ### 4.6 What protects the milestone
 
@@ -458,7 +462,8 @@ the build (299 s) ended without error, the continued tree was verified again bef
 the comparison ended **`DIVERGENCE`**: both module folders differ from the recorded fingerprints,
 two binaries are `UNSETTLED` on an embedded path, the third is identical, the milestone untouched.
 The tool did what it is for; what it cannot do is say *what* differs inside a folder whose
-fingerprint differs — that was read by hand, and is in F-046.
+fingerprint differs — that was read by hand, and is in F-046. `tools/compare_generated_trees.py` now does that reading
+(F-047): files, then functions, and one of four verdicts.
 
 **This is what the owner calls the reserves' operational validation** (F-044): R-12 to R-15 are
 taken as treated after review of the code, and they are not reported as closed before the
