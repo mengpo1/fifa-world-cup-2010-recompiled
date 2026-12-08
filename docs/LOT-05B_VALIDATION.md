@@ -152,7 +152,7 @@ has shown it with the game.
 |---|---|
 | five tests in the SDK's own suite pass: a library is found beside the executable with `LD_LIBRARY_PATH` unset, one only that variable could reach is refused, the folder of the executable wins over the variable | that the game's own module — recompiled code of the title, not a fixture of a few lines — loads that way |
 | a stand-in consumer built against the *installed* eleven-patch SDK loads its module from the folder of its executable (CI, every run) | that the process then starts the title, reaches a menu, draws anything, or plays |
-| the candidate's generated code is the milestone's, if P2 said so | that the candidate behaves as the milestone did: one variable changed, and this trial is its first observation |
+| the candidate's generated code is, file for file, the pristine ten-patch rebuild's (F-048); and that rebuild holds the milestone's functions, every body identical, in another distribution (F-046) | that the candidate behaves as the milestone did: this trial is its first observation |
 
 | | |
 |---|---|
