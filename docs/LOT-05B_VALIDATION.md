@@ -79,6 +79,13 @@ cache and the saves of two trials — so no trial starts with an empty shader ca
 first session needs the saves folder set aside first, on the owner's word; and, for every phase, the
 time at which the owner's word was received is recorded beside the time of the file (rule 7).
 
+**Found the same day, before Trial 1** (F-051): `FIFAWC10_PERF_LOG=1` writes nothing on a Release
+build against the pinned SDK, so the frame-rate rows of §3, §6 and §9 cannot be filled as they are
+written, and no log counts draws under Vulkan. The game's log holds one timestamped line per frame
+handed over for presentation, from which a frame rate can be read afterwards. **What the campaign
+does about it is the owner's decision (arbitrage 16), not yet taken**; §3, §6 and §9 are left as
+written until it is.
+
 ### P2 — the candidate
 
 The same commit, the same two modules and the same configuration as the milestone, built against

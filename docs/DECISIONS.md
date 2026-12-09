@@ -55,6 +55,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-048 | **Operation 5 is done and the criterion of F-047 is met**: the candidate's generated code is identical, file for file, to the pristine ten-patch rebuild's. The eleven-patch SDK was built on the owner's machine after the one re-run arbitrage 13 allows | **Recorded** (2026-12-08). The candidate exists and **has not been run**; the milestone is untouched. Trial 0 is next, with the owner |
 | F-049 | **Trial 0, run once: the game's module loads from the folder of the executable with neither workaround** — and the trial as a whole is **not passed**: the owner saw the menu and the keyboard did not answer, no gamepad was tried, and the game left a file in shared memory | **Recorded** (2026-12-08). Nothing was relaunched. **Arbitrage 15 decided the same day**: a new Trial 0 with the gamepad, and rule 6 amended. The new trial: **F-050** |
 | F-050 | **The new Trial 0, with the gamepad, is passed** — by the owner's statement: *"Oui tout fonctionne parfaitement"*. The module loads with neither workaround a second time, the menus respond to the gamepad, and nothing was left after the trial but the one file rule 6 now provides for | **Recorded** (2026-12-09). **Operation 6 is done and the gate is open**: the campaign, operation 7, can start with Trial 1, on the owner's word. A match was entered by accident during the trial; it is not Trial 1 |
+| F-051 | **The frame-rate instrument of the campaign writes nothing on this build**: `FIFAWC10_PERF_LOG=1` depends on counters the pinned SDK compiles out of a Release build, and the milestone and the candidate are Release builds. Found by trying the instrument on a real log before Trial 1 | **Recorded** (2026-12-09). Nothing was started and nothing was changed. The game's log holds one timestamped line per frame the title hands over, from which a frame rate can be read afterwards; whether Trial 1 goes ahead, and with what instrument, is **put to the owner: arbitrage 16** |
 
 ## F-001 — The reference project changes
 
@@ -2246,3 +2247,93 @@ the owner was holding a gamepad: the stop asked for at 10:44:39 was carried out 
 phase file touched by the assistant on the owner's word (rule 7) can be late by as much. From
 Trial 1 on, **the time at which the owner's word was received is recorded beside the time of the
 file**, and it is the first of the two that bounds a phase.
+
+*Preparing Trial 1 found a defect of the campaign's own instruments: F-051.*
+
+## F-051 — The frame-rate instrument writes nothing on this build
+
+**Recorded 2026-12-09**, before Trial 1 and instead of it: nothing was started, nothing was
+changed on the owner's machine, and the owner was asked nothing there.
+
+### How it was found
+
+The first step of preparing Trial 1 was to try its instrument on a real log (rule 9): the log of
+the new Trial 0, which ran with `FIFAWC10_PERF_LOG=1` in the environment of its scope.
+
+| | |
+|---|---|
+| `perf:` lines in that log | **0** |
+| `tools/summarise_perf_log.py` on it | ended with **2** and the message it is written to give: *a log without perf lines is not a frame rate of zero, it is a trial that was not instrumented* |
+| `perf:` lines in the log of the first match (F-028) | **0** as well |
+
+### Why
+
+Read in the application's source and in the pinned SDK's. None of the eleven patches touches any
+of it.
+
+1. **The application writes a line only when the SDK's frame-time counter is above zero**
+   (`pc/src/perf_log.cpp`). The variable does start its thread; the thread has nothing to write.
+2. **The SDK feeds that counter only when `REXGLUE_ENABLE_PERF_COUNTERS` is defined**, and its
+   build defines it in every configuration **but Release**. The feeding is in the SDK's own
+   compiled code, where a frame is handed over for presentation.
+3. **The SDK is built in Release** — the default of the Nix build, which this repository does not
+   override — and so are the milestone and the candidate. The counter stays at zero.
+4. Building the game in another configuration would change nothing: the counter is fed inside the
+   SDK's library. Only an SDK built otherwise would feed it, and that is another SDK than the one
+   the milestone and the candidate are built against.
+5. **Draws are not counted under Vulkan at all**: the one place that increments the draw counter
+   is the Direct3D 12 command processor. The *"draws"* of a `perf:` line would read 0 on Linux
+   in any configuration.
+
+### What it touches
+
+| | |
+|---|---|
+| Trial 1 (§3 of the protocol) | *frame rate per phase* and *draws submitted per second, per phase* — two of its four log rows |
+| Trial 4 (§6) | *frame rate per match, the three side by side* |
+| Trial 7 (§9) | its whole frame-rate section; the memory section is not concerned |
+| `docs/LOT-02_PROTOCOL.md` and `docs/GRAPHICS_SETTINGS.md` | each names the same variable as the source of a frame rate |
+
+What it does **not** touch: the question of each trial that only the owner can answer, the
+counts of errors and warnings, the memory figures, and rule 6.
+
+### Whose omission
+
+Mine. The protocol (F-037) took the variable from upstream's list of developer switches and
+from the application's source, and `tools/summarise_perf_log.py` was tested on hand-written
+lines. Neither was ever run with the game. Rule 9 exists for that, and it is its application to
+the reduction, before the first trial that needed it, that found this — not the trial.
+
+### What the logs hold instead
+
+The game's log is written at debug level in the milestone's configuration, and at that level the
+SDK writes **one line for every frame the title hands over for presentation**, each with a
+timestamp to the millisecond. The log of the new Trial 0 holds 14 002 of them for its 325 s.
+
+So the number of frames handed over in each second can be counted afterwards from the log of
+any trial that is kept — the two already run included — **with nothing rebuilt and nothing
+changed in the candidate, the SDK or the configuration**. What that would and would not be:
+
+* it is the figure Trial 7 wants — frames per second, per phase — from another line of the same
+  log; the reduction (median, low percentiles, share of seconds under a rate, longest run) is the
+  one already written;
+* it needs a reading tool in this repository, tested on synthetic logs and then on the log of
+  the new Trial 0 before it is trusted on a match;
+* **it gives no count of draws**: nothing in a Release log counts them;
+* it counts frames handed over, not what was in them: the limit of §9 stands unchanged.
+
+### Put to the owner (arbitrage 16)
+
+Trial 1's own question — does a match run from kick-off to the final whistle and back to the
+menus — does not depend on a frame rate, and the log of the match is kept whatever is decided.
+
+1. **Trial 1 goes ahead as defined, without `perf:` lines**, and the frame rate of its phases is
+   read afterwards from the presentation lines of its log, by a reading tool added to this
+   repository and tested first. No draw count. *Proposed.*
+2. Trial 1 goes ahead and **no frame rate is reported** for the campaign: Trial 7 keeps its
+   memory section only.
+3. The campaign waits until the reading tool exists and has been tried on the log of the new
+   Trial 0.
+
+Not proposed: an SDK built in another configuration. It would not be the SDK of arbitrage 13,
+and the candidate would no longer differ from the milestone by patch 0011 alone.
