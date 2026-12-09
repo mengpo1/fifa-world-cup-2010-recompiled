@@ -142,7 +142,7 @@ eight operations that close the lot (F-044).
 ### The eight operations that close the lot, in the owner's order (F-044)
 
 **Operations 1 to 7 are on the owner's machine, and none starts before the owner confirms
-availability.** The owner confirmed it on 2026-12-08; the state below is of 2026-12-09 (F-045 to F-051).
+availability.** The owner confirmed it on 2026-12-08; the state below is of 2026-12-09 (F-045 to F-052).
 
 | | Operation | Where it is written | State |
 |---|---|---|---|
@@ -152,7 +152,7 @@ availability.** The owner confirmed it on 2026-12-08; the state below is of 2026
 | 4 | **Rebuild the ten-patch milestone**, in a new folder, and record its verdict whatever it is | `docs/REPRODUCIBILITY.md` §4.4, steps 2 to 4 | **done** (2026-12-08): **`DIVERGENCE`** (F-046). A first attempt had stopped on a defect of the tool, corrected (F-045). Generated and built without error; the same functions with the same code, **distributed differently among the files** of the second module; one binary of three identical. The milestone is untouched |
 | 5 | **Build the eleven-patch candidate** | `docs/LOT-05B_VALIDATION.md` §1, P2 | **done** (2026-12-08, F-048): authorised by the owner with the criterion of F-047, and the criterion is met — the candidate's generated code is **identical**, file for file, to the pristine ten-patch rebuild's. The eleven-patch SDK was built there after the one re-run of arbitrage 13. **The candidate has not been run** |
 | 6 | **Trial 0**: the module loads with no `LD_LIBRARY_PATH` and no workaround link | `docs/LOT-05B_VALIDATION.md` §2 | **done** (2026-12-09, F-050): **passed, by the owner's statement** — *"Oui tout fonctionne parfaitement"*. A first trial on 2026-12-08 (F-049) had established that the module loads with neither workaround, and was not passed as a whole: the keyboard, off in this configuration, did not answer, and no gamepad had been tried. The new trial, with the gamepad and the configuration unchanged (arbitrage 15): the module loads the same way, the menus respond, and nothing is left afterwards but the one file rule 6 now provides for |
-| 7 | **The functional campaign**, trials 1 to 7, the owner playing | `docs/LOT-05B_VALIDATION.md` §3 to §9 | **open since 2026-12-09**, the gate being passed; no trial of it run yet. Trial 1, a full match, is next, on the owner's word. Its frame rate is read afterwards from the game's log (arbitrage 16, F-051) |
+| 7 | **The functional campaign**, trials 1 to 7, the owner playing | `docs/LOT-05B_VALIDATION.md` §3 to §9 | **open since 2026-12-09**, the gate being passed. **Trial 1, a full match, was run the same day** (F-052): by the owner's answers it ran from the kick-off to the final whistle and back to the menu; **the owner finds the sound and the image defective**, and Trial 5, folded into it at the owner's choice, is not passed as it stands. Its reductions — the frame rate read from the game's log (arbitrage 16, F-051), the memory figures — are still to come. No other trial has been run, and none is started before the owner decides what follows (arbitrage 17, open) |
 | 8 | **Submit LOT-05B to the owner's final validation**: the record of 1 to 7 on the pull request | F-044 | waits for 1 to 7 |
 
 Operations 3 to 5 are also where the reserves R-12 to R-15 are validated in operation; F-044 says
@@ -227,4 +227,6 @@ Avalonia UI as the WPF replacement, then packaging. F-006 is still a proposal.
 
 ### Open, for the owner
 
-None on 2026-12-09, after arbitrage 16.
+| | Question | State |
+|---|---|---|
+| 17 | Trial 1 found the sound and the image defective on the candidate (F-052), and it is not known whether the milestone shows the same defects: no build other than the candidate has been watched for them. What is done about them, and does the campaign go on meanwhile? | **open** (2026-12-09). Put to the owner with the reductions of Trial 1. Nothing is started, and nothing is investigated, before the owner's answer |

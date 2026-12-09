@@ -56,6 +56,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-049 | **Trial 0, run once: the game's module loads from the folder of the executable with neither workaround** — and the trial as a whole is **not passed**: the owner saw the menu and the keyboard did not answer, no gamepad was tried, and the game left a file in shared memory | **Recorded** (2026-12-08). Nothing was relaunched. **Arbitrage 15 decided the same day**: a new Trial 0 with the gamepad, and rule 6 amended. The new trial: **F-050** |
 | F-050 | **The new Trial 0, with the gamepad, is passed** — by the owner's statement: *"Oui tout fonctionne parfaitement"*. The module loads with neither workaround a second time, the menus respond to the gamepad, and nothing was left after the trial but the one file rule 6 now provides for | **Recorded** (2026-12-09). **Operation 6 is done and the gate is open**: the campaign, operation 7, can start with Trial 1, on the owner's word. A match was entered by accident during the trial; it is not Trial 1 |
 | F-051 | **The frame-rate instrument of the campaign writes nothing on this build**: `FIFAWC10_PERF_LOG=1` depends on counters the pinned SDK compiles out of a Release build, and the milestone and the candidate are Release builds. Found by trying the instrument on a real log before Trial 1 | **Recorded** (2026-12-09). Nothing was started and nothing was changed. The game's log holds one timestamped line per frame the title hands over, from which a frame rate can be read afterwards; whether Trial 1 goes ahead, and with what instrument, was put to the owner. **Arbitrage 16, decided the same day**: Trial 1 goes ahead as defined, and the frame rate is read afterwards from those lines by `tools/summarise_present_log.py`, added and tested on synthetic logs. No draw count |
+| F-052 | **Trial 1, a full match on the candidate: it ran from the kick-off to the final whistle and back to the menu** — by the owner's four answers. **The owner finds the sound and the image defective**: the sound crackles as soon as 3D arrives; confetti is drawn in front of everything, and a grey haze or a blur covers the coaches, corners, some spectators and the replays. Half-time and the restart were not announced, and the kick-off is known only by the owner's estimate | **Recorded** (2026-12-09). Nothing was left after the trial. The defects are not diagnosed, and whether they were there at the first match is not known; what is done about them is put to the owner. The reductions of the trial are still to come |
 
 ## F-001 — The reference project changes
 
@@ -2377,3 +2378,166 @@ before it is trusted on a match (rule 9), and that run is recorded with Trial 1.
 
 `tools/summarise_perf_log.py` is kept as it is: it reads what a build with the counters writes,
 and says of a log without `perf:` lines what it said here.
+
+*Trial 1 was run the same day: F-052.*
+
+## F-052 — Trial 1, a full match: played to the final whistle and back to the menu; the owner finds the sound and the image defective
+
+**Recorded 2026-12-09.** On the owner's machine, started on the owner's word, the owner at the
+screen with the gamepad. The assistant read the logs and the process's own records; it never
+looked at the image and never heard the sound. This is Trial 1 as arbitrage 16 authorised it
+(F-051): the candidate, the configuration unchanged, the log kept.
+
+### Before it, the same day
+
+| | |
+|---|---|
+| The owner's three choices, among the answers offered on their machine | the periodic record gains the resident size of the process beside the memory of the scope (§9 of the protocol asks for both); the budget is **40 minutes**; **the sound is judged during this match** — Trial 5 folded into Trial 1, as §7 allows |
+| The one change to the private trial script | the line of the periodic record, for that resident size. Tried against a dummy process before the trial (rule 9): the line carries both figures, a deadline is still reported as a deadline, 20 checks, 0 failed |
+| The candidate's data folder | not new (F-050): it held the cache, the saves and the logs of the two runs of Trial 0. **The shader cache was not cold** |
+
+### The trial
+
+| | |
+|---|---|
+| The owner's word | the answer *"Oui, démarrer"*, chosen by the owner to the question put on their machine; the start followed at 11:34:19 +0100 |
+| Preconditions | 11 of 11, those of F-050 |
+| The running process's own environment | `LD_LIBRARY_PATH` **absent** |
+| What the running process mapped | `libfifawc10_fifadllzf.so` **from the candidate's folder, and from nowhere else** |
+| Duration | 1 431 s of the 2 400 s allowed |
+| Peak memory of the scope | 945 MiB |
+| How it ended | **a stop asked for by the owner**, after the return to the menu, and reported as that |
+
+| The log must show | |
+|---|---|
+| the module registered | **once** |
+| `unclipped draws on CPU=true, invalid fetch constants=true` | **once** |
+
+| The log must not show | |
+|---|---|
+| `Failed to load shared library for module` | **0** |
+| an access violation | **0** |
+| an invalid indirect call | **0** |
+
+Errors: **3**. Two are `ResolvePath(E:\dvdini) failed - device not found`, as in every run so far.
+**One is of a class not seen before**: `ResolvePath(rmcsave:\) failed - device not found`, with one
+warning that names the same device. Neither is in the log of the first match or of either run of
+Trial 0, none of which played a match to its end.
+
+Warnings: **73**, by class: 62 are the title failing to open a file it probes for; 2 are the drive
+that does not exist; 3 are functions the SDK answers with a stub; 1 is a frame the renderer did not
+present; 1 is the `rmcsave:` device; 1 is a controller-mapping file that is not there; 3 are the
+list of graphics devices.
+
+Presentation lines: **62 364**, the first at 11:34:19.823 and the last at 11:58:09.200. The
+gamepad is announced once, as in F-050.
+
+**Rule 6, as amended**: no process, no control group, no scope and no unit record remained. The
+game left its one file in `/dev/shm` — 4.5 GiB apparent, 411 MiB resident; it was recorded, then
+removed. Nothing else was left: 25 checks, 0 failed.
+
+### What the owner said during the match
+
+Verbatim, typed by the owner on their machine while playing; the times are those at which the
+session there received them, 2026-12-09, +0100.
+
+> 11:39:51 — *"Le son grésille dès que la 3D arrive. Les paillettes qui tombent sont devant tous
+> les objets et il y a une brume grise lorsque les entraineurs sont vus. Lorsqu'il n'y pas cette
+> brume, la vue est floue et on distingue à peine les entraineurs. La brume grise est présente dans
+> les corners et lorsque l'on voit certains spectateurs"*
+
+> 11:40:14 — *"Idem pour les ralentis"*
+
+> 11:41:17 — *"le coup d'envoi est déjà fait depuis 5 minutes"*
+
+> 11:54:43 — *"Match terminé"*
+
+> 11:55:47 — *"menu"*
+
+> 11:57:00 — *"Tu peux arrêter"*
+
+### The phases, as far as they are known
+
+| Phase | The owner's word, received at | The file, touched at |
+|---|---|---|
+| `kickoff` | not said at the moment: at 11:41:17 the owner says it happened five minutes before — **about 11:36, an estimate** | 11:42:49 |
+| `halftime` | **not announced** | none |
+| `secondhalf` | **not announced** | none |
+| `fulltime` | 11:54:43 | 11:54:48 |
+| `menu` | 11:55:47 | 11:55:59 |
+| the stop asked for | 11:57:00 | 11:58:07 |
+
+No time is invented for the two that are missing. The reductions take the match whole, from the
+estimated kick-off to the final whistle, and say that its first bound is the owner's estimate.
+
+**Why the phases are thin, and it is the protocol's doing, not the owner's**: §3 has the owner
+announce five moments while holding a gamepad, and each command by which the assistant recorded a
+sentence asked for the owner's approval on their machine, in the middle of play. During the match
+the assistant stopped writing the sentences to a file and kept the times of their receipt instead;
+the phase files went on being touched, late. Marking a phase has to cost the owner nothing, and
+that is not solved: it is a point to settle before the next trial that has phases.
+
+### What the owner answered after the match
+
+The four things of §3 that only the owner can say, each put as a question with answers offered:
+
+| | The answer chosen |
+|---|---|
+| players, ball and referee present and animated through both halves | *"Oui, les deux mi-temps"* |
+| half-time and full-time as transitions, not a cut or a hang | *"Oui, normales"* |
+| replays and goal sequences played, score and clock right — the question said that the image defect of the replays was already recorded | *"Oui, joués et justes"* |
+| post-match screens, then the return to the main menu | *"Oui"* |
+
+The sound (§7), the same way:
+
+| | The answer |
+|---|---|
+| menu music | *"Présente et correcte"* |
+| crowd and its reactions, ball, whistle | *"Présents, défectueux"* — the answer offered was worded as *a defect besides the crackle*; the owner has not said what else there was, if anything, and nothing is read into it |
+| commentary | typed by the owner in place of the answers offered: *"Présent, intelligible dans la bonne langgue mais grésillements"* |
+| in time with the image, without dropouts | *"En phase, sans coupure"* |
+| the game's own volume settings | not tried |
+
+### The verdicts
+
+| | |
+|---|---|
+| Trial 1's question — does a match run from kick-off to the final whistle and back to the menus? | **yes**, by the owner's four answers. The log agrees — the process lived throughout, with no access violation and no invalid indirect call — and does not replace them |
+| Trial 5's question, folded into this match — is everything that should be heard, heard, in time with what is seen? | **heard, and in time; and defective**: it crackles from the first 3D scene on, by the owner's words. Not passed as it stands |
+| The image | **defective, by the owner's words**. None of §3's four rows asks about it — they ask whether things are there and move — and that is a gap of the protocol, not a pass |
+
+### Two defects, in the owner's words, and not diagnosed
+
+1. **The sound crackles as soon as 3D arrives.** The menu music is correct. The commentary is
+   there, intelligible and in the right language, with the crackle on it.
+2. **The image**: the falling confetti is drawn in front of every object; a grey haze covers the
+   view when the coaches are shown, at corners, when some spectators are shown, and in replays;
+   where the haze is not there, the view of the coaches is blurred and they can barely be made
+   out.
+
+What is known about them, and what is not:
+
+* **Whether they were there at the first match is not known.** The owner's statement then was
+  *"tout fonctionne parfaitement"*, over 538 s of play (F-028), and the same words after some
+  minutes of the new Trial 0 (F-050). Nobody was asked either time about confetti, coaches or
+  crackle, and the record of neither session says whether the coaches, a replay or the end of a
+  match were reached. The assistant has never seen an image or heard a sound of this game.
+* **No build other than the candidate has been watched for these things.** The candidate differs
+  from the milestone in two ways — patch 0011 in the SDK, and generated code that is the pristine
+  rebuild's, the same functions distributed differently among the files (F-046, F-048). Neither
+  has been shown to cause either defect, and neither has been shown not to.
+* **Upstream's list of known issues names neither.** Upstream's renderer on its own platform is
+  Direct3D 12; this port runs the SDK's Vulkan renderer. Its list says little about Linux either
+  way.
+* **Nothing is concluded from the counts of the log.** No error or warning class is known to
+  start with either defect; what the log's audio lines say is among the readings below.
+
+What is done about them is the owner's decision, and it is put to the owner.
+
+### What is not yet done
+
+The reductions: the frame rate of each segment, by `tools/summarise_present_log.py` — run first on
+the log of the new Trial 0, its first real log (rule 9); the memory figures at each bound; the
+moment at which the `rmcsave:` error appears; the log's audio lines; and what sets the log to
+debug level (F-051). They are asked for on the owner's machine, where each command waits for the
+owner's approval, and they are recorded here when they are in.

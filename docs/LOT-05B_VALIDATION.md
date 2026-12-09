@@ -87,6 +87,17 @@ the same day** (arbitrage 16): Trial 1 goes ahead as defined, and the frame rate
 read afterwards from those lines by `tools/summarise_present_log.py`. No draws are counted. §3, §6
 and §9 are amended below, each where it named the old instrument.
 
+**Trial 1 was run the same day** (F-052), with the sound judged during it at the owner's choice
+(§7 allows it). By the owner's answers the match ran from the kick-off to the final whistle and
+back to the menu. **The owner finds the sound and the image defective**: the sound crackles as
+soon as 3D arrives; confetti is drawn in front of everything, and a grey haze or a blur covers the
+coaches, corners, some spectators and the replays. Neither is diagnosed, and it is not known
+whether the milestone shows them. Two things about this protocol itself came out of the trial:
+**§3 asks whether things are there and move, and never whether the image is right**; and
+**announcing five phases while holding a gamepad does not work** — half-time and the restart were
+not announced, and the kick-off is known only by the owner's estimate. No other trial is started
+before the owner decides what follows (arbitrage 17).
+
 ### P2 — the candidate
 
 The same commit, the same two modules and the same configuration as the milestone, built against
