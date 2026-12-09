@@ -2106,3 +2106,29 @@ What it authorises, and nothing else:
 
 The private trial script is corrected for the two imprecisions above and for the amended rule,
 and run against dummy processes again before the new trial (rule 9).
+
+### What followed, 2026-12-08 and 09
+
+* **The milestone's own logs were read, and nothing in them was changed**: the registration line
+  has its three fields there too, so the table of F-028 was an abridged quotation, as supposed;
+  and its record holds no trace of `/dev/shm`, which was not looked at on that day.
+* **A line of the game's log that does not mean what it seems to**: `New controller connected to
+  slot 0.` is written with no device at all — the SDK's fallback driver presents the first user
+  as connected so that titles do not pause. It was in the log of Trial 0, where no gamepad was
+  plugged in. The line that names a real device is `SDL OnControllerDeviceAdded: "…"`, the one
+  the milestone's log has. The script therefore refuses to start a gamepad trial unless the
+  system itself lists a game device, and counts both lines without concluding from the first.
+* **The corrected script, against dummy processes**: with no gamepad it refuses to start; the
+  deadline, an exit, a stop asked for by the owner, a file of the known name left in `/dev/shm`
+  (recorded, then removed) and a file of another name (a failure) are each reported for what
+  they are.
+* **The owner's question**, on their machine: *"Et il n'y aura plus de possibilté de jouer au
+  clavier comme avant ?"* The answer: nothing was removed. The keyboard is one line of the
+  configuration; the owner's own configurations of 5 and 6 December, before the first playable
+  match, had it turned on, and the configuration of that match — the milestone's, which the
+  candidate takes unchanged — does not have the line. Whether the keyboard works on a build of
+  this repository at the pinned SDK has still not been observed: Trial 6.
+* **Offered the choice again** — the gamepad now and the keyboard at Trial 6, or the keyboard
+  turned on for the new Trial 0 — the owner answered on 2026-12-09: *"Je garde l'essai à la
+  manette."* Arbitrage 15 stands as decided. The night having passed, the dry runs are made
+  again on the day of the trial (rule 9).
