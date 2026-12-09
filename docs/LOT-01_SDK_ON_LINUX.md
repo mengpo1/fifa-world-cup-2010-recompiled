@@ -3,6 +3,11 @@
 Measured 2026-12-06 on the build that produced
 `/nix/store/2r8ydzhksx4yv7x7cp6kja0xl5yf9pp0-rexglue-sdk-0.10.1`. Nothing was run from the game.
 
+That was the pin with **nine** patches, before the builds were told apart by name. The accounting
+below holds unchanged for the nine- and ten-patch reference builds (1 677 tests). The current
+build carries patch 0011 and five more tests, all passed: 1 682 tests, 1 673 passed, the same five
+failures, the same four skipped (`docs/DECISIONS.md` F-031, F-032).
+
 ## 1. The counts, exactly
 
 Parsed from every per-test result line of the ctest log, not from its summary sentence.

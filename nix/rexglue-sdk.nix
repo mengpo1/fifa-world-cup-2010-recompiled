@@ -16,8 +16,15 @@
   llvmPackages_20,
   src,
   # false builds the nine-patch reference, so the effect of 0010 can be compared and so the
-  # state the owner validated before it stays reproducible (F-015, F-020).
+  # SDK of the state validated before it stays buildable (docs/DECISIONS.md F-021, F-034).
   withVertexFetchFix ? true,
+  # false builds the ten-patch reference: the SDK the first playable match was built with
+  # (docs/DECISIONS.md F-031, F-032). Everything 0011 adds to this file is added through this
+  # flag and through concatenation, never by editing a string the ten-patch build also uses,
+  # because the store path of that build is derived from those strings and the milestone's
+  # binaries name it. nix/reference-sdk.json holds the two reference paths and
+  # tools/check_sdk_variant.py --evaluate fails if either one moves.
+  withNamedModuleLoad ? true,
   # Build tools
   cmake,
   ninja,
@@ -86,10 +93,58 @@ let
     dbus
     systemdLibs
   ];
+
+  # What the test run must be, per patch set. 0011 adds five tests to the SDK's own suite and
+  # changes no other, so the eleven-patch figures are the ten-patch ones plus five passed.
+  # Measured, not derived: docs/DECISIONS.md F-032 has the run.
+  expectedTests =
+    if withNamedModuleLoad then
+      {
+        total = 1682;
+        passed = 1673;
+        skipped = 4;
+      }
+    else
+      {
+        total = 1677;
+        passed = 1668;
+        skipped = 4;
+      };
+
+  # The five tests 0011 adds (tests/unit/platform/named_library_tests.cmake in the patch).
+  # They are required by name: a run with the right totals in which one of them was replaced,
+  # skipped or dropped is refused by tools/check_test_verdicts.py.
+  namedModuleLoadTests = [
+    "unit.LoadNamed turns a library name into one path beside the executable"
+    "unit.LoadNamed loads from the folder of the executable with no LD_LIBRARY_PATH"
+    "unit.LoadNamed refuses a name it cannot place beside the executable"
+    "unit.LoadNamed refuses a library only LD_LIBRARY_PATH can reach"
+    "unit.LoadNamed prefers the folder of the executable to LD_LIBRARY_PATH"
+  ];
+
+  # The four tests the suite skips itself (a SKIP() in tests/unit/core/stream_test.cpp:
+  # "BitStream::Write is broken"). Named, so that a fifth skip is not just a figure.
+  suiteSkippedTests = [
+    "unit.BitStream Write 16-bit value"
+    "unit.BitStream Write byte-aligned"
+    "unit.BitStream Write non-byte-aligned"
+    "unit.BitStream Write preserves surrounding bits"
+  ];
+
+  namedModuleLoadPatch = ../patches/rexglue-sdk/0011-load-a-recompiled-module-from-the-folder-of-the-executable.patch;
 in
+assert withNamedModuleLoad -> withVertexFetchFix;
 llvmPackages_20.stdenv.mkDerivation {
   pname = "rexglue-sdk";
-  version = if withVertexFetchFix then "0.10.1" else "0.10.1-nine";
+  # "0.10.1" with no suffix is the ten-patch reference and has to stay that: the name is part
+  # of the store path the milestone's binaries were linked against.
+  version =
+    if withNamedModuleLoad then
+      "0.10.1-eleven"
+    else if withVertexFetchFix then
+      "0.10.1"
+    else
+      "0.10.1-nine";
 
   inherit src;
 
@@ -120,7 +175,11 @@ llvmPackages_20.stdenv.mkDerivation {
   # address and size were unchanged, so a range invalidated by a guest write was never
   # re-uploaded. The address and the size are not what goes stale; the contents are. Two
   # projects reached this independently on the two renderers (docs/DECISIONS.md F-018).
-  ++ lib.optional withVertexFetchFix ../patches/rexglue-sdk/0010-request-the-range-when-a-vertex-fetch-goes-out-of-sync.patch;
+  ++ lib.optional withVertexFetchFix ../patches/rexglue-sdk/0010-request-the-range-when-a-vertex-fetch-goes-out-of-sync.patch
+  # 0011 gives the recompiled-module loader one explicit place to look -- the folder of the
+  # executable -- on Linux and macOS, where dlopen() was being handed a bare name that names
+  # no file (docs/DECISIONS.md F-030, F-032). Windows behaviour is unchanged by construction.
+  ++ lib.optional withNamedModuleLoad namedModuleLoadPatch;
 
   nativeBuildInputs = [
     cmake
@@ -200,6 +259,34 @@ llvmPackages_20.stdenv.mkDerivation {
         fi
         mkdir -p "$submodule/.git"
       done
+  ''
+  # The targeted check for 0011, in the same spirit as the one for 0010 and with the same
+  # limit: it reads the source, it does not run it. What runs it is the five tests the patch
+  # adds, required by name in checkPhase. This one catches a rebase that kept the tests and
+  # lost the call site, which no test of the SDK suite would notice: nothing in it loads a
+  # recompiled module.
+  + lib.optionalString withNamedModuleLoad ''
+    if ! grep -q 'library_local\.LoadNamed(recomp->shared_lib_name' src/system/kernel_state.cpp; then
+      echo "0011: the recompiled-module loader does not go through LoadNamed" >&2
+      exit 1
+    fi
+    if grep -q 'library_local\.Load(' src/system/kernel_state.cpp; then
+      echo "0011: the recompiled-module loader still hands a bare name to Load" >&2
+      exit 1
+    fi
+    if ! grep -q 'GetExecutableFolder()' src/core/dynlib_posix.cpp; then
+      echo "0011: the POSIX loader does not resolve against the folder of the executable" >&2
+      exit 1
+    fi
+    echo "0011: a recompiled module is loaded by name, from the folder of the executable"
+
+    # The structural check for 0010 (docs/DECISIONS.md F-034). The check above it searches for
+    # one identifier, so a cache brought back under another name would pass it, and its
+    # message says more than a search can show. This one reads the loop in both command
+    # processors: a slot is marked in sync only directly after its own range was requested.
+    # It runs for the current patch set only, because the two reference builds are derived
+    # from the strings above and their store paths must not move.
+    python3 ${../tools/check_vertex_fetch_sync.py} --source . --expect fixed
   '';
 
   # The Nix cc-wrapper defines _FORTIFY_SOURCE; glibc then declares ftruncate() with
@@ -268,12 +355,26 @@ llvmPackages_20.stdenv.mkDerivation {
       --log "$NIX_BUILD_TOP/test-results/ctest.log" \
       --exit-code "$ctest_status" \
       --emit-verdicts "$NIX_BUILD_TOP/test-results/verdicts.txt" \
-      --total 1677 --passed 1668 --skipped 4 \
+      --total ${toString expectedTests.total} --passed ${toString expectedTests.passed} --skipped ${toString expectedTests.skipped} \
       --expect-failure "unit.Depfile escapes characters make treats as syntax" \
       --expect-failure "unit.from_sys then to_sys round-trips for whole-second values" \
       --expect-failure "unit.calendar recomposition: decompose then recompose round-trips" \
       --expect-failure "unit.calendar decomposition: NT epoch (1601-01-01)" \
       --expect-failure "unit.calendar recomposition: known dates produce correct FILETIMEs"
+  ''
+  # Counting is not naming. With 0011 the run is also checked by name: the five tests the
+  # patch adds must each be present and Passed, the skipped tests must be exactly the four the
+  # suite skips itself, and the two families must have the sizes below with nothing outside
+  # them. The ten- and nine-patch references keep the count check alone, unchanged.
+  + lib.optionalString withNamedModuleLoad ''
+
+    python3 ${../tools/check_test_verdicts.py} \
+      --verdicts "$NIX_BUILD_TOP/test-results/verdicts.txt" \
+      --count ppc.=1462 --count unit.=220 \
+      ${lib.concatMapStringsSep " " (name: "--require-passed ${lib.escapeShellArg name}") namedModuleLoadTests} \
+      ${lib.concatMapStringsSep " " (name: "--expect-skipped ${lib.escapeShellArg name}") suiteSkippedTests}
+  ''
+  + ''
 
     runHook postCheck
   '';
@@ -292,6 +393,30 @@ llvmPackages_20.stdenv.mkDerivation {
   postInstall = ''
     mkdir -p "$out/share/rexglue-sdk"
     cp "$NIX_BUILD_TOP/test-results/verdicts.txt" "$out/share/rexglue-sdk/test-verdicts.txt"
+  ''
+  # Which patches this SDK carries, written into the SDK itself. A store path reached through
+  # a `result` link or a variable says nothing about its patch set, and "0.10.1" was until now
+  # the name of two different things. tools/check_sdk_variant.py reads this file. The two
+  # reference builds have no such file and cannot be given one -- adding it would change
+  # their store paths -- so they are recognised by those paths instead.
+  + lib.optionalString withNamedModuleLoad ''
+    printf '%s\n' ${
+      lib.escapeShellArgs (
+        map baseNameOf [
+          ../patches/rexglue-sdk/0001-build-usbcam-exports.patch
+          ../patches/rexglue-sdk/0002-find-module-by-file-name.patch
+          ../patches/rexglue-sdk/0003-function-table-base.patch
+          ../patches/rexglue-sdk/0004-precise-vblank.patch
+          ../patches/rexglue-sdk/0005-disc-image-game-root.patch
+          ../patches/rexglue-sdk/0006-frame-rate-limit-and-swap-count.patch
+          ../patches/rexglue-sdk/0007-dialogs-without-continuous-repaint.patch
+          ../patches/rexglue-sdk/0008-aggregate-enumerator-user-saves.patch
+          ../patches/rexglue-sdk/0009-spirv-fetch-exp-adjust-word.patch
+          ../patches/rexglue-sdk/0010-request-the-range-when-a-vertex-fetch-goes-out-of-sync.patch
+          namedModuleLoadPatch
+        ]
+      )
+    } > "$out/share/rexglue-sdk/patch-set.txt"
   '';
 
   meta = {

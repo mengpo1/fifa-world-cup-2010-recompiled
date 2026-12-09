@@ -7,23 +7,23 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 |---|---|---|
 | F-001 | The reference project becomes CalinGraphics' port; independent recompilation is suspended, not deleted | **Accepted** (2026-12-06) by the owner |
 | F-002 | Fork preserving history, the BSD 3-Clause licence and the credits; upstream read-only | **Accepted** (2026-12-06) |
-| F-003 | Keep the SDK pinned at `bd833a2`, cherry-pick the SPIR-V exponent-bias fix | **Proposed**, awaiting the owner |
-| F-004 | The disc version mismatch is the first blocker; measure the distance between the two images before choosing | **Proposed**, awaiting the owner |
-| F-005 | Nix is the Linux build path; the Windows build is kept working as the reference | **Proposed**, awaiting the owner |
-| F-006 | The launcher and packaging come after a playable match; Avalonia UI is a candidate, not a commitment | **Proposed**, awaiting the owner |
+| F-003 | Keep the SDK pinned at `bd833a2`, cherry-pick the SPIR-V exponent-bias fix | **Accepted** (2026-12-06) by the owner; carried out as patch `0009` |
+| F-004 | The disc version mismatch is the first blocker; measure the distance between the two images before choosing | **Accepted** (2026-12-06) by the owner; measured (F-016, F-017) and closed by F-020 |
+| F-005 | Nix is the Linux build path; the Windows build is kept working as the reference | **Accepted** (2026-12-06) by the owner |
+| F-006 | The launcher and packaging come after a playable match; Avalonia UI is a candidate, not a commitment | **Proposed**; never arbitrated, and it belongs to LOT-07 |
 | F-007 | Acquire the European En/Es/Nl disc the project was built from, rather than re-derive 17 024 addresses against ours | **Superseded** (2026-12-06) by **F-020** |
 | F-008 | The pinned SDK's prebuilt PowerPC binutils are made runnable in the Nix build instead of being replaced | **Accepted** (2026-12-06), a build fact |
 | F-009 | The five tests this SDK version fails on Linux are listed by name, not excluded | **Accepted** (2026-12-06) |
 | F-010 | The four time failures are a Linux nanosecond-range overflow, not a sign error, and are left unfixed | **Accepted** (2026-12-06), measured |
-| F-011 | The request to the upstream author about his disc edition is drafted and awaits the owner's word | **Proposed** (2026-12-06) |
+| F-011 | The request to the upstream author about his disc edition, limited to metadata | **Accepted** (2026-12-06) by the owner, then **moot**: F-016 answered it from a public source and F-020 withdrew the purchase. Nothing records that it was sent |
 | F-012 | A test run is checked for completeness against two independent records and ctest's exit code, not trusted | **Accepted** (2026-12-06) |
 | F-013 | Every verification tool carries tests that prove it refuses what it must | **Accepted** (2026-12-06) |
 | F-014 | The SDK output installs a normalised verdict list instead of ctest's timing-bearing logs, so the build is bit reproducible | **Accepted** (2026-12-06), **verified** |
-| F-015 | A second Vulkan backport is prepared and **not** registered: the pinned SDK skips requesting the shared memory range for a vertex fetch whose address and size are unchanged | **Proposed** (2026-12-06), awaiting the owner |
+| F-015 | A second Vulkan backport, prepared: the pinned SDK skips requesting the shared memory range for a vertex fetch whose address and size are unchanged | **Accepted** (2026-12-06) by the owner; **registered by F-021** as patch `0010` |
 | F-016 | The reference edition is version 0.0.0.2, Media ID 24473D52; ours is 0.0.0.3, 6CCD3565 — the same PAL release, built twice | **Established** (2026-12-06) |
 | F-017 | Re-deriving the pointer configuration costs 1.4 seconds with upstream's own tools, not days; `default.xex`'s transfers exactly, `fifadllzf.xex`'s does not | **Measured** (2026-12-06) |
-| F-018 | F-015 is corroborated independently by the third port, on the other renderer | **Measured** (2026-12-06); the arbitrage is still the owner's |
-| F-019 | CalinGraphics remains the reference project; the third port contributes identity, method and corroboration, not a base | **Proposed** (2026-12-06) |
+| F-018 | F-015 is corroborated independently by the third port, on the other renderer | **Measured** (2026-12-06); taken into account by the owner the same day, without presuming it responsible for any symptom |
+| F-019 | CalinGraphics remains the reference project; the third port contributes identity, method and corroboration, not a base | **Accepted** (2026-12-06) by the owner |
 | F-020 | **Replaces F-007**: our own 0.0.0.3 copy is kept and its configuration rebuilt; the search for another disc is abandoned | **Accepted** (2026-12-06) by the owner |
 | F-021 | Patch 0010 is registered, extended to the Direct3D side as upstream did, with a build-time check and a nine-patch reference kept buildable | **Accepted** (2026-12-06) |
 | F-022 | `setjmp` and `longjmp` for our edition are derived from our own image: `0x8283D260` and `0x8283D530` | **Measured** (2026-12-06) |
@@ -31,10 +31,32 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-024 | Ten function boundaries declared one by one with their evidence; a seed is never added to silence a diagnostic | **Accepted** (2026-12-06) |
 | F-025 | `luaD_throw` for our edition is `0x82965DC8`, found through the callers of our own `longjmp` | **Measured** (2026-12-06) |
 | F-026 | Upstream's boot fix gets **no** hook in our edition: its target is not a function here and nobody knows whether we fault there | **Accepted** (2026-12-06) |
-| F-027 | A first Linux executable for our edition exists, with zero undefined symbols | **Done** (2026-12-06) |
-| F-028 | **The first playable match under Linux**, validated by the owner on 2026-12-07; the state is snapshotted as a milestone | **Validated** (2026-12-07) |
-| F-029 | Route A: a correctly named link beside the executable and `LD_LIBRARY_PATH` for the game process only | **Accepted** (2026-12-07) |
-| F-030 | Route B is prepared as patch 0011 with its own tests and is **not** integrated | **Proposed** (2026-12-07) |
+| F-027 | A first Linux executable for our edition exists, with zero undefined symbols | **Done** (2026-12-06); run and validated since (F-028) |
+| F-028 | **The first playable match under Linux**, validated by the owner on 2026-12-07; the state is snapshotted as a milestone | **Validated** (2026-12-07); the functional reference since F-031 |
+| F-029 | Route A: a correctly named link beside the executable and `LD_LIBRARY_PATH` for the game process only | **Accepted** (2026-12-07); it is how the milestone runs, and a build against the eleven-patch SDK should not need it (F-032, to be confirmed by a launch) |
+| F-030 | Route B is prepared as patch 0011 with its own tests and is **not** integrated | **Superseded** (2026-12-07) by **F-032**, which integrates a different design |
+| F-031 | **The initial phase is closed**: lots 00 to 05 are done, and the milestone `first-playable-match-linux-20261207` is the functional reference, never modified | **Accepted** (2026-12-07) by the owner |
+| F-032 | **Patch 0011 is integrated**: a recompiled module is loaded from the folder of the executable and from nowhere else, on Linux and macOS | **Accepted** (2026-12-07) by the owner, subject to R-08 to R-11; built and measured. The independent review has taken place since: the reserves it returned, R-12 to R-15, are on the rebuild tool (F-039). **Not yet run with the game** |
+| F-033 | No test is omitted silently: the tool tests run through a runner that knows the list, and the SDK's skipped tests are named | **Accepted** (2026-12-07), ordered by the same mandate |
+| F-034 | The two guard rails of F-021: what was treated, and the reserve that remains | **Treated in part** (2026-12-07); one limit stated, not removed |
+| F-035 | **Correction**: the old port and this one use the same disc, our 0.0.0.3 copy. What differed was the configuration, the SDK and the patches | **Corrected** (2026-12-07) on the owner's word |
+| F-036 | Three notions of reproducibility are kept apart; the complete rebuild from a pristine private tree is **prepared**, not measured | **Prepared** (2026-12-07), awaiting the owner's machine; the review's reserves on its tool are treated by F-039 |
+| F-037 | The functional validation campaign is prepared: seven trials, each with what the log can say and what only the owner can | **Prepared** (2026-12-07), awaiting the owner's availability |
+| F-038 | LOT-06 (macOS on Apple Silicon) is prepared and **not started** | **Prepared** (2026-12-07) |
+| F-039 | **The four reserves of the independent review, R-12 to R-15, are treated** in the rebuild tool: confined writes, no run on an unprotected milestone, a continued tree verified again, four verdicts | **Treated** (2026-12-07) on the owner's mandate; tested with the real bubblewrap on synthetic data, never run on the milestone. **Taken as treated by the owner after review of the code (F-044); their operational validation is still to be done** |
+| F-040 | **Arbitrages 7 to 12 are decided** by the owner: tag, garbage-collection root, Windows CI before LOT-07, defects sent upstream after verification, ten-patch hash compared, reproducibility check kept informative | **Decided** (2026-12-07); carried out as far as this side reaches — the tag is **not published**, for a stated reason. **Arbitrage 10 was amended and closed the same day by F-043**: nothing is sent upstream. All of them validated again by F-044, which places arbitrage 9 after LOT-06 |
+| F-041 | **The order of the Linux validation, and what follows it**: the ten-patch rebuild, the eleven-patch candidate, the module-load trial first, then the campaign with the owner; LOT-06 next; the SDK's tests are not a validation of the game | **Decided** (2026-12-07) by the owner; nothing of it has been run |
+| F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07). Observed three times in two days, each time in isolation: in CI on 2026-12-07, on the owner's machine on 2026-12-08 (F-048), and in CI again that day; the one re-run passed both times it was made. **Arbitrage 13 is decided (F-044)**: nothing is changed, nothing retries by itself, and one re-run by hand is allowed for an isolated reappearance |
+| F-043 | **Arbitrage 10 is amended and closed**: neither upstream is contacted; the report is kept as internal documentation, with no external publication; this is not a condition of LOT-05B's closure | **Decided** (2026-12-07) by the owner; closed, and confirmed by F-044 |
+| F-044 | **The arbitrages 7 to 13 are validated, the reserves R-12 to R-15 are taken as treated after review of the code, and the order of closure is set**: eight operations, the first seven on the owner's machine and none before the owner confirms availability; LOT-06 is the absolute priority once LOT-05B is closed | **Decided** (2026-12-07) by the owner. Recorded. The tag of arbitrage 7 is still not published: its push was refused a second time, and the owner moved its publication to the session on the owner's machine. **The operations began on 2026-12-08: F-045** |
+| F-045 | **Operations 1 to 3 are done on the owner's machine; the first rebuild of the real milestone (operation 4) stopped in the instrument**, not on a difference: the tool prepared the link `pc/generated` and not the folder it leads to, and the real generator stopped on it | **Recorded** (2026-12-08). The tool is corrected and its tests now write where the real generator writes. Run again with the corrected tool the same day: **F-046**. The milestone is untouched |
+| F-046 | **Operation 4 has its verdict: `DIVERGENCE`.** A pristine tree gives the same functions, each with the same code, **distributed differently among the files** of the second module: the milestone's generated code carries the history of the tree it was generated in, which its record does not hold | **Recorded** (2026-12-08), whatever it is. The milestone is not completely reproducible from its recorded inputs; function by function its code is. Whether operation 5 goes ahead, and against what the candidate is judged, was the owner's decision: **taken the same day, F-047** |
+| F-047 | **Arbitrage 14: operation 5 goes ahead, and the candidate's generated code is judged against the pristine ten-patch rebuild**, not against the milestone's fingerprints. `tools/compare_generated_trees.py` is the instrument | **Decided** (2026-12-08) by the owner. The tool is added and tested on synthetic trees. Used the same day on real trees: **F-048** |
+| F-048 | **Operation 5 is done and the criterion of F-047 is met**: the candidate's generated code is identical, file for file, to the pristine ten-patch rebuild's. The eleven-patch SDK was built on the owner's machine after the one re-run arbitrage 13 allows | **Recorded** (2026-12-08). The candidate exists and **has not been run**; the milestone is untouched. Trial 0 is next, with the owner |
+| F-049 | **Trial 0, run once: the game's module loads from the folder of the executable with neither workaround** — and the trial as a whole is **not passed**: the owner saw the menu and the keyboard did not answer, no gamepad was tried, and the game left a file in shared memory | **Recorded** (2026-12-08). Nothing was relaunched. **Arbitrage 15 decided the same day**: a new Trial 0 with the gamepad, and rule 6 amended. The new trial: **F-050** |
+| F-050 | **The new Trial 0, with the gamepad, is passed** — by the owner's statement: *"Oui tout fonctionne parfaitement"*. The module loads with neither workaround a second time, the menus respond to the gamepad, and nothing was left after the trial but the one file rule 6 now provides for | **Recorded** (2026-12-09). **Operation 6 is done and the gate is open**: the campaign, operation 7, can start with Trial 1, on the owner's word. A match was entered by accident during the trial; it is not Trial 1 |
+| F-051 | **The frame-rate instrument of the campaign writes nothing on this build**: `FIFAWC10_PERF_LOG=1` depends on counters the pinned SDK compiles out of a Release build, and the milestone and the candidate are Release builds. Found by trying the instrument on a real log before Trial 1 | **Recorded** (2026-12-09). Nothing was started and nothing was changed. The game's log holds one timestamped line per frame the title hands over, from which a frame rate can be read afterwards; whether Trial 1 goes ahead, and with what instrument, was put to the owner. **Arbitrage 16, decided the same day**: Trial 1 goes ahead as defined, and the frame rate is read afterwards from those lines by `tools/summarise_present_log.py`, added and tested on synthetic logs. No draw count |
+| F-052 | **Trial 1, a full match on the candidate: it ran from the kick-off to the final whistle and back to the menu** — by the owner's four answers. **The owner finds the sound and the image defective**: the sound crackles as soon as 3D arrives; confetti is drawn in front of everything, and a grey haze or a blur covers the coaches, corners, some spectators and the replays. Half-time and the restart were not announced, and the kick-off is known only by the owner's estimate | **Recorded** (2026-12-09). Nothing was left after the trial. The defects are not diagnosed, and whether they were there at the first match is not known; what is done about them is put to the owner. The reductions of the trial are still to come |
 
 ## F-001 — The reference project changes
 
@@ -67,7 +89,8 @@ A clone carrying the whole original history, `LICENSE` and its copyright notice 
 
 ## F-003 — Keep the pinned SDK, carry the Vulkan fix onto it
 
-**Proposed 2026-12-06.** Awaiting the owner.
+**Proposed 2026-12-06 and accepted by the owner the same day** (mandate closing LOT-01). Carried
+out as patch `0009`; the pin has not moved since.
 
 The project pins ReXGlue at `bd833a2` and ships Direct3D 12. Linux and macOS must use Vulkan, and at
 that commit the SPIR-V translator reads a texture fetch's exponent adjust from fetch-constant **word
@@ -86,7 +109,8 @@ must not be written down as a measurement.
 
 ## F-004 — The disc version mismatch comes first
 
-**Proposed 2026-12-06.** Awaiting the owner.
+**Proposed 2026-12-06 and accepted by the owner the same day.** The measurement it asked for was
+made (F-016, F-017) and the question it opened was closed by F-020: our copy is kept.
 
 Our two XEX fingerprints differ from the ones the project publishes, and padding does not explain
 it. The project's launcher refuses a differing copy by design, and its 17 027 lines of code-pointer
@@ -104,7 +128,8 @@ disc and revalidating the configuration into a decision instead of a guess.
 
 ## F-005 — Nix for Linux, Windows kept working
 
-**Proposed 2026-12-06.** Awaiting the owner.
+**Proposed 2026-12-06 and accepted by the owner the same day.** The patch count below is the one
+of that day; the derivation now carries eleven (F-021, F-032).
 
 Nix replaces `setup_sdk.ps1` and the SDK build on Linux: the pin, the eight patches and the
 cherry-pick become one reproducible expression. The Windows presets and `build.ps1` stay untouched,
@@ -113,7 +138,8 @@ something looks wrong on Linux.
 
 ## F-006 — The launcher waits
 
-**Proposed 2026-12-06.** Awaiting the owner.
+**Proposed 2026-12-06.** Never arbitrated, and nothing depended on it: the first match was played
+from a configuration file. It stays a proposal and belongs to LOT-07.
 
 The game needs the launcher only when no copy is set up. A first match on Linux can read a
 configuration file the user wrote. Avalonia UI is the candidate to replace WPF — cross-platform,
@@ -122,7 +148,9 @@ nothing is to be built until a match runs.
 
 ## F-007 — Acquire the edition rather than re-derive the addresses
 
-**Proposed 2026-12-06.** Awaiting the owner. Rests on `docs/LOT-01_EXECUTABLE_COMPARISON.md`.
+**Proposed 2026-12-06, accepted in principle by the owner the same day, and withdrawn by F-020 that
+evening.** Kept as written, because the measurements in it stand; its recommendation does not.
+Rests on `docs/LOT-01_EXECUTABLE_COMPARISON.md`.
 
 The two copies are **the same game built twice**. Of the **thirteen** instructions the other
 project published from its own image, **eleven are identical in ours** at a displacement of `+0x600`
@@ -229,6 +257,9 @@ Three consequences, all of which change the diagnosis:
 
 1. The failures are **specific to Linux and macOS**. The reference Windows build, on this same SDK
    commit, does not have them.
+   *Reserve added 2026-12-07 (F-038): "and macOS" was an inference, never a measurement. The
+   overflow needs a system clock that ticks in nanoseconds; Apple's standard library ticks in
+   microseconds, so on macOS these four tests may well pass. To be measured in LOT-06.*
 2. They bite only outside roughly **1678–2262**. Every date this game can hold is far inside.
 3. The incidence is nonetheless **reachable**: the game imports `RtlTimeToTimeFields` (8 call sites)
    and `RtlTimeFieldsToTime` (8), so a sentinel timestamp of `0` would decompose to **2185-07**
@@ -241,7 +272,15 @@ a match runs. Until then F-009 keeps watch.
 
 ## F-011 — The request to the upstream author
 
-**Proposed 2026-12-06.** Awaiting the owner's word before it is sent.
+**Proposed 2026-12-06 and accepted by the owner the same day**, limited to metadata and technical
+findings. **Moot since**: the media id and the version it asked for were found in a public
+repository (F-016), and the purchase it was meant to de-risk was abandoned (F-020). Nothing in this
+repository or in its history records that the request was sent; whether to send the two SDK
+findings anyway, as a courtesy, is the owner's call.
+
+*That call was made on 2026-12-07 (F-043): nothing is sent, neither this request nor the findings.
+Since F-044 the document no longer holds the letter: it records what was going to be asked, and
+why it never was.*
 
 `docs/UPSTREAM_EDITION_REQUEST.md` asks for six things, all metadata: title id, media id, executable
 version, commercial reference and barcode, region and languages, and how the two SHA-256 values were
@@ -340,9 +379,10 @@ or across nixpkgs revisions; that is a different claim and has not been measured
 
 ## F-015 — A stale cache on the Vulkan vertex path, prepared and not applied
 
-**Proposed 2026-12-06.** Awaiting the owner. **Not registered** in the patch list: the file is
+**Proposed 2026-12-06, accepted by the owner the same day, and registered by F-021** as patch
+`0010`. What follows is the state of that morning, kept for its reasoning: the file was then
 `patches/rexglue-sdk/0010-request-the-range-when-a-vertex-fetch-goes-out-of-sync.patch.prepared`,
-named so that no glob and no build picks it up.
+named so that no glob and no build picked it up.
 
 Reading the four upstream Vulkan fixes that `docs/FEASIBILITY.md` §4 listed from their subjects
 alone found one that matters and corrected the list:
@@ -459,7 +499,7 @@ is why the first-launch protocol reads the settings back from the app's own log 
 
 ## F-019 — The reference project does not change
 
-**Proposed 2026-12-06.** CalinGraphics remains the base: it reaches a match, its host surface is 16
+**Proposed 2026-12-06 and accepted by the owner the same day.** CalinGraphics remains the base: it reaches a match, its host surface is 16
 files of which three touch a Windows API, its eight SDK patches are small and local, its
 configuration method is static tooling this study has just run successfully, and its launcher
 validates the copy by hash — which the third port does not do at all.
@@ -510,6 +550,12 @@ Two things keep it honest:
 
 Both build; both report 1 677 tests, 1 668 passed, the five known failures, 4 skipped.
 
+**Reserves on both guard rails, recorded 2026-12-07 (F-034).** The build-time check searches for one
+identifier, and *"unconditionally"* says more than it checks and more than the fix does. And *"stays
+reproducible"* should read *"its SDK stays buildable"*: nothing has shown that state can be
+reproduced. Since 0011 there is also a third build, and `rexglue-sdk` no longer names the ten-patch
+one — it is `rexglue-sdk-ten` (F-031).
+
 ## F-022 — `setjmp` and `longjmp`, derived and cross-checked
 
 **Measured 2026-12-06.** Upstream's `find_setjmp.py` finds **no** candidate in our module, and their
@@ -557,7 +603,8 @@ upstream's own configuration carries **thirteen** of them for this module, under
 `# --- autofix ---` marker.
 
 Nine for us against thirteen for them is itself evidence the re-derivation is sound. The technical
-referential's 5 373 came from a configuration derived from the wrong image.
+referential's 5 373 came from a configuration that was not derived from the image it was applied
+to — the disc itself being the same 0.0.0.3 copy this port uses (F-035).
 
 Every one was checked against all six criteria of the mandate, and all ten pass:
 
@@ -631,14 +678,19 @@ to get there and what each one was.
 | `librexgpu-xenos.so` | 6 687 144 bytes |
 | undefined symbols | **0** in the executable and **0** in the game module |
 
-**It has not been run.** The launch protocol is `docs/LOT-02_PROTOCOL.md` §2bis and it needs the
-owner, who alone can answer the only question that matters: whether the players are there, whether
-they animate, and whether the controls move them.
+**On 2026-12-06 it had not been run.** It has been since: the owner played a match with it on
+2026-12-07 (F-028), following the launch protocol of `docs/LOT-02_PROTOCOL.md` §2bis.
 
-Three things this does **not** establish: that it starts; that upstream's two graphics settings take
-effect (the log line is read, never assumed); and anything whatever about the technical
-referential's absent players — that build has a different disc, a different configuration and
-5 373 extra seeds, so the two are not an experiment with one variable.
+What a build alone did **not** establish, and what was said that day: that it starts; that
+upstream's two graphics settings take effect (the log line is read, never assumed); and anything
+whatever about the technical referential's absent players.
+
+**Corrected 2026-12-07 (F-035).** This section first said the referential's build *"has a
+different disc"*. **That was false.** Both ports are built from the same disc, our 0.0.0.3 copy.
+What differs is the configuration (the referential's was not derived from that image), the SDK
+version (v0.11.0 there, the `bd833a2` pin here), the patches (55 there, ten at the time here) and
+the 5 373 extra seeds. The conclusion survives the correction, for a better reason: the two builds
+differ by several variables, so one playing a match explains nothing about the other.
 
 ## F-028 — The first playable match under Linux
 
@@ -673,17 +725,26 @@ the three binaries, the whole configuration, our two host fixes, the host config
 and its tools, the trial logs and the game's own logs, and a `MANIFEST.txt` giving the edition, the
 SDK store path, the repository commit, and a hash for every input and output.
 
-### Reproducibility, measured
+### What was measured about reproducibility, and what was not
 
-| | |
-|---|---|
-| The SDK | bit reproducible; `nix build --rebuild` returns 0 (F-014) |
-| The generated C++ | **byte identical**: a second generator run on the same inputs reported `0 written, 702 unchanged, 0 deleted` in 134 s |
-| The identifier of the state | a sha256 over every generated file in path order, **excluding `codegen.stamp`** |
+**Reworded 2026-12-07 (F-036).** This subsection was headed *"Reproducibility, measured"* and put
+three different things in one table, as if together they made the executable reproducible. They do
+not, and they are separated here:
 
-The exclusion is a correction of my own manifest. The stamp is rewritten on every run and its bytes
-are **not** stable, so the stamp hashes I first recorded could not have identified this state. The
-702 files they describe are stable, and those are what the fingerprint covers now.
+| | What was measured | What it does **not** say |
+|---|---|---|
+| Reproducibility of the **SDK** | the same derivation built twice on one machine gives the same bytes: `nix build --rebuild` returns 0 (F-014) | anything about the game's generated code or its binaries |
+| Stability of an **incremental generation** | a second generator run **in the same output tree**, on the same inputs, reported `0 written, 702 unchanged, 0 deleted` in 134 s | that a **new** tree would come out identical: the run compared the generator's output with files already on disk, and wrote none |
+| Complete reproducibility of the **executable** | **nothing**. No second tree was ever built, so no second executable exists to compare | — |
+
+The identifier of the generated state is a sha256 over every generated file in path order,
+**excluding `codegen.stamp`**. The exclusion is a correction of my own manifest: the stamp is
+rewritten on every run and its bytes are **not** stable, so the stamp hashes I first recorded could
+not have identified this state.
+
+I then wrote *"the 702 files they describe are stable"*. That sentence claimed more than the run
+showed — one idempotent second run in place — and the figure itself does not agree with the other
+records of the same state. F-036 lists the four counts and what each one counts.
 
 ### Two imprecisions of my own checks, both corrected
 
@@ -711,12 +772,19 @@ module, the loader resolves it with both entry points present, and it does **not
 the path, which proves nothing was installed system-wide.
 
 It fixes our launch and nothing else. Any other Linux port of this SDK will meet the same wall,
-which is what F-030 is for.
+which is what F-030 was for and what F-032 now does.
+
+**Route A is not retired.** The milestone was built against the ten-patch SDK, whose runtime
+still hands `dlopen` the bare name, so the milestone runs with the link and the variable and must
+go on doing so: changing how it is launched would be changing it.
 
 ## F-030 — Route B, prepared and not integrated
 
-**Proposed 2026-12-07.** `patches/rexglue-sdk/0011-dlopen-decorates-a-bare-module-name.patch.prepared`,
-named so no glob and no build picks it up.
+**Proposed 2026-12-07, superseded the same day by F-032.** The owner validated the integration of
+a patch 0011 subject to four reserves, and treating them changed the design, so the file described
+here — `patches/rexglue-sdk/0011-dlopen-decorates-a-bare-module-name.patch.prepared` — and its test
+`tools/test_dlname_candidates.py` are **no longer in the repository**. The text is kept because
+F-032 explains what was wrong with it.
 
 On POSIX, a module name with **no directory and no extension** gets candidates tried in order: the
 name as given, then `lib<name>.so` (or `.dylib` on Apple), then both beside the executable, which
@@ -731,3 +799,1776 @@ than lingering. All five pass.
 **Integrating it would change the SDK's test totals**, which `tools/check_ctest.py` asserts exactly
 (F-012), so the expected figures move with it. That is a reason to do it deliberately, not a reason
 not to.
+
+## F-031 — The initial phase is closed, and the milestone is the functional reference
+
+**Decided 2026-12-07 by the owner**, in the mandate that opens LOT-05B: *"Je valide formellement le
+premier match jouable sous Linux. Le jalon first-playable-match-linux-20261207 devient notre
+référence fonctionnelle et doit rester intact."*
+
+Lots 00 to 05 of `docs/ROADMAP.md` are closed. The roadmap carries, for each, what closed it and
+what it left open; nothing is repeated here.
+
+### What "functional reference" binds
+
+| | |
+|---|---|
+| It is never modified | not its binaries, not its configuration, not its manifest, not the way it is launched (F-029). A correction to what was *said* about it goes in this register, never in the milestone |
+| Later states are compared **to** it | a new build is judged against what the milestone does, and a difference is a finding to explain, not an improvement to assume |
+| Its SDK stays buildable | the milestone's binaries name `/nix/store/l8k5skhgg30vvdnm26pyl28z7msr19jd-rexglue-sdk-0.10.1`. That derivation is kept as `nix build .#rexglue-sdk-ten`, its path is recorded in `nix/reference-sdk.json`, and `tools/check_sdk_variant.py --evaluate` — run by CI — fails if the flake stops evaluating to it |
+| No tool writes to it | `tools/rebuild_milestone.py` opens it read-only, refuses a work folder inside it, and records every path, size, mode and hash before its first step and after its last; any difference fails the run |
+
+### Three SDKs, and which one is which
+
+Integrating patch 0011 (F-032) gave the project a third build of the same pin. They must not be
+taken for one another, and since the first of them has no suffix in its name, a name is not accepted
+as evidence anywhere (F-034).
+
+| Attribute | Patches | Version string | What it is for |
+|---|---|---|---|
+| `rexglue-sdk-nine` | 0001–0009 | `0.10.1-nine` | the comparison build for 0010 |
+| `rexglue-sdk-ten` | 0001–0010 | `0.10.1` | **the milestone's SDK**, and the only one it can be rebuilt with |
+| `rexglue-sdk` (`rexglue-sdk-eleven`) | 0001–0011 | `0.10.1-eleven` | what the project builds with from now on |
+
+### What this session could and could not see
+
+The milestone lives in the owner's private environment. This closure was written from a cloud
+session with no access to that machine: the milestone was **not** inspected, hashed or even listed
+here. That it is intact is therefore true of this work by construction — nothing here could reach
+it — and is **not** a verification of its present state. `tools/rebuild_milestone.py --steps check`
+is that verification, and it is the owner's to run (`docs/REPRODUCIBILITY.md`).
+
+### What the closure does not change
+
+The four standing rules of the mandate: no major version change of the SDK, no modification of the
+old port, no merge before independent review, no publication of proprietary data.
+
+## F-032 — Patch 0011: a recompiled module is loaded from the folder of the executable
+
+**Decided 2026-12-07 by the owner**: *"Je valide son intégration sous réserve de traiter R-08 à
+R-11."* Replaces F-030.
+
+### The reserves, and an assumption that has to be stated
+
+**The wording of R-08 to R-11 was not available to this session.** It is not in this repository, and
+the review that issued the reserves could not be read from here. The mandate lists seven
+requirements directly under its validation; **they are taken to be the content of the four
+reserves**, and each is answered below. Which number goes with which requirement is not known, so
+none is assigned. If a reserve said something these seven do not, it is still open.
+
+| The mandate asks | What was done | Evidence |
+|---|---|---|
+| a resolution that works on Linux and macOS | one rule for both: `<folder of the executable>/lib<name>.so`, `.dylib` on macOS | read on both branches; **run on Linux only** — there is no Apple machine here |
+| reuse of the SDK's cross-platform abstractions | the folder comes from `rex::filesystem::GetExecutableFolder()`, which the SDK already implements with `/proc/self/exe` on Linux and `_NSGetExecutablePath` on macOS; the load goes through the existing `DynamicLibrary::Load` | the patch adds no platform call of its own |
+| an explicitly defined search order | see below: one place, and a list of what is deliberately not searched | five tests, three of them about what must **not** be found |
+| a real load from the folder of the executable, without `LD_LIBRARY_PATH` | a probe program and fixture libraries in the SDK's own suite, and a stand-in consumer built against the **installed** SDK | `nix/sdk-consumer-check.nix`; both run with the variable unset |
+| the tests in CI | the SDK build runs them; CI then re-reads the installed verdict list by name and builds the consumer check | `.github/workflows/linux.yml` |
+| no silent omission of tests | F-033 | — |
+| the new CTest counts verified | **1 682 tests, 1 673 passed, 5 failed, 4 skipped**, measured | below |
+
+### Why the prepared patch was not the one integrated
+
+F-030's patch tried the bare name first and decorated it afterwards. A bare name sends `dlopen`
+through `LD_LIBRARY_PATH`, the cache and the system folders — so **whatever the environment held
+won over the file sitting beside the executable**, and the order of search was the dynamic loader's,
+not ours. That is the opposite of an explicitly defined order. It also kept a chain of fallbacks,
+and a fallback is how a wrong library gets loaded quietly.
+
+The integrated patch follows the shape upstream itself gave this later (`DynamicLibrary::LoadNamed`,
+v0.13.1), cut down to what the pin needs:
+
+```cpp
+bool LoadNamed(std::string_view name, SymbolResolution mode = SymbolResolution::kLazy);
+std::filesystem::path NamedLibraryPath(std::string_view name);
+```
+
+`Load` is untouched, so no existing caller changes behaviour. The one call site that changes is the
+recompiled-module loader in `kernel_state.cpp`, and its error now says where it looked.
+
+### The search order, in full
+
+| Platform | What the loader is handed |
+|---|---|
+| Linux | `<folder of the executable>/lib<name>.so` — an absolute path |
+| macOS | `<folder of the executable>/lib<name>.dylib` — an absolute path |
+| Windows | `<name>`, unchanged: `LoadLibrary` completes it with `.dll` and searches the application's folder first, as it always did |
+
+On Linux and macOS that is the **only** candidate. Not searched, by construction, because `dlopen`
+never sees a bare name: `LD_LIBRARY_PATH` and `DYLD_LIBRARY_PATH`, any `RUNPATH`, the loader cache,
+the system library folders, and the current directory. There is no second attempt. A name that is
+empty, or that holds a `/`, or an executable whose folder cannot be determined, is **refused without
+calling the loader**.
+
+This is the order for the module itself. The libraries the module in turn *needs* are resolved by
+the dynamic loader in the usual way, through the module's own `RUNPATH`; 0011 does not touch that.
+
+The folder of the executable is where `rexglue_configure_module_target` already puts a recompiled
+module, and where the SDK's GPU plugin loader already looks for its own library. No per-configuration
+postfix is applied: upstream added one later, and it does not exist at this pin.
+
+### The tests
+
+Five CTest cases in the SDK's own suite, driven by a probe that asks `dladdr` **which file** was
+opened — a load that succeeds from the wrong place is a failure:
+
+| Test | What it shows |
+|---|---|
+| `unit.LoadNamed turns a library name into one path beside the executable` | the path is absolute, in the executable's folder, `lib<name>` plus the platform's extension; empty and pathy names give nothing |
+| `unit.LoadNamed loads from the folder of the executable with no LD_LIBRARY_PATH` | the real load, with the variable removed from the environment and the working directory elsewhere |
+| `unit.LoadNamed refuses a name it cannot place beside the executable` | an absent name, a name that is already a file name (`lib<name>.so`), and the full path of a library that exists are each refused, with no fallback; a refusal empties an object that held a library |
+| `unit.LoadNamed refuses a library only LD_LIBRARY_PATH can reach` | the control first: a bare-name `dlopen` **does** find it through the variable; `LoadNamed` does not |
+| `unit.LoadNamed prefers the folder of the executable to LD_LIBRARY_PATH` | two libraries of the same file name with different contents; the variable points at the wrong one; the one beside the executable is opened |
+
+Each of the last two proves its own hazard before testing against it, and **fails rather than
+passes** when that precondition cannot be established — a test of "the environment is ignored" that
+ran in an environment with nothing to ignore would otherwise pass for no reason.
+
+**Tried against wrong implementations.** In a harness outside the Nix build, five deliberately wrong
+versions of `NamedLibraryPath`/`LoadNamed` were each substituted and each was caught by at least one
+of the five tests: the bare name handed to `dlopen`; the environment searched first (F-030's order);
+a fallback to the bare name after the explicit path; a path relative to the current directory; and
+names with a directory accepted.
+
+**A consumer, not only the SDK's own tree.** `nix/sdk-consumer-check.nix` builds a stand-in for the
+game against the **installed** SDK with `find_package(rexglue)`: a host linked to the runtime, and a
+module placed by the SDK's own `rexglue_configure_module_target`. It is the milestone's geometry —
+the runtime in the Nix store, the host and its module somewhere else — and it runs with
+`LD_LIBRARY_PATH` unset: the module beside the host loads, a lone copy of the host in another folder
+refuses even with the module in the current directory, and, as the control, the bare name handed to
+plain `Load` loads nothing — F-029's defect, reproduced without a game.
+
+### The counts
+
+| | Tests | Passed | Failed | Skipped | `ppc.*` | `unit.*` |
+|---|---|---|---|---|---|---|
+| ten patches | 1 677 | 1 668 | 5 | 4 | 1 462 | 215 |
+| eleven patches | **1 682** | **1 673** | 5 | 4 | 1 462 | **220** |
+
+Measured on the build of 2026-12-07 in the Nix sandbox: `ctest exited with 8`, and
+`tools/check_ctest.py` reports *1682 tests, 1673 passed, 5 failed as expected, 4 skipped; the log and
+the JUnit report agree*. The difference is exactly the five new tests, all passed; the five failures
+are the same five by name (F-009) and are still never counted as passes; the four skipped are the
+same four, now named (F-033).
+
+The two reference builds were rebuilt in the same session, from nothing, and report the figures
+they always did: 1 677 / 1 668 / 5 / 4, with *"0010: both command processors request the range
+unconditionally"* for ten and *"the vertex buffer cache is present, as at the pin"* for nine.
+
+### What was not verified
+
+| | |
+|---|---|
+| **Windows** | the patch adds two small functions to `dynlib_win.cpp`. They were **read, not compiled**: there is no Windows toolchain here. `tools/setup_sdk.ps1` applies `patches/rexglue-sdk/*.patch` by glob, so the Windows reference build picks 0011 up at its next SDK setup — as it did 0009 and 0010 |
+| **macOS** | the `.dylib` branch and `_NSGetExecutablePath` were read, not run. The five tests are registered under `if(UNIX)`, so they will run on macOS the day the SDK is built there; whether a hardened macOS strips `DYLD_LIBRARY_PATH` before the two environment tests can use it is unknown, and if it does they will fail, loudly, rather than pass |
+| **The game** | no build of the game against the eleven-patch SDK exists. That a real `libfifawc10_fifadllzf.so` loads without the link and the variable of route A is expected from the consumer check and is **not** measured. It is the first trial of `docs/LOT-05B_VALIDATION.md` |
+
+## F-033 — No test is omitted silently
+
+**Decided 2026-12-07**, ordered by the same mandate: *"Refuse les omissions silencieuses de tests."*
+
+It answers something that had already happened. The CI workflow named the tool tests one by one, so
+a test file nobody added to the list was never run — and `tools/test_dlname_candidates.py`, the test
+of the prepared patch 0011, **was exactly that**: present in the repository, absent from CI, for as
+long as it existed.
+
+| Where | The rule | How it is enforced |
+|---|---|---|
+| The tools' own tests | every `tools/test_*.py` on disk must be on a list, and every name on the list must be on disk | `tools/run_tool_tests.py` compares the two before running anything; CI runs that script and nothing else |
+| | a test must exit 0 **and say so** | its last line must start with `OK:`; silence is not a pass |
+| | a test may not announce a skip | a line starting with *skip*, *skipped* or *skipping*, or the word `SKIPPED`, is refused even with exit 0: these tests need nothing but Python, so one that cannot do its work must fail |
+| The SDK's suite | the five new tests must each be present **and** passed, by name | `tools/check_test_verdicts.py --require-passed`, in the build and again in CI on the installed list |
+| | the set of skipped tests must be exactly the four known ones, by name | `--expect-skipped`; with none named, no skip is allowed |
+| | every test must belong to a counted family | `--count ppc.=1462 --count unit.=220`; a test under neither prefix is refused |
+
+The second half exists because a total can hold while its contents change. `tools/check_ctest.py`
+(F-012) counts the skipped tests; it never named them, so one test starting to be skipped while
+another stopped would have kept `4` and passed. The four are:
+`unit.BitStream Write 16-bit value`, `… byte-aligned`, `… non-byte-aligned` and
+`… preserves surrounding bits`.
+
+`tools/check_ctest.py` itself is **not modified**: the ten- and nine-patch builds are derived from
+its bytes, and changing it would move the store path the milestone names (F-031). The new checks
+are a second script for the same reason.
+
+Each new tool carries tests that prove it refuses (F-013): the runner is tested against an unlisted
+file, a missing one, a failing one, a silent one, a skipping one and one that never ends; the verdict
+checker against a required test that is missing, failed or skipped, a skip nobody named, a
+different test skipped at the same count, a miscounted family and a duplicate.
+
+## F-034 — The two guard rails of F-021: what was treated, and what remains
+
+**Recorded 2026-12-07**, in answer to *"Traite également les réserves résiduelles relatives aux
+deux garde-fous."* The two guard rails are F-021's: the build-time check for patch 0010, and the
+nine-patch reference with its inverse check. **The wording of the residual reserves was not
+available either**; what follows is what a re-reading of the two guard rails found wrong with them.
+
+### The build-time check said more than it checked
+
+Its message is *"both command processors request the range unconditionally"*. Two things are wrong
+with that sentence, and both are mine:
+
+1. **The check is a search for one identifier.** It requires the string `vertex_buffer_states_` to
+   be gone from four files and `kVertexFetchCount` to be present in two. A cache brought back under
+   another name passes it.
+2. **"Unconditionally" is not what the code does**, and not what the fix is. After 0010 a slot whose
+   in-sync bit is set is still skipped — that bit is cleared whenever the fetch constant is written.
+   What 0010 removes is the *second* cache, which set the bit again **without requesting the range**
+   when address and size were unchanged. Upstream's own subject line says it correctly: *request the
+   range when a vertex fetch goes out of sync*.
+
+**Treated**, for the current SDK: `tools/check_vertex_fetch_sync.py` reads the loop in both command
+processors and checks the invariant itself — *a slot is marked in sync only directly after its own
+range was requested, and nothing else lets an out-of-sync slot skip that request*. The eleven-patch
+build runs it. Its tests accept the loop as 0010 leaves it and refuse eleven ways of breaking it in
+each renderer, the first of which is the renamed cache the old check could not see. On real sources
+it recognises the pinned tree as cached and the patched tree as fixed.
+
+**Not changed**: the old check and its message, in the ten- and nine-patch builds. Their store paths
+are derived from those very strings, so the imprecise sentence stays in their logs, and this entry
+is its correction.
+
+**The reserve that remains.** The new check is still a reading of source. **No test runs a draw
+against a shared-memory range that went stale**, in this repository or in the SDK at this pin, and
+none can be written for a sandbox with no GPU without building a harness around the command
+processor that would be larger than the fix. A defect with the same effect, written in a shape the
+script does not look for, would pass. And nothing measured so far says the defect 0010 removes ever
+occurred in this game: the owner's match (F-028) ran with the fix, and no run without it exists.
+
+### The nine-patch reference
+
+| Residual reserve | Treatment |
+|---|---|
+| A built SDK could be taken for another through a `result` link. `docs/BUILDING_LINUX.md` guarded against it by refusing a path ending in `-nine` — a test on a **name**, which a third variant defeats, since the ten-patch build has no suffix at all | `tools/check_sdk_variant.py --sdk PATH --expect nine\|ten\|eleven` decides on evidence: the current build carries `share/rexglue-sdk/patch-set.txt` and is accepted only if that list is exactly this repository's patches; a reference build is accepted only at its recorded store path. An unknown SDK with the right name is refused, and a test pins that |
+| A reference could move without anyone noticing: its store path is derived from strings in `nix/rexglue-sdk.nix`, and an edit to a shared string moves it silently | the two paths are recorded in `nix/reference-sdk.json` and CI evaluates the flake against them on every push. Everything 0011 added to the derivation was added through a flag and by concatenation; both paths were verified unchanged |
+| F-021 said the nine-patch build keeps *"the state the owner validated earlier reproducible"* | **that sentence confused two things.** The nine-patch build keeps that state's **SDK buildable**. Nothing has shown the state itself can be reproduced (F-036) |
+| *"The effect of 0010 is comparable"* | comparable, and **never compared**: no run of the game against the nine-patch SDK exists. It stays a possibility, to be used the day a regression is suspected |
+
+Both references were rebuilt here from nothing on 2026-12-07 and came out at their recorded paths,
+with their checks and their figures.
+
+## F-035 — Correction: both ports are built from the same disc
+
+**Corrected 2026-12-07, on the owner's word**: *"les deux portages utilisent notre édition
+0.0.0.3."*
+
+Two documents said the technical referential's build *"has a different disc"*: F-027 above, and
+`docs/LOT-02_PROTOCOL.md` §2bis.4. **Both were wrong, and both were mine.** The old port and this
+one are built from the same copy: title `454108E4`, media id `6CCD3565`, version 0.0.0.3, PAL.
+
+What actually differs between the two builds:
+
+| | The technical referential | This port, at the milestone |
+|---|---|---|
+| Disc | our 0.0.0.3 copy | **the same** |
+| Configuration | not derived from that image (F-004, F-024) | re-derived from it (F-017, F-022 to F-026) |
+| Function-start seeds added | 5 373 | 10, each with its evidence (F-024) |
+| SDK | v0.11.0 | the `bd833a2` pin (v0.10.1) |
+| SDK patches | 55 | 10 |
+
+The correction matters beyond accuracy. *"A different disc"* offered an explanation for the old
+port's absent players that cost nothing and was false. With the disc equal, what is left is a
+configuration that did not fit the image it was applied to — which is the explanation this port's
+whole method rests on — together with a different SDK and a different patch set. It is still **not
+an experiment with one variable**, and this port reaching a match still proves nothing about the
+old one. The old port is not modified, and nothing here proposes to.
+
+The other mentions of the two copies in these documents were re-read: they compare **our copy with
+upstream's** (0.0.0.3 against 0.0.0.2, F-016), which is a real difference and stands.
+
+## F-036 — Three notions of reproducibility, and a complete rebuild that is prepared
+
+**Recorded 2026-12-07**, in answer to *"Ne confonds pas reproductibilité du SDK, stabilité d'une
+génération incrémentale et reproductibilité complète de l'exécutable."* F-028 did confuse them, in a
+table headed *"Reproducibility, measured"*; it is reworded there. `docs/REPRODUCIBILITY.md` is the
+full account and the procedure.
+
+| | Notion | State |
+|---|---|---|
+| 1 | **Reproducibility of the SDK**: the same derivation, built twice, gives the same bytes | **measured on one machine** for the ten-patch build (F-014), and on a second machine for the eleven-patch build (`--rebuild` returned 0 there on 2026-12-07). **Across machines it is measured for the eleven-patch build only**: two CI runners and that second machine report the same content hash (2026-12-07, `docs/REPRODUCIBILITY.md` §2). The second machine also built the ten-patch SDK — the milestone's — from nothing; comparing its result with the owner's is one command on the owner's side and has **not** been done. *Added the same day (F-040): two CI runners have since built the ten-patch SDK too and report that second machine's content hash, so it is measured across three machines, none of them the owner's* |
+| 2 | **Stability of an incremental generation**: a second generator run in the same tree writes nothing | **measured once** (F-028): `0 written, 702 unchanged, 0 deleted` |
+| 3 | **Complete reproducibility of the executable**: a new tree, from the recorded inputs alone, gives the same generated code and the same three binaries | **never measured.** `tools/rebuild_milestone.py` is the instrument; it has run on synthetic data only |
+
+1 and 2 do not add up to 3. An idempotent generator can still depend on the path of its tree, on
+the order a filesystem lists files in, or on what an earlier run left behind; a reproducible SDK
+says nothing about the compiler's output for 91 637 generated functions.
+
+### What the milestone's record does and does not pin down
+
+Found while preparing the rebuild, from the record alone:
+
+- **Four counts of the generated files, not reconciled.** The generator's log says *343 output
+  files*; the two `codegen.stamp` files list *700* (45 + 655); the second run reported *702
+  unchanged*; the manifest's fingerprint walks *704* (49 + 655). Each counts something slightly
+  different and nobody has said what. A fresh generation, counted the same four ways, settles it.
+- **The fingerprint does not cover everything the build reads.** It walks the two module folders.
+  Files the generator writes beside them — a top-level CMake fragment, for one — are outside it, so
+  two trees could share a fingerprint and still differ in a build input.
+- **The repository state is a commit plus "2 change(s)" that are not named.** The manifest records
+  commit `1f5f9fe` and a working tree with two uncommitted changes. Between that commit and the
+  next, only two documents, the prepared patch and its test changed — none of them an input of the
+  game's build or of the ten-patch SDK — but the manifest does not say the two changes were among
+  those. A rebuild from the bare commit is the test: equal binaries clear it.
+- **The manifest was rewritten once.** Its section on the generated code was replaced after the
+  stamp correction of F-028, by making the file writable and read-only again. That was before the
+  owner's formal validation; since F-031 the milestone is not written to at all.
+- **Absolute paths.** A compiler can embed the path of what it compiles. If it did, a tree at
+  another path cannot give the same bytes, and that would be a property of the path, not a failure
+  to reproduce. The rebuild tool separates the two cases instead of guessing (`--same-path`).
+
+None of this says the milestone is wrong. It says what its record leaves undetermined, and each
+point is something the complete rebuild either confirms or exposes.
+
+## F-037 — The functional validation campaign, prepared
+
+**Prepared 2026-12-07.** `docs/LOT-05B_VALIDATION.md` holds seven trials — a full match; save, close
+and reload; the World Cup competition; several consecutive matches; audio and commentary; keyboard
+and gamepad; performance and memory — and one that comes before them: the first launch of a build
+against the eleven-patch SDK, without route A.
+
+Each says what must be in place, what the log can establish, what **only the owner** can judge, and
+when to stop. None has been run. Every one needs the owner at the machine, and the mandate says to
+wait for their availability; the rule that the assistant never looks at the image is unchanged.
+
+The reference is not what gets tested first, and not what gets changed: the campaign runs on a
+**new** build, in its own folder, and the milestone stays where it is as the thing to compare with.
+
+## F-038 — LOT-06 is prepared, and not started
+
+**Prepared 2026-12-07.** `docs/LOT-06_MACOS_PREPARATION.md` orders what has to be measured on an
+Apple Silicon machine, what would stop the lot, and what must not be done to get there — above all,
+**no major version change of the SDK**: the pin already carries the `mac-arm64` presets, the
+MoltenVK staging and the ARM64 code path, so macOS is attempted on `bd833a2` with the same eleven
+patches.
+
+No macOS build was attempted, no preset was added, and no file outside `docs/` changed for it. There
+is no Apple machine in this environment, so every statement in that document about macOS is a
+reading of source and says so.
+
+## F-039 — The four reserves of the independent review on the rebuild tool
+
+**Treated 2026-12-07**, on the owner's mandate *"LOT-05B — Revue indépendante et arbitrages"*, whose
+wording is kept here because each word of it was used:
+
+> R-12 : limiter les écritures autorisées dans le mode Bubblewrap à l'arbre de reconstruction.
+> Vérifier également la destination du montage original_root.
+>
+> R-13 : ne pas poursuivre si le jalon est accessible en écriture sans protection effective. Ne pas
+> modifier le jalon pour le protéger.
+>
+> R-14 : vérifier de nouveau les entrées pertinentes lors d'une reprise par étapes.
+>
+> R-15 : distinguer explicitement réussite complète, réussite partielle, divergence et
+> impossibilité de conclure dans les verdicts finaux.
+
+The mandate also said *"Ajouter des tests ciblés"* and *"Aucune refonte générale du harnais."* The
+change is in `tools/rebuild_milestone.py` and its test, and nowhere else in the tools. The five
+steps, the layout of the work folder, the reading of the manifest, the comparisons and the report
+are what they were.
+
+### R-12 — what the confinement allowed, and what it does now
+
+The reserve was right, and the re-reading found more than it named. The `--same-path` mode started
+its commands with the whole file system bound **read-write** and the work folder bound over the
+original root: inside the namespace a command could write anywhere its user could, the milestone
+included once its permission bits were lifted. And one thing was found only by running the real
+bubblewrap: **given a destination that did not exist, it created that directory on the host**,
+outside the work folder, as a side effect of mounting onto it.
+
+| | Before | Now |
+|---|---|---|
+| What a confined command can write | anything the user can | **the work folder and nothing else**: the file system is bound read-only, every capability is dropped, `/dev` is a fresh one, and the work folder is the one read-write bind. `TMPDIR` points inside it |
+| When the confinement applies | with `--same-path` only | with `--same-path`, **and whenever the milestone is not otherwise protected** (R-13) — staging, the generator, the configuration and the build |
+| The destination of the mount | taken as given | must be absolute and normalised, must not be `/`, must be **the root the milestone's own build recorded**, must already exist as a directory — nothing is created outside the work folder — and may not be inside the work folder, inside the milestone, or over the SDK, the interpreter or bubblewrap |
+| Trust in the confinement | assumed from the command line | **probed from inside** before anything is started: the probe must report that no entry of the milestone can be written, that places outside the work folder cannot be either, and that what is at the work folder's place is the work folder |
+
+### R-13 — what counts as protection
+
+The seal taken before and after a run notices a write; it does not prevent one. So the run now
+stops unless the milestone is **effectively** protected from what it starts, and "effectively" is
+decided, not assumed:
+
+| The milestone is… | Protected? |
+|---|---|
+| on a read-only mount | yes |
+| denied to this user by permissions this user cannot lift — someone else's files, and the user is not root | yes |
+| read-only by permission bits **its own owner set** | **no**: any command running as that user can lift them. This is the milestone's actual state, as far as its record says |
+| writable, or the run is root | no |
+
+Where it is not protected, every command is confined as under R-12 and the probe has to pass.
+Without bubblewrap, or with one that fails the probe, the run stops and says that *this tool does
+not change the milestone to protect it, and does not go on without protection*. **The tool never
+changes a mode, an owner or a mount of the milestone**, and a test checks that the modes of an
+unprotected milestone are, after a refused run, what they were.
+
+### R-14 — a tree that is continued is verified again
+
+A tree prepared in one invocation and continued in another was trusted on the word of its state
+file. Now `check` runs first in **every** invocation, whatever `--steps` says, and each later step
+verifies what it builds on:
+
+| What | Against |
+|---|---|
+| the two modules, the configuration files, the two host fixes | the milestone's manifest |
+| the exported repository, the links | what `prepare` recorded |
+| the generated code | what `generate` recorded |
+| the binaries | what `build` recorded |
+| the SDK | identified again by evidence, and it must be the one the tree was prepared with |
+| the milestone | the seal taken when the tree was prepared — a change **between** two invocations is seen |
+| `--same-path`, `--original-root`, the purpose (rebuild or candidate) | what the tree was prepared with; a contradiction stops the run |
+
+A tree that is not what its earlier steps left is not continued, and the message names what
+differs.
+
+### R-15 — four verdicts
+
+The run used to end with a count of mismatches and an exit status that was 0 whenever none had been
+found — including when only the first step had been run. It now ends with one line, `VERDICT: …`,
+and an exit status of its own for each:
+
+| Verdict | Exit | |
+|---|---|---|
+| COMPLETE SUCCESS | 0 | the five steps are done in the tree and everything compared is identical |
+| PARTIAL SUCCESS | 3 | what was done matched, and steps remain or something is marked `NOT DONE` |
+| DIVERGENCE | 1 | a difference is established — or the milestone changed, which outranks everything |
+| CANNOT CONCLUDE | 2 | the run stopped, or what it found does not settle the question |
+
+Two consequences worth stating. **A binary that differs at another path while the milestone's
+embeds the original path is no longer a mismatch**: it is `CANNOT CONCLUDE`, because it is neither
+shown reproducible nor shown irreproducible until the tree has been rebuilt at the original path.
+And **exit status 0 now means the whole answer**: a `--steps check` that finds nothing wrong ends
+with 3, where it used to end with 0. Nothing in this repository relied on the old meaning.
+
+### How it is tested
+
+`tools/test_rebuild_milestone.py` keeps its synthetic repository, milestone, SDK, generator and
+CMake. **Bubblewrap is no longer imitated**: the tests run the real one, and fail at once — they do
+not skip — where there is none, because a confinement that is only simulated protects nothing. The
+cases are listed in `docs/REPRODUCIBILITY.md` §4.7; among them a tool of the run that tries to write
+into the milestone and gets *Read-only file system*, an impostor bubblewrap that runs commands
+unconfined and is caught by the probe, a milestone changed from outside during a run, and each of
+the seven things R-14 verifies changed between two invocations. They pass as root and as an
+unprivileged user. CI installs bubblewrap, shows that it confines on the runner, and runs the tests
+with it; it then runs them again with the bubblewrap of the pinned nixpkgs. Those are the two the
+procedure names for the owner.
+
+Outside the tests, and without the game: the SDK's real code generator starts inside the
+confinement as it does outside, and a real CMake, Ninja and Clang configure and build a small
+consumer of the eleven-patch SDK there.
+
+### What remains
+
+* **The tool has still never run on the milestone**, nor on the owner's machine. Whether
+  unprivileged user namespaces are available there, how the milestone is found protected, and how
+  long a confined build of the game takes are unknown until the first step says so.
+* **Which bubblewrap works depends on the machine**, and CI showed it on its first run: the hosted
+  runner let its own `/usr/bin/bwrap` create a user namespace and refused one to the bubblewrap of
+  the pinned nixpkgs, through an AppArmor restriction. The procedure names both and says how to
+  tell; the tool stops with bubblewrap's own message when the one it is given cannot confine.
+* The confinement covers what the run **starts**. A change to the milestone by anything else is
+  still only noticed, by the seal — which is why the seal stays.
+* The reserves are treated; **whether they are closed is the reviewer's to say**, not this entry's.
+
+*Said on 2026-12-07 (F-044): the reserves are taken as treated after review of the code, and
+their operational validation — on the real milestone, on the owner's machine — is still to be
+done. F-044 says which operation exercises which reserve.*
+
+## F-040 — Arbitrages 7 to 12
+
+**Decided 2026-12-07 by the owner**: *"Je valide les arbitrages suivants"*, six of them, each in a
+line. What was done about each, and what was not:
+
+### 7 — *"création et publication du tag Git correspondant au jalon 1f5f9fe"*
+
+The annotated tag `first-playable-match-linux-20261207` was created on
+`1f5f9fe810fd8d832ef96204840311d2192e43c0`. **It is not published.** The session that created it
+may push its working branch; its push of a tag was refused by the access it runs under, and a
+refusal of that kind is reported, not worked around. The tag therefore exists nowhere that lasts.
+
+For the owner, from any clone that has the commit:
+
+```bash
+git tag -a first-playable-match-linux-20261207 1f5f9fe810fd8d832ef96204840311d2192e43c0 \
+    -m "The commit the milestone first-playable-match-linux-20261207 was built from" \
+    -m "The milestone itself is private and is not in this repository. Its manifest also records two uncommitted changes that it does not name: docs/REPRODUCIBILITY.md says what follows from that. Tagged on the owner's decision of 2026-12-07 (arbitrage 7)."
+```
+
+```bash
+git push origin first-playable-match-linux-20261207
+```
+
+```bash
+git ls-remote --tags origin first-playable-match-linux-20261207
+```
+
+The third command is the check: it must answer with one line naming the tag. Until then the commit
+is reachable from the two published branches that contain it, and from no tag. The tag names the
+commit and nothing private: the milestone's files, hashes and paths are not in it.
+
+*Ordered again by the owner the same day (F-044), and tried again: the push of the tag was refused
+a second time, in the same way. The three commands above are still how it gets published.*
+
+### 8 — *"protection du SDK à dix correctifs contre le ramasse-miettes de Nix"*
+
+The root has to exist on the machine that holds the milestone, so this is a command for the owner
+— `docs/REPRODUCIBILITY.md` §4.4, step 0. It was run on another machine first: it registers a
+lasting root for the exact store path without building anything, creates the folder of the link if
+needed, and `nix-store --query --roots` then lists it; on a path that is no longer in the store it
+fails and says so. **It has not been run on the owner's machine.**
+
+So that a missing root cannot go unnoticed, the rebuild tool's first step now reports it: an SDK
+that only running processes hold, or that nothing holds, is marked `NOT DONE`, and the run cannot
+end as a complete success.
+
+### 9 — *"ajout d'une validation CI Windows avant LOT-07"*
+
+Recorded in the roadmap as a precondition of LOT-07. **Not started**, and deliberately: the same
+mandate makes LOT-06 the priority and rules out side projects the transition does not need. What
+the job will have to show is already known — that `tools/setup_sdk.ps1` applies the eleven patches
+to the pin and that the SDK and the port build on Windows, where 0010's Direct3D half and 0011's
+two functions have only ever been read.
+
+*Made precise by the owner the same day (F-044): "avant LOT-07, mais après LOT-06". The job is
+not opened before LOT-06.*
+
+### 10 — *"transmission des défauts pertinents aux développeurs amont, après vérification"*
+
+Verified on 2026-12-07 against both upstreams at their head; `docs/UPSTREAM_REPORTS.md` has the
+table. The result is not the one arbitrage 10 was first worded for:
+
+* **for the SDK's developers there is nothing left to send.** At v0.13.1 every defect this fork
+  found in the pin is already corrected or handled — the two the F-011 draft offered among them;
+* **for the port's author there is one finding**: his pin predates upstream's `cf75b89`, which
+  removes from the Direct3D 12 command processor — the renderer he ships — the same shortcut patch
+  `0010` removes here. The message says plainly that this is a code reading, that no symptom was
+  observed in his build, and that our backport's Direct3D half was never compiled.
+
+**A message was written and not sent.** It would have gone on a repository that is not the
+owner's; the session's request for access to it was refused, and it stopped there.
+
+*Amended and closed the same day by F-043: the owner decided that neither upstream is contacted.
+The drafted message was withdrawn, and `docs/UPSTREAM_REPORTS.md` is kept as an internal record.*
+
+### 11 — *"comparaison des empreintes du SDK à dix correctifs entre machines"*
+
+Two halves. CI gained a job, `sdk-ten`, that builds the ten-patch SDK from nothing on a hosted
+runner and prints its content hash beside the one recorded in `docs/REPRODUCIBILITY.md` §2 — that
+compares machines that are not the owner's. The owner's machine is one read-only command, in the
+same section. Each result is recorded there when it exists.
+
+**The first half is measured** (2026-12-07): two hosted runners each built the ten-patch SDK from
+nothing and reported the content hash recorded from the cloud container,
+`sha256-8fjZIJ/DHw5QI5ymYBc+V4gk67pf3qInt/79dRcMA2Q=` — three machines, the same bytes. **The
+second half is not**: the copy on the owner's machine, the one the milestone's binaries were linked
+against, has not been read.
+
+### 12 — *"maintien provisoire du contrôle de reproductibilité en mode informatif"*
+
+Nothing changes: the hash steps report and do not gate, for both SDKs. The workflow now says that
+this is a decision and whose. *Provisoire* is kept in mind: the question comes back when the
+observation is longer than a handful of runs.
+
+## F-041 — The order of the Linux validation, and what follows it
+
+**Decided 2026-12-07 by the owner**, parts B, C and D of the same mandate.
+
+**The order** (B): the real rebuild of the ten-patch milestone; then the eleven-patch candidate;
+then, first of the trials, *"l'essai de chargement du module sans LD_LIBRARY_PATH ni lien de
+contournement"*; then the campaign already defined, *"avec mon concours"*. The milestone is kept
+whole throughout. `docs/REPRODUCIBILITY.md` §4.4 and `docs/LOT-05B_VALIDATION.md` are written in
+that order and their commands carry the confinement of F-039.
+
+**What may be claimed** (B): *"Ne pas prétendre avoir validé le jeu sur la seule base des tests
+SDK."* The SDK's suite, the five tests of patch 0011 and the stand-in consumer establish that the
+SDK builds and that a library is loaded from the folder of an executable. They establish nothing
+about the title. `docs/LOT-05B_VALIDATION.md` §2 sets the two side by side, and the candidate's own
+verdict line says that the candidate has not been run.
+
+**What comes next** (C): LOT-06, macOS, is the priority after the Linux stabilisation, and no side
+project is opened that the transition does not need. Two things were left undone on that ground:
+the Windows CI job of arbitrage 9, and any work on the SDK's newer versions beyond reading them for
+arbitrage 10.
+
+**Governance** (D), unchanged and restated: the SDK stays pinned at `bd833a2`; the old port is not
+modified; the milestone is not modified; nothing private is published; **nothing is started
+without the owner's availability**; nothing is merged before the reserves are closed and the
+validation is done.
+
+**Where this stands.** Nothing of the order above has been run. The machine that holds the
+milestone was not reachable from the session that prepared it, so no generation, no build and no
+launch took place, on the milestone or beside it. What exists is the instrument, reviewed and
+corrected, and the procedures.
+
+## F-042 — A sixth failure, intermittent: a race inside the pinned SDK's own tests
+
+**Recorded 2026-12-07**, the day it was first seen. Nothing was changed because of it.
+
+### What happened
+
+One CI build of the ten-patch SDK failed in its check phase. The test run had **six** failures
+instead of five: the five of F-009, and
+
+```
+unit.OpenExisting write-only handle writes at the requested offset
+    filesystem_test.cpp:114  CHECK( bytes_read == kPayload.size() )   0 == 7
+    filesystem_test.cpp:115  CHECK( buffer[1] == patch )              0 == 'Q'
+```
+
+`tools/check_ctest.py` refused the run — *1667 tests passed, expected 1668*, and the unexpected
+name, in the log and in the JUnit report — and the build produced **no SDK**. That is the guard of
+F-009 and F-012 doing what it was written for: a sixth failure breaks the build instead of being
+averaged into a percentage.
+
+It is the only such failure in the 31 CI builds of the SDK completed so far; the builds made in the
+cloud container are not counted there, and all of them passed. The same commit's other build of
+the same derivation passed, minutes apart, on another runner.
+
+### Why, read in the pinned source
+
+`tests/unit/core/filesystem_test.cpp` gives each test case a temporary file named from a counter:
+
+```cpp
+path_ = std::filesystem::temp_directory_path() /
+        ("rexglue_filesystem_test_" + std::to_string(counter_++) + ".bin");
+...
+static inline int counter_ = 0;
+```
+
+The counter is per process and starts at 0. The suite is registered with `catch_discover_tests`,
+so **each test case is its own process**, and the build runs them with `ctest -j`. Every one of the
+five `OpenExisting …` cases therefore creates, truncates, reads and deletes the same
+`rexglue_filesystem_test_0.bin`, and two of them running at the same moment can interleave. In the
+failed run the log shows exactly that: this case and *OpenExisting read+write handle retains read
+access* were started together; one passed, and the other read zero bytes — which is what that file
+holds at the instant a neighbour has reopened it for writing. The interleaving itself was not
+observed; the shared name and the simultaneous start were.
+
+So it is a defect of the **tests**, at the pin, not of `FileHandle::OpenExisting` and not of
+anything this fork added. It is timing-dependent, which is why thirty builds passed first.
+Upstream no longer has it: at v0.13.1 the same cases take a uniquely named temporary folder each
+(`docs/UPSTREAM_REPORTS.md`, finding 8).
+
+### What it changes, and what it does not
+
+| | |
+|---|---|
+| The SDK's bytes | **nothing.** A build that hits the race fails and yields no output; a build that passes is checked as strictly as before. The content hashes of `docs/REPRODUCIBILITY.md` §2 all come from complete, accepted runs |
+| The figures | 1 677 / 1 668 / 5 / 4 and 1 682 / 1 673 / 5 / 4 are still what an accepted run must show |
+| What a failed SDK build means | no longer only "something changed": it can also be this race. **The log tells them apart**: the run is refused with one unexpected name, and that name is an `OpenExisting …` case |
+| The owner's machine | rebuilding an SDK there — the ten-patch one after a collection, say — can fail the same way. The answer is to build again, and the lasting root of arbitrage 8 makes that rebuild rare |
+
+### What was decided here, and what was not
+
+* **It is not added to the expected failures.** A test that fails one time in thirty is not a known
+  failure; listing it would make its absence a mismatch, and tolerating it "when it happens" would
+  hide the day `OpenExisting` really breaks.
+* **No SDK derivation is changed.** The ten- and nine-patch builds cannot be: their store paths are
+  recorded, the milestone's binaries name one of them, and both the test invocation and the checker
+  are inputs of those paths. The eleven-patch build could be, and that is not this entry's to
+  decide — it would move its store path days before the candidate is built on it.
+* **Nothing retries automatically.** A CI job that fails this way is run again by hand, once, and
+  the occurrence is recorded.
+
+What to do beyond that is arbitrage 13 of the roadmap, for the owner.
+
+*Decided on 2026-12-07 (F-044): the three points above stand as the owner's decision — no twelfth
+patch, the expected failures unchanged, no automatic retry — and **one** re-run by hand is
+allowed when the defect reappears in isolation. F-044 says what counts as isolated.*
+
+### Occurrences
+
+Every reappearance is added here, with what the single re-run gave.
+
+**The count so far, 2026-12-08**: three occurrences in two days — two among the 34 CI runs since
+2026-12-07, each of which builds the SDK twice, and one in the two builds made on the owner's
+machine. Each was isolated in the sense of arbitrage 13; all three are the same test case; the ten-
+and the eleven-patch SDK have both shown it. The owner is told of the count each time it grows.
+
+| Date | Where | Commit | The unexpected failure | The re-run |
+|---|---|---|---|---|
+| 2026-12-07 | CI, job `sdk-ten`, `pull_request` run | `022de50` | *OpenExisting write-only handle writes at the requested offset* | none was made: the occurrence was diagnosed first, and every later run of the job on the next commits passed |
+| 2026-12-08 | the owner's machine, the build of the eleven-patch SDK for operation 5 | `01d317b` | the same case: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, nothing else different | **one, by hand, with the owner's agreement, after the log was read: accepted** — the five expected failures and no other (F-048) |
+| 2026-12-08 | CI, job `checks` (the eleven-patch SDK), `push` run | `c007576`, a commit that changes one line of documentation | the same case again: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, the four named skips, 1 672 passed where 1 673 are expected. The `pull_request` run of the same commit passed the same job | **one, by hand, after the log was read: passed** — the failed job run again, once (arbitrage 13) |
+
+## F-043 — Arbitrage 10 is amended and closed: nothing is sent upstream
+
+**Decided 2026-12-07 by the owner**, a few hours after F-040, in these words:
+
+> Je modifie l'arbitrage 10. […] Conserver le rapport dans notre documentation, sans publication
+> externe. Consigner cette décision dans le registre et clôturer cet arbitrage. Cette décision ne
+> doit pas constituer un prérequis à la clôture de LOT-05B. Tous les autres arbitrages restent
+> validés. Notre priorité demeure la stabilisation Linux, puis le portage macOS Apple Silicon.
+
+The owner does not wish to open an exchange with either project — the port's author or the SDK's
+developers — whose technical follow-up could not be assured. That is the owner's to decide, and it
+replaces the part of F-040 that ordered the defects to be passed on.
+
+### What it establishes
+
+| | |
+|---|---|
+| **No contact** | no issue, no pull request, no comment and no message is addressed to `CalinGraphics` or to the developers of ReXGlue, on any channel, by the owner or on the owner's behalf. A session working on this repository posts nothing on a repository that is not the owner's |
+| **The report stays, inside** | `docs/UPSTREAM_REPORTS.md` is kept as this project's own reference: what was verified against both upstreams, finding by finding. It is not addressed to anyone |
+| **Not a condition of LOT-05B** | the lot closes on its reserves, its rebuild verdict and its trials (`docs/ROADMAP.md`). Nothing has to be sent, and nothing has to be answered, for it to close |
+| **The other arbitrages** | 7, 8, 9, 11 and 12 stand as decided in F-040. Arbitrage 13 (F-042) was still open on that day's second mandate, and was decided by the third (F-044) |
+| **The priority** | the Linux stabilisation, then macOS on Apple Silicon — as F-041 already had it |
+
+### What had been done, and what was undone
+
+**Nothing was ever sent.** Under F-040 the findings were verified and a message for the port's
+author was drafted. The one step taken towards sending it was a request for access to the port's
+repository, made from the session that drafted it; it was refused, and nothing followed. No issue,
+comment or message exists on either upstream.
+
+What changed in this repository on the decision:
+
+* `docs/UPSTREAM_REPORTS.md` is rewritten as an internal record. The drafted message, the link to
+  post it at and the instructions for posting it are removed; the technical content of the one
+  finding that concerned the port is kept, addressed to no one;
+* `docs/UPSTREAM_EDITION_REQUEST.md` — the older draft of F-011, moot since F-016 and F-020 — is
+  marked as not to be sent either. It is kept as history and is otherwise unchanged *(until F-044:
+  the letter and the instructions for posting it were then removed, and the document is an
+  internal note)*;
+* `docs/UPSTREAM.md` no longer says that fixes to shared code are to be offered upstream as pull
+  requests: they are carried here;
+* the roadmap lists arbitrage 10 as closed, and says that it is no part of what closes LOT-05B.
+
+### What it does not change
+
+The fork still reads both upstreams, and still credits them: `docs/UPSTREAM.md` keeps the remotes,
+the licence, the credits and the rule that nothing is pushed there. Reading is not contact. And the
+work itself is unaffected: every fix this project needs from the SDK is carried as a patch on the
+pin, and none of them waited on an answer from anyone.
+
+**Closed.** Reopening it is the owner's decision alone.
+
+## F-044 — The arbitrages are validated, the review is taken as treated, and the order of closure is set
+
+**Decided 2026-12-07 by the owner**, in the mandate *"LOT-05B — Validation des arbitrages et
+clôture"*. It confirms F-040 and F-043, decides the one arbitrage that was open, says where the
+review stands, and orders what remains. **None of what it orders on the owner's machine has been
+run**: *"Attends ma confirmation de disponibilité avant les opérations sur ma machine."*
+
+### The seven arbitrages, in the owner's words
+
+| | The decision | What it changes | Where it stands |
+|---|---|---|---|
+| 7 | *"publier l'étiquette "first-playable-match-linux-20261207" sur le commit "1f5f9fe""* | nothing: F-040 already had it | **not published.** The push was tried again on this order and refused again: the session may push its branch, and the push of a tag reference is denied to it. A denial of that kind is reported, not routed around. The owner's three commands are in F-040 |
+| 8 | *"protéger le SDK à dix correctifs contre le ramasse-miettes de Nix"* | nothing; it becomes the first operation below | the command is verified on another machine, and **not run on the owner's** |
+| 9 | *"validation CI Windows avant LOT-07, mais après LOT-06"* | **its place is made precise**: F-040 said *before LOT-07*; it is now also *after LOT-06* | not started, and not to be opened before LOT-06 |
+| 10 | *"aucune communication externe avec CalinGraphics ou ReXGlue. Conserver uniquement la documentation interne"* | confirms F-043, and settles what was left of the older draft: `docs/UPSTREAM_EDITION_REQUEST.md` still held a letter and the instructions for posting it | **closed.** The letter and the instructions are removed; the document says what was going to be asked and why it never was. Nothing was ever sent |
+| 11 | *"comparer l'empreinte du SDK installé sur ma machine avec celles des autres machines"* | nothing; it is the half that was missing, and the second operation below | three machines that are not the owner's agree; **the owner's has not been read** |
+| 12 | *"conserver le contrôle de reproductibilité en mode informatif"* | nothing | the two hash steps report and do not gate |
+| 13 | *"conserver le SDK à onze correctifs. Aucun correctif 0012, aucune modification des échecs attendus, aucune relance automatique. Autoriser une seule relance manuelle en cas de réapparition isolée du défaut F-042."* | **decides the arbitrage F-042 left open** | closed; the rule is below |
+
+### Arbitrage 13: what is done when F-042 shows again
+
+| | |
+|---|---|
+| The eleven-patch SDK | **kept as it is**: the same eleven patches, the same store path, the same recorded content hash. The candidate is built on it |
+| A twelfth patch | **none.** The race stays in the pinned SDK's tests, in all three builds |
+| The expected failures | **unchanged**: five, by name. `tools/check_ctest.py` is not touched, and a sixth failure still refuses the build |
+| An automatic retry | **none**: no workflow, no script and no tool runs a refused SDK build again by itself |
+| A re-run by hand | **one**, when the defect reappears in isolation |
+
+How that last line is applied — **a reading of the owner's sentence, written down so that it can
+be corrected**, and **confirmed by the owner on 2026-12-08**: *"Je confirme votre interprétation de
+l'arbitrage 13 dans son intégralité."*
+
+* **the defect of F-042, in isolation**, means a build of the SDK refused by its test-run check
+  with *exactly one* unexpected failure, that failure being one of the five `OpenExisting …` cases
+  of `tests/unit/core/filesystem_test.cpp`, the five expected failures all present, and nothing
+  else different. The log and the JUnit report are read before anything is started again;
+* **by hand** means started deliberately, after that reading: in CI, the failed job run again; on
+  the owner's machine, the same build command again, with the owner. Never by a rule;
+* **one** means one. If the re-run is refused too — for the same reason or for another — there is
+  no third: the build is reported as failed and the owner decides;
+* **anything else** that fails an SDK build — another name, two unexpected failures, another
+  count — is not F-042 and gets no re-run on this authorisation;
+* every occurrence is added to the table at the end of F-042, with what the re-run gave. If they
+  stop being isolated, the arbitrage goes back to the owner.
+
+### The review
+
+> Les réserves R-12 à R-15 sont considérées comme traitées après revue du code. Leur validation
+> opérationnelle reste à effectuer.
+
+So two things are kept apart from now on. **Treated in the code**: accepted, after review —
+F-039 is what was reviewed. **Validated in operation**: not yet, because the tool has never run on
+the real milestone or on the owner's machine (`docs/REPRODUCIBILITY.md` §4.7). The operations below
+are where each reserve meets real data:
+
+| Reserve | What its operational validation is | Operation |
+|---|---|---|
+| R-12, confined writes | the real generation and the real build run inside the confinement, with the work folder as the only writable place; the destination of the same-path mount is checked on the real private root if that mode is used | 3, 4 and 5 |
+| R-13, no run on an unprotected milestone | how the tool finds the milestone protected **on that machine** — by its mount, by permissions, or by the confinement it probes from inside — and that it leaves the milestone's modes alone | 3 |
+| R-14, a continued tree verified again | the real run is made in steps, so the tree is verified again between them | 4 |
+| R-15, four verdicts | the verdict the real run ends with, **whatever it is**, with its exit status | 4 and 5 |
+
+The reserves are not reported as closed before those operations have been run and recorded.
+
+### The order of the next operations
+
+| | The owner's words | What it is here | Where it runs |
+|---|---|---|---|
+| 1 | *"Protéger le SDK à dix correctifs"* | a lasting garbage-collection root for the store path the milestone names — `docs/REPRODUCIBILITY.md` §4.4, step 0 | the owner's machine |
+| 2 | *"Comparer son empreinte"* | the content hash of that copy, one read-only command, set beside the three already measured — `docs/REPRODUCIBILITY.md` §2 | the owner's machine |
+| 3 | *"Vérifier le confinement et l'intégrité du jalon"* | a bubblewrap that confines there, then the tool's first step alone: the milestone against its own manifest, how it is protected, the SDK and its root — §4.4, steps 0 and 1. It generates nothing and builds nothing | the owner's machine |
+| 4 | *"Reconstruire le jalon à dix correctifs"* | the complete rebuild in a new folder, in steps, and its verdict — §4.4, steps 2 to 4 | the owner's machine |
+| 5 | *"Construire le candidat à onze correctifs"* | the same commit, modules and configuration against the eleven-patch SDK — `docs/LOT-05B_VALIDATION.md` §1, P2 | the owner's machine |
+| 6 | *"Tester le chargement du module sans contournement"* | Trial 0: no `LD_LIBRARY_PATH`, no link under the bare name — `docs/LOT-05B_VALIDATION.md` §2 | the owner's machine, the owner present |
+| 7 | *"Réaliser la campagne de validation fonctionnelle"* | Trials 1 to 7 — `docs/LOT-05B_VALIDATION.md` §3 to §9 | the owner's machine, the owner playing |
+| 8 | *"Soumettre LOT-05B à la validation finale"* | the record of operations 1 to 7 — each verdict whatever it is, the milestone shown untouched, the reserves' operational validation — put before the owner on the pull request | the pull request; **the decision is the owner's** |
+
+Operations 1 to 7 wait for the owner's confirmation of availability, and the machine is not asked
+for before it. Each one stops on the conditions already written for it; a milestone found changed,
+or no longer matching its manifest, stops everything (`docs/LOT-05B_VALIDATION.md` §11).
+
+### Governance, restated by the owner
+
+> Ne pas modifier le jalon fonctionnel. Ne pas modifier l'ancien portage. Ne rien publier chez les
+> développeurs externes. Ne pas fusionner prématurément. Ne pas ouvrir de nouveau chantier
+> périphérique.
+
+And what follows the lot: *"Après la clôture de LOT-05B, la priorité absolue devient LOT-06 : le
+portage natif sous macOS Apple Silicon."* The Windows CI validation of arbitrage 9 comes after
+it, and before LOT-07.
+
+### What was done on this decision, and what was not
+
+* **Done**: this entry; the roadmap, the validation protocol and the reproducibility document set
+  in the order above; the second attempt at publishing the tag, refused; the letter of F-011 and
+  the instructions for posting it removed from `docs/UPSTREAM_EDITION_REQUEST.md`; a comment in the
+  CI workflow, beside the SDK builds, stating the rule of arbitrage 13 — a comment, not a
+  behaviour.
+* **Not done**: any of the eight operations. No SDK derivation, patch, checker or expected-failure
+  list was changed; nothing was sent to anyone; nothing was merged.
+
+*The operations began on 2026-12-08, once the owner had confirmed availability: F-045.*
+
+## F-045 — The operations begin: three are done, and the first real rebuild stopped in the instrument
+
+**Recorded 2026-12-08**, the day the owner confirmed availability: *"Je suis disponible. Tu peux
+commencer les opérations 1 à 7 de LOT-05B dans l'ordre validé."*
+
+### Said by the owner before the session
+
+* on arbitrage 13: *"Je confirme votre interprétation de l'arbitrage 13 dans son intégralité."*
+  The reading written in F-044 is therefore the rule;
+* on the tag of arbitrage 7: *"La publication de l'étiquette est reportée à la prochaine séance sur
+  ma machine. Elle ne constitue pas un blocage."*
+
+### Operations 1 to 3, on the owner's machine
+
+| | Operation | Result |
+|---|---|---|
+| 1 | Protect the ten-patch SDK | **done.** `nix-store --realise <the milestone's SDK> --add-root <a link in the private folder>` ended 0; `nix-store --query --roots` lists that link, and the tool's first step reports *"the SDK is held by 1 lasting garbage-collector root(s)"*. Nothing was built: the path was already in the store |
+| 2 | Compare its content hash | **done: identical.** `sha256-8fjZIJ/DHw5QI5ymYBc+V4gk67pf3qInt/79dRcMA2Q=`, the hash the three other machines gave (`docs/REPRODUCIBILITY.md` §2). The copy the milestone was built against is the copy CI builds |
+| 3 | Verify the confinement and the milestone's integrity | **done.** Bubblewrap 0.13.1 confines there with no system setting changed. `--steps check` ended with exit status 3 in about a second: `VERDICT: PARTIAL SUCCESS`, *"not yet done in this work folder: prepare, generate, build, compare"*. It found the milestone **not** protected by its own permission bits — its owner can lift them — and accepted it through the confinement, probed from inside (R-13); the nine configuration files and the three binaries match the manifest; the SDK is the ten-patch reference; the repository holds the milestone's commit; the milestone is untouched |
+
+### Operation 4: what happened
+
+The tree was prepared from the disc image (`--steps prepare`, exit status 3, `PARTIAL SUCCESS`):
+the commit exported, eight configuration files copied out of the milestone and verified, the
+runtime configuration left out, **both modules staged from the image equal to the ones the manifest
+hashes**. Then `--steps generate,build,compare`:
+
+```
+terminate called after throwing an instance of 'std::filesystem::__cxx11::filesystem_error'
+  what():  filesystem error: cannot create directories: File exists [generated/default]
+```
+
+after about 120 s, in the generator's Write phase for `default.xex`. The tool ended as it must:
+`STOPPED   the generator failed; see the logs. Nothing was built`, `VERDICT: CANNOT CONCLUDE`,
+exit status 2, *"the milestone is untouched"*.
+
+**This is not a verdict on the milestone.** Nothing was generated, built or compared.
+
+### The cause: a defect of the tool
+
+`prepare` made the link `pc/generated -> ../generated` of `docs/BUILDING_LINUX.md` §3 and never
+made the folder it leads to. The manifest names `generated/<module>` beside itself, so the
+generator writes **through that link**; it makes the module's folder, not the link's target, and on
+a link that leads nowhere it stops. The original tree had that folder; the documented layout did
+not say it must exist.
+
+**Why the tests had not seen it**: the stand-in generator of `tools/test_rebuild_milestone.py`
+wrote to `../generated` — beside the link, not through it. It was not faithful to the real one in
+exactly the place that mattered. F-039 said the tool had never run on the real generation; this is
+what that reservation was for.
+
+### What was changed
+
+| | |
+|---|---|
+| `tools/rebuild_milestone.py`, step `generate` | makes the empty folder `generated/` a moment before the generator starts — after the tree has been verified again, and after the refusal of a tree that already has one (a link that leads nowhere at that place is now refused too). A generator that ends without an error and leaves no `generated/<module>` is now a stop of its own |
+| `tools/test_rebuild_milestone.py` | the stand-in generator writes through `pc/generated`, as the real one does. With that alone and the tool unchanged, the honest rebuild fails with the verdict the owner's machine gave. Three cases are added: the code is reached through the link; a generator that writes nothing; a dangling link where the code goes |
+| `docs/BUILDING_LINUX.md` §3 | says that the folder the link leads to must exist |
+
+No SDK derivation, patch, checker or expected-failure list is changed: the tool, its test and the
+documents are not inputs of the SDK builds.
+
+### What it shows about the reserves, and what it does not
+
+* **R-13 and R-12, on real data**: an unprotected milestone was accepted only through a confinement
+  seen from inside, and a generator that ran for two minutes and aborted left it untouched;
+* **R-15**: a run that stopped was reported as `CANNOT CONCLUDE`, with its reason, not as anything
+  else;
+* **R-14** has not been exercised on real data beyond the passage from `prepare` to `generate`;
+* **nothing** is shown yet about the generated code or the binaries. Operation 4 is run again, in a
+  new work folder, with the corrected tool; the folder of the first attempt is not continued.
+
+### Governance
+
+Unchanged: the milestone is not modified; the old port is not touched; nothing is sent to anyone;
+nothing is merged. `docs/LOT-05B_VALIDATION.md` §1 says a `CANNOT CONCLUDE` is recorded and
+reported and that the owner decides whether operation 5 goes ahead: operation 5 is **not** started
+on this result.
+
+*Operation 4 was run again the same day with the corrected tool, and has a verdict: F-046.*
+
+## F-046 — Operation 4's verdict is DIVERGENCE: the same functions, distributed differently
+
+**Recorded 2026-12-08.** `docs/REPRODUCIBILITY.md` §6, rule 4: *a verdict is reported whatever it
+is*; rule 2: *if they differ, the milestone stays what it is and the difference is what gets
+explained*.
+
+### The run
+
+The corrected tool (F-045), a new work folder, the same disc image, the owner's go-ahead.
+
+| Step | Time | Result |
+|---|---|---|
+| `prepare` | — | exit status 3, `PARTIAL SUCCESS`: both modules are the ones the manifest hashes |
+| `generate` | 154 s | exit status 0 |
+| configure | 1 s | exit status 0 |
+| build | 299 s | exit status 0; *"the build rewrote generated code"* |
+| `compare` | — | **`VERDICT: DIVERGENCE -- 2 difference(s) established, marked MISMATCH above`**, exit status 1 |
+
+| Compared | Result |
+|---|---|
+| `generated/default` | **MISMATCH**: 49 files on both sides; 198 bytes more than recorded |
+| `generated/fifadllzf` | **MISMATCH**: 655 files on both sides; 1 002 bytes fewer than recorded |
+| `fifawc10` | `UNSETTLED`: differs; the milestone's holds the original path 48 times, the rebuilt one its own 48 times |
+| `libfifawc10_fifadllzf.so` | `UNSETTLED`: differs; the path 657 times on each side |
+| `librexgpu-xenos.so` | **identical** |
+| The six CMake settings | the milestone's, all six |
+| The store paths the binaries name | all present |
+| The milestone | *"untouched: 31 entries, … as before the first step"* |
+
+### What the difference is
+
+Read on the owner's machine, read-only, by comparing the rebuilt tree with **the tree the milestone
+was built in — which still gives the two fingerprints the manifest records.** Measured with scripts
+written for the occasion, not with a tool of this repository.
+
+| | Files that differ | What differs in them |
+|---|---|---|
+| `generated/default` | **2 of 49**: `codegen.d`, `codegen.build.stamp` | bookkeeping the **build** writes when it runs the generator again: a dependency list that holds the tree's absolute path nine times — 9 × 22 characters is the 198 bytes — with its lines in another order, and a stamp of two digests. **Every file of code is identical** |
+| `generated/fifadllzf` | **641 of 655**: `codegen.partition.json`, 319 of the 324 `fifawc10_funcs.N.h`, 321 of the 324 `fifawc10_recomp.N.cpp` | **which file each function is in.** The same 86 885 functions are defined on both sides, and **all 86 885 bodies are identical**; 24 185 of them — one contiguous range, to the end of the module — are in another file. The headers differ because each declares what its file uses |
+| `generated/rexglue.cmake` | none | — |
+
+No path of the work folder appears in any of the 641 files, and none of the 643 becomes identical
+when the path is substituted.
+
+### Why: the generator remembers
+
+**Deduced, not observed.** The generator writes `codegen.partition.json` beside the code — which
+function goes in which file — and its own messages say that it reads the one it finds:
+*"Ignoring partition sidecar from another version"*, *"Byte budget changed ({} -> {}),
+repartitioning from scratch"*. The dates in the original tree say the rest: the second module was
+generated, `fifadllzf.toml` was changed within two minutes, and it was generated again four minutes
+after the first time. The second generation kept the distribution of the first wherever it could.
+A pristine tree has no such file and distributes from nothing.
+
+It cannot be replayed: the configuration as it was before that change no longer exists.
+
+### What it means
+
+* **Notion 3 is measured, and the answer is no**: a new tree made from the milestone's recorded
+  inputs does not give the milestone's generated code, and so cannot give its binaries. By
+  `docs/REPRODUCIBILITY.md` §4.5 this is the last row: *the milestone's inputs are not fully
+  recorded, and that is the finding*. **The input the record lacks is the history of the tree**,
+  held in one file the generator wrote for itself;
+* **what does reproduce is every function's code**, in both modules, from the image, the
+  configuration, the commit and the SDK the manifest names;
+* **notion 2 was never a promise of notion 3**, and here is the case: `0 written, 702 unchanged`
+  (F-028) was true and said nothing of a new tree. F-028's correction is what kept this from being
+  a surprise about a claim;
+* **the recorded fingerprint could not have been matched at another path in any case**: it covers
+  two bookkeeping files that hold the tree's path and a digest of the run;
+* **this says nothing about how the game runs.** It is the milestone the owner validated, byte for
+  byte what it was. A different distribution of the same functions gives the compiler other
+  neighbours to optimise across, so other machine code; whether that changes anything observable
+  is a question for trials, not for this comparison.
+
+### The binaries
+
+`fifawc10` is built from code that is identical file for file, so its difference is probably the
+embedded path alone — **not verified**: the run at the original path was not made, since by §4.5 a
+difference in the generated code needs no second run. `libfifawc10_fifadllzf.so` cannot match at
+any path: its compilation units are not the same.
+
+### Counts the record had left unreconciled
+
+| | Now |
+|---|---|
+| 45 files in the first module's stamp, 49 in its folder | the four others are written beside the generator's own list: `codegen.build.stamp`, `codegen.d`, `dll_targets.cmake`, `module_registry.cpp` |
+| 655 and 655 for the second module | every file is in the stamp |
+| *"the build rewrote generated code"* | the build runs the generator again, with the manifest's absolute path and without the log options; it rewrote the two bookkeeping files and the two stamps, and **no file of code** |
+| 86 884 functions in the earlier record | 86 885 are defined, and the generator's file lists 86 888 entries. **Not reconciled** |
+
+### The reserves, on real data
+
+| | What operations 3 and 4 showed |
+|---|---|
+| R-12 | a real generation and a real build ran confined, the work folder their only writable place; afterwards the milestone is untouched and the repository checkout is clean. That nothing was written anywhere else is what the confinement enforces, not something measured apart |
+| R-13 | the milestone, which its own permissions do not protect from its owner, was accepted only through a confinement probed from inside, and is untouched after three runs — one of which aborted |
+| R-14 | before `generate`, `build` and `compare`, the continued tree was verified again against the manifest and against what the earlier step had left |
+| R-15 | a stop was reported as `CANNOT CONCLUDE`, a difference as `DIVERGENCE`, and a binary whose difference the path may explain as `UNSETTLED` — neither a mismatch nor a success |
+
+Their validation is the owner's to pronounce, at operation 8.
+
+### What it changes for operation 5 — the owner's decision, not taken
+
+`docs/LOT-05B_VALIDATION.md` §1: after a `DIVERGENCE`, *the owner decides whether P2 goes ahead*.
+And P2 as written cannot succeed: it judges the candidate's generated code against the milestone's
+fingerprints, and **no pristine tree gives those, whatever the SDK** — the candidate would be
+refused for the milestone's history, not for patch 0011.
+
+What is put to the owner: build the candidate as planned and judge its generated code against
+**today's pristine ten-patch rebuild**, file for file. Both are new trees from the same inputs; the
+eleven-patch generator is expected to be the ten-patch one; and the rebuild is known to hold the
+milestone's functions. The candidate then differs from the milestone by patch 0011 **and** by the
+distribution of the same functions — and the ten-patch rebuild, kept, is the control that tells the
+two apart if a trial goes wrong.
+
+**Nothing of this is done before the owner says so.** Operation 5 is not started.
+
+*Decided by the owner the same day: F-047.*
+
+## F-047 — Arbitrage 14: the candidate is judged against the pristine rebuild
+
+**Decided 2026-12-08 by the owner**, with the verdict of F-046 in hand:
+
+> J'autorise l'opération 5 avec le nouveau critère proposé.
+
+### What had been proposed, in the words put to the owner
+
+*"… la construction du candidat à onze correctifs sur votre machine — avec ce nouveau critère : son
+code généré est comparé à celui de la reconstruction propre à dix correctifs du 8 décembre, au lieu
+des empreintes du jalon, au moyen d'un outil de comparaison que j'ajoute au dépôt."*
+
+### What it establishes
+
+| | |
+|---|---|
+| Operation 5 | **goes ahead**, as `docs/LOT-05B_VALIDATION.md` §1 P2 lays it out: the milestone's commit, modules and configuration, the eleven-patch SDK, a pristine tree, confined |
+| The criterion that is dropped | the candidate's generated code equal to the milestone's fingerprints. No pristine tree can meet it (F-046) |
+| The criterion that replaces it | the candidate's generated code **identical, file for file, to that of the pristine ten-patch rebuild** of operation 4 — the bookkeeping of a run, set aside by name, excepted |
+| The instrument | `tools/compare_generated_trees.py`, added here |
+| The control | the pristine ten-patch rebuild is **kept**. It differs from the milestone by the distribution of the functions alone; the candidate differs by that and by patch 0011 |
+
+### The instrument
+
+`tools/compare_generated_trees.py FIRST SECOND` reads two trees of generated code and writes
+nothing. Every file is compared by name and content; in every `.cpp` file, a line beginning with
+`DEFINE_REX_FUNC(name)` starts a function, and each function's body is compared wherever the
+function is. Three names are set aside and reported apart — `codegen.stamp`,
+`codegen.build.stamp`, `codegen.d` — and nothing else: the file that decides the distribution is
+compared like any other.
+
+| Verdict | Exit status | Says |
+|---|---|---|
+| `IDENTICAL` | 0 | every file is the same on both sides, the bookkeeping excepted |
+| `SAME FUNCTIONS, ANOTHER DISTRIBUTION` | 3 | the same functions, the same bodies, some in another file. The other files that differ where functions moved are listed and **not analysed** |
+| `DIFFERENT` | 1 | a function on one side only, a body that differs, or a file that differs where no function moved |
+| `CANNOT COMPARE` | 2 | a root that is not a folder, the same folder twice, a link, a function defined twice |
+
+`tools/test_compare_generated_trees.py` reaches each verdict by its own cases, on synthetic trees,
+and checks that nothing is written. **The tool has not yet read a real tree.** Its first two uses
+are on the owner's machine: the tree the milestone was built in against the rebuild — where the
+measurement of F-046, made with scripts written for the occasion, is repeated with an instrument of
+this repository — and then the rebuild against the candidate.
+
+### What the candidate's own run will say
+
+`tools/rebuild_milestone.py --candidate` is **not changed**: it still compares the candidate with
+the milestone's fingerprints, and will end `VERDICT: DIVERGENCE` on the two generated folders. That
+is expected and is no longer what judges the candidate — **provided those two are its only
+`MISMATCH` lines.** Anything else it reports stops the operation as before.
+
+### What it does not change
+
+The milestone, the SDK, its patches, its expected failures, the rule of arbitrage 13 if the
+eleven-patch SDK's build meets F-042, the trials and their order. Nothing is sent to anyone;
+nothing is merged.
+
+*Carried out the same day: F-048.*
+
+## F-048 — Operation 5: the candidate is built, and its generated code is the pristine rebuild's
+
+**Recorded 2026-12-08.** On the owner's machine, with the owner's agreement at each step that
+writes.
+
+### The instrument, on real trees for the first time
+
+`tools/compare_generated_trees.py`, on the tree the milestone was built in and on the pristine
+ten-patch rebuild — before anything was built — in 3.7 s:
+
+```
+VERDICT: SAME FUNCTIONS, ANOTHER DISTRIBUTION -- the same 91638 function(s), every body identical;
+24185 of them are in another file. 641 file(s) differ in the folder(s) where functions moved; 320
+of them hold no function and were NOT analysed (fifadllzf/codegen.partition.json,
+fifadllzf/fifawc10_funcs.N.h x319)
+```
+
+707 files on each side. In the first module, the 47 files that are not bookkeeping are identical
+and its 4 753 functions are where they were; in the second, 641 of 655 files differ and its 86 885
+functions are all there with the same bodies. **These are the figures of F-046**, which had been
+read with scripts written for the occasion: the measurement now rests on an instrument of this
+repository.
+
+### The eleven-patch SDK
+
+| | |
+|---|---|
+| In the store before | no: built from source, its tests included |
+| First build | **refused by its test check: the defect of F-042, in isolation.** One unexpected failure, *OpenExisting write-only handle writes at the requested offset*; the five expected ones all present; nothing else different. The same case as in CI the day before |
+| The one re-run of arbitrage 13 | the log read first, the conditions of F-044 verified, the owner asked and agreeing: **accepted**, with the five expected failures and no other. Entered in the table of F-042 |
+| What was built | the store path this repository records for the eleven-patch SDK, and **the content hash it records** — a fourth machine, the owner's, beside the three of 2026-12-07 |
+| `tools/check_sdk_variant.py --expect eleven` | passes |
+| Protection | a lasting garbage-collection root, as for the ten-patch SDK |
+
+### The candidate
+
+`tools/rebuild_milestone.py --candidate`, in a new folder, confined: generation 118 s, build
+264 s.
+
+| Its lines | |
+|---|---|
+| `MISMATCH  generated/default`, `MISMATCH  generated/fifadllzf` | the two that F-047 expects, **and no other** |
+| the three binaries | *"not the milestone's, as expected of a build against another SDK"* |
+| *"libfifawc10_fifadllzf.so is beside fifawc10, which is the one place the eleven-patch runtime looks for it"* | ok |
+| *"no bare-name link beside the executable: nothing of route A is in place"* | ok |
+| *"the milestone is untouched: 31 entries, … as before the first step"* | ok |
+| `VERDICT: DIVERGENCE -- 2 difference(s) established` | expected since F-046; not what judges the candidate |
+
+### The criterion
+
+The pristine ten-patch rebuild against the candidate, in 3.7 s:
+
+```
+VERDICT: IDENTICAL -- 703 file(s), the same on both sides; 4 bookkeeping file(s) set aside, of
+which 1 differ
+```
+
+Both modules, every file; 4 753 and 86 885 functions, none in another file. The one bookkeeping
+file that differs is the dependency list that holds each tree's own path.
+
+### What it establishes, and what it does not
+
+* **the eleven-patch generator wrote what the ten-patch one writes**, from the same inputs, in
+  another tree at another path. Patch 0011 does not reach the generated code: measured;
+* **two pristine generations distributed the functions alike.** That is two runs, not a proof that
+  every pristine generation does;
+* **the candidate is the pristine rebuild plus one variable**, patch 0011 in the SDK's runtime; and
+  the pristine rebuild is the milestone's functions in another distribution (F-046). The rebuild is
+  kept as the control;
+* **nothing about how the candidate runs.** It has not been started. Whether the game's module
+  loads with neither workaround is Trial 0, and only the owner can say that a menu appears.
+
+### The reserves, once more
+
+The candidate's generation and build ran confined as the rebuild's had, the milestone's seal is the
+same before and after, and the verdict was reported for what it is. Operation 5 is the third real
+run of the tool after operations 3 and 4.
+
+*Trial 0 followed the same day: F-049.*
+
+## F-049 — Trial 0: the module loads with neither workaround; the trial as a whole is not passed
+
+**Recorded 2026-12-08.** On the owner's machine, started on the owner's word, the owner at the
+screen. The assistant read the logs and the process's own records and never looked at the image.
+
+### Before it: P3 to P5
+
+| | |
+|---|---|
+| P3 | an empty `portable.txt` beside the candidate's executable, and the milestone's runtime configuration copied to `userdata/fifawc10.toml`; the copy has the hash the milestone's manifest records. The configuration names one path, sets neither graphics setting, and **does not choose an input device** |
+| P4 | the trial script, adapted from the milestone's, in a new private folder: no `LD_LIBRARY_PATH`, no link, the deadline carried by the scope, memory read from the scope's control group, phase files, the checks of rule 6, one new folder per trial |
+| P5 | preconditions alone: 10 of 10, nothing started. A dummy of 200 MiB under a 12 s deadline: *ended by the deadline*, peak 205 MiB read from the control group, a touched phase file seen at 4 s, nothing left. A dummy that exits by itself: reported as such. **A dummy that leaves a file in `/dev/shm` on purpose: caught** |
+
+### The trial
+
+| | |
+|---|---|
+| The owner's word | the answer *"Oui, démarrer"*, chosen by the owner to the question put on their machine; the start followed at once, 17:35:05 +0100 |
+| Preconditions | 10 of 10: the game's two modules are those the milestone's manifest names, the build is against the eleven-patch SDK, the configuration is the milestone's, **no bare-name link beside the executable** (the folder listed at that moment), `LD_LIBRARY_PATH` not set |
+| The running process's own environment | `LD_LIBRARY_PATH` **absent** |
+| What the running process mapped | `libfifawc10_fifadllzf.so` **from the candidate's folder, and from nowhere else** |
+| Duration | 211 s of the 540 s allowed |
+| Peak memory of the scope | 689 MiB |
+
+| The log must show | |
+|---|---|
+| the module registered | **once**: `Registered recompiled module: pe='fifadllzf.xex' guest='fifadllzf.xex' lib='fifawc10_fifadllzf'`, and the module's functions registered after it |
+| `unclipped draws on CPU=true, invalid fetch constants=true` | **once** |
+
+| The log must not show | |
+|---|---|
+| `Failed to load shared library for module` | **0** |
+| an access violation | **0** |
+| an invalid indirect call | **0** |
+
+Errors: **2**, both `ResolvePath(E:\dvdini) failed - device not found` — the two of the first match
+(F-028). Warnings: 35.
+
+### The owner's statement
+
+Verbatim, 2026-12-08 17:37:57 +0100, while the game was running:
+
+> *"Cela fonctionne mais pas les touches"*
+
+Asked what had been tried, the owner chose, among the answers offered: the main menu is displayed;
+the **keyboard** was tried and does not answer; **no gamepad was tried**. Asked how to end the trial,
+the owner chose that the assistant stop the scope, which it did on that word.
+
+### The verdict: not passed as a whole
+
+| | |
+|---|---|
+| The question of the trial — does the game's own module load from the folder of the executable, with no link and no `LD_LIBRARY_PATH`? | **yes**: established by the process's own records and by the log, once, on this machine |
+| The menu appears | said by the owner |
+| The menus respond | **not established**: the keyboard did not answer, and the device the first match was played with was not tried |
+| Rule 6 — nothing left after the trial | **failed**: no process, no control group and no scope remained, and the game left **one file in `/dev/shm`**, 258 MiB of it resident. No process held it; it was removed on the owner's word |
+
+Rule 12 decides: a trial is passed by the owner's statement, and the statement does not say that the
+menus respond. **Nothing was relaunched** (rule 4), route A was not put on the candidate, and the
+milestone, the tree it was built in and the control rebuild were not touched.
+
+### Three things read afterwards in the pinned SDK's source
+
+Read, not observed; and none of the eleven patches touches any of them.
+
+1. **The keyboard is off unless the configuration turns it on.** The setting that makes the keyboard
+   act as a controller defaults to `false`, and the milestone's configuration — the candidate's,
+   unchanged — does not set it. So a keyboard that does not answer is what this configuration gives,
+   on any build. Whether the keyboard works under Linux once it is turned on has never been tried on
+   any build: that is Trial 6.
+2. **The game cannot end without leaving that file.** When its window closes — and systemd's stop
+   reaches it as exactly that — the SDK ends the process at once, on purpose, without running its
+   teardown; its comment says the teardown can deadlock and that *"the OS reclaims the rest"*. The
+   shared-memory file that backs the guest's address space is removed only by that teardown, and the
+   operating system does not reclaim a named file in `/dev/shm`. Every run of every build against
+   this SDK that ends by its window closing therefore leaves one, the milestone's included — by this
+   reading. Nothing in the record of F-028 says `/dev/shm` was looked at after the first match.
+3. **The registration line has a third field**, `guest='…'`. The protocol, and the table of F-028
+   before it, quoted the line without it, so the script's exact count said 0 while the line was there
+   once. The protocol is corrected; F-028's table is an abridged quotation.
+
+### Two imprecisions of the instruments
+
+* the exact-text count above;
+* the script wrote *"ended by itself (Result=success)"* for a stop the owner had asked for: the game
+  exits with status 0 when its window is closed, and the script took that for an exit of its own.
+
+Both are corrected in the private trial script before any next trial, and the corrected script is run
+against dummy processes again first (rule 9).
+
+### What this is worth
+
+**The module loads with neither workaround**: that was the question of the owner's sixth operation,
+and it is answered once, on one machine. **It is not the gate passed**: §2 of the protocol opens the
+campaign on the owner having seen the menus respond, and that has not been said.
+
+### Put to the owner (arbitrage 15)
+
+1. **A new Trial 0 with the gamepad**, connected before the start, the configuration unchanged — the
+   like-for-like comparison with the first match. The other way, turning the keyboard on with one
+   line in the candidate's configuration, would make Trial 0 answer two questions at once, the second
+   of which is Trial 6's.
+2. **Rule 6**: that the one file the game's own process creates in `/dev/shm` be recorded, then
+   removed after each trial once nothing holds it, anything else left remaining a failure. No SDK
+   patch: arbitrage 13 keeps the SDK at eleven.
+
+**Decided by the owner on 2026-12-08**, in their words:
+
+> *"J'autorise le nouvel essai 0 à la manette et la suppression proposée."*
+
+What it authorises, and nothing else:
+
+* **a new Trial 0** — a new trial in its own folder, on the owner's word at the moment of the
+  start, the gamepad connected before the game starts, **the configuration unchanged**: the
+  milestone's, in which the keyboard stays off. The first Trial 0 stays recorded as it ended;
+* **rule 6, amended**: the one file the game's own process creates in `/dev/shm` is recorded —
+  its name, its apparent and its resident size — then removed after the trial, once it is
+  verified that no process holds it. If a process holds it, nothing is removed and the rule
+  fails. Anything else left in shared memory fails the rule as before;
+* **not** the keyboard turned on, **not** a patch to the SDK, **not** a relaunch by rule: each
+  further trial is started on the owner's word.
+
+The private trial script is corrected for the two imprecisions above and for the amended rule,
+and run against dummy processes again before the new trial (rule 9).
+
+### What followed, 2026-12-08 and 09
+
+* **The milestone's own logs were read, and nothing in them was changed**: the registration line
+  has its three fields there too, so the table of F-028 was an abridged quotation, as supposed;
+  and its record holds no trace of `/dev/shm`, which was not looked at on that day.
+* **A line of the game's log that does not mean what it seems to**: `New controller connected to
+  slot 0.` is written with no device at all — the SDK's fallback driver presents the first user
+  as connected so that titles do not pause. It was in the log of Trial 0, where no gamepad was
+  plugged in. The line that names a real device is `SDL OnControllerDeviceAdded: "…"`, the one
+  the milestone's log has. The script therefore refuses to start a gamepad trial unless the
+  system itself lists a game device, and counts both lines without concluding from the first.
+* **The corrected script, against dummy processes**: with no gamepad it refuses to start; the
+  deadline, an exit, a stop asked for by the owner, a file of the known name left in `/dev/shm`
+  (recorded, then removed) and a file of another name (a failure) are each reported for what
+  they are.
+* **The owner's question**, on their machine: *"Et il n'y aura plus de possibilté de jouer au
+  clavier comme avant ?"* The answer: nothing was removed. The keyboard is one line of the
+  configuration; the owner's own configurations of 5 and 6 December, before the first playable
+  match, had it turned on, and the configuration of that match — the milestone's, which the
+  candidate takes unchanged — does not have the line. Whether the keyboard works on a build of
+  this repository at the pinned SDK has still not been observed: Trial 6.
+* **Offered the choice again** — the gamepad now and the keyboard at Trial 6, or the keyboard
+  turned on for the new Trial 0 — the owner answered on 2026-12-09: *"Je garde l'essai à la
+  manette."* Arbitrage 15 stands as decided. The night having passed, the dry runs are made
+  again on the day of the trial (rule 9).
+
+*The new trial: F-050.*
+
+## F-050 — The new Trial 0, with the gamepad: passed, by the owner's statement
+
+**Recorded 2026-12-09.** On the owner's machine, started on the owner's word, the owner at the
+screen with the gamepad in hand. The assistant read the logs and the process's own records and
+never looked at the image. This is the trial arbitrage 15 authorised (F-049): a new trial in its
+own folder, **the configuration unchanged** — the milestone's, in which the keyboard stays off.
+
+### Before it, the same day
+
+| | |
+|---|---|
+| Nothing had moved overnight | the private trial script unchanged since the dry runs of the day before; nothing left in shared memory; no scope; the milestone, the tree it was built in and the control rebuild not touched |
+| The instruments against dummy processes, again (rule 9) | the five dry runs of the day before, replayed, gave what they had given: a deadline reported as a deadline, with a peak of 205 MiB read from the control group; an exit reported as an exit; a stop asked for by the owner reported as that; a file of the known name left in `/dev/shm` recorded, then removed; a file of another name reported as a failure |
+
+### The trial
+
+| | |
+|---|---|
+| The owner's word | the answer *"Oui, démarrer"*, chosen by the owner to the question put on their machine; the start followed at 10:41:54 +0100 |
+| Preconditions | 11 of 11: the ten of the first trial — the game's two modules are those the milestone's manifest names, the build is against the eleven-patch SDK, the configuration is the milestone's, **no bare-name link beside the executable**, `LD_LIBRARY_PATH` not set — and **a game device listed by the system itself before the start**: one gamepad, connected by USB (its model is in the private record) |
+| The running process's own environment | `LD_LIBRARY_PATH` **absent** |
+| What the running process mapped | `libfifawc10_fifadllzf.so` **from the candidate's folder, and from nowhere else** |
+| Duration | 325 s of the 540 s allowed |
+| Peak memory of the scope | 948 MiB |
+| How it ended | **a stop asked for by the owner**, and reported as that by the corrected script |
+
+| The log must show | |
+|---|---|
+| the module registered | **once**: `Registered recompiled module: pe='fifadllzf.xex' guest='fifadllzf.xex' lib='fifawc10_fifadllzf'` |
+| `unclipped draws on CPU=true, invalid fetch constants=true` | **once** |
+
+| The log must not show | |
+|---|---|
+| `Failed to load shared library for module` | **0** |
+| an access violation | **0** |
+| an invalid indirect call | **0** |
+
+Errors: **2**, both `ResolvePath(E:\dvdini) failed - device not found` — the two of the first match
+and of the first Trial 0. Warnings: **51**, by class: 41 are the title failing to open a file it
+probes for; 2 are the drive that does not exist; 3 are functions the SDK answers with a stub; 1 is
+a frame the renderer did not present; 1 is a controller-mapping file that is not there; 3 are the
+list of graphics devices. The first Trial 0 had 35 and did not leave the menus.
+
+**The gamepad, in the log**: `SDL OnControllerDeviceAdded: "…"` **once**, naming the model the
+milestone's log names. With the precondition above, that is what establishes the device. `New controller connected to slot 0.` is there once too, and nothing is concluded from it
+(F-049).
+
+**Rule 6, as amended**: no process, no control group, no scope and no unit record remained, and
+no System V segment. The game left its one file in `/dev/shm` — 4.5 GiB apparent, 397 MiB
+resident; no process held it; it was recorded, then removed. Nothing else was left: 22 checks,
+0 failed.
+
+### The owner's statements
+
+Verbatim, typed by the owner on their machine while the game was running; the times are those at
+which the session there received them, 2026-12-09, +0100.
+
+> 10:43:40 — *"Zut j'ai lancé un match"*
+
+Asked then whether the main menu had appeared and had answered to the gamepad:
+
+> 10:44:00 — *"Oui tout fonctionne parfaitement"*
+
+Asked how to end the trial, the owner chose, among the answers offered, to close the window
+themselves; then typed:
+
+> 10:44:39 — *"Ferme la fenêtre pour moi"*
+
+The assistant cannot click a window: it marked the stop as asked for by the owner and stopped the
+scope, which reaches the game as its window closing. The command that did it waited for the
+owner's approval on their machine and ran at 10:47:16; the game went on running until then.
+
+### The verdict: passed
+
+| | |
+|---|---|
+| The question of the trial — does the game's own module load from the folder of the executable, with no link and no `LD_LIBRARY_PATH`? | **yes**, a second time, on the same machine: by the process's own records and by the log |
+| The menus appear and respond | **said by the owner**, with the gamepad |
+| Rule 6, as amended | **met** |
+
+Rule 12 decides, and it is the owner's statement that passes the trial; the log agrees with it
+and does not replace it. **Operation 6 is done, and the gate of the campaign is open.**
+
+### What it is worth, and what it is not
+
+* **It is the gate, not the campaign.** The module loads with neither workaround and the owner
+  saw the menus respond: once each on this build with the gamepad, on one machine, with one model
+  of gamepad on one kind of connection.
+* **The match that was entered is not Trial 1.** The owner went from the menus into a match by
+  accident. By their word a match can be entered with the gamepad on the candidate. It was not
+  played to its end, no phase of it was marked, and the trial's allowance was nine minutes:
+  nothing is known from it about a match running to the final whistle and back to the menus.
+* **Memory rose for as long as the trial lasted**: 483 MiB at one minute, 841 at two, 913 at
+  four, 948 at the end. The first Trial 0 peaked at 689 MiB without leaving the menus. One
+  session that goes from the menus into a match says nothing about growth: Trial 4 is where that
+  question is put, on three matches in one process.
+* **The keyboard was not touched.** It stays off in this configuration, and it is Trial 6.
+* **The candidate's data folder is no longer new.** It holds the logs, the cache and the saves
+  of two trials, and nothing was removed from it. Two consequences for the campaign: no trial
+  from here on starts with an empty shader cache, which is recorded with every frame-rate figure
+  (§9 of the protocol); and Trial 2, whose first session starts on an **empty** saves folder,
+  needs that folder set aside first — not deleted — on the owner's word.
+
+### One thing learnt about the instruments
+
+A command the assistant runs on the owner's machine waits for the owner's approval there, and
+the owner was holding a gamepad: the stop asked for at 10:44:39 was carried out at 10:47:16. A
+phase file touched by the assistant on the owner's word (rule 7) can be late by as much. From
+Trial 1 on, **the time at which the owner's word was received is recorded beside the time of the
+file**, and it is the first of the two that bounds a phase.
+
+*Preparing Trial 1 found a defect of the campaign's own instruments: F-051.*
+
+## F-051 — The frame-rate instrument writes nothing on this build
+
+**Recorded 2026-12-09**, before Trial 1 and instead of it: nothing was started, nothing was
+changed on the owner's machine, and the owner was asked nothing there.
+
+### How it was found
+
+The first step of preparing Trial 1 was to try its instrument on a real log (rule 9): the log of
+the new Trial 0, which ran with `FIFAWC10_PERF_LOG=1` in the environment of its scope.
+
+| | |
+|---|---|
+| `perf:` lines in that log | **0** |
+| `tools/summarise_perf_log.py` on it | ended with **2** and the message it is written to give: *a log without perf lines is not a frame rate of zero, it is a trial that was not instrumented* |
+| `perf:` lines in the log of the first match (F-028) | **0** as well |
+
+### Why
+
+Read in the application's source and in the pinned SDK's. None of the eleven patches touches any
+of it.
+
+1. **The application writes a line only when the SDK's frame-time counter is above zero**
+   (`pc/src/perf_log.cpp`). The variable does start its thread; the thread has nothing to write.
+2. **The SDK feeds that counter only when `REXGLUE_ENABLE_PERF_COUNTERS` is defined**, and its
+   build defines it in every configuration **but Release**. The feeding is in the SDK's own
+   compiled code, where a frame is handed over for presentation.
+3. **The SDK is built in Release** — the default of the Nix build, which this repository does not
+   override — and so are the milestone and the candidate. The counter stays at zero.
+4. Building the game in another configuration would change nothing: the counter is fed inside the
+   SDK's library. Only an SDK built otherwise would feed it, and that is another SDK than the one
+   the milestone and the candidate are built against.
+5. **Draws are not counted under Vulkan at all**: the one place that increments the draw counter
+   is the Direct3D 12 command processor. The *"draws"* of a `perf:` line would read 0 on Linux
+   in any configuration.
+
+### What it touches
+
+| | |
+|---|---|
+| Trial 1 (§3 of the protocol) | *frame rate per phase* and *draws submitted per second, per phase* — two of its four log rows |
+| Trial 4 (§6) | *frame rate per match, the three side by side* |
+| Trial 7 (§9) | its whole frame-rate section; the memory section is not concerned |
+| `docs/LOT-02_PROTOCOL.md` and `docs/GRAPHICS_SETTINGS.md` | each names the same variable as the source of a frame rate |
+
+What it does **not** touch: the question of each trial that only the owner can answer, the
+counts of errors and warnings, the memory figures, and rule 6.
+
+### Whose omission
+
+Mine. The protocol (F-037) took the variable from upstream's list of developer switches and
+from the application's source, and `tools/summarise_perf_log.py` was tested on hand-written
+lines. Neither was ever run with the game. Rule 9 exists for that, and it is its application to
+the reduction, before the first trial that needed it, that found this — not the trial.
+
+### What the logs hold instead
+
+The game's log is written at debug level in these trials, as it was for the first match, and at
+that level the SDK writes **one line for every frame the title hands over for presentation**, each
+with a timestamp to the millisecond. The log of the new Trial 0 holds 14 002 of them for its 325 s.
+The SDK's own default level is `info`, at which those lines are not written: what raises it here —
+a line of the configuration or an argument of the launch — is read on the owner's machine and
+recorded with Trial 1, and a trial started otherwise would have no frame rate to read.
+
+So the number of frames handed over in each second can be counted afterwards from the log of
+any trial that is kept — the two already run included — **with nothing rebuilt and nothing
+changed in the candidate, the SDK or the configuration**. What that would and would not be:
+
+* it is the figure Trial 7 wants — frames per second, per phase — from another line of the same
+  log; the reduction (median, low percentiles, share of seconds under a rate, longest run) is the
+  one already written;
+* it needs a reading tool in this repository, tested on synthetic logs and then on the log of
+  the new Trial 0 before it is trusted on a match;
+* **it gives no count of draws**: nothing in a Release log counts them;
+* it counts frames handed over, not what was in them: the limit of §9 stands unchanged.
+
+### Put to the owner (arbitrage 16)
+
+Trial 1's own question — does a match run from kick-off to the final whistle and back to the
+menus — does not depend on a frame rate, and the log of the match is kept whatever is decided.
+
+1. **Trial 1 goes ahead as defined, without `perf:` lines**, and the frame rate of its phases is
+   read afterwards from the presentation lines of its log, by a reading tool added to this
+   repository and tested first. No draw count. *Proposed.*
+2. Trial 1 goes ahead and **no frame rate is reported** for the campaign: Trial 7 keeps its
+   memory section only.
+3. The campaign waits until the reading tool exists and has been tried on the log of the new
+   Trial 0.
+
+Not proposed: an SDK built in another configuration. It would not be the SDK of arbitrage 13,
+and the candidate would no longer differ from the milestone by patch 0011 alone.
+
+**Decided by the owner on 2026-12-09**, in their words:
+
+> *"J'autorise la voie 1."*
+
+What it authorises, and nothing else:
+
+* **Trial 1 as defined in §3 of the protocol**, on the owner's word at the moment of the start,
+  with the log it writes kept as every trial's is;
+* **a reading tool in this repository**, tested before it is trusted, by which the frame rate of
+  each phase is read afterwards from the presentation lines of that log;
+* **not** a count of draws, **not** another build of the SDK or of the candidate, **not** a change
+  to the configuration.
+
+### The reading tool
+
+`tools/summarise_present_log.py`, with `tools/test_summarise_present_log.py`.
+
+| | |
+|---|---|
+| What it counts | the lines the Vulkan renderer writes at debug level just before it hands a frame to the presenter — after every check by which it can abandon a frame. The three lines by which it says a frame was **not** presented are counted apart and are in no figure |
+| A sample | one whole second of the log's own clock, its value the number of frames in it. **A second without a frame is a sample of zero**, not a missing sample: a stall is what the figure is for |
+| What is measured | the seconds strictly between the first frame and the last. The header gives both, and the extent of the log itself, so that a log which goes on long after its last frame is seen for what it is |
+| Segments | by time of day on the log's clock, the start included and the end not; a segment that reaches beyond the measured seconds is summarised and **does not pass** |
+| Figures | those fixed in §9: median, 5th and 1st percentile by nearest rank, the share of seconds under a rate and the longest run of them — and two the timestamps allow: the seconds with no frame, and the longest interval between two frames |
+| Exit | 0 when every segment was summarised whole; 1 on an unreadable presentation line, an empty segment or one that reaches too far; 2 when the log holds no presentation line — *not a frame rate of zero* |
+
+Its tests work the figures out by hand on synthetic logs and check the refusals. Seven deliberate
+defects were put into a copy of the tool, one at a time — a second without a frame dropped, a
+partial second measured, a refusal counted as a frame, any `PRESENT` line counted, a segment that
+reaches too far passing, midnight ignored, the intervals lost — and the tests failed on each.
+
+**What is not yet done**: the tool has read no real log. It is run on the log of the new Trial 0
+before it is trusted on a match (rule 9), and that run is recorded with Trial 1.
+
+`tools/summarise_perf_log.py` is kept as it is: it reads what a build with the counters writes,
+and says of a log without `perf:` lines what it said here.
+
+*Trial 1 was run the same day: F-052.*
+
+## F-052 — Trial 1, a full match: played to the final whistle and back to the menu; the owner finds the sound and the image defective
+
+**Recorded 2026-12-09.** On the owner's machine, started on the owner's word, the owner at the
+screen with the gamepad. The assistant read the logs and the process's own records; it never
+looked at the image and never heard the sound. This is Trial 1 as arbitrage 16 authorised it
+(F-051): the candidate, the configuration unchanged, the log kept.
+
+### Before it, the same day
+
+| | |
+|---|---|
+| The owner's three choices, among the answers offered on their machine | the periodic record gains the resident size of the process beside the memory of the scope (§9 of the protocol asks for both); the budget is **40 minutes**; **the sound is judged during this match** — Trial 5 folded into Trial 1, as §7 allows |
+| The one change to the private trial script | the line of the periodic record, for that resident size. Tried against a dummy process before the trial (rule 9): the line carries both figures, a deadline is still reported as a deadline, 20 checks, 0 failed |
+| The candidate's data folder | not new (F-050): it held the cache, the saves and the logs of the two runs of Trial 0. **The shader cache was not cold** |
+
+### The trial
+
+| | |
+|---|---|
+| The owner's word | the answer *"Oui, démarrer"*, chosen by the owner to the question put on their machine; the start followed at 11:34:19 +0100 |
+| Preconditions | 11 of 11, those of F-050 |
+| The running process's own environment | `LD_LIBRARY_PATH` **absent** |
+| What the running process mapped | `libfifawc10_fifadllzf.so` **from the candidate's folder, and from nowhere else** |
+| Duration | 1 431 s of the 2 400 s allowed |
+| Peak memory of the scope | 945 MiB |
+| How it ended | **a stop asked for by the owner**, after the return to the menu, and reported as that |
+
+| The log must show | |
+|---|---|
+| the module registered | **once** |
+| `unclipped draws on CPU=true, invalid fetch constants=true` | **once** |
+
+| The log must not show | |
+|---|---|
+| `Failed to load shared library for module` | **0** |
+| an access violation | **0** |
+| an invalid indirect call | **0** |
+
+Errors: **3**. Two are `ResolvePath(E:\dvdini) failed - device not found`, as in every run so far.
+**One is of a class not seen before**: `ResolvePath(rmcsave:\) failed - device not found`, with one
+warning that names the same device. Neither is in the log of the first match or of either run of
+Trial 0, none of which played a match to its end.
+
+Warnings: **73**, by class: 62 are the title failing to open a file it probes for; 2 are the drive
+that does not exist; 3 are functions the SDK answers with a stub; 1 is a frame the renderer did not
+present; 1 is the `rmcsave:` device; 1 is a controller-mapping file that is not there; 3 are the
+list of graphics devices.
+
+Presentation lines: **62 364**, the first at 11:34:19.823 and the last at 11:58:09.200. The
+gamepad is announced once, as in F-050.
+
+**Rule 6, as amended**: no process, no control group, no scope and no unit record remained. The
+game left its one file in `/dev/shm` — 4.5 GiB apparent, 411 MiB resident; it was recorded, then
+removed. Nothing else was left: 25 checks, 0 failed.
+
+### What the owner said during the match
+
+Verbatim, typed by the owner on their machine while playing; the times are those at which the
+session there received them, 2026-12-09, +0100.
+
+> 11:39:51 — *"Le son grésille dès que la 3D arrive. Les paillettes qui tombent sont devant tous
+> les objets et il y a une brume grise lorsque les entraineurs sont vus. Lorsqu'il n'y pas cette
+> brume, la vue est floue et on distingue à peine les entraineurs. La brume grise est présente dans
+> les corners et lorsque l'on voit certains spectateurs"*
+
+> 11:40:14 — *"Idem pour les ralentis"*
+
+> 11:41:17 — *"le coup d'envoi est déjà fait depuis 5 minutes"*
+
+> 11:54:43 — *"Match terminé"*
+
+> 11:55:47 — *"menu"*
+
+> 11:57:00 — *"Tu peux arrêter"*
+
+### The phases, as far as they are known
+
+| Phase | The owner's word, received at | The file, touched at |
+|---|---|---|
+| `kickoff` | not said at the moment: at 11:41:17 the owner says it happened five minutes before — **about 11:36, an estimate** | 11:42:49 |
+| `halftime` | **not announced** | none |
+| `secondhalf` | **not announced** | none |
+| `fulltime` | 11:54:43 | 11:54:48 |
+| `menu` | 11:55:47 | 11:55:59 |
+| the stop asked for | 11:57:00 | 11:58:07 |
+
+No time is invented for the two that are missing. The reductions take the match whole, from the
+estimated kick-off to the final whistle, and say that its first bound is the owner's estimate.
+
+**Why the phases are thin, and it is the protocol's doing, not the owner's**: §3 has the owner
+announce five moments while holding a gamepad, and each command by which the assistant recorded a
+sentence asked for the owner's approval on their machine, in the middle of play. During the match
+the assistant stopped writing the sentences to a file and kept the times of their receipt instead;
+the phase files went on being touched, late. Marking a phase has to cost the owner nothing, and
+that is not solved: it is a point to settle before the next trial that has phases.
+
+### What the owner answered after the match
+
+The four things of §3 that only the owner can say, each put as a question with answers offered:
+
+| | The answer chosen |
+|---|---|
+| players, ball and referee present and animated through both halves | *"Oui, les deux mi-temps"* |
+| half-time and full-time as transitions, not a cut or a hang | *"Oui, normales"* |
+| replays and goal sequences played, score and clock right — the question said that the image defect of the replays was already recorded | *"Oui, joués et justes"* |
+| post-match screens, then the return to the main menu | *"Oui"* |
+
+The sound (§7), the same way:
+
+| | The answer |
+|---|---|
+| menu music | *"Présente et correcte"* |
+| crowd and its reactions, ball, whistle | *"Présents, défectueux"* — the answer offered was worded as *a defect besides the crackle*; the owner has not said what else there was, if anything, and nothing is read into it |
+| commentary | typed by the owner in place of the answers offered: *"Présent, intelligible dans la bonne langgue mais grésillements"* |
+| in time with the image, without dropouts | *"En phase, sans coupure"* |
+| the game's own volume settings | not tried |
+
+### The verdicts
+
+| | |
+|---|---|
+| Trial 1's question — does a match run from kick-off to the final whistle and back to the menus? | **yes**, by the owner's four answers. The log agrees — the process lived throughout, with no access violation and no invalid indirect call — and does not replace them |
+| Trial 5's question, folded into this match — is everything that should be heard, heard, in time with what is seen? | **heard, and in time; and defective**: it crackles from the first 3D scene on, by the owner's words. Not passed as it stands |
+| The image | **defective, by the owner's words**. None of §3's four rows asks about it — they ask whether things are there and move — and that is a gap of the protocol, not a pass |
+
+### Two defects, in the owner's words, and not diagnosed
+
+1. **The sound crackles as soon as 3D arrives.** The menu music is correct. The commentary is
+   there, intelligible and in the right language, with the crackle on it.
+2. **The image**: the falling confetti is drawn in front of every object; a grey haze covers the
+   view when the coaches are shown, at corners, when some spectators are shown, and in replays;
+   where the haze is not there, the view of the coaches is blurred and they can barely be made
+   out.
+
+What is known about them, and what is not:
+
+* **Whether they were there at the first match is not known.** The owner's statement then was
+  *"tout fonctionne parfaitement"*, over 538 s of play (F-028), and the same words after some
+  minutes of the new Trial 0 (F-050). Nobody was asked either time about confetti, coaches or
+  crackle, and the record of neither session says whether the coaches, a replay or the end of a
+  match were reached. The assistant has never seen an image or heard a sound of this game.
+* **No build other than the candidate has been watched for these things.** The candidate differs
+  from the milestone in two ways — patch 0011 in the SDK, and generated code that is the pristine
+  rebuild's, the same functions distributed differently among the files (F-046, F-048). Neither
+  has been shown to cause either defect, and neither has been shown not to.
+* **Upstream's list of known issues names neither.** Upstream's renderer on its own platform is
+  Direct3D 12; this port runs the SDK's Vulkan renderer. Its list says little about Linux either
+  way.
+* **Nothing is concluded from the counts of the log.** No error or warning class is known to
+  start with either defect; what the log's audio lines say is among the readings below.
+
+What is done about them is the owner's decision.
+
+### Put to the owner (arbitrage 17)
+
+The one thing that is not known and can be known quickly is whether the **reference** shows the
+same defects. So:
+
+1. **A control on the reference, before anything else.** One short session, a quarter of an hour
+   at most, on the owner's word, with the gamepad: a **copy** of the milestone's binaries and
+   configuration in a new private folder — the milestone is read and not written; the tree it was
+   built in and the control rebuild are not touched — started the way the milestone was started on
+   2026-12-07, workaround included, since the ten-patch SDK loads the module no other way. The
+   owner goes from the menu into a match, watches the scenes before the kick-off and the first
+   minutes of play, and says for each of the three things whether it is there: the crackle, the
+   confetti in front of everything, the haze or the blur. The instruments are tried against a
+   dummy process first (rule 9), the log is kept, and nothing is left afterwards. *Proposed.*
+   * If the reference shows them too, they are older than the candidate: they are recorded as
+     known limits of the Linux port as it stands, and the campaign goes on with Trial 2.
+     Investigating them is another piece of work, for the owner to place.
+   * If the reference does not show them, the candidate is worse than the reference and the
+     campaign stops there. A second control, on the pristine ten-patch rebuild, would say which
+     of the candidate's two differences it comes from; it is not started without the owner.
+   * A copy starts with an empty shader cache, which Trial 1 did not; a defect that passes
+     after the first minutes is reported as that, and not as the same defect.
+2. **The campaign goes on without a control** — Trials 2, 6, 3 and 4 on the candidate — with the
+   two defects recorded as open. It may spend the owner's hours on a candidate that is worse than
+   the reference without anyone knowing.
+3. **The campaign stops here**, and LOT-05B is submitted to the owner's final validation with
+   Trial 1's record and the two defects open.
+
+Not proposed: any change to the candidate, the SDK or the configuration, and any investigation of
+the renderer or of the audio path. Either would be a new piece of work, and none is opened.
+
+### What is not yet done
+
+The reductions: the frame rate of each segment, by `tools/summarise_present_log.py` — run first on
+the log of the new Trial 0, its first real log (rule 9); the memory figures at each bound; the
+moment at which the `rmcsave:` error appears; the log's audio lines; and what sets the log to
+debug level (F-051). They are asked for on the owner's machine, where each command waits for the
+owner's approval, and they are recorded here when they are in.

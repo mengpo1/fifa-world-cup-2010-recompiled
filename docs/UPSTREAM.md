@@ -25,9 +25,13 @@ upstream  https://github.com/CalinGraphics/fifa-world-cup-2010-recompiled   (rea
 origin    git@github-fifawc:mengpo1/fifa-world-cup-2010-recompiled.git      (ours)
 ```
 
-Nothing is ever pushed to `upstream`. Changes that are not Linux or macOS specific — a genuine fix
-to shared code — are worth offering to the original project as a pull request rather than carried
-here for ever.
+Nothing is ever pushed to `upstream`, and **neither upstream is contacted** — not the port's
+author, not the SDK's developers. The owner decided so on 2026-12-07 (`docs/DECISIONS.md` F-043):
+no issue, no pull request, no message. A fix to shared code that is not Linux or macOS specific is
+therefore carried here, as a patch, and not offered there.
+
+What was verified against both upstreams is kept as an internal record in
+`docs/UPSTREAM_REPORTS.md`. Reading them, and crediting them, goes on as before.
 
 ## The reference commit
 

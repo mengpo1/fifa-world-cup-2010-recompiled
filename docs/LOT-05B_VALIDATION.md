@@ -1,0 +1,483 @@
+# LOT-05B — The functional validation campaign
+
+Prepared 2026-12-07 (`docs/DECISIONS.md` F-037), and ordered the same day by the owner's second
+mandate (F-041): the real rebuild of the ten-patch milestone, then the eleven-patch candidate, then
+**the module-load trial first**, then the campaign, *"avec mon concours"*. **Nothing here has been
+run.** Every step from P1 on happens on the owner's machine and every trial needs the owner at it;
+the mandates are explicit: *"Attends ma disponibilité pour les essais nécessitant une intervention
+humaine"*, *"Aucun lancement sans ma disponibilité"*, and, on the last one (F-044): *"Attends ma
+confirmation de disponibilité avant les opérations sur ma machine."*
+
+**Where this document sits in the owner's eight operations** (F-044; the table is in
+`docs/ROADMAP.md`): operations 1 to 4 — protect the ten-patch SDK, compare its hash, verify the
+confinement and the milestone's integrity, rebuild the ten-patch milestone — are P0 and P1 below
+and are written out in `docs/REPRODUCIBILITY.md`; **operation 5** is P2, the candidate;
+**operation 6** is Trial 0; **operation 7** is trials 1 to 7; operation 8, the submission to the
+owner's final validation, is what §10 and §12 prepare the record for.
+
+**The SDK's tests do not validate the game**, and nothing in this repository may say they do. What
+they establish is listed in §2 beside what they cannot; the game is validated by the owner, at the
+screen, trial by trial.
+
+The first match (F-028) was one match in one session. This campaign widens what is known, one
+question at a time: a whole match, a save that survives a restart, the World Cup competition,
+several matches in a row, sound, controls, and how fast and how heavy it all is.
+
+## 0. The rules, which are the same for every trial
+
+| | Rule | Where it comes from |
+|---|---|---|
+| 1 | **The milestone is never what gets run, and never what gets changed.** The trials run a *candidate*: a new build in its own folder, with its own saves, cache, logs and configuration | F-031 |
+| 2 | The owner plays and judges. The assistant prepares, starts the game on the owner's word, and reads logs. **It never looks at the image**, and reads no screenshot | carried over from the technical referential; `docs/LOT-02_PROTOCOL.md` §2bis.2 |
+| 3 | Nothing is changed during a trial: no setting, no file, no rebuild | the mandates of 2026-12-07 |
+| 4 | **No automatic relaunch.** A trial that fails is recorded as failed. Starting again is a new trial, on the owner's word | same |
+| 5 | The game runs confined, in a transient systemd scope whose `RuntimeMaxSec` carries the deadline — systemd ends the trial, not the assistant's attention | F-028 |
+| 6 | After every trial: no process, no scope, nothing left in shared memory. Checked, not assumed, and checked on the control group, not on the unit's record. **Amended 2026-12-08 (arbitrage 15, F-049)**: the pinned SDK ends the process at once when its window closes and never removes the file that backs the guest's memory, so **that one file** — created in `/dev/shm` by the trial's own process — is recorded, then removed after the trial once it is verified that no process holds it. Held by a process, it fails the rule and is left alone. Anything else left fails the rule as before | F-028, first imprecision; F-049 |
+| 7 | **A phase boundary is a file, not a sentence.** `touch <trial folder>/<phase>` is what the instruments watch. If the owner says it in conversation instead, the assistant touches the file itself and records that the timestamp is its own, and late. **Since 2026-12-09 (F-050)**: how late is not left unknown — the time at which the owner's word was received is recorded beside the file's, and it is that time which bounds the phase | F-028, second imprecision; F-050 |
+| 8 | A log can count; it cannot see. Every trial below separates what the log establishes from what only the owner can say, and the second column is never filled in from the first | F-028 |
+| 9 | Each instrument is first run against a dummy process, the same day, before it is trusted on the game | the two imprecisions of F-028 were both instruments |
+| 10 | What is published is verdicts and aggregate figures. Trial folders, logs, save listings and anything naming a private path stay private | governance |
+| 11 | **Nothing is started without the owner's availability** — not a generation, not a build, not a launch. Preparing a command is not running it | the mandate of 2026-12-07, F-041 |
+| 12 | **A passed SDK test is never reported as a validated game.** A trial is passed by the owner's statement, and by nothing else | same |
+
+### What "the owner's words" means
+
+For every trial the record holds the owner's judgement **verbatim**, in their language, dated. A
+trial with clean logs and no statement from the owner is **not passed**: it is unjudged.
+
+## 1. Preparation — what can be made ready before the owner sits down
+
+None of this needs the owner at the screen, but all of it happens on the owner's machine and
+**step P2 generates and builds**, so it needs the owner's go-ahead like any generation.
+
+| | Step | Done when |
+|---|---|---|
+| P0 | **Operations 1 to 3.** Step 0 of `docs/REPRODUCIBILITY.md` §4.4 — a lasting root for the ten-patch SDK, its content hash read (§2 there), and in `$BWRAP` a bubblewrap this machine allows a user namespace — then step 1, the tool's check alone | `nix-store --query --roots` lists the link; the hash is recorded beside the three others, equal or not; `"$BWRAP" --ro-bind / / true` returns 0; the check has said that the milestone matches its manifest and how it is protected, having generated and built nothing |
+| P1 | **Operation 4.** The complete rebuild of the **ten-patch milestone**, `docs/REPRODUCIBILITY.md` §4.4, first | it has one of the four verdicts of §4.5 there, **whatever it is**, and the milestone is reported untouched. It is first because it proves the instrument on real data before the campaign depends on it. A `DIVERGENCE` in the rebuilt code or binaries, or a `CANNOT CONCLUDE`, is recorded and reported, and **the owner decides whether P2 goes ahead**: the candidate is judged on its generated code and on the trials, not on the milestone's reproducibility, but that is the owner's call to make with the verdict in hand. **A milestone that no longer matches its own manifest, or `THE MILESTONE CHANGED`, stops everything** (§11) |
+| P2 | **Operation 5.** The candidate build | see below |
+| P3 | The candidate's folder is made self-contained | an empty `portable.txt` beside the executable, and the runtime configuration copied **from** the milestone into `userdata/fifawc10.toml`. Saves, cache and logs then live under `userdata/` there and nowhere else |
+| P4 | A copy of the trial script adapted to the candidate | the copy, not the milestone's: budget per trial, **no `LD_LIBRARY_PATH`**, the phase files of rule 7, memory accounting on the scope |
+| P5 | Dry run of every instrument against a dummy process | the deadline fires and is reported as a deadline; the memory figures are read from the scope's control group; a touched phase file is seen |
+
+**State on 2026-12-08.** P0 is done (F-045). **P1 is done and its verdict is `DIVERGENCE`** (F-046):
+the generated code of a pristine tree holds the milestone's functions, distributed differently
+among files. By the rule of P1 the owner decided whether P2 goes ahead, and it does, **with the
+criterion restated** (F-047): *"J'autorise l'opération 5 avec le nouveau critère proposé."* The
+candidate's generated code is judged against the pristine ten-patch rebuild of operation 4, not
+against the milestone's fingerprints, which no pristine tree can give. **P2 is done, and that
+criterion is met** (F-048): `IDENTICAL`. **P3 to P5 are done, and Trial 0 was run once** (F-049):
+the module loads with neither workaround, and the trial as a whole is **not passed** — the owner
+saw the menu, the keyboard did not answer, no gamepad was tried, and rule 6 failed on a file the
+game left in `/dev/shm`. **The owner decided the same day** (arbitrage 15): a new Trial 0 with the
+gamepad, the configuration unchanged, and rule 6 amended for that one file.
+
+**State on 2026-12-09.** **The new Trial 0 is passed, by the owner's statement** (F-050): *"Oui
+tout fonctionne parfaitement"*. The module loads with neither workaround a second time, the menus
+respond to the gamepad, and rule 6 as amended is met. **The gate is open**; no trial of the
+campaign has been run. Two things the campaign inherits: the candidate's data folder now holds the
+cache and the saves of two trials — so no trial starts with an empty shader cache, and Trial 2's
+first session needs the saves folder set aside first, on the owner's word; and, for every phase, the
+time at which the owner's word was received is recorded beside the time of the file (rule 7).
+
+**Found the same day, before Trial 1** (F-051): `FIFAWC10_PERF_LOG=1` writes nothing on a Release
+build against the pinned SDK, so the frame-rate rows of §3, §6 and §9 cannot be filled as they are
+written, and no log counts draws under Vulkan. The game's log holds one timestamped line per frame
+handed over for presentation, from which a frame rate can be read afterwards. **The owner decided
+the same day** (arbitrage 16): Trial 1 goes ahead as defined, and the frame rate of each phase is
+read afterwards from those lines by `tools/summarise_present_log.py`. No draws are counted. §3, §6
+and §9 are amended below, each where it named the old instrument.
+
+**Trial 1 was run the same day** (F-052), with the sound judged during it at the owner's choice
+(§7 allows it). By the owner's answers the match ran from the kick-off to the final whistle and
+back to the menu. **The owner finds the sound and the image defective**: the sound crackles as
+soon as 3D arrives; confetti is drawn in front of everything, and a grey haze or a blur covers the
+coaches, corners, some spectators and the replays. Neither is diagnosed, and it is not known
+whether the milestone shows them. Two things about this protocol itself came out of the trial:
+**§3 asks whether things are there and move, and never whether the image is right**; and
+**announcing five phases while holding a gamepad does not work** — half-time and the restart were
+not announced, and the kick-off is known only by the owner's estimate. No other trial is started
+before the owner decides what follows (arbitrage 17).
+
+### P2 — the candidate
+
+The same commit, the same two modules and the same configuration as the milestone, built against
+the **eleven-patch SDK** in a pristine tree. One variable changes: the SDK's runtime, by patch 0011.
+
+```bash
+export M="$WC2010_PRIVATE_DIR/milestones-fifawc10/first-playable-match-linux-20261207"
+export C="$WC2010_PRIVATE_DIR/candidate-$(date +%Y%m%d-%H%M)"
+export SDK="$(nix build .#rexglue-sdk --print-out-paths \
+              --out-link "$WC2010_PRIVATE_DIR/gcroots/rexglue-sdk-eleven" | tail -1)"
+```
+
+The `--out-link` is deliberate: the candidate's binaries will name that store path, as the
+milestone's name the ten-patch one, and the link is what keeps it from the garbage collector.
+`$BWRAP` is the one of P0.
+
+```bash
+python3 tools/check_sdk_variant.py --sdk "$SDK" --expect eleven
+```
+
+```bash
+nix develop --command \
+    python3 tools/rebuild_milestone.py --milestone "$M" --work "$C" --candidate --sdk "$SDK" \
+            --bwrap "$BWRAP" --image "$WC2010_PRIVATE_DIR/iso/<your>.iso"
+```
+
+`nix develop` on this branch is the right shell here, since its SDK is the eleven-patch build the
+candidate links. The run is confined like the rebuild: what it starts can write to `$C` and to
+nothing else, the milestone least of all (`docs/REPRODUCIBILITY.md` §4.6).
+
+What the run reports, and what each line is worth:
+
+| Line | Meaning |
+|---|---|
+| *generated code … DIFFERENT from the fingerprints recorded for the milestone*, and the two lines `MISMATCH  generated/default` and `MISMATCH  generated/fifadllzf` | **expected since F-046, and no longer the criterion**: no pristine tree gives those fingerprints, whatever the SDK. What judges the generated code is the comparison below (F-047) |
+| *binaries … not the milestone's, as expected* | not a verdict on anything |
+| *the module is beside the executable* and *no bare-name link* | the two things patch 0011 needs and route A's leftovers would hide |
+| *the milestone is untouched* | the seal before and after the run agree |
+| `VERDICT: DIVERGENCE -- 2 difference(s) established` | expected for that reason, **and only with exactly those two `MISMATCH` lines**. Any other `MISMATCH`, a `STOPPED`, a `CANNOT CONCLUDE` or `THE MILESTONE CHANGED` means there is no candidate to try. This line says nothing of the milestone's reproducibility — operation 4 did — and the candidate has not been run |
+
+**The criterion, since F-047.** `$W` is the work folder of operation 4's rebuild — the pristine
+ten-patch tree, kept:
+
+```bash
+python3 tools/compare_generated_trees.py "$W/fifawc10-ours/generated" "$C/fifawc10-ours/generated"
+```
+
+It reads both trees and writes nothing. It sets aside, by name, the bookkeeping of a run —
+`codegen.stamp`, `codegen.build.stamp`, `codegen.d` — and compares everything else file by file,
+then function by function.
+
+| Its verdict | For the candidate |
+|---|---|
+| `IDENTICAL` | **accepted for Trial 0.** Its generated code is, file for file, that of the pristine ten-patch rebuild, whose functions are the milestone's (F-046). The eleven-patch generator wrote what the ten-patch one writes |
+| `SAME FUNCTIONS, ANOTHER DISTRIBUTION` | the functions are the rebuild's, and two pristine generations did not distribute them alike. Recorded and reported; **the owner decides** |
+| `DIFFERENT` or `CANNOT COMPARE` | there is no candidate to try |
+
+**What the candidate is, then.** It differs from the milestone by two things: patch 0011 in the
+SDK's runtime, and the distribution of the same functions among files. The pristine ten-patch
+rebuild differs from the milestone by the second alone, **and is kept as the control**: if a trial
+fails on the candidate where the milestone passed, the same trial on the control says which of the
+two it was — before anything is concluded about patch 0011.
+
+The same tool, run on the tree the milestone was built in and on `$W`, puts the comparison of F-046
+on record with an instrument of this repository; its expected verdict there is
+`SAME FUNCTIONS, ANOTHER DISTRIBUTION`.
+
+This is a generation and a full build. **It is the one new generation the campaign needs**, and it
+is not avoidable without running the trials in the very tree the milestone describes, which rule 1
+forbids.
+
+## 2. Trial 0 — the candidate starts without route A
+
+**The gate.** No other trial runs on the candidate until this one passes.
+
+**Question.** Does a real `libfifawc10_fifadllzf.so` load from the folder of the executable, with no
+link and no `LD_LIBRARY_PATH`? The SDK's tests and the consumer check say it should (F-032); nothing
+has shown it with the game.
+
+**What is known before this trial, and what is not:**
+
+| Established, without the game | Not established by any of it |
+|---|---|
+| five tests in the SDK's own suite pass: a library is found beside the executable with `LD_LIBRARY_PATH` unset, one only that variable could reach is refused, the folder of the executable wins over the variable | that the game's own module — recompiled code of the title, not a fixture of a few lines — loads that way |
+| a stand-in consumer built against the *installed* eleven-patch SDK loads its module from the folder of its executable (CI, every run) | that the process then starts the title, reaches a menu, draws anything, or plays |
+| the candidate's generated code is, file for file, the pristine ten-patch rebuild's (F-048); and that rebuild holds the milestone's functions, every body identical, in another distribution (F-046) | that the candidate behaves as the milestone did: this trial is its first observation |
+
+| | |
+|---|---|
+| Before | P0–P5 done. Three things are read, not assumed: **no bare-name link** beside the candidate's executable (P2 reports it, and the folder is listed again now); **`LD_LIBRARY_PATH` absent** from the scope's environment, read back from the running process's own environment (`/proc/<pid>/environ`), not from the command that started it; and, once the process is up, **which file it mapped** — the `libfifawc10_fifadllzf.so` line of `/proc/<pid>/maps` must name the candidate's folder and no other |
+| The owner | starts on their word; waits for the main menu; quits. **With the configuration of the milestone the device is the gamepad**: the keyboard is off unless the configuration turns it on (§8), and the game has no way out but its window being closed |
+| Budget | 10 minutes, stop included |
+
+| The log must show | The log must not show |
+|---|---|
+| `Registered recompiled module: pe='fifadllzf.xex' guest='fifadllzf.xex' lib='fifawc10_fifadllzf'` — the line has three fields; it was quoted here without the second until Trial 0 showed it (F-049) | `Failed to load shared library for module` |
+| `unclipped draws on CPU=true, invalid fetch constants=true` — the two settings, read from the app's own line | an access violation; an invalid indirect call |
+
+**Only the owner can say**: that the menus appear and respond.
+
+**What a pass is worth.** That the module loads with neither workaround, on this machine, once, and
+that the owner saw the menus. It is the gate to the campaign, not the campaign: no match has been
+played on the candidate at that point.
+
+**If it fails.** The error line now says where the runtime looked (`looked for '…'`). Record that
+path and stop. **Do not put route A's link or variable on the candidate to get past it**: that
+would make every later trial a trial of route A again. The owner then decides between a corrected
+0011 and running the campaign on a ten-patch rebuild.
+
+## 3. Trial 1 — a full match
+
+**Question.** Does a match run from kick-off to the final whistle and back to the menus? The first
+match was validated on play, not on completion.
+
+| | |
+|---|---|
+| Before | Trial 0 passed. The game is started exactly as it was for Trial 0 — the same script, the same configuration — whose log holds the debug-level lines, one per frame presented, that the frame rate is read from (F-051). `FIFAWC10_PERF_LOG=1`, which this row asked for until 2026-12-09, writes nothing on this build |
+| The owner | Kick Off, any two teams, the game's default half length; plays both halves; lets the post-match screens run; returns to the main menu; quits |
+| Phase files | `kickoff`, `halftime`, `secondhalf`, `fulltime`, `menu` |
+| Budget | proposed 40 minutes; the owner sets it from the half length they choose |
+
+| The log can establish | Only the owner can say |
+|---|---|
+| the process lived from `kickoff` to `menu` with no access violation and no invalid indirect call | players, ball and referee are there and animate through **both** halves |
+| errors and warnings, counted by message, and whether any class of them *starts* at a phase boundary | half-time and full-time happen as transitions, not as a cut or a hang |
+| frames presented per second, per phase (`tools/summarise_present_log.py`, one segment per phase, read from the log after the trial) | replays and goal sequences play; the score and the clock are right |
+| ~~draws submitted per second, per phase~~ — **not available**: nothing in a Release log counts draws, and under Vulkan nothing counts them at all (F-051) | the post-match screens appear and the game returns to the menu |
+
+**Stop** on a black screen that lasts, a freeze, or controls that stop answering. The owner says
+which, and the trial is recorded as failed **at that phase**.
+
+## 4. Trial 2 — save, close, reload
+
+**Question.** Does what the game saves survive a restart? This is the path upstream's patch `0008`
+exists for: before it, the game *"found none, asked for the profile setup on every start and wrote a
+new save file each time"*.
+
+Two sessions, both ended **by the owner**, never by the deadline — a process killed by
+`RuntimeMaxSec` has not been asked to save, so a deadline voids the trial.
+
+| Session | The owner | Recorded |
+|---|---|---|
+| A | starts on an **empty** saves folder; goes through whatever profile setup the game asks for; changes one setting they will recognise, of their choosing; quits **through the game's own menu** | whether a profile setup was asked (expected: yes, once); the listing of `userdata/saves` — names, sizes, times — taken after the process has gone |
+| B | starts again; looks for the setting; quits by **closing the window** | whether a profile setup was asked again (**expected: no**); whether the setting held; the listing again |
+| C | starts a third time | whether the state written on a window close is found |
+
+| The listings can establish | Only the owner can say |
+|---|---|
+| that session A wrote something, and what changed between A, B and C | that the game did not ask for a profile again |
+| that B and C did **not** each add a new profile's worth of files — `0008`'s symptom | that the setting they changed is the one they find |
+
+The listings are private. What is reported is counts and the three answers.
+
+**Not covered here**, deliberately: a save made *inside* a competition is Trial 3; what a forced stop
+leaves behind is not tested at all.
+
+## 5. Trial 3 — the World Cup competition
+
+**Question.** Does the competition mode start, hold its state between matches, and come back after a
+restart? Upstream's own README says *"Not every game mode has been played through end to end
+yet"*, so **a failure here is not known to be the Linux port's**: there is no reference run on
+Windows to compare with, and the record must not assign the blame.
+
+| Phase | The owner |
+|---|---|
+| `setup` | enters the World Cup competition, picks a team, reaches the group stage |
+| `match1` | plays the first group match to the end — or simulates it, and says which |
+| `hub` | returns to the competition's own screens; reads the group table |
+| `quit` | saves if the game offers to, and quits through the menu |
+| `resume` | starts again and resumes the competition |
+
+| The log can establish | Only the owner can say |
+|---|---|
+| the same as Trial 1 for the match | the group table shows the result just played |
+| that no new class of error appears on entering or leaving the competition's screens | the competition resumes where it stopped, with the same team, the same table |
+| the save listing before `quit` and after it | the calendar, the squad screens and the draw are drawn and readable |
+
+Budget: proposed 60 minutes over the two sessions. **One group match is the trial.** Playing the
+competition through to the final is a separate decision, and a long one.
+
+## 6. Trial 4 — several matches in one session
+
+**Question.** Does anything degrade with time in one process? This is the shape the third port
+documented on its own renderer — *identical state, geometry absent, cumulative across a session*
+(F-018) — and the reason patch 0010 exists. Nothing has shown that this game has that failure on
+this build; this trial is where it would appear if it did.
+
+| | |
+|---|---|
+| The owner | three matches, back to back, **without quitting**; different teams or stadiums if they wish, said out loud |
+| Phase files | `kickoff1`, `fulltime1`, `kickoff2`, `fulltime2`, `kickoff3`, `fulltime3` |
+| Budget | proposed 100 minutes; shorter halves are the owner's choice and are recorded |
+
+| The log can establish | Only the owner can say |
+|---|---|
+| frame rate per match, the three side by side | the scoreboard, the radar and the other overlays are still drawn in matches 2 and 3 |
+| memory of the scope at each `fulltime` (§9) — the three figures, and whether they climb | players and pitch look in match 3 as they did in match 1 |
+| whether any error or warning class appears only from match 2 on | nothing has gone missing, dimmed or stopped animating |
+
+**A clean result does not show that 0010 was needed**, and a degraded one does not show that it
+failed: no run without it exists to compare with (F-034).
+
+## 7. Trial 5 — sound and commentary
+
+**Question.** Is everything that should be heard, heard, in time with what is seen?
+
+The first match's log showed the audio path alive — XMA handlers registered, an audio client
+registered, the worker dispatching (F-028). **That is plumbing, not sound.** A log cannot tell
+commentary from silence.
+
+| The owner listens for | In |
+|---|---|
+| menu music | the menus |
+| crowd, and its reaction to play | a match |
+| ball, whistle, post | a match |
+| **commentary**: present, intelligible, about what is happening, in the expected language | a match |
+| timing: sound with the event, not before or after | a goal, a whistle |
+| crackle, dropouts, a loop that does not end, sound that carries on after quitting | all of it |
+| the game's own volume settings doing what they say | the settings menu |
+
+| The log can establish | Only the owner can say |
+|---|---|
+| which audio backend was opened, if the log names it | everything in the table above |
+| errors and warnings whose message names audio or XMA, counted | |
+
+Budget: 20 minutes. It can be folded into Trial 1 if the owner prefers; it is separate here so that
+*"I was watching, not listening"* is not the answer.
+
+## 8. Trial 6 — keyboard and gamepad
+
+**Question.** Does every control do what the table says, on both devices?
+
+Two sessions, because the device is chosen in the configuration, not in the game: `mnk_mode = true`
+is the keyboard, `false` the controller (the key upstream's launcher writes; there is no launcher on
+Linux). The file is edited **between** the sessions, never during one.
+
+**Keyboard**, against upstream's own table:
+
+| Action | Key | Action | Key |
+|---|---|---|---|
+| Move | `W` `A` `S` `D` | Pace control | `Q` |
+| Short pass | `Space` | Sprint | `E` |
+| Shoot | `Backspace` | Player run / finesse | `1` / `3` |
+| Lob / cross | `L` | Skill moves | arrow keys |
+| Through ball | `P` | D-pad | `Shift` + arrows |
+| Pause / Back | `Enter` / `Tab` | FPS counter | `F2` |
+
+**Gamepad**:
+
+| Check | Note |
+|---|---|
+| connected **before** the game starts | upstream asks for this on Windows |
+| every face button, both shoulders, both triggers, both sticks, the D-pad, start and back | in the menus and in a match |
+| the triggers as **analogue** — sprint and pace by degree | the owner's feel |
+| unplugged and plugged back during a match | **exploratory**: upstream makes no promise here, so a failure is recorded, not counted against the port |
+| which controller, and how it is connected | recorded; one model is one data point |
+
+| The log can establish | Only the owner can say |
+|---|---|
+| which input devices were opened, if the log names them | that each control does its action |
+| errors on opening or losing a device | that nothing is swapped, stuck, or needs a second press |
+
+Budget: 20 minutes a session.
+
+## 9. Trial 7 — performance and memory
+
+**Question.** How fast, how steadily, and at what cost in memory — as figures fixed in advance.
+
+This trial adds no session of its own if Trials 1 and 4 ran with their instruments on. It is the
+reduction of their records.
+
+### Frame rate
+
+**Amended 2026-12-09 (arbitrage 16, F-051).** This section named `FIFAWC10_PERF_LOG=1` and
+`tools/summarise_perf_log.py`. That variable writes nothing on a Release build against the pinned
+SDK, and the campaign's builds are Release builds. The frame rate is read instead from the game's
+own log, which holds one timestamped line for every frame the renderer hands to the presenter:
+`tools/summarise_present_log.py` counts them second by second, after the trial, with nothing
+rebuilt. Upstream states the game's own pacing as **60 in matches, 30 in menus and cutscenes**, so
+the two are never averaged together:
+
+```bash
+python3 tools/summarise_present_log.py "$TRIAL/game.log" \
+        --segment firsthalf=<kickoff>..<halftime> --segment secondhalf=<secondhalf>..<fulltime>
+```
+
+The bounds are times of day on the log's clock; since F-050 they are the times at which the owner's
+word for each phase was received.
+
+| Figure, per match segment | Why this one |
+|---|---|
+| median fps | the rate that was typical |
+| 5th and 1st percentile | the lows, which a mean hides |
+| share of seconds under 55 fps, and the longest run of them | whether dips are scattered or a stall |
+| seconds with no frame, and the longest interval between two frames | a stall is a second of zero, and the interval says how long the longest one was |
+| ~~median and maximum draws per second~~ | **not available** (F-051): a rate is read here without its load, and that is said with every figure |
+
+**No pass mark is set here.** Whether a given low is acceptable is the owner's judgement at the
+screen, and the figures are there to make that judgement repeatable, not to replace it. What the
+figures can do alone is compare: match 3 against match 1, and later any build against this one.
+
+Three things to record with every figure, because each changes it: whether the shader cache was
+**cold** (a new candidate starts with none, so the first match pays for compilation and the second
+does not), the render resolution, and `vsync`.
+
+### Memory
+
+| Figure | Source |
+|---|---|
+| peak memory of the game's scope over the trial | the scope's control group (`memory.peak`) |
+| memory of the scope at each phase file | `memory.current`, sampled |
+| resident size of the process at the same moments | `/proc/<pid>/status` |
+
+GPU memory is **not** measured: there is no vendor-neutral way to read it that has been tried here.
+
+The instrument is the one thing in this section that has **not** been written and tested in this
+repository — it depends on how the owner's machine runs the scope — so it is the first item of the
+dry run P5, and until it has passed that dry run no memory figure is to be reported.
+
+### What this trial cannot say
+
+The frame counter counts frames the application presented. It does not know what was in them.
+*Sixty frames a second of a black screen* summarises as a perfect result, which is why this trial is
+last and never stands without Trial 1.
+
+## 10. The record of a trial
+
+One private folder per trial, never reused:
+
+| File | Holds |
+|---|---|
+| the preconditions as checked, with their outcomes | before the start |
+| the game's own log, copied after the process has gone | |
+| the phase files, with their times | |
+| the reductions: perf summary, error and warning counts by message, memory figures | |
+| **the owner's statement, verbatim and dated** | |
+| the verdict: passed, failed at which phase, or **unjudged** | |
+
+And one line per trial in `docs/DECISIONS.md` when the campaign is reported: the question, the
+verdict, the owner's words, and the figures that are not private.
+
+## 11. Order, and what would stop the campaign
+
+```
+P0 ─► P1 rebuild (ten) ─► P2 candidate (eleven) ─► P3–P5 ─► Trial 0 ─► Trial 1 ─► Trial 2 ─► Trial 6
+                                                               │                      │
+                                                            (gate)                 Trial 3 ─► Trial 4 ─► Trial 5
+                                                                                                  │
+                                                                                               Trial 7 (reduction)
+```
+
+The order up to Trial 0 is the owner's, of 2026-12-07 (F-041, then F-044 in eight operations): the
+ten-patch SDK protected and its hash compared, the confinement and the milestone's integrity
+verified, the rebuild of the ten-patch milestone, the eleven-patch candidate, the module-load
+trial, then the campaign. The order after Trial 1 is the owner's to change. Two things stop
+everything:
+
+- **Trial 0 fails** — the candidate is not usable as it stands (§2);
+- **the milestone is found changed**, or no longer matching its own manifest, by any run of the
+  rebuild tool — everything stops until it is understood, because the reference is what every
+  result is compared with.
+
+**If building the eleven-patch SDK fails on the owner's machine** (P2 builds it when it is not in
+the store, and its build runs the SDK's tests): the log is read first. If it is the defect of F-042
+in isolation — one unexpected failure, an `OpenExisting …` case, nothing else — the same command is
+run again **once**, by hand, with the owner (arbitrage 13, F-044). If that fails too, or if the
+failure is anything else, nothing is tried a third time and the owner decides.
+
+## 12. What is ready, and what waits
+
+| | State on 2026-12-07 |
+|---|---|
+| The rebuild tool, with the review's reserves R-12 to R-15 treated | ready; tested on synthetic data with the real bubblewrap, never run on the milestone (F-039). The owner takes the reserves as treated after review of the code; **their operational validation is operations 3 to 5** (F-044) |
+| P0 to P2: the commands | written here and in `docs/REPRODUCIBILITY.md` §4.4; the two `nix` commands of P0 were run on another machine, where they do what is said |
+| P3 to P5: the candidate's folder, the trial script, the dry run | **not written**: each depends on the candidate existing and on how the owner's machine runs a scope. They are made with the owner, after P2 |
+| Trials 0 to 7 | defined; none run |
+| The owner's machine | **not reachable from where this was prepared, and not asked for.** Nothing was generated, built or launched there, and nothing will be until the owner confirms availability |
+| Operation 8, the submission to the owner's final validation | waits for operations 1 to 7. What is submitted is their record: each verdict whatever it is, the milestone shown untouched, the owner's words for each trial |
+
+**What may be said today**: the eleven-patch SDK builds, passes its suite with the five known
+failures and the four named skips, and loads a stand-in module from the folder of an executable.
+**What may not**: that the game runs on it. That sentence belongs to the owner, after Trial 0 for
+the start-up and after Trial 1 for a match.

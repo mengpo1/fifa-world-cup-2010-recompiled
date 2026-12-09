@@ -1,7 +1,22 @@
 # LOT-02 — Validating an edition, the first recompilation, and macOS
 
-Prepared 2026-12-06. Nothing here has been executed: no disc was bought, no guest code generated, no
-game run.
+Prepared 2026-12-06, when nothing in it had been executed: no disc bought, no guest code generated,
+no game run.
+
+**State on 2026-12-07** — this document is kept as the protocol it was, with its outcome recorded
+here rather than rewritten into it:
+
+| Section | What became of it |
+|---|---|
+| §1, validating a candidate disc | **not used.** The purchase was abandoned (F-020): our own 0.0.0.3 copy is kept and its configuration rebuilt. §1.1bis and the extraction chain were used, on our own image |
+| §2, the first recompilation | **carried out** on our edition, with a configuration re-derived from it rather than upstream's (F-017, F-022 to F-027) |
+| §2bis, the first launch | **carried out twice** on 2026-12-07; the second reached a match the owner validated (F-028, F-029) |
+| §2ter, the remaining obstacles | items 4, 5, 7 and 8 have been answered — 5 and 8 by the generation and the build, 4 and 7 by the launches; 1 and 2 are still unexercised on Linux and are what LOT-06 will meet |
+| §3, macOS | **superseded** by `docs/LOT-06_MACOS_PREPARATION.md` |
+
+"LOT-02" in this file's name is the label of the mandates that ordered it. In the numbering of
+`docs/ROADMAP.md`, which is the official one, its content belongs to LOT-01, LOT-04 and LOT-05.
+The validation that follows the first match is `docs/LOT-05B_VALIDATION.md`.
 
 ## 1. Validating a candidate disc
 
@@ -19,6 +34,9 @@ sufficient**:
 
 **So the request of `docs/UPSTREAM_EDITION_REQUEST.md` is on the critical path**: without his media
 id, version and barcode, a purchase is a gamble on the sleeve languages alone.
+
+*Overtaken, and kept as it was written: the purchase was abandoned (F-020), the request was never
+sent, and neither upstream is contacted (F-043, F-044). That document is now an internal note.*
 
 ### 1.1bis Getting the disc into the environment
 
@@ -109,7 +127,7 @@ Prepared. **Not run**: the owner's availability is a precondition, like every ru
 | | Check | Why it comes first |
 |---|---|---|
 | 1 | the acceptance test of §1.2 passed through step 5 | otherwise the addresses do not fit and a failure says nothing |
-| 2 | `nix build .#rexglue-sdk` green, 1 677 tests, 1 668 passed, the five known failures by name | F-009, F-012 |
+| 2 | `nix build .#rexglue-sdk` green, 1 677 tests, 1 668 passed, the five known failures by name — the figures of the ten-patch build, which is `.#rexglue-sdk-ten` since 0011 (F-031); the current build's are 1 682 and 1 673 (F-032) | F-009, F-012 |
 | 3 | the generated code was produced with **no seed added** (§2.2) | a seed hides the question it was added to answer |
 | 4 | the two graphics settings are **on**, read from the app's own log line, not assumed | `docs/GRAPHICS_SETTINGS.md` §1 |
 | 5 | every game file is under `$WC2010_PRIVATE_DIR` | governance; `tools/check_no_game_data.py` proves the repository is clean, not the disk |
@@ -135,17 +153,22 @@ over from the technical referential and still holds).
 | the settings in force | the app's log line | the log |
 | warnings about invalid fetch constants, split vertex and texture | counted from the log | the log |
 | draws submitted and dropped | the GPU log at debug | the log |
-| frames per second | `FIFAWC10_PERF_LOG=1` | the log |
+| frames per second | `FIFAWC10_PERF_LOG=1` — **which writes nothing on a Release build against the pinned SDK** (F-051); `tools/summarise_present_log.py` reads the rate from the log's presentation lines instead | the log |
 | **the players, their animation and the controls** | **the owner's own words** | the owner |
 
 The last line is the only one that can answer phase E, and it is not the assistant's to answer.
 
 ### 2bis.4 What a success would and would not prove
 
-It would prove that this edition, this configuration, this SDK with its nine patches and this
-renderer reach a playable match on Linux. It would **not** prove anything about the old port's
-absent players: that build has a different disc, a different configuration and 5 373 extra seeds.
-The two are not an experiment with one variable.
+It would prove that this edition, this configuration, this SDK with its patches — nine when this
+was written, ten at the launch — and this renderer reach a playable match on Linux. It would **not**
+prove anything about the old port's absent players.
+
+**Corrected 2026-12-07 (F-035).** This paragraph first said the old port's build *"has a different
+disc"*. **That was false**: both ports are built from the same disc, our 0.0.0.3 copy. What differs
+is the configuration — the old port's was not derived from that image — the SDK version, the patch
+set and 5 373 extra seeds. The conclusion stands for that reason and not for the one first given:
+the two builds differ by several variables, so they are not an experiment with one.
 
 ## 2ter Obstacles that remain, disc or no disc
 
@@ -167,6 +190,11 @@ Items 1, 2, 4 and 5 are the ones worth attacking while the disc question is open
 one with a known lead.
 
 ## 3. macOS on Apple Silicon — feasibility, not a commitment
+
+**Superseded by `docs/LOT-06_MACOS_PREPARATION.md`** (2026-12-07), which carries this reading
+forward, corrects two points of it — the code model in §3.1 is a decision upstream explained, not
+an open question, and §3.3 missed that the PPC tests are compiled with x86 flags — and orders the
+measurements. What follows is kept as written.
 
 **Read** from the pinned SDK on 2026-12-06. No macOS build was attempted; there is no Apple machine
 in this environment, so everything here is a reading of the source and must be confirmed by a build.
