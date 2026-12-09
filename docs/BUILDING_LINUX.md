@@ -179,8 +179,11 @@ differs from the milestone:
 | eleven patches | at `<folder of the executable>/libfifawc10_fifadllzf.so`, and nowhere else (F-032) | nothing: no link, no `LD_LIBRARY_PATH` |
 | ten patches — the milestone | under the bare name `fifawc10_fifadllzf`, through the dynamic loader's own search | route A: a link of that name beside the executable, and `LD_LIBRARY_PATH` for the game process only (F-029) |
 
-No build against the eleven-patch SDK has been launched yet; that is Trial 0 of
-`docs/LOT-05B_VALIDATION.md`, and it comes before any other use of such a build.
+A build against the eleven-patch SDK has been launched that way twice, on the owner's machine, on
+2026-12-08 and 09 — Trial 0 of `docs/LOT-05B_VALIDATION.md` (F-049, F-050): both times the running
+process had no `LD_LIBRARY_PATH` and had mapped the module from the folder of its executable, and
+the second trial is passed by the owner's statement. One machine; the campaign of that document is
+what follows.
 
 `docs/LOT-02_PROTOCOL.md` §2bis is the launch protocol, and it needs the owner. The configuration
 file is prepared at `$PRIV/fifawc10-ours/userdata/fifawc10.toml`; it sets `game_data_root` and

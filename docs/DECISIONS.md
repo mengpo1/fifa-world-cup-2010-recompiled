@@ -53,7 +53,8 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-046 | **Operation 4 has its verdict: `DIVERGENCE`.** A pristine tree gives the same functions, each with the same code, **distributed differently among the files** of the second module: the milestone's generated code carries the history of the tree it was generated in, which its record does not hold | **Recorded** (2026-12-08), whatever it is. The milestone is not completely reproducible from its recorded inputs; function by function its code is. Whether operation 5 goes ahead, and against what the candidate is judged, was the owner's decision: **taken the same day, F-047** |
 | F-047 | **Arbitrage 14: operation 5 goes ahead, and the candidate's generated code is judged against the pristine ten-patch rebuild**, not against the milestone's fingerprints. `tools/compare_generated_trees.py` is the instrument | **Decided** (2026-12-08) by the owner. The tool is added and tested on synthetic trees. Used the same day on real trees: **F-048** |
 | F-048 | **Operation 5 is done and the criterion of F-047 is met**: the candidate's generated code is identical, file for file, to the pristine ten-patch rebuild's. The eleven-patch SDK was built on the owner's machine after the one re-run arbitrage 13 allows | **Recorded** (2026-12-08). The candidate exists and **has not been run**; the milestone is untouched. Trial 0 is next, with the owner |
-| F-049 | **Trial 0, run once: the game's module loads from the folder of the executable with neither workaround** — and the trial as a whole is **not passed**: the owner saw the menu and the keyboard did not answer, no gamepad was tried, and the game left a file in shared memory | **Recorded** (2026-12-08). Nothing was relaunched. **Arbitrage 15 decided the same day**: a new Trial 0 with the gamepad, and rule 6 amended |
+| F-049 | **Trial 0, run once: the game's module loads from the folder of the executable with neither workaround** — and the trial as a whole is **not passed**: the owner saw the menu and the keyboard did not answer, no gamepad was tried, and the game left a file in shared memory | **Recorded** (2026-12-08). Nothing was relaunched. **Arbitrage 15 decided the same day**: a new Trial 0 with the gamepad, and rule 6 amended. The new trial: **F-050** |
+| F-050 | **The new Trial 0, with the gamepad, is passed** — by the owner's statement: *"Oui tout fonctionne parfaitement"*. The module loads with neither workaround a second time, the menus respond to the gamepad, and nothing was left after the trial but the one file rule 6 now provides for | **Recorded** (2026-12-09). **Operation 6 is done and the gate is open**: the campaign, operation 7, can start with Trial 1, on the owner's word. A match was entered by accident during the trial; it is not Trial 1 |
 
 ## F-001 — The reference project changes
 
@@ -2132,3 +2133,116 @@ and run against dummy processes again before the new trial (rule 9).
   turned on for the new Trial 0 — the owner answered on 2026-12-09: *"Je garde l'essai à la
   manette."* Arbitrage 15 stands as decided. The night having passed, the dry runs are made
   again on the day of the trial (rule 9).
+
+*The new trial: F-050.*
+
+## F-050 — The new Trial 0, with the gamepad: passed, by the owner's statement
+
+**Recorded 2026-12-09.** On the owner's machine, started on the owner's word, the owner at the
+screen with the gamepad in hand. The assistant read the logs and the process's own records and
+never looked at the image. This is the trial arbitrage 15 authorised (F-049): a new trial in its
+own folder, **the configuration unchanged** — the milestone's, in which the keyboard stays off.
+
+### Before it, the same day
+
+| | |
+|---|---|
+| Nothing had moved overnight | the private trial script unchanged since the dry runs of the day before; nothing left in shared memory; no scope; the milestone, the tree it was built in and the control rebuild not touched |
+| The instruments against dummy processes, again (rule 9) | the five dry runs of the day before, replayed, gave what they had given: a deadline reported as a deadline, with a peak of 205 MiB read from the control group; an exit reported as an exit; a stop asked for by the owner reported as that; a file of the known name left in `/dev/shm` recorded, then removed; a file of another name reported as a failure |
+
+### The trial
+
+| | |
+|---|---|
+| The owner's word | the answer *"Oui, démarrer"*, chosen by the owner to the question put on their machine; the start followed at 10:41:54 +0100 |
+| Preconditions | 11 of 11: the ten of the first trial — the game's two modules are those the milestone's manifest names, the build is against the eleven-patch SDK, the configuration is the milestone's, **no bare-name link beside the executable**, `LD_LIBRARY_PATH` not set — and **a game device listed by the system itself before the start**: one gamepad, connected by USB (its model is in the private record) |
+| The running process's own environment | `LD_LIBRARY_PATH` **absent** |
+| What the running process mapped | `libfifawc10_fifadllzf.so` **from the candidate's folder, and from nowhere else** |
+| Duration | 325 s of the 540 s allowed |
+| Peak memory of the scope | 948 MiB |
+| How it ended | **a stop asked for by the owner**, and reported as that by the corrected script |
+
+| The log must show | |
+|---|---|
+| the module registered | **once**: `Registered recompiled module: pe='fifadllzf.xex' guest='fifadllzf.xex' lib='fifawc10_fifadllzf'` |
+| `unclipped draws on CPU=true, invalid fetch constants=true` | **once** |
+
+| The log must not show | |
+|---|---|
+| `Failed to load shared library for module` | **0** |
+| an access violation | **0** |
+| an invalid indirect call | **0** |
+
+Errors: **2**, both `ResolvePath(E:\dvdini) failed - device not found` — the two of the first match
+and of the first Trial 0. Warnings: **51**, by class: 41 are the title failing to open a file it
+probes for; 2 are the drive that does not exist; 3 are functions the SDK answers with a stub; 1 is
+a frame the renderer did not present; 1 is a controller-mapping file that is not there; 3 are the
+list of graphics devices. The first Trial 0 had 35 and did not leave the menus.
+
+**The gamepad, in the log**: `SDL OnControllerDeviceAdded: "…"` **once**, naming the model the
+milestone's log names. With the precondition above, that is what establishes the device. `New controller connected to slot 0.` is there once too, and nothing is concluded from it
+(F-049).
+
+**Rule 6, as amended**: no process, no control group, no scope and no unit record remained, and
+no System V segment. The game left its one file in `/dev/shm` — 4.5 GiB apparent, 397 MiB
+resident; no process held it; it was recorded, then removed. Nothing else was left: 22 checks,
+0 failed.
+
+### The owner's statements
+
+Verbatim, typed by the owner on their machine while the game was running; the times are those at
+which the session there received them, 2026-12-09, +0100.
+
+> 10:43:40 — *"Zut j'ai lancé un match"*
+
+Asked then whether the main menu had appeared and had answered to the gamepad:
+
+> 10:44:00 — *"Oui tout fonctionne parfaitement"*
+
+Asked how to end the trial, the owner chose, among the answers offered, to close the window
+themselves; then typed:
+
+> 10:44:39 — *"Ferme la fenêtre pour moi"*
+
+The assistant cannot click a window: it marked the stop as asked for by the owner and stopped the
+scope, which reaches the game as its window closing. The command that did it waited for the
+owner's approval on their machine and ran at 10:47:16; the game went on running until then.
+
+### The verdict: passed
+
+| | |
+|---|---|
+| The question of the trial — does the game's own module load from the folder of the executable, with no link and no `LD_LIBRARY_PATH`? | **yes**, a second time, on the same machine: by the process's own records and by the log |
+| The menus appear and respond | **said by the owner**, with the gamepad |
+| Rule 6, as amended | **met** |
+
+Rule 12 decides, and it is the owner's statement that passes the trial; the log agrees with it
+and does not replace it. **Operation 6 is done, and the gate of the campaign is open.**
+
+### What it is worth, and what it is not
+
+* **It is the gate, not the campaign.** The module loads with neither workaround and the owner
+  saw the menus respond: once each on this build with the gamepad, on one machine, with one model
+  of gamepad on one kind of connection.
+* **The match that was entered is not Trial 1.** The owner went from the menus into a match by
+  accident. By their word a match can be entered with the gamepad on the candidate. It was not
+  played to its end, no phase of it was marked, and the trial's allowance was nine minutes:
+  nothing is known from it about a match running to the final whistle and back to the menus.
+* **Memory rose for as long as the trial lasted**: 483 MiB at one minute, 841 at two, 913 at
+  four, 948 at the end. The first Trial 0 peaked at 689 MiB without leaving the menus. One
+  session that goes from the menus into a match says nothing about growth: Trial 4 is where that
+  question is put, on three matches in one process.
+* **The keyboard was not touched.** It stays off in this configuration, and it is Trial 6.
+* **The candidate's data folder is no longer new.** It holds the logs, the cache and the saves
+  of two trials, and nothing was removed from it. Two consequences for the campaign: no trial
+  from here on starts with an empty shader cache, which is recorded with every frame-rate figure
+  (§9 of the protocol); and Trial 2, whose first session starts on an **empty** saves folder,
+  needs that folder set aside first — not deleted — on the owner's word.
+
+### One thing learnt about the instruments
+
+A command the assistant runs on the owner's machine waits for the owner's approval there, and
+the owner was holding a gamepad: the stop asked for at 10:44:39 was carried out at 10:47:16. A
+phase file touched by the assistant on the owner's word (rule 7) can be late by as much. From
+Trial 1 on, **the time at which the owner's word was received is recorded beside the time of the
+file**, and it is the first of the two that bounds a phase.
