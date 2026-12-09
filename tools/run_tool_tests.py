@@ -38,6 +38,7 @@ EXPECTED = [
     "test_run_tool_tests.py",
     "test_stage_edition.py",
     "test_summarise_perf_log.py",
+    "test_summarise_present_log.py",
 ]
 
 SKIP_LINE = re.compile(r"^\s*skip(?:ped|ping)?\b", re.IGNORECASE)

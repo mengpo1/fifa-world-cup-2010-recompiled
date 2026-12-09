@@ -153,7 +153,7 @@ over from the technical referential and still holds).
 | the settings in force | the app's log line | the log |
 | warnings about invalid fetch constants, split vertex and texture | counted from the log | the log |
 | draws submitted and dropped | the GPU log at debug | the log |
-| frames per second | `FIFAWC10_PERF_LOG=1` | the log |
+| frames per second | `FIFAWC10_PERF_LOG=1` — **which writes nothing on a Release build against the pinned SDK** (F-051); `tools/summarise_present_log.py` reads the rate from the log's presentation lines instead | the log |
 | **the players, their animation and the controls** | **the owner's own words** | the owner |
 
 The last line is the only one that can answer phase E, and it is not the assistant's to answer.

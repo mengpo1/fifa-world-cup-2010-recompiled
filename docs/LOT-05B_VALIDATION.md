@@ -82,9 +82,10 @@ time at which the owner's word was received is recorded beside the time of the f
 **Found the same day, before Trial 1** (F-051): `FIFAWC10_PERF_LOG=1` writes nothing on a Release
 build against the pinned SDK, so the frame-rate rows of §3, §6 and §9 cannot be filled as they are
 written, and no log counts draws under Vulkan. The game's log holds one timestamped line per frame
-handed over for presentation, from which a frame rate can be read afterwards. **What the campaign
-does about it is the owner's decision (arbitrage 16), not yet taken**; §3, §6 and §9 are left as
-written until it is.
+handed over for presentation, from which a frame rate can be read afterwards. **The owner decided
+the same day** (arbitrage 16): Trial 1 goes ahead as defined, and the frame rate of each phase is
+read afterwards from those lines by `tools/summarise_present_log.py`. No draws are counted. §3, §6
+and §9 are amended below, each where it named the old instrument.
 
 ### P2 — the candidate
 
@@ -202,7 +203,7 @@ match was validated on play, not on completion.
 
 | | |
 |---|---|
-| Before | Trial 0 passed. `FIFAWC10_PERF_LOG=1` in the scope's environment |
+| Before | Trial 0 passed. The game is started exactly as it was for Trial 0 — the same script, the same configuration — whose log holds the debug-level lines, one per frame presented, that the frame rate is read from (F-051). `FIFAWC10_PERF_LOG=1`, which this row asked for until 2026-12-09, writes nothing on this build |
 | The owner | Kick Off, any two teams, the game's default half length; plays both halves; lets the post-match screens run; returns to the main menu; quits |
 | Phase files | `kickoff`, `halftime`, `secondhalf`, `fulltime`, `menu` |
 | Budget | proposed 40 minutes; the owner sets it from the half length they choose |
@@ -211,8 +212,8 @@ match was validated on play, not on completion.
 |---|---|
 | the process lived from `kickoff` to `menu` with no access violation and no invalid indirect call | players, ball and referee are there and animate through **both** halves |
 | errors and warnings, counted by message, and whether any class of them *starts* at a phase boundary | half-time and full-time happen as transitions, not as a cut or a hang |
-| frame rate per phase (`tools/summarise_perf_log.py`, one segment per phase) | replays and goal sequences play; the score and the clock are right |
-| draws submitted per second, per phase | the post-match screens appear and the game returns to the menu |
+| frames presented per second, per phase (`tools/summarise_present_log.py`, one segment per phase, read from the log after the trial) | replays and goal sequences play; the score and the clock are right |
+| ~~draws submitted per second, per phase~~ — **not available**: nothing in a Release log counts draws, and under Vulkan nothing counts them at all (F-051) | the post-match screens appear and the game returns to the menu |
 
 **Stop** on a black screen that lasts, a freeze, or controls that stop answering. The owner says
 which, and the trial is recorded as failed **at that phase**.
@@ -359,21 +360,29 @@ reduction of their records.
 
 ### Frame rate
 
-`FIFAWC10_PERF_LOG=1` makes the application log one line a second; `tools/summarise_perf_log.py`
-reduces them. Upstream states the game's own pacing as **60 in matches, 30 in menus and cutscenes**,
-so the two are never averaged together:
+**Amended 2026-12-09 (arbitrage 16, F-051).** This section named `FIFAWC10_PERF_LOG=1` and
+`tools/summarise_perf_log.py`. That variable writes nothing on a Release build against the pinned
+SDK, and the campaign's builds are Release builds. The frame rate is read instead from the game's
+own log, which holds one timestamped line for every frame the renderer hands to the presenter:
+`tools/summarise_present_log.py` counts them second by second, after the trial, with nothing
+rebuilt. Upstream states the game's own pacing as **60 in matches, 30 in menus and cutscenes**, so
+the two are never averaged together:
 
 ```bash
-python3 tools/summarise_perf_log.py "$TRIAL/game.log" \
-        --segment firsthalf=<kickoff>:<halftime> --segment secondhalf=<secondhalf>:<fulltime>
+python3 tools/summarise_present_log.py "$TRIAL/game.log" \
+        --segment firsthalf=<kickoff>..<halftime> --segment secondhalf=<secondhalf>..<fulltime>
 ```
+
+The bounds are times of day on the log's clock; since F-050 they are the times at which the owner's
+word for each phase was received.
 
 | Figure, per match segment | Why this one |
 |---|---|
 | median fps | the rate that was typical |
 | 5th and 1st percentile | the lows, which a mean hides |
 | share of seconds under 55 fps, and the longest run of them | whether dips are scattered or a stall |
-| median and maximum draws per second | so a rate is never read without its load |
+| seconds with no frame, and the longest interval between two frames | a stall is a second of zero, and the interval says how long the longest one was |
+| ~~median and maximum draws per second~~ | **not available** (F-051): a rate is read here without its load, and that is said with every figure |
 
 **No pass mark is set here.** Whether a given low is acceptable is the owner's judgement at the
 screen, and the figures are there to make that judgement repeatable, not to replace it. What the

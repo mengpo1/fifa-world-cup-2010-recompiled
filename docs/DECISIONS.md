@@ -55,7 +55,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-048 | **Operation 5 is done and the criterion of F-047 is met**: the candidate's generated code is identical, file for file, to the pristine ten-patch rebuild's. The eleven-patch SDK was built on the owner's machine after the one re-run arbitrage 13 allows | **Recorded** (2026-12-08). The candidate exists and **has not been run**; the milestone is untouched. Trial 0 is next, with the owner |
 | F-049 | **Trial 0, run once: the game's module loads from the folder of the executable with neither workaround** — and the trial as a whole is **not passed**: the owner saw the menu and the keyboard did not answer, no gamepad was tried, and the game left a file in shared memory | **Recorded** (2026-12-08). Nothing was relaunched. **Arbitrage 15 decided the same day**: a new Trial 0 with the gamepad, and rule 6 amended. The new trial: **F-050** |
 | F-050 | **The new Trial 0, with the gamepad, is passed** — by the owner's statement: *"Oui tout fonctionne parfaitement"*. The module loads with neither workaround a second time, the menus respond to the gamepad, and nothing was left after the trial but the one file rule 6 now provides for | **Recorded** (2026-12-09). **Operation 6 is done and the gate is open**: the campaign, operation 7, can start with Trial 1, on the owner's word. A match was entered by accident during the trial; it is not Trial 1 |
-| F-051 | **The frame-rate instrument of the campaign writes nothing on this build**: `FIFAWC10_PERF_LOG=1` depends on counters the pinned SDK compiles out of a Release build, and the milestone and the candidate are Release builds. Found by trying the instrument on a real log before Trial 1 | **Recorded** (2026-12-09). Nothing was started and nothing was changed. The game's log holds one timestamped line per frame the title hands over, from which a frame rate can be read afterwards; whether Trial 1 goes ahead, and with what instrument, is **put to the owner: arbitrage 16** |
+| F-051 | **The frame-rate instrument of the campaign writes nothing on this build**: `FIFAWC10_PERF_LOG=1` depends on counters the pinned SDK compiles out of a Release build, and the milestone and the candidate are Release builds. Found by trying the instrument on a real log before Trial 1 | **Recorded** (2026-12-09). Nothing was started and nothing was changed. The game's log holds one timestamped line per frame the title hands over, from which a frame rate can be read afterwards; whether Trial 1 goes ahead, and with what instrument, was put to the owner. **Arbitrage 16, decided the same day**: Trial 1 goes ahead as defined, and the frame rate is read afterwards from those lines by `tools/summarise_present_log.py`, added and tested on synthetic logs. No draw count |
 
 ## F-001 — The reference project changes
 
@@ -2306,9 +2306,12 @@ the reduction, before the first trial that needed it, that found this — not th
 
 ### What the logs hold instead
 
-The game's log is written at debug level in the milestone's configuration, and at that level the
-SDK writes **one line for every frame the title hands over for presentation**, each with a
-timestamp to the millisecond. The log of the new Trial 0 holds 14 002 of them for its 325 s.
+The game's log is written at debug level in these trials, as it was for the first match, and at
+that level the SDK writes **one line for every frame the title hands over for presentation**, each
+with a timestamp to the millisecond. The log of the new Trial 0 holds 14 002 of them for its 325 s.
+The SDK's own default level is `info`, at which those lines are not written: what raises it here —
+a line of the configuration or an argument of the launch — is read on the owner's machine and
+recorded with Trial 1, and a trial started otherwise would have no frame rate to read.
 
 So the number of frames handed over in each second can be counted afterwards from the log of
 any trial that is kept — the two already run included — **with nothing rebuilt and nothing
@@ -2337,3 +2340,40 @@ menus — does not depend on a frame rate, and the log of the match is kept what
 
 Not proposed: an SDK built in another configuration. It would not be the SDK of arbitrage 13,
 and the candidate would no longer differ from the milestone by patch 0011 alone.
+
+**Decided by the owner on 2026-12-09**, in their words:
+
+> *"J'autorise la voie 1."*
+
+What it authorises, and nothing else:
+
+* **Trial 1 as defined in §3 of the protocol**, on the owner's word at the moment of the start,
+  with the log it writes kept as every trial's is;
+* **a reading tool in this repository**, tested before it is trusted, by which the frame rate of
+  each phase is read afterwards from the presentation lines of that log;
+* **not** a count of draws, **not** another build of the SDK or of the candidate, **not** a change
+  to the configuration.
+
+### The reading tool
+
+`tools/summarise_present_log.py`, with `tools/test_summarise_present_log.py`.
+
+| | |
+|---|---|
+| What it counts | the lines the Vulkan renderer writes at debug level just before it hands a frame to the presenter — after every check by which it can abandon a frame. The three lines by which it says a frame was **not** presented are counted apart and are in no figure |
+| A sample | one whole second of the log's own clock, its value the number of frames in it. **A second without a frame is a sample of zero**, not a missing sample: a stall is what the figure is for |
+| What is measured | the seconds strictly between the first frame and the last. The header gives both, and the extent of the log itself, so that a log which goes on long after its last frame is seen for what it is |
+| Segments | by time of day on the log's clock, the start included and the end not; a segment that reaches beyond the measured seconds is summarised and **does not pass** |
+| Figures | those fixed in §9: median, 5th and 1st percentile by nearest rank, the share of seconds under a rate and the longest run of them — and two the timestamps allow: the seconds with no frame, and the longest interval between two frames |
+| Exit | 0 when every segment was summarised whole; 1 on an unreadable presentation line, an empty segment or one that reaches too far; 2 when the log holds no presentation line — *not a frame rate of zero* |
+
+Its tests work the figures out by hand on synthetic logs and check the refusals. Seven deliberate
+defects were put into a copy of the tool, one at a time — a second without a frame dropped, a
+partial second measured, a refusal counted as a frame, any `PRESENT` line counted, a segment that
+reaches too far passing, midnight ignored, the intervals lost — and the tests failed on each.
+
+**What is not yet done**: the tool has read no real log. It is run on the log of the new Trial 0
+before it is trusted on a match (rule 9), and that run is recorded with Trial 1.
+
+`tools/summarise_perf_log.py` is kept as it is: it reads what a build with the counters writes,
+and says of a log without `perf:` lines what it said here.
