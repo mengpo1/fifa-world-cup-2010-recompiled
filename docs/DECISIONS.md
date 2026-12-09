@@ -2532,7 +2532,38 @@ What is known about them, and what is not:
 * **Nothing is concluded from the counts of the log.** No error or warning class is known to
   start with either defect; what the log's audio lines say is among the readings below.
 
-What is done about them is the owner's decision, and it is put to the owner.
+What is done about them is the owner's decision.
+
+### Put to the owner (arbitrage 17)
+
+The one thing that is not known and can be known quickly is whether the **reference** shows the
+same defects. So:
+
+1. **A control on the reference, before anything else.** One short session, a quarter of an hour
+   at most, on the owner's word, with the gamepad: a **copy** of the milestone's binaries and
+   configuration in a new private folder — the milestone is read and not written; the tree it was
+   built in and the control rebuild are not touched — started the way the milestone was started on
+   2026-12-07, workaround included, since the ten-patch SDK loads the module no other way. The
+   owner goes from the menu into a match, watches the scenes before the kick-off and the first
+   minutes of play, and says for each of the three things whether it is there: the crackle, the
+   confetti in front of everything, the haze or the blur. The instruments are tried against a
+   dummy process first (rule 9), the log is kept, and nothing is left afterwards. *Proposed.*
+   * If the reference shows them too, they are older than the candidate: they are recorded as
+     known limits of the Linux port as it stands, and the campaign goes on with Trial 2.
+     Investigating them is another piece of work, for the owner to place.
+   * If the reference does not show them, the candidate is worse than the reference and the
+     campaign stops there. A second control, on the pristine ten-patch rebuild, would say which
+     of the candidate's two differences it comes from; it is not started without the owner.
+   * A copy starts with an empty shader cache, which Trial 1 did not; a defect that passes
+     after the first minutes is reported as that, and not as the same defect.
+2. **The campaign goes on without a control** — Trials 2, 6, 3 and 4 on the candidate — with the
+   two defects recorded as open. It may spend the owner's hours on a candidate that is worse than
+   the reference without anyone knowing.
+3. **The campaign stops here**, and LOT-05B is submitted to the owner's final validation with
+   Trial 1's record and the two defects open.
+
+Not proposed: any change to the candidate, the SDK or the configuration, and any investigation of
+the renderer or of the audio path. Either would be a new piece of work, and none is opened.
 
 ### What is not yet done
 

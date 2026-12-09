@@ -105,7 +105,7 @@ their effects apart.
 |---|---|---|
 | 1 | count of *"has \\"invalid\\" type"* warnings, split between vertex and texture | the log, already emitted by the SDK |
 | 2 | draws submitted and draws dropped | the SDK's GPU log at debug |
-| 3 | frames per second over the same fixed interval | the app's own FPS counter and `FIFAWC10_PERF_LOG=1` |
+| 3 | frames per second over the same fixed interval | the app's own FPS counter; `FIFAWC10_PERF_LOG=1` writes nothing on a Release build against the pinned SDK (F-051), so the figure is read from the log's presentation lines, at debug level, by `tools/summarise_present_log.py` |
 | 4 | whether the pitch and the players are drawn | **the owner's eyes**; no screenshot is read by the assistant |
 | 5 | the settings actually in force | the app's own log line of §1 — read, not assumed |
 

@@ -229,4 +229,4 @@ Avalonia UI as the WPF replacement, then packaging. F-006 is still a proposal.
 
 | | Question | State |
 |---|---|---|
-| 17 | Trial 1 found the sound and the image defective on the candidate (F-052), and it is not known whether the milestone shows the same defects: no build other than the candidate has been watched for them. What is done about them, and does the campaign go on meanwhile? | **open** (2026-12-09). Put to the owner with the reductions of Trial 1. Nothing is started, and nothing is investigated, before the owner's answer |
+| 17 | Trial 1 found the sound and the image defective on the candidate (F-052), and it is not known whether the milestone shows the same defects: no build other than the candidate has been watched for them. What is done about them, and does the campaign go on meanwhile? | **open**, put to the owner on 2026-12-09 in three ways (F-052): a short control session on a copy of the milestone, to learn whether the reference shows the same defects — *proposed*; the campaign going on without it; or the campaign stopping here. Nothing is started, and nothing is investigated, before the owner's answer |
