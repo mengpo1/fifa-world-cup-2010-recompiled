@@ -61,6 +61,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-054 | **Three reserves of the owner on the control session** — R-16: weigh the differences of condition, route A and the shader cache among them, and attribute nothing to patch 0011 automatically; R-17: each defect on its own, mixed results provided for, a suspected regression distinguished from a demonstrated cause; R-18: **the re-run of arbitrage 13 is allowed per isolated occurrence** and is not spent, which corrects F-053. The session is prepared and **not started**; Trial 1's deferred readings are done on the logs already kept | **Recorded** (2026-12-10) |
 | F-055 | **The control session is run and its answer is plain: all three defects of Trial 1 are there on a build that does not carry patch 0011** — *"Tous les défauts sont présnets"*. **None of the three is patch 0011's**, and the candidate is not worse than its own control on them; they are limits of the Linux port as it stands. Route A worked, rule 6 was met, the milestone and the control rebuild are untouched. The campaign may resume at Trial 2, and no audio or renderer investigation is opened | **Recorded** (2026-12-10) |
 | F-056 | **The control session is validated; the SDK and the candidate are kept as they are; the campaign goes on at Trial 2.** The owner's four anomalies are registered separately in `docs/ANOMALIES.md` — BUG-001 the audio crackle, BUG-002 the particle order, BUG-003 the haze and the blur, none of them patch 0011's, and BUG-004 the `rmcsave:` error, **to be qualified by Trial 2**. **LOT-05C is inserted** between LOT-05B and LOT-06 for the graphics and sound anomalies, beginning with a comparative study of the other ports and of later ReXGlue versions; nothing of it is started. Trial 2 is prepared and **waits on the owner's authorisation** | **Recorded** (2026-12-10) |
+| F-057 | **Trial 2's session A was interrupted by a machine freeze and is void** — nothing of it is usable, and the saves it had moved aside are intact and stay there. **The previous boot's logs do not say why**: the journal stops 20 s before the run began. No GPU reset in any retained boot, no OOM, no storage error; the USB-C stack logs connections not at all, so it can neither confirm nor deny one. One real kernel bug is on record on the USB-C/PCIe hotplug port, but at a resume six hours earlier — **not attributed**. Read-only throughout; `/sys/fs/pstore` needs privileges and was not read | **Recorded** (2026-12-10) |
 
 ## F-001 — The reference project changes
 
@@ -2960,3 +2961,121 @@ The milestone is intact and was not touched. The old port was not touched. No ex
 communication: arbitrage 10 stays closed. No force-push — and when the remote is reachable again its
 ancestry is checked first (F-054). No premature merge: pull request nº 2 is a draft. Nothing of the
 SDK, the candidate, the control or the milestone was modified by this entry, and no build ran.
+
+*Trial 2's session A was started later that day, interrupted by a machine freeze, and is void: F-057.*
+
+## F-057 — Trial 2's session A is void, and the previous boot's logs do not say why the machine froze
+
+**Recorded 2026-12-10** on the owner's instruction, after they reported: *"L'ordinateur a figé à
+cause d'un branchement sur le réseau électrique sur le port usbc."* The owner asked that the session
+be recorded as void **without attributing its launch or the cause of the freeze without proof**,
+that the previous boot's system and kernel logs be examined read-only first, and that the results
+be put before them **before session A is run again**.
+
+### What happened, by the timestamps alone
+
+| Time (CET) | What the disk and the journal show |
+|---|---|
+| 15:28:34 → 15:29:00 | the dry runs of this session's own preparation — refusal of session A without the owner's word, session B's preconditions, the deadline case, the self-exit case |
+| 15:33:15 | the **last ordinary line** of the previous boot's journal |
+| 15:37:49 | the **last line of any kind**, cut off mid-word |
+| 15:38:04 | a folder for a **dry** session A appears on disk |
+| 15:38:09 | a folder for a **real** session A appears, and the saves of Trials 0b and 1 are moved aside by the script — which that run requires two explicit words to do: `AUTHORISED=1` and `SET_ASIDE_SAVES=1` |
+| ~15:38:10–15:39:00 | the game started: it wrote 94 KiB of shader cache, and its log file exists at **0 bytes** |
+| 15:39:01 | the machine boots again |
+
+**This session did not start that run**, and **who did is not established here**: the journal's last
+20 seconds were never written to disk, so nothing records the command or its environment. The owner
+had not given this session the authorisation, and nothing in the record names an author. It is left
+at that.
+
+### Why the record is empty, and why nothing is lost
+
+Every file of both folders is **0 bytes**, and so is the game's log. The root filesystem is **btrfs
+on LUKS**; a power loss keeps the metadata a transaction had committed — the folders and the file
+names — and loses the data still in the page cache. That is exactly the pattern on disk, and the
+journal lost its own last seconds the same way.
+
+**Nothing of value was lost.** The saves of Trials 0b and 1 — the settings file of 494 349 bytes and
+its 328-byte header, written during Trial 1 — are **intact** in the set-aside folder beside the
+saves, with their original dates. The script moves and never deletes, and that is what saved them.
+**On the owner's instruction they stay there**: *"Conserver les sauvegardes initiales dans leur
+dossier de mise de côté."*
+
+### The session is void
+
+`docs/LOT-05B_VALIDATION.md` §4: both sessions are ended **by the owner**, never by the deadline,
+because *a process killed has not been asked to save*. A machine that freezes is less than a
+deadline. So **session A of 2026-12-10 is void**: not a failure, not a result, and nothing of it is
+usable — not the preconditions it checked, not the saves question, not `BUG-004`. A session run
+again is **a new session** on the owner's word (§0, rule 4), never a retry.
+
+### The previous boot's logs, read only
+
+The journal is persistent, the previous boot runs 10:57:58 → 15:37:49, and 18 300 lines of it were
+read, 1 670 of them the kernel's. **Nothing was modified**: no driver, no system setting, no shader
+cache, no SDK, no binary, and no file of the milestone, the candidate or the control.
+
+| What was looked for | What was found |
+|---|---|
+| **the freeze itself** | **nothing.** The journal stops 20 s before the run began and 72 s before the reboot. There is no log of the event, and none of the window it falls in |
+| an ordered shutdown | **none** in that boot: the end was abrupt. The one *"Reached target Shutdown"* in it, at 11:01:48, belongs to a user session instance, not to the machine |
+| **GPU** | **no reset, no ring timeout, no GPU fault, no amdgpu error — in any of the six retained boots**, 4 December to now. The only amdgpu-side kernel warning in that whole history is from 4 December, in the display idle-power path, and no game run was involved |
+| **Vulkan** | **nothing, and nothing was to be expected**: the userspace driver writes to the game's log, not to the journal. The logs can say neither yes nor no here |
+| **memory** | **no out-of-memory, no OOM kill, no page-allocation failure.** For scale, the control session's own peak was 1 084 MiB |
+| **storage** | **no I/O error, no btrfs or ext4 error, no NVMe reset, timeout or abort**, in the previous boot or the current one. The current boot mounted the root without a word of complaint |
+| **USB-C** | the stack is loaded and active — `ucsi_acpi`, `typec_ucsi`, `typec`, `thunderbolt`, two ports with a partner on the first — and it **logged nothing at all in the previous boot**. It logs errors, not connections, so **a power connection on a USB-C port leaves no trace by design**: the logs can neither confirm nor deny one at 15:38 |
+| **power, as it is now** | mains online, the battery at 91 % and charging, and `ucsi-source-psy-USBC000:001` online and charging: **the machine is being powered over USB-C at this moment**. That corroborates the owner's account as a present state and proves nothing about 15:38 |
+| a crash record | **no core dump at 15:38** — the most recent is 8 December, the code generator's abort of F-045. Consistent with a machine that froze rather than a process that died, and not proof of either |
+
+### The one real defect the logs do hold, and it is at another moment
+
+At **11:32:12**, resuming from s2idle — six hours before the freeze — the kernel hit a genuine bug on
+the PCIe hotplug port `0000:00:02.2`:
+
+```
+pcieport 0000:00:02.2: pciehp: Slot(0): Card not present
+Trying to free already-free IRQ 80
+WARNING: kernel/irq/manage.c:1894 at free_irq+0x1ee/0x350, CPU#8: irq/32-pciehp/141
+  pciehp_unconfigure_device → pciehp_disable_slot → pciehp_handle_presence_or_link_change
+```
+
+preceded by ACPI firmware errors in the embedded controller's power-management methods
+(*"Could not resolve symbol [^^^GPP5.RTKW]"*, aborting `_SB.PCI0.LPC0.EC0.UPHK` and
+`_SB.PEP._DSM`). **That port is the one a USB-C dock, display or power connection is tunnelled
+through**, and it flapped `Card present` → `No link` at **every** resume of that boot — 11:32,
+13:27, 14:47, 15:14 — and again at the current boot.
+
+**What this is, and what it is not.** It is a fragility of this machine's USB-C/PCIe path, in the
+kernel and in its firmware, recorded four times and once with a kernel warning. It is **not**
+evidence about the freeze: it happened at resumes, not at 15:38, and the window of the freeze is
+unlogged. Naming it the cause would be exactly the attribution the owner ruled out.
+
+### What was not read, and would need privileges
+
+`/sys/fs/pstore` is mounted and **cannot be read by this user**. If the firmware kept a panic record
+of the freeze, that is where it would be, and it is the one place left to look. Reading it is
+read-only but needs root, so it waits for the owner.
+
+### Where this leaves the campaign
+
+* **session A has not been run again, and will not be before the owner says so** — the results above
+  are what they asked to see first;
+* the candidate's data folder is as the void session left it: the **saves folder empty** — which is,
+  by accident, the state session A requires — the shader cache two entries larger, and one 0-byte
+  log in `logs/` which the next session will not read, since each session reads only logs newer than
+  its own start;
+* rule 6 **after** the fact: no process of the game, no `lot05b` scope, nothing of `xenia_memory_*`
+  in shared memory — a reboot leaves none of it, and it is checked rather than assumed;
+* `BUG-004` is **still unqualified** (`docs/ANOMALIES.md`): the trial that qualifies it is the one
+  that was interrupted;
+* **no investigation of LOT-05C was opened**, and nothing of the audio or the renderer was examined.
+
+### Governance
+
+The milestone was verified again after the freeze and is **intact**: the nine configuration files,
+the three binaries, the same seal as before, and the SDK still held by its lasting root. The
+repository is intact too — `git fsck` reports no error, the working tree is clean, the four commits
+and the tag are in place. The candidate's and the control's binaries still have the hashes their own
+runs recorded; the control rebuild is still untouched. Nothing was modified anywhere, nothing was
+sent, nothing is merged.

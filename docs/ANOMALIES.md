@@ -132,6 +132,11 @@ provided for:
 It is **not** qualified by this register, and no save path is read, changed or instrumented beyond
 what Trial 2 already records.
 
+**State on 2026-12-10, end of day: still unqualified.** Trial 2's session A was started and a machine
+freeze interrupted it; the session is **void** and nothing of it is usable, `BUG-004` included
+(F-057). The trial that qualifies this entry is the one that has to be run again, on the owner's
+word.
+
 ---
 
 ## What is not in this register

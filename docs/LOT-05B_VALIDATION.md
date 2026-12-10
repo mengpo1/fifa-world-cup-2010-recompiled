@@ -274,6 +274,13 @@ sauvegardes."* So, beside the three answers above:
 | **a deadline voids a session** | already §4's rule, and the instrument now enforces it: `Result=timeout` is written as `SESSION VOID`, not as a result. A session run again is a **new session**, on the owner's word, never a retry (§0, rule 4) |
 | **one folder per session** | `trial2a`, `trial2b`, `trial2c`, the three together being Trial 2's record (§10). None is reused |
 
+**State on 2026-12-10.** A session A was started and **a machine freeze interrupted it**: by the rule
+above it is **void**, its whole record is empty — the power loss took the contents — and nothing of
+it is usable (F-057). The saves it had moved aside are **intact and stay in their set-aside folder**,
+on the owner's instruction. The previous boot's logs were examined read-only and **do not say why the
+machine froze**: the journal stops twenty seconds before the run began. A new session A waits on the
+owner's word, and it is a **new session**, not a retry.
+
 ## 5. Trial 3 — the World Cup competition
 
 **Question.** Does the competition mode start, hold its state between matches, and come back after a
