@@ -485,7 +485,14 @@ everything:
 - **Trial 0 fails** — the candidate is not usable as it stands (§2);
 - **the milestone is found changed**, or no longer matching its own manifest, by any run of the
   rebuild tool — everything stops until it is understood, because the reference is what every
-  result is compared with.
+  result is compared with;
+- **the machine freezes completely again** — the owner's rule of 2026-12-10, after the freeze that
+  voided a session A (F-057): *"En cas de nouveau gel complet de la machine, suspendre la campagne de
+  validation et ouvrir une investigation spécifique sur ce blocage."* The campaign is **suspended**,
+  not continued with a session run again, and the blockage becomes its own piece of work. The session
+  in progress is void by the rule above, and the first thing the investigation reads is what F-057
+  read: the previous boot's journal, `/sys/fs/pstore` and the archive of `systemd-pstore`, the GPU,
+  memory, storage, USB-C and power lines, and what the window of the freeze does or does not hold.
 
 **If building the eleven-patch SDK fails on the owner's machine** (P2 builds it when it is not in
 the store, and its build runs the SDK's tests): the log is read first. If it is the defect of F-042

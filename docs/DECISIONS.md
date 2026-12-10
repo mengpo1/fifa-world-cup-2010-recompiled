@@ -62,6 +62,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-055 | **The control session is run and its answer is plain: all three defects of Trial 1 are there on a build that does not carry patch 0011** — *"Tous les défauts sont présnets"*. **None of the three is patch 0011's**, and the candidate is not worse than its own control on them; they are limits of the Linux port as it stands. Route A worked, rule 6 was met, the milestone and the control rebuild are untouched. The campaign may resume at Trial 2, and no audio or renderer investigation is opened | **Recorded** (2026-12-10) |
 | F-056 | **The control session is validated; the SDK and the candidate are kept as they are; the campaign goes on at Trial 2.** The owner's four anomalies are registered separately in `docs/ANOMALIES.md` — BUG-001 the audio crackle, BUG-002 the particle order, BUG-003 the haze and the blur, none of them patch 0011's, and BUG-004 the `rmcsave:` error, **to be qualified by Trial 2**. **LOT-05C is inserted** between LOT-05B and LOT-06 for the graphics and sound anomalies, beginning with a comparative study of the other ports and of later ReXGlue versions; nothing of it is started. Trial 2 is prepared and **waits on the owner's authorisation** | **Recorded** (2026-12-10) |
 | F-057 | **Trial 2's session A was interrupted by a machine freeze and is void** — nothing of it is usable, and the saves it had moved aside are intact and stay there. **The previous boot's logs do not say why**: the journal stops 20 s before the run began. No GPU reset in any retained boot, no OOM, no storage error; the USB-C stack logs connections not at all, so it can neither confirm nor deny one. One real kernel bug is on record on the USB-C/PCIe hotplug port, but at a resume six hours earlier — **not attributed**. Read-only throughout; `/sys/fs/pstore` needs privileges and was not read | **Recorded** (2026-12-10) |
+| F-058 | **pstore holds nothing and the examination is closed**: systemd reads it as root at every boot and found it **empty every time**, its archive was never created, and the `efi_pstore` backend was armed all along — so **no panic and no oops was recorded at the freeze**. No further significant anomaly. **A new session A is prepared**: the saves folder is already empty, so the initial saves are not touched at all, and 12 preconditions pass with nothing started. A second complete freeze now **suspends the campaign** and opens its own investigation (§11) | **Recorded** (2026-12-10) |
 
 ## F-001 — The reference project changes
 
@@ -3079,3 +3080,65 @@ repository is intact too — `git fsck` reports no error, the working tree is cl
 and the tag are in place. The candidate's and the control's binaries still have the hashes their own
 runs recorded; the control rebuild is still untouched. Nothing was modified anywhere, nothing was
 sent, nothing is merged.
+
+*The examination was finished the same day, and a new session A prepared: F-058.*
+
+## F-058 — pstore holds nothing, no further anomaly, and a new session A is prepared
+
+**Recorded 2026-12-10** on the owner's instruction, after they validated F-057: *"Terminer l'examen
+de pstore, y compris les éventuelles archives de systemd-pstore. Si aucune anomalie supplémentaire
+significative n'est découverte, préparer une nouvelle session A."*
+
+### pstore: the question is closed, and no privilege was needed
+
+`/sys/fs/pstore` cannot be listed by this user, but **systemd reads it as root at every boot and
+says what it found**, which answers the question without borrowing any privilege:
+
+| | |
+|---|---|
+| `systemd-pstore.service` | **enabled**, and it ran at the boot that followed the freeze — 15:39:12 and 15:39:13 |
+| What it did | **skipped**, on `ConditionDirectoryNotEmpty=/sys/fs/pstore` **not met**: the directory was **empty** |
+| On the five other retained boots | **the same line, every time**: pstore has been empty at every boot from 30 November to now |
+| The archive | `/var/lib/systemd/pstore/` **has never been created**, so nothing was ever archived from any boot |
+| The backend | `pstore: Registered efi_pstore as persistent store backend`, with deflate compression, on **every** boot — the previous one included |
+
+So the mechanism was **armed and captured nothing**. **No kernel panic and no oops was recorded by
+the firmware at the freeze.** That is what a hard hang or a power cut looks like — a kernel that
+panicked would have left a record in the EFI variables — and it is stated as an absence of evidence,
+not as a cause.
+
+### No further significant anomaly
+
+With F-057's examination and this one, every place the owner named has been read: the previous
+boot's system and kernel journals, the GPU, Vulkan, memory, storage, USB-C and power lines, the
+shutdown, the core dumps, and now pstore and its archive. **Nothing significant was found beyond
+what F-057 already recorded** — the PCIe hotplug warning of 11:32:12, which is at a resume and is
+not attributed to the freeze. Read-only throughout: no driver, kernel, system setting, shader cache,
+SDK or binary was touched, and nothing of the milestone, the candidate or the control.
+
+### The new session A, prepared
+
+| | |
+|---|---|
+| **The initial saves stay where they are** | the void session had already moved them aside, so **the saves folder is empty** and session A needs no displacement at all: the set-aside folder is not read, not moved and not written. 2 files, 488 KiB, their dates of 9 December |
+| Preconditions | **12 pass, 0 fail**, checked without starting anything: both modules are the ones the manifest hashes, the build is against the eleven-patch SDK, `portable.txt` and the milestone's runtime configuration are in place, the configuration leaves both graphics settings to the app, **no bare-name link and no `LD_LIBRARY_PATH`** — route A is absent, which is the candidate's whole point — the gamepad is present, **the saves folder is empty as session A needs**, and nothing of a previous run survives |
+| The data folder as it stands | 9 files: the configuration, three real logs, the 0-byte log of the void session, and the shader cache — **left exactly as it is**, cache included |
+| What the session will record | what §4 asks, and what the owner added: the saves listed before and after and compared, the save-file count on its own, and every `rmcsave:` line with its time and its order against the device's registration — which is what qualifies `BUG-004` |
+| The guard | a real session still refuses to start without `AUTHORISED=1`. **It has not been given, and nothing was launched** |
+
+### The owner's new rule, if it happens again
+
+> *"En cas de nouveau gel complet de la machine, suspendre la campagne de validation et ouvrir une
+> investigation spécifique sur ce blocage."*
+
+Written into `docs/LOT-05B_VALIDATION.md` §11 as a **third thing that stops the campaign**, beside a
+failed Trial 0 and a milestone found changed. A second freeze **suspends** the campaign rather than
+leading to another session, and the blockage becomes its own piece of work, which starts by reading
+what F-057 and this entry read.
+
+### What is not started
+
+**LOT-05C stays planned and not begun**: no comparison of the other ports, nothing read of the later
+ReXGlue versions, no investigation of the audio or of the renderer. `BUG-001` to `BUG-003` stand as
+registered; `BUG-004` is still unqualified, waiting on the session that qualifies it. Nothing was
+sent to anyone, nothing is merged, pull request nº 2 is a draft, and no push was attempted.
