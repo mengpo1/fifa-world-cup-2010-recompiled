@@ -59,6 +59,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-052 | **Trial 1, a full match on the candidate: it ran from the kick-off to the final whistle and back to the menu** — by the owner's four answers. **The owner finds the sound and the image defective**: the sound crackles as soon as 3D arrives; confetti is drawn in front of everything, and a grey haze or a blur covers the coaches, corners, some spectators and the replays. Half-time and the restart were not announced, and the kick-off is known only by the owner's estimate | **Recorded** (2026-12-09). Nothing was left after the trial. The defects are not diagnosed, and whether they were there at the first match is not known; what is done about them is put to the owner. The reductions of the trial are still to come |
 | F-053 | **Arbitrage 17 is answered: the control is the pristine ten-patch rebuild**, which differs from the candidate by patch 0011 alone — a copy of it, started with route A, with the owner at the screen; not started. Operations 1 to 3 and both trees of 8 December were verified again, unchanged. Eleven commits of 8 and 9 December were held by no reference and the branch was set back to them; a duplicate F-048 written here is discarded. The tag of arbitrage 7 was created and its push refused a third time: the remote is unreachable from this session | **Recorded** (2026-12-10) |
 | F-054 | **Three reserves of the owner on the control session** — R-16: weigh the differences of condition, route A and the shader cache among them, and attribute nothing to patch 0011 automatically; R-17: each defect on its own, mixed results provided for, a suspected regression distinguished from a demonstrated cause; R-18: **the re-run of arbitrage 13 is allowed per isolated occurrence** and is not spent, which corrects F-053. The session is prepared and **not started**; Trial 1's deferred readings are done on the logs already kept | **Recorded** (2026-12-10) |
+| F-055 | **The control session is run and its answer is plain: all three defects of Trial 1 are there on a build that does not carry patch 0011** — *"Tous les défauts sont présnets"*. **None of the three is patch 0011's**, and the candidate is not worse than its own control on them; they are limits of the Linux port as it stands. Route A worked, rule 6 was met, the milestone and the control rebuild are untouched. The campaign may resume at Trial 2, and no audio or renderer investigation is opened | **Recorded** (2026-12-10) |
 
 ## F-001 — The reference project changes
 
@@ -2786,3 +2787,99 @@ The milestone is untouched, and so is the control rebuild and the tree the miles
 No SDK derivation, patch, checker or expected-failure list was changed; there is no patch 0012; no
 build was started. Nothing was sent to anyone. Nothing is merged, pull request nº 2 stays a draft,
 and it still cannot be reached from this session.
+
+*Run the same day, on the owner's explicit authorisation, and answered: F-055.*
+
+## F-055 — The control session: all three defects are there without patch 0011, so none of them is its
+
+**Run 2026-12-10 with the owner at the screen**, on their explicit authorisation — *"go"* — and
+stopped on their word. It answers arbitrage 17 (F-052, F-053) and it closes the question that
+Trial 1 had opened.
+
+### The owner's words, verbatim
+
+> **"Tous les défauts sont présnets"** — 14:19:00 +0100, of the control, having seen the scenes
+> before the kick-off and the first minutes of play.
+
+That one answer covers the three defects together, and is recorded as covering the three. No
+intensity was asked for, and none is written here.
+
+### Each defect on its own (reserve R-17)
+
+| Defect | On the candidate, Trial 1 | On the control | What may be said of it |
+|---|---|---|---|
+| the crackle as soon as 3D arrives | there | **there** | **not patch 0011's** |
+| the confetti drawn in front of everything | there | **there** | **not patch 0011's** |
+| the haze or the blur on the coaches, the corners, some spectators and the replays | there | **there** | **not patch 0011's** |
+
+**None of the three is patch 0011's**, and on these three the candidate is **not worse than its own
+control**. They are limits of the Linux port as it stands. The control carries the same commit, the
+same modules, the same configuration and generated code identical file for file (F-048); patch 0011
+is the one thing it does not carry, and the defects are there all the same.
+
+**What the empty shader cache did**: nothing to spare them. The caution of §13 is lifted rather than
+invoked — they are there with a cold cache too.
+
+**What this session still cannot say** (reserve R-16): whether a defect is older than the rebuilt
+distribution of the functions. Both builds are pristine trees and share that distribution; the
+milestone's own is another question, and it is not opened. Nor does the session say anything about
+what causes any of the three.
+
+### The session itself
+
+| | |
+|---|---|
+| Preconditions | **21 passed, 0 failed**, the gamepad named by the system as *"Microsoft Xbox Series S\|X Controller"* (USB). The script refuses to start the game without `AUTHORISED=1`, which the owner's word supplied |
+| Route A, at work | `LD_LIBRARY_PATH` in the running process's own environment is **the control's folder and nothing else**, read from `/proc/<pid>/environ`; it is unset in the session that started it. At 0 s the process maps `libfifawc10_fifadllzf.so` **from the control's folder and no other** |
+| Duration | 287 s of the 1 200 s allowed, ended by **a stop asked for by the owner** — *"Tu peux arrêter"* — and reported as that, `Result=success` |
+| Peak memory of the scope | 1 084 MiB |
+| The log must show | the module registered **once** (through route A here, which is how this build loads it at all), and `unclipped draws on CPU=true, invalid fetch constants=true` **once**, from the app's own line |
+| The log must not show | `Failed to load shared library for module` **0**, an access violation **0**, an invalid indirect call **0** |
+| Rule 6, as amended | **33 checks, 0 failed**: no process, no control group, no scope, no unit record; the one known `xenia_memory_*` leftover of the SDK's hard exit recorded and removed; nothing else left |
+| Phase boundaries | the owner said the kick-off in conversation, so **the assistant touched the file** and the record says the timestamp is the assistant's own; the menu was never announced separately and is recorded as not announced (rule 7) |
+
+### The readings, the same ones Trial 1 got
+
+Counted for the record, and on both sides the same way. **Nothing here is a diagnosis.**
+
+| | The control, 285 measured seconds | Trial 1, for comparison |
+|---|---|---|
+| `[apu] XMA: Write to unknown register` | 107 056 lines, **89 %** of the log | 535 854 lines, **89 %** of the log |
+| the audio endpoint | named once: *6 ch, 48000 Hz, format 0x8120; submitting 6 ch* | the same line |
+| the submission cycle, with its silence callbacks | **10 times, all inside 23 ms** at start-up, never again | **10 times, all inside 11 ms**, never again |
+| errors | **2**, both `ResolvePath(E:\dvdini)` | 3: those two and one `rmcsave:` |
+| warnings | 50, of which 40 are a file the title probes for (10 under `d:\audiodata\`) | 73, of which 62 (35 under `d:\audiodata\`) |
+| frames never presented | the one `Skipping Vulkan frame presentation…` line, as in Trial 1 | the same, once |
+
+**The `rmcsave:` error of F-052 did not occur here.** The control registers that symbolic link and
+unregisters it **twice**, at 14:16:28 and 14:16:38, with no error at all: the device is registered
+before anything asks for it, where in Trial 1 the error fell 117 ms *before* the registration. This
+is **recorded and not attributed**: the two runs also differ in what was played — a full match and a
+return to the menu against the first minutes — and that is reason enough not to name a cause
+(reserve R-16).
+
+**The frame rate**, by the bounds this session has: the menus to the kick-off, 211 seconds, median
+49 fps; after the kick-off, **only 74 seconds**, median 28 with a maximum of 57. Not one second
+without a frame. **This is not a performance comparison with Trial 1**, whose match segment ran
+1 106 seconds: 74 seconds of pre-match scenes and first touches are not a match, and the frame rate
+is Trial 7's question, not this session's.
+
+### What this opens, and what it does not
+
+* **the campaign may resume at Trial 2** — save, close, reload — on the candidate, the three defects
+  being now recorded as older than patch 0011. The owner's word starts it, as every trial;
+* **the three defects become a piece of work to place**, not a blocker of LOT-05B: they are the
+  port's as it stands, not the candidate's. **No investigation of the audio or of the renderer is
+  opened here.** The instruction was that none be opened before this result; the result does not by
+  itself authorise one, and the owner places it when they judge;
+* **patch 0011 is not cleared of everything** — it is cleared of these three. It remains what Trials
+  0 and 0b passed on, and what the campaign goes on testing.
+
+### Governance
+
+The milestone is untouched. **The control rebuild was not written to**: it has no `userdata`, no
+`portable.txt` and no bare-name link, checked before the start and after. The tree the milestone was
+built in was not touched. Nothing was modified during the session — not the SDK, not the candidate,
+not the control, not the milestone. No SDK build ran, so arbitrage 13 had no occasion, and by R-18
+its re-run by hand stands available for any isolated occurrence to come. Nothing was sent to anyone;
+nothing is merged; pull request nº 2 is still a draft and still unreachable from here.

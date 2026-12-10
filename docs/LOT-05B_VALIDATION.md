@@ -572,3 +572,12 @@ setting to see what happens is, and none is changed.
 **Before it runs**: the copy made, the instruments tried against a dummy process the same day
 (rule 9), and the owner at the screen. Rule 6 is checked afterwards as amended, and the record of
 §10 is kept as for a trial.
+
+**Run on 2026-12-10, and its answer** (F-055). The owner, of the control: *"Tous les défauts sont
+présnets"*. All three are there on a build that does not carry patch 0011, so **none of the three is
+patch 0011's** and the candidate is not worse than its own control on them; they are limits of the
+Linux port as it stands. The empty shader cache did not spare them, so that caution is lifted rather
+than invoked. 287 s, stopped on the owner's word, 33 checks and 0 failures, the milestone and the
+control rebuild untouched. **The campaign may resume at Trial 2**, and the three defects become a
+piece of work for the owner to place — no investigation of the audio or of the renderer is opened by
+this result.
