@@ -520,19 +520,54 @@ for file (F-048), one bookkeeping file apart. So the answer attributes the defec
 **Only the owner can say** whether each defect is there. A log cannot see a grey haze, and no
 screenshot is read (§0, rule 2).
 
-**What each outcome settles:**
+**The three defects are judged one at a time** (reserve R-17, the owner, 2026-12-10). There is no
+single verdict for the session: the record holds one line per defect, in the owner's own words,
+and `verdict.txt` has a row for each. A mixed result is an ordinary outcome, not a surprise:
+
+| Defect | On the candidate (Trial 1) | On the control | What may be said of that defect |
+|---|---|---|---|
+| the crackle as soon as 3D arrives | the owner's words | the owner's words | — |
+| the confetti in front of everything | the owner's words | the owner's words | — |
+| the haze or the blur on the coaches, the corners, some spectators and the replays | the owner's words | the owner's words | — |
+
+and for each defect, on its own:
 
 | | |
 |---|---|
-| the three are there too | **they are not patch 0011's.** They are recorded as limits of the Linux port as it stands, and the campaign goes on with Trial 2. Investigating them is other work, for the owner to place |
-| none is there | **they are patch 0011's.** The candidate is worse than its own control and the campaign stops there, for the owner to decide between a corrected 0011 and a campaign on a ten-patch build |
-| some are and some are not | each is attributed on its own, and the campaign's continuation is put to the owner with that split in hand |
+| there on the candidate **and** on the control | **it is not patch 0011's.** A limit of the Linux port as it stands. This one no longer bears on the campaign's continuation |
+| there on the candidate, **not** on the control | **a regression suspected of patch 0011** — suspected, not demonstrated (R-16, R-17). The two runs differ in more than 0011, and what those differences are is listed above. Demonstrating it would take a session that varies one of them at a time, and that is not opened here |
+| there on neither | nothing to attribute. A defect the owner saw once and does not see again is recorded as that, with both observations |
+| **mixed across the three** | the expected case as much as any other. Each defect carries its own line, and the campaign's continuation is put to the owner with the split in hand — it is not decided by a majority of the three |
 
-**Two cautions, before any figure is read.** The copy starts with an **empty shader cache**, which
-Trial 1 did not: a defect that goes away after the first minutes is reported as that, and not as the
-same defect. And this session says **nothing** about whether a defect seen on both builds is older
-than the rebuilt distribution of the functions — that question belongs to a copy of the milestone,
+**No defect is attributed to patch 0011 by this session alone** (R-16). What the session can give
+is one of the four rows above, per defect; what it cannot give is a cause. A suspicion is written
+as a suspicion, and the words *regression* and *caused by* are not used interchangeably in the
+record.
+
+**How the two runs differ, beyond patch 0011** — to be weighed before any difference is attributed
+(reserve R-16, the owner, 2026-12-10):
+
+| | Trial 1, the candidate | This session, the control |
+|---|---|---|
+| patch 0011 | in the SDK's runtime | **not in it** — the difference under test |
+| how the module is found | from the folder of the executable, no workaround | **route A**: a bare-name link and `LD_LIBRARY_PATH` for the game process only. The same file, by the same inode, reached by another name |
+| the shader cache | held two trials' worth of shaders | **empty** |
+| saves and data folder | held the saves of two trials | its own, empty but for the configuration |
+| what was played | a full match, 1 431 s, to the final whistle and the menu | the scenes before the kick-off and the first minutes, about 20 minutes at most |
+| the generated code | the same, file for file (F-048) | the same, file for file |
+| the game data, the modules, the configuration | the same | the same, each verified against the manifest |
+
+A defect that shows only in the first minutes, or only after a cache is warm, is reported as that
+and not as the same defect.
+
+**And one thing this session says nothing about**: whether a defect seen on both builds is older
+than the rebuilt distribution of the functions. That question belongs to a copy of the milestone,
 and it is not opened here.
+
+**No investigation of the audio or of the renderer is opened before this session's result** (the
+owner, 2026-12-10), and nothing is modified while it runs — not the SDK, not the candidate, not the
+control, not the milestone. Reading a log that already exists is not an investigation; changing a
+setting to see what happens is, and none is changed.
 
 **Before it runs**: the copy made, the instruments tried against a dummy process the same day
 (rule 9), and the owner at the screen. Rule 6 is checked afterwards as amended, and the record of

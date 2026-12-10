@@ -58,6 +58,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-051 | **The frame-rate instrument of the campaign writes nothing on this build**: `FIFAWC10_PERF_LOG=1` depends on counters the pinned SDK compiles out of a Release build, and the milestone and the candidate are Release builds. Found by trying the instrument on a real log before Trial 1 | **Recorded** (2026-12-09). Nothing was started and nothing was changed. The game's log holds one timestamped line per frame the title hands over, from which a frame rate can be read afterwards; whether Trial 1 goes ahead, and with what instrument, was put to the owner. **Arbitrage 16, decided the same day**: Trial 1 goes ahead as defined, and the frame rate is read afterwards from those lines by `tools/summarise_present_log.py`, added and tested on synthetic logs. No draw count |
 | F-052 | **Trial 1, a full match on the candidate: it ran from the kick-off to the final whistle and back to the menu** — by the owner's four answers. **The owner finds the sound and the image defective**: the sound crackles as soon as 3D arrives; confetti is drawn in front of everything, and a grey haze or a blur covers the coaches, corners, some spectators and the replays. Half-time and the restart were not announced, and the kick-off is known only by the owner's estimate | **Recorded** (2026-12-09). Nothing was left after the trial. The defects are not diagnosed, and whether they were there at the first match is not known; what is done about them is put to the owner. The reductions of the trial are still to come |
 | F-053 | **Arbitrage 17 is answered: the control is the pristine ten-patch rebuild**, which differs from the candidate by patch 0011 alone — a copy of it, started with route A, with the owner at the screen; not started. Operations 1 to 3 and both trees of 8 December were verified again, unchanged. Eleven commits of 8 and 9 December were held by no reference and the branch was set back to them; a duplicate F-048 written here is discarded. The tag of arbitrage 7 was created and its push refused a third time: the remote is unreachable from this session | **Recorded** (2026-12-10) |
+| F-054 | **Three reserves of the owner on the control session** — R-16: weigh the differences of condition, route A and the shader cache among them, and attribute nothing to patch 0011 automatically; R-17: each defect on its own, mixed results provided for, a suspected regression distinguished from a demonstrated cause; R-18: **the re-run of arbitrage 13 is allowed per isolated occurrence** and is not spent, which corrects F-053. The session is prepared and **not started**; Trial 1's deferred readings are done on the logs already kept | **Recorded** (2026-12-10) |
 
 ## F-001 — The reference project changes
 
@@ -2566,13 +2567,13 @@ same defects. So:
 Not proposed: any change to the candidate, the SDK or the configuration, and any investigation of
 the renderer or of the audio path. Either would be a new piece of work, and none is opened.
 
-### What is not yet done
+### The reductions, deferred then done
 
-The reductions: the frame rate of each segment, by `tools/summarise_present_log.py` — run first on
-the log of the new Trial 0, its first real log (rule 9); the memory figures at each bound; the
-moment at which the `rmcsave:` error appears; the log's audio lines; and what sets the log to
-debug level (F-051). They are asked for on the owner's machine, where each command waits for the
-owner's approval, and they are recorded here when they are in.
+They were asked for on the owner's machine, each command waiting for the owner's approval, and
+**they were all done on 2026-12-10 on the logs already kept** (F-054): the frame rate of each
+segment — the instrument run first on the new Trial 0's log, its first real log, as rule 9 asks;
+the memory figures at the bounds; the moment the `rmcsave:` error appears; the log's audio lines;
+and what sets the log to debug level, which F-051 had left open.
 
 *Answered by the owner on 2026-12-10: the control is the pristine ten-patch rebuild, which differs
 from the candidate by patch 0011 alone (F-053).*
@@ -2619,10 +2620,15 @@ pairs again: the tree the milestone was built in against the control gives `SAME
 DISTRIBUTION`, and the control against the candidate gives **`IDENTICAL`** — the verdicts of F-048,
 unchanged. **Three confined runs today, and the milestone's seal is the same before and after each.**
 
-**No SDK build ran**, so arbitrage 13 had no occasion to apply. **Its one re-run by hand is in any
-case spent**: it was used on 8 December, when the eleven-patch SDK's build met the defect of F-042
-in isolation (F-048), and a third occurrence has been recorded in CI since. A fourth occurrence is
-not covered by that authorisation, and would go back to the owner.
+**No SDK build ran**, so arbitrage 13 had no occasion to apply.
+
+> **Corrected on 2026-12-10 by the owner (reserve R-18).** This entry first read the authorisation
+> as a single re-run for the whole lot, spent on 8 December. That is not what it says: *"L'autorisation
+> de relance manuelle de l'arbitrage 13 s'applique par occurrence isolée, conformément à F-044. Elle
+> n'est pas épuisée définitivement par son utilisation du 8 décembre."* **One re-run by hand per
+> isolated occurrence**, and within one occurrence there is no second re-run. F-044's reading already
+> said *"one means one"* of the occurrence in hand, not of the lot; the mistake was this entry's
+> alone, and F-054 carries the rule as it stands.
 
 ### Arbitrage 7, the tag: a third attempt, and a new reason for the refusal
 
@@ -2692,3 +2698,91 @@ The milestone is byte for byte what it was, three more runs later. The old port 
 SDK derivation, patch, checker or expected-failure list was changed; there is no patch 0012; no
 build was started again by any rule. Nothing was sent to anyone. Nothing was merged, and pull
 request nº 2 stays a draft.
+
+*Validated by the owner the same day, with three reserves on how the session's result may be read,
+and the session prepared but not started: F-054.*
+
+## F-054 — Three reserves of the owner on the control session, and Trial 1's reductions
+
+**Decided 2026-12-10 by the owner**, who validated what F-053 recorded — *"Je valide la récupération
+des onze commits et la restauration de la branche"*, *"Je valide la préparation de la séance
+comparative avec le témoin à dix correctifs"* — and then set three reserves on how its result may be
+read, with four standing instructions.
+
+### The three reserves, in the owner's words
+
+| | | What it changes |
+|---|---|---|
+| **R-16** | *"tenir compte des différences de conditions d'exécution, notamment la route A et le cache de shaders. Ne pas attribuer automatiquement une différence observée au seul correctif 0011"* | `docs/LOT-05B_VALIDATION.md` §13 now **lists how the two runs differ beyond 0011** — route A, an empty shader cache, an empty data folder, a full match against the first minutes — and a difference seen on one side only is written as **suspected of** 0011, never as caused by it |
+| **R-17** | *"traiter séparément chaque défaut. Prévoir explicitement les résultats mixtes. Distinguer une régression suspectée d'une causalité démontrée"* | §13 has **one line per defect** and no single verdict for the session; `verdict.txt` carries a row for each; **a mixed result is an ordinary outcome**, and the continuation is not decided by a majority of the three. *Regression suspected* and *cause demonstrated* are kept apart in words |
+| **R-18** | *"l'autorisation de relance manuelle de l'arbitrage 13 s'applique par occurrence isolée, conformément à F-044. Elle n'est pas épuisée définitivement par son utilisation du 8 décembre"* | **corrects F-053**, which had read the authorisation as one re-run for the whole lot. The rule is **one re-run by hand per isolated occurrence**, and no second re-run within one occurrence. F-053 now carries the correction where the mistake was made |
+
+The reserves of the independent review were R-12 to R-15 (F-039), on the rebuild tool; these three
+are the owner's own, on the reading of a trial. They are not closed by this entry: R-16 and R-17 are
+met by how the session is written and will be met again by how its result is written, and R-18 is a
+standing rule.
+
+### The four standing instructions
+
+* **functional validation keeps priority** — nothing else is opened before it;
+* **nothing is modified during the session**: not the SDK, not the candidate, not the control, not
+  the milestone;
+* **no investigation of the audio or of the renderer before the comparison's result.** Reading a log
+  that already exists is not an investigation; changing a setting to see what happens is, and none
+  was changed;
+* **when GitHub is reachable again, the remote ancestry is checked before anything is published, and
+  there is no force-push.** Concretely: `git fetch origin`, then the published tip of this branch
+  must be an ancestor of the local tip — `git merge-base --is-ancestor origin/lot-05b-linux-stabilisation HEAD`.
+  If it is not, nothing is pushed and the divergence is reported. The eleven recovered commits make
+  this more than a formality: a remote that holds something this clone does not must be read before
+  it is written to.
+
+### The session is prepared, and is not started
+
+| | |
+|---|---|
+| The copy | the control's three binaries, **byte for byte the rebuild's**, in a private folder of its own, with `portable.txt` and the milestone's runtime configuration in `userdata/`. **Nothing was added to the control rebuild**, which has no `userdata`, no `portable.txt` and no bare-name link — checked, and checked again by the script at every start |
+| Route A | in place, with **F-029's four preconditions passing**: the name `dlopen` asks for exists beside the executable, it is the same inode as the module beside it, the loader resolves it with both entry points present, and **it does not resolve without the path** — so nothing is installed system-wide |
+| The instrument | `control.sh`, derived from the very script that produced Trials 0, 0b and 1, with the differences §13 states: the ten-patch SDK required and the eleven-patch one refused, route A required instead of refused, `LD_LIBRARY_PATH` passed by `--setenv` to the game process alone and checked in `/proc/<pid>/environ`, and a 20-minute budget |
+| Rule 9 | **the four cases exercised against a dummy process the same day, 0 failures**: the deadline fires and is reported as a deadline; a process that exits by itself; a phase file seen and the stop on the owner's word reported as that; and the known `xenia_memory_*` leftover recorded then removed. One check written for this script was wrong and was corrected: `/proc/$$/environ` keeps the environment a process was *started* with, which no `unset` changes, so what is tested now is what the session would hand to anything it starts |
+| What is missing | **a gamepad**: 20 preconditions pass and that one does not. The script refuses to start without it |
+| The authorisation | **not given.** *"Attendre mon autorisation explicite de lancement."* Nothing was launched |
+
+### Trial 1's reductions, done on the logs already kept
+
+The instrument was run first on the **new Trial 0's log**, its first real log (rule 9): 14 002
+presentation lines, 322 measured seconds, median 51 fps. Then Trial 1's log, 62 364 presentation
+lines over 1 429 measured seconds, by the bounds F-052 fixed from the owner's words:
+
+| Segment | Seconds | fps median / mean | min | below 28 fps | longest gap |
+|---|---|---|---|---|---|
+| the menus, to the estimated kick-off | 117 | 51.0 / 44.3 | 27 | 1.7 % | 40 ms |
+| the match, from the **estimated** kick-off (11:36:17) | 1 106 | **56.0** / 46.6 | 24 | 26.9 %, longest run 82 s | 82 ms |
+| the match, from the phase file instead (11:42:49, late) | 714 | 57.0 / 49.5 | 24 | 20.0 % | 80 ms |
+| the final whistle to the menu | 64 | 28.0 / 27.8 | 27 | 21.9 % | 39 ms |
+| the menu to the stop | 142 | 27.0 / 27.3 | 27 | 65.5 % | 40 ms |
+
+**Not a single second without a frame**, in any segment. The kick-off is an estimate — the owner's
+*"déjà fait depuis 5 minutes"* — so the match's figures are given twice, from the estimate and from
+the phase file the assistant touched late; the two frame the same thing from either side.
+
+| Reading | What the log says |
+|---|---|
+| Memory at the bounds, from the scope's control group | 451 MiB at 30 s, 542 at the kick-off, 834 at 600 s, 913 at the whistle, **945 MiB at the end** (the peak of F-052). It rises throughout and its rise slows; `VmRSS` settles near 1 030 MiB |
+| The `rmcsave:` error, the class not seen before | **11:35:21.106, 62 s into the run — in the start-up and the menus, before the kick-off, not during the match.** 117 ms later the log registers the symbolic link `rmcsave: => \Device\Content\1\`, and unregisters it 76 ms after that |
+| The 62 warnings of a file the title probes for | **35 are under `d:\audiodata\`**, 12 under `d:\data\`, the rest scattered — `osdkdebugmanager`, `user`, `test`, `rna`, and the two `E:\dvdini` of every run |
+| The log's audio lines | one endpoint named, once: *'Ryzen HD Audio Controller Speaker': 6 ch, 48000 Hz, format 0x8120; submitting 6 ch*. **535 854 lines of `[apu] XMA: Write to unknown register` — 89 % of the log's 598 917 lines** — from 11:34:19.811 to 11:58:09.194, the whole run. The submission cycle appears **10 times**, together with 10 of `SDLCallback: no frames queued (silence)`, **all inside 11 ms at 11:34:20** and never again in the 24 minutes that follow |
+| What sets the log to debug level | **the milestone's own runtime configuration**: `level = "debug"` in `host-fifawc10.toml`, which P3 copies into the candidate's `userdata/fifawc10.toml` and which the control's copy carries too. F-051 had left this open; it is answered, and it is why a Release build still writes a 65 MiB log |
+
+**These are counts and times, and nothing here is a diagnosis.** What the audio figures bear on the
+crackle the owner reported is **not examined**: no investigation of the audio or of the renderer is
+opened before the comparison's result, and the comparison is what comes next. The figures are
+recorded now because they could be read from logs that already existed, which is what the owner
+asked for.
+
+### Governance
+
+The milestone is untouched, and so is the control rebuild and the tree the milestone was built in.
+No SDK derivation, patch, checker or expected-failure list was changed; there is no patch 0012; no
+build was started. Nothing was sent to anyone. Nothing is merged, pull request nº 2 stays a draft,
+and it still cannot be reached from this session.
