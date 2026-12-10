@@ -261,6 +261,19 @@ The listings are private. What is reported is counts and the three answers.
 **Not covered here**, deliberately: a save made *inside* a competition is Trial 3; what a forced stop
 leaves behind is not tested at all.
 
+### What this trial also records, on the owner's instruction of 2026-12-10
+
+*"Porter une attention particulière à l'erreur `rmcsave:` et à la persistance effective des
+sauvegardes."* So, beside the three answers above:
+
+| | |
+|---|---|
+| **BUG-004** (`docs/ANOMALIES.md`) | every `rmcsave:` line of each session, in order and with its time, and **whether an error falls before the device is registered** — the ordering Trial 1 showed. The three outcomes the qualification can have are written out in the register, and this trial is what chooses between them |
+| **the saves, effectively** | the folder is listed **before and after every session** and the two are compared: what the session wrote, what it kept, what disappeared, and whether any file's size or time changed. The count of save **files** is checked by itself — session A must write at least one, and B and C must not end with fewer than they found, which is patch `0008`'s symptom read from the listing rather than from the owner |
+| **session A's empty folder** | the saves of Trials 0b and 1 are **moved aside, never deleted**, into a dated folder beside them, and only on the owner's word — `SET_ASIDE_SAVES=1`. Without it session A is refused and nothing is moved (F-050 asked for exactly this) |
+| **a deadline voids a session** | already §4's rule, and the instrument now enforces it: `Result=timeout` is written as `SESSION VOID`, not as a result. A session run again is a **new session**, on the owner's word, never a retry (§0, rule 4) |
+| **one folder per session** | `trial2a`, `trial2b`, `trial2c`, the three together being Trial 2's record (§10). None is reused |
+
 ## 5. Trial 3 — the World Cup competition
 
 **Question.** Does the competition mode start, hold its state between matches, and come back after a

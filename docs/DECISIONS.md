@@ -60,6 +60,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-053 | **Arbitrage 17 is answered: the control is the pristine ten-patch rebuild**, which differs from the candidate by patch 0011 alone — a copy of it, started with route A, with the owner at the screen; not started. Operations 1 to 3 and both trees of 8 December were verified again, unchanged. Eleven commits of 8 and 9 December were held by no reference and the branch was set back to them; a duplicate F-048 written here is discarded. The tag of arbitrage 7 was created and its push refused a third time: the remote is unreachable from this session | **Recorded** (2026-12-10) |
 | F-054 | **Three reserves of the owner on the control session** — R-16: weigh the differences of condition, route A and the shader cache among them, and attribute nothing to patch 0011 automatically; R-17: each defect on its own, mixed results provided for, a suspected regression distinguished from a demonstrated cause; R-18: **the re-run of arbitrage 13 is allowed per isolated occurrence** and is not spent, which corrects F-053. The session is prepared and **not started**; Trial 1's deferred readings are done on the logs already kept | **Recorded** (2026-12-10) |
 | F-055 | **The control session is run and its answer is plain: all three defects of Trial 1 are there on a build that does not carry patch 0011** — *"Tous les défauts sont présnets"*. **None of the three is patch 0011's**, and the candidate is not worse than its own control on them; they are limits of the Linux port as it stands. Route A worked, rule 6 was met, the milestone and the control rebuild are untouched. The campaign may resume at Trial 2, and no audio or renderer investigation is opened | **Recorded** (2026-12-10) |
+| F-056 | **The control session is validated; the SDK and the candidate are kept as they are; the campaign goes on at Trial 2.** The owner's four anomalies are registered separately in `docs/ANOMALIES.md` — BUG-001 the audio crackle, BUG-002 the particle order, BUG-003 the haze and the blur, none of them patch 0011's, and BUG-004 the `rmcsave:` error, **to be qualified by Trial 2**. **LOT-05C is inserted** between LOT-05B and LOT-06 for the graphics and sound anomalies, beginning with a comparative study of the other ports and of later ReXGlue versions; nothing of it is started. Trial 2 is prepared and **waits on the owner's authorisation** | **Recorded** (2026-12-10) |
 
 ## F-001 — The reference project changes
 
@@ -2883,3 +2884,79 @@ built in was not touched. Nothing was modified during the session — not the SD
 not the control, not the milestone. No SDK build ran, so arbitrage 13 had no occasion, and by R-18
 its re-run by hand stands available for any isolated occurrence to come. Nothing was sent to anyone;
 nothing is merged; pull request nº 2 is still a draft and still unreachable from here.
+
+*Validated by the owner the same day, who registered four anomalies, inserted LOT-05C and ordered
+Trial 2 prepared: F-056.*
+
+## F-056 — The control session is validated, four anomalies are registered, and LOT-05C is inserted before LOT-06
+
+**Decided 2026-12-10 by the owner**, in the mandate *"LOT-05B — Validation du témoin et
+poursuite"*: *"Je valide les résultats de la séance comparative."*
+
+### What the validation settles
+
+| | |
+|---|---|
+| The eleven-patch SDK and the candidate | **kept as they are.** *"Conserver le SDK à onze correctifs et le candidat actuel."* No patch 0012, no rebuild, no new generation |
+| The three defects of Trial 1 | not patch 0011's (F-055), and no longer a reason to stop the campaign |
+| The campaign | **goes on at Trial 2** — save, close, reload |
+
+### The four anomalies, registered separately
+
+The owner named them and asked that each be counted on its own. `docs/ANOMALIES.md` is opened for
+that, one entry each, with what is established kept apart from what is not:
+
+| | | Where it stands |
+|---|---|---|
+| **BUG-001** | audio crackle during the 3D scenes | open, **not patch 0011's**. No cause named. LOT-05C |
+| **BUG-002** | particles drawn in the wrong order | open, **not patch 0011's**. No cause named. LOT-05C |
+| **BUG-003** | grey haze and abnormal blur | open, **not patch 0011's**. The haze and the blur are kept as **one** entry because the owner named them as one; splitting them is a finding, not an assumption. LOT-05C |
+| **BUG-004** | the `rmcsave:` error | **to be qualified, and Trial 2 is where.** Three outcomes are written out in advance — noise with no observed consequence, a defect of the save path, or not reproduced — and the trial chooses between them. LOT-05C takes it only if something remains to correct |
+
+**BUG-004 across the four runs the port has had**, read on the logs already kept: Trial 0, which
+reached only the menu, never names the device; Trial 0b and the control session register it twice
+each with **no error**; **Trial 1 alone** has the error, once, on the **first** of its two
+registrations, 117 ms before that registration — its second drew none. One occurrence, on one first
+registration, in one of the three runs that registered the device. **A count across four runs, not
+a rate and not a cause.**
+
+### LOT-05C, inserted by the owner
+
+> *"Je souhaite intercaler un LOT-05C consacré à la correction des anomalies graphiques et sonores,
+> après LOT-05B et avant LOT-06 macOS."*
+
+**This amends the order F-044 set**, where LOT-06 was *"la priorité absolue"* directly after
+LOT-05B. The order is now LOT-05B, then LOT-05C, then LOT-06. It is the owner's own lot, so the
+standing clause against opening side projects is untouched — it still rules out anything the owner
+has not asked for.
+
+**What the lot must begin with**, and it is reading rather than debugging: *"Prévoir dans ce futur
+lot une étude comparative des autres portages du même jeu et des corrections apportées aux versions
+ultérieures de ReXGlue, afin de ne pas refaire des investigations déjà réalisées ailleurs."* The
+roadmap names the three bodies of material — the other ports already studied here, what changed in
+the SDK between the pin `bd833a2` (tree-identical to `v0.10.1`) and upstream's `v0.13.1`, and this
+project's own Vulkan patches `0009` and `0010`.
+
+**Nothing of LOT-05C is started**: *"Aucune implémentation ni investigation approfondie de LOT-05C
+pour le moment. Terminer LOT-05B en priorité."* So no port was compared, no upstream change was
+read, and no defect was investigated on this decision. What exists is the roadmap entry and the
+register.
+
+### Trial 2, prepared and not started
+
+| | |
+|---|---|
+| The instrument | `trial2.sh`, derived from the script that ran Trials 0, 0b and 1, with `SESSION=A\|B\|C` and one folder per session |
+| Session A's empty folder | the saves of Trials 0b and 1 — one settings file of 494 349 bytes, written during Trial 1, under one profile — are **moved aside, never deleted**, and **only on the owner's word**. Without it session A is refused and nothing is moved. Checked: refused as it should be, with 11 preconditions passing and nothing touched |
+| The saves, read | listed before and after every session and compared: what was written, what was kept, what disappeared, whether a size or a time moved. The save-file count is checked on its own — A must write at least one, B and C must not end with fewer than they found |
+| BUG-004, read | every `rmcsave:` line of the session, in order, with its time, and whether an error falls before the device is registered. **The reduction was exercised on the three real logs that already exist** (rule 9) and gave the right answer on each: the ordering of Trial 1 on Trial 1's log, and *not reproduced* on Trial 0b's and on the control's |
+| A deadline | **voids the session** and is written as `SESSION VOID`, not as a result. A session run again is a new session, on the owner's word, never a retry |
+| Rule 9, otherwise | the deadline, the end by the process itself, the listings and their comparison, and the verdict template were each exercised against a dummy process the same day: **22 checks, 0 failures**, and no save was moved — a dummy run refuses `SET_ASIDE_SAVES=1` outright |
+| The guard | a real session refuses to start without `AUTHORISED=1`. **The owner's authorisation has not been given, and nothing was launched** |
+
+### Governance, as restated
+
+The milestone is intact and was not touched. The old port was not touched. No external
+communication: arbitrage 10 stays closed. No force-push — and when the remote is reachable again its
+ancestry is checked first (F-054). No premature merge: pull request nº 2 is a draft. Nothing of the
+SDK, the candidate, the control or the milestone was modified by this entry, and no build ran.

@@ -38,7 +38,9 @@ LOT-00 feasibility  ──►  LOT-01 the disc question  ──►  LOT-02 SDK u
                                      │
                             LOT-05B Linux stabilisation                               open
                                      │
-                            LOT-06 macOS/MoltenVK       the absolute priority after LOT-05B; prepared
+                            LOT-05C graphics and sound anomalies    the owner's insertion of 2026-12-10
+                                     │
+                            LOT-06 macOS/MoltenVK        the priority once LOT-05C is done; prepared
                                      │
                             Windows CI validation         after LOT-06, before LOT-07 (arbitrage 9)
                                      │
@@ -152,7 +154,7 @@ availability.** The owner confirmed it on 2026-12-08; the state below is of 2026
 | 4 | **Rebuild the ten-patch milestone**, in a new folder, and record its verdict whatever it is | `docs/REPRODUCIBILITY.md` §4.4, steps 2 to 4 | **done** (2026-12-08): **`DIVERGENCE`** (F-046). A first attempt had stopped on a defect of the tool, corrected (F-045). Generated and built without error; the same functions with the same code, **distributed differently among the files** of the second module; one binary of three identical. The milestone is untouched |
 | 5 | **Build the eleven-patch candidate** | `docs/LOT-05B_VALIDATION.md` §1, P2 | **done** (2026-12-08, F-048): authorised by the owner with the criterion of F-047, and the criterion is met — the candidate's generated code is **identical**, file for file, to the pristine ten-patch rebuild's. The eleven-patch SDK was built there after the one re-run of arbitrage 13. **The candidate has not been run** |
 | 6 | **Trial 0**: the module loads with no `LD_LIBRARY_PATH` and no workaround link | `docs/LOT-05B_VALIDATION.md` §2 | **done** (2026-12-09, F-050): **passed, by the owner's statement** — *"Oui tout fonctionne parfaitement"*. A first trial on 2026-12-08 (F-049) had established that the module loads with neither workaround, and was not passed as a whole: the keyboard, off in this configuration, did not answer, and no gamepad had been tried. The new trial, with the gamepad and the configuration unchanged (arbitrage 15): the module loads the same way, the menus respond, and nothing is left afterwards but the one file rule 6 now provides for |
-| 7 | **The functional campaign**, trials 1 to 7, the owner playing | `docs/LOT-05B_VALIDATION.md` §3 to §9 | **open since 2026-12-09**, the gate being passed. **Trial 1, a full match, was run the same day** (F-052): by the owner's answers it ran from the kick-off to the final whistle and back to the menu; **the owner finds the sound and the image defective**, and Trial 5, folded into it at the owner's choice, is not passed as it stands. Its reductions — the frame rate read from the game's log (arbitrage 16, F-051), the memory figures — are still to come. No other trial has been run. **Arbitrage 17 is closed** (2026-12-10): a control session on a copy of the pristine ten-patch rebuild comes first, and **no trial of the campaign ran before it** (F-053, `docs/LOT-05B_VALIDATION.md` §13). It was **run the same day on the owner's authorisation, and it answers**: all three defects are there on a build without patch 0011, so **none of the three is patch 0011's** and they are limits of the port as it stands (F-055, under the owner's reserves R-16 to R-18, F-054). **Trial 2 is what comes next**, on the owner's word; the three defects are a piece of work for the owner to place, and no audio or renderer investigation is opened. Trial 1's deferred readings are **done**, on the logs already kept: the frame rate by segment, the memory at the bounds, when the `rmcsave:` error appears, the audio lines, and what sets the log to debug level — which answers F-051's open question |
+| 7 | **The functional campaign**, trials 1 to 7, the owner playing | `docs/LOT-05B_VALIDATION.md` §3 to §9 | **open since 2026-12-09**, the gate being passed. **Trial 1, a full match, was run the same day** (F-052): by the owner's answers it ran from the kick-off to the final whistle and back to the menu; **the owner finds the sound and the image defective**, and Trial 5, folded into it at the owner's choice, is not passed as it stands. Its reductions — the frame rate read from the game's log (arbitrage 16, F-051), the memory figures — are still to come. No other trial has been run. **Arbitrage 17 is closed** (2026-12-10): a control session on a copy of the pristine ten-patch rebuild comes first, and **no trial of the campaign ran before it** (F-053, `docs/LOT-05B_VALIDATION.md` §13). It was **run the same day on the owner's authorisation, and it answers**: all three defects are there on a build without patch 0011, so **none of the three is patch 0011's** and they are limits of the port as it stands (F-055, under the owner's reserves R-16 to R-18, F-054). **Trial 2 is what comes next**: the owner validated the session on 2026-12-10, kept the eleven-patch SDK and the candidate as they are, and ordered the campaign on at Trial 2 — save, close, reload — with particular attention to the `rmcsave:` error and to whether saves effectively persist. It is **prepared and waits on the owner's authorisation** (F-056). The three defects are registered as `BUG-001` to `BUG-003` in `docs/ANOMALIES.md` and belong to **LOT-05C**; `BUG-004`, the `rmcsave:` error, is qualified by Trial 2 itself. No audio or renderer investigation is opened. Trial 1's deferred readings are **done**, on the logs already kept: the frame rate by segment, the memory at the bounds, when the `rmcsave:` error appears, the audio lines, and what sets the log to debug level — which answers F-051's open question |
 | 8 | **Submit LOT-05B to the owner's final validation**: the record of 1 to 7 on the pull request | F-044 | waits for 1 to 7 |
 
 Operations 3 to 5 are also where the reserves R-12 to R-15 are validated in operation; F-044 says
@@ -175,12 +177,48 @@ arbitrage 7**: it names a commit, and its absence changes nothing the lot measur
 modify the milestone, start anything on the owner's machine without the owner, publish anything
 private, post anything to the upstream developers, open a side project, or merge early.
 
-## LOT-06 — macOS Apple Silicon  *(the absolute priority once LOT-05B is closed; prepared, not started)*
+## LOT-05C — The graphics and sound anomalies  *(the owner's insertion of 2026-12-10; nothing started)*
 
-**Depends on**: LOT-05B, and the owner's go-ahead. **It is what comes next**, in the owner's words
-of 2026-12-07 (F-044): *"Après la clôture de LOT-05B, la priorité absolue devient LOT-06 : le
-portage natif sous macOS Apple Silicon."* Nothing peripheral is opened between the Linux
-stabilisation and this lot.
+**Depends on**: LOT-05B being closed. **Decided by the owner on 2026-12-10**: *"Je souhaite
+intercaler un LOT-05C consacré à la correction des anomalies graphiques et sonores, après LOT-05B et
+avant LOT-06 macOS."* It therefore **comes before LOT-06**, and amends the order F-044 set, where
+LOT-06 followed LOT-05B directly. It is the owner's own lot, not a side project: the clause that
+rules those out stands unchanged for anything else.
+
+**What it is for**: correcting `BUG-001` (the audio crackle in the 3D scenes), `BUG-002` (the
+particles drawn in the wrong order) and `BUG-003` (the grey haze and the abnormal blur) —
+`docs/ANOMALIES.md`. All three are the owner's own observations, seen on the eleven-patch candidate
+and **again on a build without patch 0011** (F-055), so none of them is that patch's. `BUG-004`, the
+`rmcsave:` error, is **qualified inside LOT-05B** by Trial 2 and reaches this lot only if that
+qualification leaves something to correct.
+
+**What it must begin with, on the owner's instruction**: *"Prévoir dans ce futur lot une étude
+comparative des autres portages du même jeu et des corrections apportées aux versions ultérieures de
+ReXGlue, afin de ne pas refaire des investigations déjà réalisées ailleurs."* So the first work of
+the lot is reading, not debugging:
+
+| | What is read |
+|---|---|
+| the other ports of this same game | the three already studied in `docs/THIRD_PORT_STUDY.md` and `docs/LOT-01_EXECUTABLE_COMPARISON.md`, and the copies kept beside this repository. Whether any of them shows these three defects, and what each did about them |
+| the later ReXGlue versions | the pin is `bd833a2`, tree-identical to `v0.10.1`; upstream is at `v0.13.1` (`docs/UPSTREAM_REPORTS.md`). What changed in the Vulkan backend and in the audio path between them, and which of those changes bears on these three defects |
+| this project's own Vulkan work | patches `0009` and `0010` already carried here (F-015, F-018, F-021), and what they did and did not cover |
+
+**What it must not do**, carried over unchanged: move the SDK from `bd833a2`, modify the milestone or
+the old port, communicate anything to the upstream developers (arbitrage 10 is closed, F-043), or
+merge early. A correction in this lot is a patch of this repository, decided one at a time, with the
+owner.
+
+**State on 2026-12-10**: **nothing is started.** No implementation, and no deep investigation —
+*"Aucune implémentation ni investigation approfondie de LOT-05C pour le moment. Terminer LOT-05B en
+priorité."* What exists is this entry and the register the anomalies are in.
+
+## LOT-06 — macOS Apple Silicon  *(prepared, not started; it follows LOT-05C)*
+
+**Depends on**: LOT-05B and now LOT-05C, and the owner's go-ahead. It was *"la priorité absolue"*
+after LOT-05B in the owner's words of 2026-12-07 (F-044): *"Après la clôture de LOT-05B, la priorité
+absolue devient LOT-06 : le portage natif sous macOS Apple Silicon."* **The owner inserted LOT-05C
+before it on 2026-12-10**, and that is the order now. Nothing peripheral is opened between the Linux
+stabilisation and these two lots.
 
 Build the pinned SDK's Vulkan backend under MoltenVK and read what it refuses. Still the largest
 unknown of the plan (`FEASIBILITY.md` §7 R2). `docs/LOT-06_MACOS_PREPARATION.md` orders the
