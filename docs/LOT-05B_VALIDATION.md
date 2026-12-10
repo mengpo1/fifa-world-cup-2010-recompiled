@@ -55,9 +55,9 @@ None of this needs the owner at the screen, but all of it happens on the owner's
 | P0 | **Operations 1 to 3.** Step 0 of `docs/REPRODUCIBILITY.md` §4.4 — a lasting root for the ten-patch SDK, its content hash read (§2 there), and in `$BWRAP` a bubblewrap this machine allows a user namespace — then step 1, the tool's check alone | `nix-store --query --roots` lists the link; the hash is recorded beside the three others, equal or not; `"$BWRAP" --ro-bind / / true` returns 0; the check has said that the milestone matches its manifest and how it is protected, having generated and built nothing |
 | P1 | **Operation 4.** The complete rebuild of the **ten-patch milestone**, `docs/REPRODUCIBILITY.md` §4.4, first | it has one of the four verdicts of §4.5 there, **whatever it is**, and the milestone is reported untouched. It is first because it proves the instrument on real data before the campaign depends on it. A `DIVERGENCE` in the rebuilt code or binaries, or a `CANNOT CONCLUDE`, is recorded and reported, and **the owner decides whether P2 goes ahead**: the candidate is judged on its generated code and on the trials, not on the milestone's reproducibility, but that is the owner's call to make with the verdict in hand. **A milestone that no longer matches its own manifest, or `THE MILESTONE CHANGED`, stops everything** (§11) |
 | P2 | **Operation 5.** The candidate build | see below |
-| P3 | The candidate's folder is made self-contained | an empty `portable.txt` beside the executable, and the runtime configuration copied **from** the milestone into `userdata/fifawc10.toml`. Saves, cache and logs then live under `userdata/` there and nowhere else |
-| P4 | A copy of the trial script adapted to the candidate | the copy, not the milestone's: budget per trial, **no `LD_LIBRARY_PATH`**, the phase files of rule 7, memory accounting on the scope |
-| P5 | Dry run of every instrument against a dummy process | the deadline fires and is reported as a deadline; the memory figures are read from the scope's control group; a touched phase file is seen |
+| P3 | The candidate's folder is made self-contained — **done 2026-12-08** | an empty `portable.txt` beside the executable, and the runtime configuration copied **from** the milestone into `userdata/fifawc10.toml`. Saves, cache and logs then live under `userdata/` there and nowhere else |
+| P4 | A copy of the trial script adapted to the candidate — **done 2026-12-08, extended through 2026-12-09** | the copy, not the milestone's: budget per trial, **no `LD_LIBRARY_PATH`**, the phase files of rule 7, memory accounting on the scope |
+| P5 | Dry run of every instrument against a dummy process — **done before each trial, 2026-12-08 and 2026-12-09** | the deadline fires and is reported as a deadline; the memory figures are read from the scope's control group; a touched phase file is seen |
 
 **State on 2026-12-08.** P0 is done (F-045). **P1 is done and its verdict is `DIVERGENCE`** (F-046):
 the generated code of a pristine tree holds the milestone's functions, distributed differently
@@ -78,6 +78,13 @@ campaign has been run. Two things the campaign inherits: the candidate's data fo
 cache and the saves of two trials — so no trial starts with an empty shader cache, and Trial 2's
 first session needs the saves folder set aside first, on the owner's word; and, for every phase, the
 time at which the owner's word was received is recorded beside the time of the file (rule 7).
+
+**State on 2026-12-10.** **Trial 1 has been run and recorded** (F-052): the match went from the
+kick-off to the final whistle and back to the menu, and **the owner found the sound and the image
+defective**. Arbitrage 17, which that opened, is **answered**: the control is the pristine ten-patch
+rebuild of operation 4, and §13 below is what it is. Operations 1 to 3 and both trees of 8 December
+were verified again that day and are unchanged (F-053). **No trial of the campaign runs before the
+control session**, which needs the owner at the screen.
 
 **Found the same day, before Trial 1** (F-051): `FIFAWC10_PERF_LOG=1` writes nothing on a Release
 build against the pinned SDK, so the frame-rate rows of §3, §6 and §9 cannot be filled as they are
@@ -468,16 +475,65 @@ failure is anything else, nothing is tried a third time and the owner decides.
 
 ## 12. What is ready, and what waits
 
-| | State on 2026-12-07 |
+| | State on 2026-12-10 |
 |---|---|
-| The rebuild tool, with the review's reserves R-12 to R-15 treated | ready; tested on synthetic data with the real bubblewrap, never run on the milestone (F-039). The owner takes the reserves as treated after review of the code; **their operational validation is operations 3 to 5** (F-044) |
-| P0 to P2: the commands | written here and in `docs/REPRODUCIBILITY.md` §4.4; the two `nix` commands of P0 were run on another machine, where they do what is said |
-| P3 to P5: the candidate's folder, the trial script, the dry run | **not written**: each depends on the candidate existing and on how the owner's machine runs a scope. They are made with the owner, after P2 |
-| Trials 0 to 7 | defined; none run |
-| The owner's machine | **not reachable from where this was prepared, and not asked for.** Nothing was generated, built or launched there, and nothing will be until the owner confirms availability |
+| The rebuild tool, with the review's reserves R-12 to R-15 treated | **run on the real milestone four times**, three of them on 2026-12-10 (F-045, F-046, F-048, F-053). R-12 to R-15 were each exercised on real data; **their validation is still the owner's to pronounce, at operation 8** (F-044) |
+| P0 to P2: the commands | **run**: operations 1 to 3 on 2026-12-08 and again on 2026-12-10, operation 4 twice, operation 5 once, its criterion met |
+| P3 to P5: the candidate's folder, the trial script, the dry run | **done** on 2026-12-08 and extended on 2026-12-09: `portable.txt` and the runtime configuration out of the milestone, a trial script of its own, and the instruments tried against a dummy process before each trial |
+| Trials 0 to 7 | **Trial 0 run twice** — not passed, then **passed** with the gamepad (F-049, F-050). **Trial 1 run**, the owner finding the sound and the image defective (F-052). Trials 2 to 7 **not run**, and none runs before the control session of §13 |
+| The owner's machine | everything above was run there, on the owner's confirmed availability each day, and nothing was ever started without it |
 | Operation 8, the submission to the owner's final validation | waits for operations 1 to 7. What is submitted is their record: each verdict whatever it is, the milestone shown untouched, the owner's words for each trial |
 
-**What may be said today**: the eleven-patch SDK builds, passes its suite with the five known
-failures and the four named skips, and loads a stand-in module from the folder of an executable.
-**What may not**: that the game runs on it. That sentence belongs to the owner, after Trial 0 for
-the start-up and after Trial 1 for a match.
+**What may be said today** — and it is the owner who said it: the game starts on the eleven-patch
+candidate with neither workaround, the menus respond to the gamepad (*"Oui tout fonctionne
+parfaitement"*, F-050), and a full match ran to the final whistle and back to the menu (F-052).
+**What may not**: that the candidate is good enough. The same owner found the sound and the image
+defective in that match, and whether patch 0011 is the cause is what §13 is for.
+
+## 13. The control session on the pristine ten-patch rebuild
+
+**Decided by the owner on 2026-12-10**, answering arbitrage 17 (F-052, F-053). It is not a trial of
+the campaign and it judges nothing of the candidate's own behaviour: it asks one question about the
+three defects Trial 1 found.
+
+**Question.** Does the pristine ten-patch rebuild of operation 4 show the crackle, the confetti in
+front of everything, and the haze or the blur?
+
+**Why this build.** It differs from the candidate **by patch 0011 and by nothing else**: the same
+commit, the same two modules, the same configuration, and generated code measured `IDENTICAL` file
+for file (F-048), one bookkeeping file apart. So the answer attributes the defects or clears patch
+0011 of them, which no other available build can do on its own.
+
+| | |
+|---|---|
+| What is run | a **copy** of the rebuild's three binaries and its configuration, in a new private folder of its own, with its own saves, cache and logs |
+| What is not touched | **the control rebuild itself** and the tree the milestone was built in — both are read, neither is written. The milestone is not run at all (§0, rule 1). **Nothing of route A goes near the candidate** |
+| How it starts | **with route A**, because the ten-patch SDK loads the module no other way: a link under the bare name beside the executable, and `LD_LIBRARY_PATH` set through `systemd-run --setenv`, for the game process only (F-029). This is how the milestone was started on 2026-12-07 |
+| The owner | starts on their word, goes from the menu into a match, watches the scenes before the kick-off and the first minutes of play, says of each of the three defects whether it is there, and stops |
+| Budget | 20 minutes, stop included |
+
+| The log must show | The log must not show |
+|---|---|
+| the module registered — through route A here, so the line is expected and is not the point | `Failed to load shared library for module` |
+| `unclipped draws on CPU=true, invalid fetch constants=true`, read from the app's own line | an access violation; an invalid indirect call |
+
+**Only the owner can say** whether each defect is there. A log cannot see a grey haze, and no
+screenshot is read (§0, rule 2).
+
+**What each outcome settles:**
+
+| | |
+|---|---|
+| the three are there too | **they are not patch 0011's.** They are recorded as limits of the Linux port as it stands, and the campaign goes on with Trial 2. Investigating them is other work, for the owner to place |
+| none is there | **they are patch 0011's.** The candidate is worse than its own control and the campaign stops there, for the owner to decide between a corrected 0011 and a campaign on a ten-patch build |
+| some are and some are not | each is attributed on its own, and the campaign's continuation is put to the owner with that split in hand |
+
+**Two cautions, before any figure is read.** The copy starts with an **empty shader cache**, which
+Trial 1 did not: a defect that goes away after the first minutes is reported as that, and not as the
+same defect. And this session says **nothing** about whether a defect seen on both builds is older
+than the rebuilt distribution of the functions — that question belongs to a copy of the milestone,
+and it is not opened here.
+
+**Before it runs**: the copy made, the instruments tried against a dummy process the same day
+(rule 9), and the owner at the screen. Rule 6 is checked afterwards as amended, and the record of
+§10 is kept as for a trial.

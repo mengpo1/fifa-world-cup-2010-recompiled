@@ -57,6 +57,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-050 | **The new Trial 0, with the gamepad, is passed** — by the owner's statement: *"Oui tout fonctionne parfaitement"*. The module loads with neither workaround a second time, the menus respond to the gamepad, and nothing was left after the trial but the one file rule 6 now provides for | **Recorded** (2026-12-09). **Operation 6 is done and the gate is open**: the campaign, operation 7, can start with Trial 1, on the owner's word. A match was entered by accident during the trial; it is not Trial 1 |
 | F-051 | **The frame-rate instrument of the campaign writes nothing on this build**: `FIFAWC10_PERF_LOG=1` depends on counters the pinned SDK compiles out of a Release build, and the milestone and the candidate are Release builds. Found by trying the instrument on a real log before Trial 1 | **Recorded** (2026-12-09). Nothing was started and nothing was changed. The game's log holds one timestamped line per frame the title hands over, from which a frame rate can be read afterwards; whether Trial 1 goes ahead, and with what instrument, was put to the owner. **Arbitrage 16, decided the same day**: Trial 1 goes ahead as defined, and the frame rate is read afterwards from those lines by `tools/summarise_present_log.py`, added and tested on synthetic logs. No draw count |
 | F-052 | **Trial 1, a full match on the candidate: it ran from the kick-off to the final whistle and back to the menu** — by the owner's four answers. **The owner finds the sound and the image defective**: the sound crackles as soon as 3D arrives; confetti is drawn in front of everything, and a grey haze or a blur covers the coaches, corners, some spectators and the replays. Half-time and the restart were not announced, and the kick-off is known only by the owner's estimate | **Recorded** (2026-12-09). Nothing was left after the trial. The defects are not diagnosed, and whether they were there at the first match is not known; what is done about them is put to the owner. The reductions of the trial are still to come |
+| F-053 | **Arbitrage 17 is answered: the control is the pristine ten-patch rebuild**, which differs from the candidate by patch 0011 alone — a copy of it, started with route A, with the owner at the screen; not started. Operations 1 to 3 and both trees of 8 December were verified again, unchanged. Eleven commits of 8 and 9 December were held by no reference and the branch was set back to them; a duplicate F-048 written here is discarded. The tag of arbitrage 7 was created and its push refused a third time: the remote is unreachable from this session | **Recorded** (2026-12-10) |
 
 ## F-001 — The reference project changes
 
@@ -2572,3 +2573,122 @@ the log of the new Trial 0, its first real log (rule 9); the memory figures at e
 moment at which the `rmcsave:` error appears; the log's audio lines; and what sets the log to
 debug level (F-051). They are asked for on the owner's machine, where each command waits for the
 owner's approval, and they are recorded here when they are in.
+
+*Answered by the owner on 2026-12-10: the control is the pristine ten-patch rebuild, which differs
+from the candidate by patch 0011 alone (F-053).*
+
+## F-053 — Arbitrage 17 is answered: the control is the pristine ten-patch rebuild, which isolates patch 0011
+
+**Decided 2026-12-10 by the owner**, who confirmed availability again — *"Je suis disponible. Tu
+peux commencer les opérations 1 à 7 de LOT-05B dans l'ordre validé"* — and then answered the
+arbitrage F-052 had left open, and the question of the record below.
+
+### What the record was missing, and why
+
+The branch `lot-05b-linux-stabilisation` stood at `01d317b`, arbitrage 14, while **eleven commits
+of 8 and 9 December descended from it and were held by no reference at all**: operation 5 (F-048),
+the second occurrence of F-042 with the one re-run arbitrage 13 allows, Trial 0 (F-049), arbitrage
+15, the new Trial 0 (F-050), a third occurrence of F-042, F-051, arbitrage 16, Trial 1 (F-052) and
+arbitrage 17 put to the owner. The objects were in the repository; nothing pointed at them, and a
+garbage collection would have taken them.
+
+They were first protected under the local branch `recovered-lot05b-20261209`, before anything else
+was done, and then — on the owner's decision — `lot-05b-linux-stabilisation` was set back to their
+tip. **Why the branch stood behind them is not established, and is not guessed at here.**
+
+Not seeing them, this session had recorded operation 5 afresh, as **a second F-048**. On the
+owner's decision that commit is **discarded**: its subject is already recorded, at the right
+numbers and in more detail, by the chain above. It stays in the reflog. What was genuinely new in
+it is what follows.
+
+### Operations 1 to 3, and both trees of 8 December, verified again on 2026-12-10
+
+**Nothing was rebuilt.** The candidate of F-048 and the control of operation 4 both existed; they
+were verified where they stood, two days on.
+
+| | What was run | What it gave |
+|---|---|---|
+| 1 | `nix-store --query --roots` on the ten-patch store path | the link in the private folder — **one lasting root, still in place** |
+| 2 | `nix path-info --json` on the same path | the **same content hash** as the four machines of `docs/REPRODUCIBILITY.md` §2, and the same size |
+| 3 | `rebuild_milestone.py --steps check` | **`PARTIAL SUCCESS`, exit 3.** The 9 configuration files and the 3 binaries are the ones the manifest hashes; the milestone carries **the same seal as on 8 December**; it is still not protected by its own permission bits and was accepted only through the confinement probed from inside; the SDK is the ten-patch reference and has its root. The step **created no work folder at all** |
+| the control | `--steps compare` on operation 4's rebuild | the continued tree is what its earlier steps left (R-14); `DIVERGENCE` on the same two fingerprints as F-046; the milestone untouched |
+| the candidate | `--steps compare --candidate` | the SDK confirmed the eleven-patch build **by its patch set**; `DIVERGENCE` with **exactly the two `MISMATCH` lines** §1 P2 allows and nothing else; the module beside the executable; no bare-name link; the milestone untouched |
+
+`tools/compare_generated_trees.py` was exercised by its own tests first (rule 9) and then read both
+pairs again: the tree the milestone was built in against the control gives `SAME FUNCTIONS, ANOTHER
+DISTRIBUTION`, and the control against the candidate gives **`IDENTICAL`** — the verdicts of F-048,
+unchanged. **Three confined runs today, and the milestone's seal is the same before and after each.**
+
+**No SDK build ran**, so arbitrage 13 had no occasion to apply. **Its one re-run by hand is in any
+case spent**: it was used on 8 December, when the eleven-patch SDK's build met the defect of F-042
+in isolation (F-048), and a third occurrence has been recorded in CI since. A fourth occurrence is
+not covered by that authorisation, and would go back to the owner.
+
+### Arbitrage 7, the tag: a third attempt, and a new reason for the refusal
+
+The owner authorised the publication from their own machine: *"la publication de l'étiquette
+(commandes de F-040), que j'autorise depuis cette machine."* The three commands were run in order:
+
+| | |
+|---|---|
+| `git tag -a …` | **done.** The annotated tag `first-playable-match-linux-20261207` exists in this clone, on `1f5f9fe810fd8d832ef96204840311d2192e43c0`. Its tagger is the identity every commit of this branch carries, set for that command alone; no git configuration was changed |
+| `git push origin …` | **refused, and for a different reason than the first two attempts**: `ssh: Could not resolve hostname github-fifawc10`. This session has no `~/.ssh` at all, so the host alias the remote names is defined nowhere and no key is offered. It is not the tag reference being denied this time — **the whole remote is unreachable** |
+| `git ls-remote --tags origin …` | fails the same way, so it confirms nothing |
+
+**Reported, not routed around**: no other host, no other transport, no HTTPS substitute. Two
+consequences belong to the record rather than to a workaround: the tag is **published nowhere**,
+and **nothing of this branch can be pushed from here, so pull request nº 2 cannot be updated from
+this session** — which is where operation 8 puts the record. The three commands of F-040 remain the
+owner's.
+
+### Arbitrage 17, answered
+
+> **Contrôle sur la reconstruction à dix correctifs.**
+
+**What this control isolates, and it is the sharpest of the three that were on the table.** The
+pristine ten-patch rebuild and the candidate differ **by patch 0011 and by nothing else**: the same
+commit, the same two modules, the same configuration, and generated code that F-048 measured
+`IDENTICAL` file for file, one bookkeeping file apart. So a defect seen on **both** is not 0011's,
+and a defect seen on the candidate and **not** on the rebuild is 0011's. The copy of the milestone
+F-052 proposed would have answered another question — the candidate against the validated
+reference, its two differences together — and F-052 itself named this control as the one that tells
+those two apart.
+
+What it cannot say: whether a defect seen on both is older than the rebuilt distribution of the
+functions. That question is the copy of the milestone's, and it is not opened here.
+
+How it is run — `docs/LOT-05B_VALIDATION.md` §13:
+
+* a **copy** of the rebuild's binaries and configuration, in a new private folder. **The control
+  rebuild is not touched, nor is the tree the milestone was built in** (F-052's own rule), and the
+  milestone is not run at all (§0, rule 1);
+* the rebuild carries the **ten-patch** SDK, which loads the module no other way, so it is started
+  **with route A** — a link under the bare name beside the executable and `LD_LIBRARY_PATH` through
+  `systemd-run --setenv`, for the game process only (F-029). That is how the milestone itself was
+  started on 2026-12-07. **Nothing of route A goes near the candidate**, whose whole point is that
+  it needs neither;
+* the owner goes from the menu into a match, watches the scenes before the kick-off and the first
+  minutes, and says of each of the three things whether it is there: the crackle as soon as 3D
+  arrives, the confetti in front of everything, the haze or the blur;
+* the instruments are tried against a dummy process first (rule 9), the log is kept, and rule 6 is
+  checked afterwards as amended.
+
+What follows each outcome, as F-052 set it out:
+
+* **the defects are there too** — they are not patch 0011's. They are recorded as limits of the
+  Linux port as it stands, and the campaign goes on with Trial 2. Investigating them is another
+  piece of work, for the owner to place;
+* **the defects are not there** — they are patch 0011's, the candidate is worse than its own
+  control, and the campaign stops there for the owner to decide between a corrected 0011 and a
+  campaign on a ten-patch build;
+* a copy starts with an **empty shader cache**, which Trial 1 did not. A defect that goes away
+  after the first minutes is reported as that, and not as the same defect.
+
+**Not started.** It needs the owner at the screen, and this entry is written before it.
+
+### Governance
+
+The milestone is byte for byte what it was, three more runs later. The old port was not touched. No
+SDK derivation, patch, checker or expected-failure list was changed; there is no patch 0012; no
+build was started again by any rule. Nothing was sent to anyone. Nothing was merged, and pull
+request nº 2 stays a draft.
