@@ -63,6 +63,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-056 | **The control session is validated; the SDK and the candidate are kept as they are; the campaign goes on at Trial 2.** The owner's four anomalies are registered separately in `docs/ANOMALIES.md` — BUG-001 the audio crackle, BUG-002 the particle order, BUG-003 the haze and the blur, none of them patch 0011's, and BUG-004 the `rmcsave:` error, **to be qualified by Trial 2**. **LOT-05C is inserted** between LOT-05B and LOT-06 for the graphics and sound anomalies, beginning with a comparative study of the other ports and of later ReXGlue versions; nothing of it is started. Trial 2 is prepared and **waits on the owner's authorisation** | **Recorded** (2026-12-10) |
 | F-057 | **Trial 2's session A was interrupted by a machine freeze and is void** — nothing of it is usable, and the saves it had moved aside are intact and stay there. **The previous boot's logs do not say why**: the journal stops 20 s before the run began. No GPU reset in any retained boot, no OOM, no storage error; the USB-C stack logs connections not at all, so it can neither confirm nor deny one. One real kernel bug is on record on the USB-C/PCIe hotplug port, but at a resume six hours earlier — **not attributed**. Read-only throughout; `/sys/fs/pstore` needs privileges and was not read | **Recorded** (2026-12-10) |
 | F-058 | **pstore holds nothing and the examination is closed**: systemd reads it as root at every boot and found it **empty every time**, its archive was never created, and the `efi_pstore` backend was armed all along — so **no panic and no oops was recorded at the freeze**. No further significant anomaly. **A new session A is prepared**: the saves folder is already empty, so the initial saves are not touched at all, and 12 preconditions pass with nothing started. A second complete freeze now **suspends the campaign** and opens its own investigation (§11) | **Recorded** (2026-12-10) |
+| F-059 | **Trial 2, session A: the profile was asked for and a save was written** — 2 files, a settings blob of 494 349 bytes and its header; rule 6 met with 23 checks and 0 failures; the initial saves not touched at all. **`BUG-004` was not reproduced**: four of the five runs show no `rmcsave:` error. And **§4 asked for a quit through the game's own menu, which a console title cannot do** — an unachievable requirement, this record's fault, and the amendment it needs is the owner's. Session B is not started | **Recorded** (2026-12-10) |
 
 ## F-001 — The reference project changes
 
@@ -3142,3 +3143,95 @@ what F-057 and this entry read.
 ReXGlue versions, no investigation of the audio or of the renderer. `BUG-001` to `BUG-003` stand as
 registered; `BUG-004` is still unqualified, waiting on the session that qualifies it. Nothing was
 sent to anyone, nothing is merged, pull request nº 2 is a draft, and no push was attempted.
+
+*Session A was authorised and run the same day: F-059.*
+
+## F-059 — Trial 2, session A: a save is written, and §4 asked this game for something it cannot do
+
+**Run 2026-12-10 on the owner's authorisation** — *"J'autorise le lancement de la nouvelle session A
+de l'essai 2"* — with the owner at the screen. It ran 402 s of the 1 800 s cap and ended without
+being stopped by anything.
+
+### The owner's words, verbatim
+
+> **"Le profil a été demandé et j'ai changé un réglage. Je ne peux pas fermer le jeu car c'est un jeu
+> console"** — 16:39 +0100.
+
+| §4's question | The answer |
+|---|---|
+| was a profile setup asked for? | **yes**, by the owner's statement — which is what `0008` exists for, and what was expected once |
+| which setting did you change? | **a setting was changed, and the owner has not yet named it.** It is left blank rather than guessed |
+| did you quit through the game's own menu? | **the question was unanswerable**, see below |
+
+### What §4 got wrong, and it is this record's fault, not the owner's
+
+Session A was written as *"quits **through the game's own menu**"*, and session B as *"quits by
+closing the window"*, so that an orderly exit and an abrupt one could be told apart. **A console
+title has no quit in its menus**: the console's own dashboard button is what ends a game there, and
+nothing of that exists here. The requirement was therefore **unachievable from the day it was
+written**, and it was carried into the protocol without anyone noticing it did not apply to a console
+game.
+
+**How the session actually ended**: the process exited after 402 s with `Result=success`, nothing
+having stopped it. **The instrument cannot tell a closed window from an exit by itself**, and it says
+so; which of the two it was, only the owner can say, and they have not been asked to guess.
+
+**What the orderly end of this title is, read in our own code** and not assumed: closing the window
+runs the SDK's shutdown path — our host's `OnShutdown` is called — before the hard exit F-049 already
+described. So a window close is the most orderly end available here; stopping the scope would be a
+signal and then a kill, which §4 itself says voids a session.
+
+**What this leaves open, and it is the owner's to settle**: if session A ends the way session B was
+to end, the distinction between them collapses, and B and C no longer test *menu against window* but
+only whether a save survives a restart. **No amendment is made here.** The question is put to the
+owner, and nothing of B or C is started before they answer.
+
+### What the listings establish, with no help from the owner
+
+| | |
+|---|---|
+| The saves folder | **0 entries before, 8 after. Session A wrote 2 save files**: a settings blob of **494 349 bytes** — byte for byte the size of Trial 1's — and its 328-byte header, both written at 16:36:58, about 93 s into the run |
+| Nothing lost | no entry present before is missing after; there were none, the folder being empty as session A requires |
+| The log | the module registered **once**, both graphics settings applied **by the app**; **0** load failures, **0** access violations, **0** invalid indirect calls; 2 errors, both the usual `E:\dvdini`; 36 warnings |
+| Rule 6, as amended | **23 checks, 0 failures**: no process, no control group, no scope, no unit record, and the one known `xenia_memory_*` leftover of the SDK's hard exit recorded and removed |
+| Scale | peak 703 MiB, 402 s |
+| **The initial saves** | **not touched at all.** This session needed no displacement — the folder was already empty — so the set-aside folder of 9 December was neither read, moved nor written, and its two files still carry their original dates |
+
+### BUG-004: not reproduced, and the count so far
+
+**0 `rmcsave:` errors** in this session, and **2 registrations** of the device — at 16:36:49
+(`\Device\Content\1\`) and 16:36:58 (`\Device\Content\2\`), each registered then unregistered, the
+second being the moment the save was written.
+
+| Run | errors | registrations |
+|---|---|---|
+| Trial 0 | 0 | 0 — the device is never named |
+| Trial 0b | 0 | 2 |
+| **Trial 1** | **1**, before the first registration | 2 |
+| the control session | 0 | 2 |
+| **Trial 2, session A** | **0** | 2 |
+| | | |
+
+So **four of the five runs show no error**, and Trial 1 remains the only one that does.
+**The qualification is not closed**: what sessions B and C show of a save *found again* is the other
+half of it (`docs/ANOMALIES.md`), and this entry does not pronounce on it.
+
+### Two defects of this record's own instrument, found and corrected
+
+Both are in `trial2.sh`, which is this repository's, not the game's or the SDK's:
+
+| | |
+|---|---|
+| The comparison of the two listings | its `join` pipeline mis-sorted keys that hold spaces and printed *"n'est pas trié"* instead of a result. The section is now read by a small Python block that parses both listings by field count and handles spaces. **It changed no verdict**: the lists of what appeared and disappeared were correct, and so was the save-file count |
+| Session A's third question | it asked for the menu quit §4 prescribes. It now asks how the session ended, says the menu quit is unachievable on a console title, and says the script cannot tell a window close from an exit by itself |
+
+Both corrections were exercised against a dummy process the same day (rule 9), with no failure. **No
+SDK, binary, shader cache, system setting or driver was touched** — the owner's standing instruction
+— and nothing of the milestone, the candidate's build or the control.
+
+### What waits
+
+**Session B is not started**: *"Attendre mon autorisation avant la session B."* Its own precondition
+is already met — the saves folder now holds the 2 files it must find again. What is needed from the
+owner first: the name of the setting they changed, how the session ended, and the amendment §4 now
+needs. **LOT-05C stays planned and not begun.** Nothing was sent, nothing is merged.

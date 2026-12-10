@@ -247,7 +247,7 @@ Two sessions, both ended **by the owner**, never by the deadline — a process k
 
 | Session | The owner | Recorded |
 |---|---|---|
-| A | starts on an **empty** saves folder; goes through whatever profile setup the game asks for; changes one setting they will recognise, of their choosing; quits **through the game's own menu** | whether a profile setup was asked (expected: yes, once); the listing of `userdata/saves` — names, sizes, times — taken after the process has gone |
+| A | starts on an **empty** saves folder; goes through whatever profile setup the game asks for; changes one setting they will recognise, of their choosing; quits **through the game's own menu** — ⚠ **unachievable: a console title has no quit in its menus** (F-059, 2026-12-10). How session A is to end is the owner's to settle, and until they do, the distinction between A and B is suspended | whether a profile setup was asked (expected: yes, once); the listing of `userdata/saves` — names, sizes, times — taken after the process has gone |
 | B | starts again; looks for the setting; quits by **closing the window** | whether a profile setup was asked again (**expected: no**); whether the setting held; the listing again |
 | C | starts a third time | whether the state written on a window close is found |
 
@@ -274,7 +274,15 @@ sauvegardes."* So, beside the three answers above:
 | **a deadline voids a session** | already §4's rule, and the instrument now enforces it: `Result=timeout` is written as `SESSION VOID`, not as a result. A session run again is a **new session**, on the owner's word, never a retry (§0, rule 4) |
 | **one folder per session** | `trial2a`, `trial2b`, `trial2c`, the three together being Trial 2's record (§10). None is reused |
 
-**State on 2026-12-10.** A session A was started and **a machine freeze interrupted it**: by the rule
+**State on 2026-12-10, after session A was run** (F-059): the profile was asked for, a setting was
+changed, **2 save files were written** — a settings blob of 494 349 bytes and its header — rule 6 was
+met, `BUG-004` was **not reproduced**, and the initial saves were never touched. **But §4's requirement
+that session A quit through the game's own menu cannot be met by a console title**: the session ended
+with the process exiting, and the instrument cannot tell a closed window from an exit by itself. **The
+amendment that follows is the owner's**, and sessions B and C wait on it as well as on their own
+authorisation.
+
+**Earlier the same day.** A first session A was started and **a machine freeze interrupted it**: by the rule
 above it is **void**, its whole record is empty — the power loss took the contents — and nothing of
 it is usable (F-057). The saves it had moved aside are **intact and stay in their set-aside folder**,
 on the owner's instruction. The previous boot's logs were examined read-only and **do not say why the

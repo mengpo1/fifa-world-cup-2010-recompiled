@@ -111,6 +111,11 @@ So the error struck **once, on one first registration, in one of the three runs 
 device at all** — and the run that never reached a match never named it. That is a count across four
 runs, not a rate and not a cause.
 
+**A fifth run, 2026-12-10: Trial 2's session A** (F-059). **0 errors, 2 registrations** — at 16:36:49
+and at 16:36:58, the second being the moment the save was written, each registered then unregistered.
+So **four of the five runs show no error**, and Trial 1 remains the only one that does. The
+qualification is still open: what sessions B and C show of a save *found again* is its other half.
+
 | Established | Not established |
 |---|---|
 | the error exists on the candidate, once, in one run | **whether it has any consequence.** Nothing is known of what the title wanted from `rmcsave:` |
