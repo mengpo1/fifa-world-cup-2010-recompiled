@@ -113,8 +113,12 @@ runs, not a rate and not a cause.
 
 **A fifth run, 2026-12-10: Trial 2's session A** (F-059). **0 errors, 2 registrations** — at 16:36:49
 and at 16:36:58, the second being the moment the save was written, each registered then unregistered.
-So **four of the five runs show no error**, and Trial 1 remains the only one that does. The
-qualification is still open: what sessions B and C show of a save *found again* is its other half.
+So **four of the five runs show no error**, and Trial 1 remains the only one that does.
+
+**Kept open by the owner on 2026-12-10** (F-060): *"Maintenir BUG-004 ouvert jusqu'au verdict complet
+de l'essai 2."* The qualification does not close on five counts. What sessions B and C can add is what
+no run has shown yet — whether a save **written before** is found again across a restart — which is
+the half of the question this error was suspected of bearing on.
 
 | Established | Not established |
 |---|---|

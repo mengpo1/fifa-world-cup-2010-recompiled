@@ -64,6 +64,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-057 | **Trial 2's session A was interrupted by a machine freeze and is void** — nothing of it is usable, and the saves it had moved aside are intact and stay there. **The previous boot's logs do not say why**: the journal stops 20 s before the run began. No GPU reset in any retained boot, no OOM, no storage error; the USB-C stack logs connections not at all, so it can neither confirm nor deny one. One real kernel bug is on record on the USB-C/PCIe hotplug port, but at a resume six hours earlier — **not attributed**. Read-only throughout; `/sys/fs/pstore` needs privileges and was not read | **Recorded** (2026-12-10) |
 | F-058 | **pstore holds nothing and the examination is closed**: systemd reads it as root at every boot and found it **empty every time**, its archive was never created, and the `efi_pstore` backend was armed all along — so **no panic and no oops was recorded at the freeze**. No further significant anomaly. **A new session A is prepared**: the saves folder is already empty, so the initial saves are not touched at all, and 12 preconditions pass with nothing started. A second complete freeze now **suspends the campaign** and opens its own investigation (§11) | **Recorded** (2026-12-10) |
 | F-059 | **Trial 2, session A: the profile was asked for and a save was written** — 2 files, a settings blob of 494 349 bytes and its header; rule 6 met with 23 checks and 0 failures; the initial saves not touched at all. **`BUG-004` was not reproduced**: four of the five runs show no `rmcsave:` error. And **§4 asked for a quit through the game's own menu, which a console title cannot do** — an unachievable requirement, this record's fault, and the amendment it needs is the owner's. Session B is not started | **Recorded** (2026-12-10) |
+| F-060 | **§4 is amended by the owner: all three sessions of Trial 2 end by closing the window normally**, the menu quit being impossible on a console title. **B and C are kept** and divide the three verifications the owner named — the re-reading, the modification, the persistence — a mapping written down as a reading that can be corrected. **`BUG-004` stays open until Trial 2's complete verdict.** Session B is prepared, 12 preconditions passing, and **not started**: the authorisation has not been given and the setting A changed is still unnamed | **Recorded** (2026-12-10) |
 
 ## F-001 — The reference project changes
 
@@ -3235,3 +3236,65 @@ SDK, binary, shader cache, system setting or driver was touched** — the owner'
 is already met — the saves folder now holds the 2 files it must find again. What is needed from the
 owner first: the name of the setting they changed, how the session ended, and the amendment §4 now
 needs. **LOT-05C stays planned and not begun.** Nothing was sent, nothing is merged.
+
+*Amended by the owner the same day: F-060.*
+
+## F-060 — §4 is amended: all three sessions end by closing the window, and B and C divide the three verifications
+
+**Decided 2026-12-10 by the owner**, on the defect F-059 reported:
+
+> *"Je valide l'amendement du protocole §4 : fermeture normale de la fenêtre pour les trois sessions.
+> Maintenir les sessions B et C afin de vérifier successivement la relecture, la modification et la
+> persistance des sauvegardes. Maintenir BUG-004 ouvert jusqu'au verdict complet de l'essai 2."*
+
+### What the amendment settles
+
+| | |
+|---|---|
+| **How a session ends** | **a normal window close, for all three.** §4's original distinction — session A quitting through the game's own menu, B by the window — asked a console title for something it does not have (F-059). It is dropped, not worked around |
+| **What is lost by that** | the comparison between an orderly quit and an abrupt one. Nothing of this game can make it, so nothing in this repository will claim it. A window close does run the SDK's shutdown path before its hard exit, which is the most orderly end the title has |
+| **Session A, already run** | **conformant under the amended rule.** Its process exited with `Result=success` and nothing stopped it; the instrument cannot tell a closed window from an exit by itself, and under the new rule that distinction no longer bears on the verdict |
+| **Sessions B and C** | **kept**, and what they are for is restated below |
+
+### The three verifications, and how they are read onto two sessions
+
+The owner's words name three things in order — *la relecture, la modification et la persistance*:
+
+| Session | What it verifies |
+|---|---|
+| A | a save is **written** from nothing. **Done** (F-059): the profile was asked for, a setting was changed, two files were written |
+| B | the save is **read again** — no profile setup a second time, and A's setting still there — and then **modified**: a second setting is changed |
+| C | the modification **persists**: B's change is found again, A's too, and nothing of the three sessions has been lost |
+
+**This mapping is a reading of the owner's sentence, written down so that it can be corrected**, as
+F-044's reading of arbitrage 13 was and as F-044 itself asked for. Three verifications onto two
+remaining sessions admit only this order; if the owner meant another division, the table changes on
+their word and nothing is run before it.
+
+### BUG-004 stays open
+
+> *"Maintenir BUG-004 ouvert jusqu'au verdict complet de l'essai 2."*
+
+So the count stands and the qualification does not close: five runs, four of them with **no**
+`rmcsave:` error, Trial 1 the only one with it, and **sessions B and C still to be read**
+(`docs/ANOMALIES.md`). What they can add is what no run has shown yet: whether a save **written
+before** is found again across a restart, which is the half of the question the error was suspected
+of bearing on.
+
+### Session B, prepared and not started
+
+| | |
+|---|---|
+| Preconditions | **12 pass, 0 fail**, nothing started: both modules the manifest's, the eleven-patch build, the runtime configuration in place, no bare-name link and no `LD_LIBRARY_PATH`, the gamepad present, and **the saves folder holding the 8 entries session B must find again** |
+| The candidate | **not modified**, as instructed: no SDK, no binary, no shader cache, no system setting, and the data folder left exactly as session A left it |
+| The initial saves | still in their set-aside folder, untouched, with their dates of 9 December |
+| The instrument | `trial2.sh`'s questions now match the amendment — the window close for all three, the re-reading and the modification for B, the persistence for C |
+| What is still missing from the owner | **the name of the setting session A changed.** It was asked for and has not been given; session B cannot say whether *that* setting held without it, and nothing is guessed here |
+| The authorisation | **not given.** The owner's standing instruction is *"Attendre mon autorisation avant la session B"*, and *"poursuivre la validation"* is not read as that word. **Nothing was launched** |
+
+### Governance
+
+Nothing of the SDK, the binaries, the shader cache or the system was touched. The milestone is
+intact, the control rebuild untouched, the initial saves where the owner put them. **LOT-05C stays
+planned and not begun**: no port compared, nothing read of the later ReXGlue versions, no
+investigation of the audio or of the renderer. Nothing sent, nothing merged, no push attempted.

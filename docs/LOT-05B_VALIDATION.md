@@ -242,14 +242,31 @@ which, and the trial is recorded as failed **at that phase**.
 exists for: before it, the game *"found none, asked for the profile setup on every start and wrote a
 new save file each time"*.
 
-Two sessions, both ended **by the owner**, never by the deadline — a process killed by
+Three sessions, each ended **by the owner**, never by the deadline — a process killed by
 `RuntimeMaxSec` has not been asked to save, so a deadline voids the trial.
+
+**How a session ends — amended 2026-12-10 by the owner** (F-060), after session A found §4's original
+requirement unachievable: *"Je valide l'amendement du protocole §4 : fermeture normale de la fenêtre
+pour les trois sessions."* So **all three end the same way, by closing the window normally**. What was
+to be told apart by the manner of quitting is not, and cannot be, on a console title; what the three
+sessions tell apart instead is **what the owner asked for**: *"vérifier successivement la relecture,
+la modification et la persistance des sauvegardes"* —
+
+| | What each session is now for |
+|---|---|
+| A | a save is **written** from nothing. Done (F-059): the profile was asked for, a setting was changed, two files were written |
+| B | the save is **read again** — the profile is not asked a second time and A's setting is still there — and then **modified**: a second setting is changed |
+| C | the modification **persists**: B's change is found again, and nothing of the three sessions has been lost |
+
+**This mapping of three verifications onto two remaining sessions is a reading of the owner's
+sentence, written down so that it can be corrected**, as F-044's reading of arbitrage 13 was. If B
+and C were meant to divide the work differently, the owner says so and this table changes.
 
 | Session | The owner | Recorded |
 |---|---|---|
-| A | starts on an **empty** saves folder; goes through whatever profile setup the game asks for; changes one setting they will recognise, of their choosing; quits **through the game's own menu** — ⚠ **unachievable: a console title has no quit in its menus** (F-059, 2026-12-10). How session A is to end is the owner's to settle, and until they do, the distinction between A and B is suspended | whether a profile setup was asked (expected: yes, once); the listing of `userdata/saves` — names, sizes, times — taken after the process has gone |
-| B | starts again; looks for the setting; quits by **closing the window** | whether a profile setup was asked again (**expected: no**); whether the setting held; the listing again |
-| C | starts a third time | whether the state written on a window close is found |
+| A | starts on an **empty** saves folder; goes through whatever profile setup the game asks for; changes one setting they will recognise, of their choosing; ends by **closing the window normally** | whether a profile setup was asked (expected: yes, once); the listing of `userdata/saves` — names, sizes, times — taken after the process has gone |
+| B | starts again; **looks for the setting A changed**; then **changes a second setting** they will recognise; ends by **closing the window normally** | whether a profile setup was asked again (**expected: no**); whether A's setting held; what the second change wrote; the listing again |
+| C | starts a third time; **looks for both settings**; ends by **closing the window normally** | whether B's modification is there; whether anything was lost between the three; the listing again |
 
 | The listings can establish | Only the owner can say |
 |---|---|
