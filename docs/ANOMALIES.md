@@ -220,6 +220,17 @@ des modifications de réglages effectuées en cours de session."*
 > **What is therefore still unknown**: whether the title is *supposed* to write a settings change by
 > itself or at exit, and whether a console's own shutdown would have done it. No cause is attributed.
 
+**Confirmed again during Trial 4, 2026-12-11** (F-069), by the owner, unprompted: *"la difficulté et
+la durée des matchs correspondent bien aux paramètres que j'avais précédemment modifiés. Les deux
+réglages ont donc été conservés après redémarrage."*
+
+| | |
+|---|---|
+| What this adds | the **two settings named in this entry** — the difficulty and the match duration, the very ones session B-bis lost — are now **in effect across a further restart**, seen in the game by the owner |
+| What wrote them | the **explicit save of Trial 3, session 1**, and nothing else. It is the only settings write on record since B-bis: the file on disk is `WCSettings0 20261211153152`, written at 16:34 on 11 December, and no other has appeared since (F-065) |
+| **A reading, stated so it can be corrected** | since B-bis wrote **nothing** (F-062), the values now persisting **cannot** descend from that session's change. They must have been set again at some point before Trial 3's explicit save, and that save is what carried them. The owner's *"précédemment modifiés"* is taken to mean those settings as they stood when the save was made, not the lost B-bis write itself |
+| What it does **not** change | the entry **stays open**. The half that is validated — the explicit save — is confirmed once more; the half that is the defect — a change made without invoking that save — is untouched by this observation, and nothing here reopens or closes it |
+
 **Established on both sides, and they agree.** In session B-bis the owner changed **the difficulty and
 the match time**, and in session C — a fresh start, nothing modified before the state was observed —
 they reported: *"Le profil est conservé. Mais le reste est perdu (difficulté + durée)"*.
