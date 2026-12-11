@@ -201,6 +201,17 @@ freeze interrupted it; the session is **void** and nothing of it is usable, `BUG
 (F-057). The trial that qualifies this entry is the one that has to be run again, on the owner's
 word.
 
+**A ninth run: Trial 4, 2026-12-11** (F-069). **One error at 18:42:33.809, the device registered
+119 ms later**, and **three** registrations in the session — 18:42:33, 19:08:23, 19:22:39 — each
+registered then unregistered within 80 ms. Trial 1's ordering a **fifth** time, so **five occurrences
+in nine runs**, every one of them on a first registration and before it.
+
+**And this run is the first in which the error is followed by a write the owner did not ask for**: the
+third mount, at 19:22:39, replaced the settings container (see `BUG-005`). The error fell **40 minutes
+earlier**, on the first mount, and nothing connects the two beyond their both being in one session.
+**No consequence is attributed to the error here either** — and that still means *on the paths these
+nine runs took*, the owner's caution of F-064 unchanged.
+
 ---
 
 ## BUG-005 — Settings changed in session are not persisted
@@ -247,6 +258,36 @@ they reported: *"Le profil est conservé. Mais le reste est perdu (difficulté +
 *Window closing, shutting down… → TerminateTitle → Execution complete →* **hard exit**, 201 ms end to
 end, with no save written in it (F-049, F-062). A title that meant to write its settings at shutdown
 would not get the chance. **This is a hypothesis for LOT-05C to test, not a finding.**
+
+### Trial 4, 2026-12-11: the title wrote a settings file that nobody asked it to (F-069)
+
+The owner was asked directly, because the listings showed a write where none had been requested:
+**"Non je n'ai pas sauvegardé."** No save function was invoked in the session at all.
+
+| Established | |
+|---|---|
+| a settings container **was written mid-session** | `WCSettings0 20261211181605`, 494 349 B, **mtime 19:22:39**, with its 328-byte header — on the **third** mount of the save device, **6 seconds before the owner announced the end of the second match** |
+| the previous one **was deleted** | `WCSettings0 20261211153152`, the one Trial 3's explicit save had written, is **gone** — container, blob and header |
+| the content is **not** a copy of it | same size to the byte, **different sha256**: `bb77baad…` before, `7617b30d…` after |
+| the first two mounts wrote nothing | 18:42:33 and 19:08:23 left every file's size, mtime and hash untouched |
+| the **competition** save was not touched | `Tournament0 20261211153309` byte for byte identical, before and after |
+| the name is **not** the write time | it reads 18:16:05 where the write is 19:22:39. Trial 3's two files read the same way — `15:31:52` written at 16:34, `15:33:09` at 16:35 — so **the name carries a UTC stamp minted minutes before the write**. A reading of three files, not a fact about the title's code |
+
+**What this changes in this entry, and it is one thing only.** The box above said in so many words
+that it was **unknown** *"whether the title is supposed to write a settings change by itself or at
+exit"*. That is no longer unknown in one direction: **the title does write a settings file by itself,
+mid-session, at a match boundary.** The capability exists and has now been seen.
+
+| Established | Not established |
+|---|---|
+| the title writes settings **unprompted**, and deletes the file it replaces | **what the new blob contains.** It was not read, and the old one no longer exists to compare against — so whether anything of the owner's settings changed in it cannot be said |
+| it did so at a match boundary, on a mount of its own making | **why B-bis wrote nothing.** A change was made there, no save was invoked, and not one byte moved (F-062). The two sessions now differ on a behaviour known to exist, which is a sharper question than before and not an answer |
+| the competition save was left alone while the settings one was replaced | whether the write is a save of the settings *as changed*, a rewrite of them *as they already were*, or something else entirely |
+
+**The entry is neither closed nor reopened by this.** The validated half — the explicit save — is
+untouched; the defective half — a change made without invoking that save — is not explained, and
+**no cause is attributed and no mechanism asserted**. The candidate mechanism named below (a close
+path that writes nothing) is also untouched: a write at a match boundary is not a write at exit.
 
 **Distinct from `BUG-004`** and with **no causal link established** — the owner's instruction. The
 error of `BUG-004` fired in sessions B, B-bis and C alike, and the profile was read back fine in two
@@ -317,8 +358,26 @@ hashes.
 the log level. The level is the milestone's own and part of what the campaign measures; a quieter log
 would make this entry unobservable rather than absent.
 
-**Watched from now on.** Trial 4 carries a watch on this entry with interruption thresholds the owner
-sets, so that a recurrence stops the trial and is documented rather than filling a disk.
+**Watched, and the watch ran.** Trial 4 carried a watch on this entry with interruption thresholds the
+owner set, so that a recurrence would stop the trial and be documented rather than fill a disk.
+
+**Trial 4, 2026-12-11: not one occurrence in 4 763 seconds** (F-069). Counted **incrementally**, on
+every byte appended to the log over the whole session — 208 MiB of it — and not by a single grep at
+the end. The log grew at **101 KiB/s at its peak** against the 14 MiB/s of the storm. Three matches
+were played in that one process, with the same `Tournament0` competition save present in the saves
+folder as in the session that stormed.
+
+> **Kept open by the owner, before the session was even finished** (F-068): *"Maintenir BUG-007
+> ouvert, même en l'absence de nouvelle occurrence."* So this run is recorded as **a session without
+> the storm, and it closes nothing.** One session in which a thing does not happen says nothing about
+> why it happened in another — and the correlation the entry names above, the presence of a
+> competition save, is **weakened but not settled** by it: that save was present here too, and
+> nothing happened.
+
+| What Trial 4 adds | What it does not |
+|---|---|
+| the storm is **not systematic**: the candidate can play three matches with a competition save present and produce **zero** violations | it does not establish what made the difference. Nothing was changed between the two sessions by this campaign — no SDK, no binary, no save, no log level, no system setting |
+| **every session of the campaign but one records zero**, as the table above already said, and this is the first of them to run three matches end to end with the competition save in place | it does not make the storm's session an outlier to be set aside. The evidence of it is kept whole, and the entry stays **critical** for LOT-05C |
 
 ---
 

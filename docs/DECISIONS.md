@@ -73,6 +73,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-066 | **`BUG-007` is created and classed critical for LOT-05C**, with no cause attributed; **`BUG-005` is split** — the explicit save validated, the unprompted settings change still in defect. The storm's 6.5 GiB log is **archived losslessly at 2 056:1 and verified by decompression against the original hash before any copy was deleted**, 13 GiB released, extracts and manifest kept. **Trial 4's watch and five interruption thresholds are put to the owner** — proposed, not in force — and the trial is not run | **Recorded** (2026-12-11) |
 | F-067 | **Trial 4's watch is built, amended and validated**: `MemAvailable` added as a sixth threshold, the fulltime step turned into a warn that refuses to call itself a leak, swap measured, **the log read incrementally**, and the watch's own cost measured — 20 to 50 ms a measurement, about 1 per mille of wall clock, and **1 to 2 ms to scan a 28 MiB slice of the real storm**. Exercised against dummies with the thresholds moved to meet them, never by saturating the machine: **31 checks, 0 failures**. It found three defects, two of them this record's own. Trial 4 is **not run** | **Recorded** (2026-12-11) |
 | F-068 | **R-19 to R-21 treated and the watch validated in 51 checks, 0 failures**, nothing of the machine saturated and the log-growth windows verified on the real 30 and 60 seconds. **Five defects found, the worst of them this record's own**: `EPOCHREALTIME` uses a comma in this locale, so the overhead arithmetic failed and **killed the watch loop seconds into every session**; and the sustain counters reset on a single dip, so a fluctuating storm could evade a threshold. **R-22 is recorded and not yet treated** — Trial 4 was already running, and the owner chose to let it finish | **Recorded** (2026-12-11) |
+| F-069 | **Trial 4: three matches in one process, and nothing degraded.** The owner: *"Les 3 matches ont démarré et se sont finis sans aucun problème"*, *"Les graphismes étaient strictement identiques sans ralentissement ou autre"* — **COMPLETE SUCCESS on both questions**, closed deliberately after 4 763 s. **Not one of the six thresholds warned**: 0 access violations, log at 101 KiB/s against a 2 MiB/s warn, `VmRSS` 1 141 MiB and **+11 MiB between the two fulltimes** against a 400 MiB warn. `BUG-007` did not recur and **stays open** on the owner's ruling; `BUG-004` fires a fifth time in nine runs, same ordering. **A settings file was written although the owner did not save** — the previous one deleted, same size, different content — which shows the title *can* write settings unprompted without explaining B-bis. `kickoff1` and `fulltime1` were never announced and are **not reconstructed**; a measured match-3 frame-rate difference is kept **beside** the owner's answer, not over it; and this record corrects its own overhead figure | **Recorded** (2026-12-11) |
 
 ## F-001 — The reference project changes
 
@@ -4047,3 +4048,150 @@ record will say which boundaries exist and which do not, and no time will be rec
 No SDK, binary, shader cache, system setting, save or milestone was modified, and the instrument of
 the running trial was not touched. **LOT-05C stays not begun.** The local commits and the tag are
 kept; the remote is still unreachable; nothing pushed, forced, sent or merged.
+
+---
+
+## F-069 — Trial 4: three matches in one process, nothing degraded, and a settings file written that nobody asked for
+
+**Run and judged 2026-12-11.** The owner's conditional authorisation of the same day — *"Sous réserve
+de leur réussite et de la satisfaction des préconditions habituelles, j'autorise explicitement le
+lancement de l'essai 4"* — then, with R-22 arriving mid-run, *"Je retiens l'option A. Poursuivre
+l'essai 4 actuellement en cours, sans modifier son instrument ni ses conditions d'exécution."*
+
+Session `trial3s4-20261211T172058Z`, **18:20:58 → 19:40:21 +0100, 4 763 s** of a 100-minute budget.
+
+### The two questions, judged apart — and both answered by the owner
+
+| | The owner's answer, 2026-12-11 | Verdict |
+|---|---|---|
+| **(a)** did the matches follow one another at all — each starting, playing and ending, without the process dying and without a match refusing to begin? | *"Les 3 matches ont démarré et se sont finis sans aucun problème."* | **VALIDATED** |
+| **(b)** did anything degrade progressively — match 3 against match 1: overlays still drawn, players and pitch as in match 1, nothing missing, dimmed or no longer animating? | *"Les graphismes étaient strictement identiques sans ralentissement ou autre."* | **VALIDATED — no progressive degradation observed** |
+| the close | the title's own log: `Window closing, shutting down...` at **19:40:19.612**, `TerminateTitle`, `Execution complete`, hard exit at **19:40:19.813** | **DELIBERATE CLOSE**, 201 ms end to end |
+
+So **Trial 4's verdict is COMPLETE SUCCESS on both of its questions**, and the failure mode it was
+built to catch — the third port's *identical state, geometry absent, cumulative across a session*
+(F-018), the reason patch `0010` exists — **did not appear**. The caveat of §6 stands unchanged: a
+clean result does not show that `0010` was needed, because no run without it exists to compare with
+(F-034).
+
+### What the instrument measured, threshold by threshold — not one warn fired
+
+2 351 measurements, one every 2 s, six thresholds live throughout:
+
+| Watched | Worst value reached | Warn / interrupt | Margin |
+|---|---|---|---|
+| guest access violations | **0 in the whole session** | 1 / 1 000 a second sustained 10 s | never approached |
+| log growth | **101 KiB/s** peak, 44.9 KiB/s mean, 208 MiB in total | 2 MiB/s sustained 30 s / 10 MiB/s sustained 60 s | **20×** |
+| `VmRSS` of the process | **1 141 MiB** | 1 500 / 2 500 MiB | 359 MiB |
+| step between two `fulltime`s | **+11 MiB** | 400 MiB → *warn, not a leak* (R-amendment, F-067) | **36×** |
+| memory of the scope | 2 114 MiB (watch) / 2 218 MiB (peak at close) | 8 192 / 16 384 MiB | **3.9×** |
+| `MemAvailable` | **27 GiB** at its lowest | 6 / 3 GiB | **4.5×** |
+| free disk | **1 189 GiB** at its lowest | 300 / 100 GiB | **4×** |
+| swap of the process | **0 MiB**, `SwapFree` never moved from 35 839 MiB | measured on the owner's amendment | — |
+
+**Memory at the boundaries that exist**: `VmRSS` 587 MiB at start → **1 110** at `kickoff2` → **1 130**
+at `fulltime2` → **1 137** at `kickoff3` → **1 141** at `fulltime3`. The climb happens early and then
+the curve is flat: the profile is **not** that of a progressive degradation, and the owner's eyes say
+the same thing of the picture.
+
+**Rule 6, the environment left as it was found**: 27 checks, 0 failures. One known leftover of the
+SDK's hard exit — the shared-memory segment `xenia_memory_4459577892813` — removed, as F-049 amended
+the rule to allow.
+
+**Errors and warnings**: **5 errors**, 127 warnings. Two `ResolvePath(E:\dvdini)`, one `rmcsave:`,
+and **two** `BaseHeap::Release failed because address is not a region start` where Trial 3 had one.
+No `Failed to load shared library`, no `invalid indirect call`.
+
+### The frame rate: a measured difference the owner's eyes did not see
+
+`summarise_present_log.py` over the two matches that have bounds:
+
+| | match 2 (810 s) | match 3 (1 019 s) |
+|---|---|---|
+| median | 56.0 fps | **58.0 fps** |
+| mean | 48.8 fps | 45.9 fps |
+| seconds below 55 fps | 25.2 % | **39.3 %** |
+| seconds below 28 fps | 22.5 % | **36.8 %** |
+| longest unbroken run below 28 fps | 61 s | **214 s** |
+| seconds with no frame at all | **0** | **0** |
+
+**This is recorded as a divergence between a measurement and an observation, and it is not resolved
+here.** What holds each side apart:
+
+| | |
+|---|---|
+| what the figures are | **presentation requests counted in the title's own log**, which §9 of the protocol is explicit are **not images displayed**. Nothing here measures what reached the screen |
+| what the owner saw | *"strictement identiques sans ralentissement ou autre"*, on the question the protocol reserves to them |
+| what the question actually asked | **match 3 against match 1** — and **match 1 has no bounds** (below), so the comparison (b) calls for **could not be computed at all**. The table above is match 3 against match **2** |
+| so | **(b) is answered by the owner**, as the protocol says it must be. The figures are kept, unaveraged, as something for Trial 7 to pick up with criteria submitted first, and **no cause is attributed** to them |
+
+### The phase boundaries — two of them do not exist
+
+Laid from the owner's words alone, and the file times are the assistant's, as late as each message:
+`kickoff2` 2 896 s, `fulltime2` 3 706 s, `kickoff3` 3 734 s, `fulltime3` 4 752 s.
+
+**`kickoff1` and `fulltime1` were never announced, and no time is invented for them.** The owner's
+instruction was literal — *"Consigner les bornes de phase à partir de mes observations, sans inventer
+ni antidater les informations manquantes"* — so the first match has no bounds in this record, the
+figures cannot be cut per match for it, and the consequence is written above rather than papered over.
+
+### `BUG-007`: zero occurrences, and the entry stays open
+
+**Not one guest access violation in 4 763 s**, counted incrementally over 208 MiB of log and
+confirmed by the final offset. Trial 3's second session had 41 976 940 of them from start-up (F-065).
+The owner's ruling, given before the run: *"Maintenir BUG-007 ouvert, même en l'absence de nouvelle
+occurrence."* So the entry records a session without the storm and **is not closed by it** — one
+session in which a thing does not happen says nothing about why it happened in another.
+
+### `BUG-004`: a fifth occurrence, the same ordering a fifth time
+
+One `rmcsave:` error at **18:42:33.809**, the device registered **119 ms later**, and three
+registrations in all — 18:42:33, 19:08:23, 19:22:39, each registered and unregistered within 80 ms.
+The error falls **before** the first registration, exactly as in Trial 1 and in sessions B, B-bis and
+C. **Five occurrences in nine runs**, every one of them on a first registration and before it. No
+consequence observed in this session either — and that still means *on the paths these runs took*,
+the owner's caution of F-064 unchanged.
+
+### The finding this session actually turned up: a settings file written without anyone asking
+
+The owner was asked directly whether they had invoked the game's save function, because the listings
+showed a write. Their answer: **"Non je n'ai pas sauvegardé."**
+
+| Established | |
+|---|---|
+| a settings container **was written during the session** | `WCSettings0 20261211181605`, 494 349 B, **mtime 19:22:39**, with its 328-byte header |
+| the previous one **was deleted** | `WCSettings0 20261211153152` — the one Trial 3's explicit save had written — is **gone**, container, blob and header |
+| the content is **not** a copy | same size to the byte, **different sha256**: `bb77baad…` before, `7617b30d…` after |
+| it was the **third mount** of the save device that did it | the mounts at 18:42:33 and 19:08:23 changed no file; the one at **19:22:39** is the write, **6 seconds before the owner announced the end of the second match** |
+| the **competition** save was not touched | `Tournament0 20261211153309` byte for byte identical, before and after |
+| the name is **not** the write time | it reads 18:16:05 where the write is 19:22:39. Trial 3's two files read the same way — `15:31:52` written at 16:34, `15:33:09` written at 16:35 — so **the name carries a UTC stamp minted minutes before the write**. Stated as a reading of three files, not as a fact about the title's code |
+
+**Why it matters, and the only thing it establishes**: `BUG-005` said in so many words that it was
+**unknown** *"whether the title is supposed to write a settings change by itself or at exit"*
+(F-066). This session shows that **it can and does write a settings file unprompted, mid-session, at
+a match boundary**. That does not explain session B-bis, where a change was made, no save function
+was invoked and **nothing at all was written** (F-062) — it makes the two sessions differ on a
+behaviour that is now known to exist. **No cause is attributed, no mechanism is asserted, and
+`BUG-005` is neither closed nor reopened by it**; the entry records it as what it is, a write that
+happened without a save being asked for, and what it was carrying is not known because the blob was
+not read and the old one no longer exists to compare against.
+
+### A correction owed on this record's own figures
+
+The overhead report printed *"children 269m42,077s"* of CPU under a heading about the watch's cost.
+**That figure is almost entirely the game**: the scope is launched as a child of the script, so
+`times` counts the title's 4 763 s across 16 cores in the same column. Presenting it as the watch's
+CPU was **wrong**, and the file now says so in place of the old sentence. What stands, measured and
+unaffected: **22 ms mean per measurement, 30 ms at worst, 53 275 ms in total, 11 per mille of wall
+clock** over 2 351 measurements, with the arithmetic printed beside it.
+
+### Governance
+
+No SDK, binary, save, shader cache, logging level, system setting or milestone was modified; the
+instrument of the running trial was not touched, and nothing was relaunched automatically.
+**R-22 is treated next**, by fault injection in the harness alone, the owner's order being
+*"Après la fermeture volontaire du jeu et les contrôles de fin de session, traiter R-22."*
+**LOT-05C stays not begun.** The local commits and the tag are kept; the remote is still unreachable;
+nothing pushed, forced, sent or merged.
+
+*R-22 treated next, Trial 4's results examined for its incidence rather than invalidated by it.*

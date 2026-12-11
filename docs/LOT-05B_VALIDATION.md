@@ -506,6 +506,32 @@ rate per match, memory at each `fulltime` — are set side by side rather than a
 being known to **vary between runs** (F-061), a difference between match 1 and match 3 inside one
 process is not read as the same kind of variation without the owner saying so.
 
+### Result — run 2026-12-11, **COMPLETE SUCCESS on both questions** (F-069)
+
+Session `trial3s4-20261211T172058Z`, 18:20:58 → 19:40:21 +0100, **4 763 s** of the 100-minute budget,
+closed **deliberately** — the title's own log, `Window closing, shutting down...` at 19:40:19.612 and
+a hard exit 201 ms later.
+
+| | |
+|---|---|
+| **(a)** the matches followed one another | **validated by the owner**: *"Les 3 matches ont démarré et se sont finis sans aucun problème."* |
+| **(b)** nothing degraded progressively | **validated by the owner**: *"Les graphismes étaient strictement identiques sans ralentissement ou autre."* |
+| the six thresholds | **not one warn fired.** 0 access violations; log 101 KiB/s peak against a 2 MiB/s warn; `VmRSS` 1 141 MiB against 1 500; **+11 MiB between the two fulltimes** against a 400 MiB warn; scope 2 218 MiB against 8 192; `MemAvailable` 27 GiB against 6; free disk 1 189 GiB against 300; swap 0 |
+| `BUG-007` | **0 occurrences**, counted incrementally over 208 MiB of log. **Stays open** on the owner's ruling |
+| `BUG-004` | one error, 119 ms before the first of three registrations — a fifth occurrence in nine runs, same ordering |
+| what the session turned up | **a settings file written although the owner invoked no save** — the previous one deleted, same size, different content, at the third mount, 6 s before the end of match 2. Recorded in `BUG-005`, no cause attributed |
+
+**Two phase boundaries do not exist.** `kickoff1` and `fulltime1` were never announced and **no time
+was invented for them**, the owner's instruction being literal on that. So the per-match figures
+cannot be cut for match 1, and **the comparison question (b) asks for could not be computed at all** —
+which is why (b) rests on the owner's answer, as this section always said it must.
+
+**A measured difference is kept beside that answer and not over it**: between the two matches that do
+have bounds, the longest unbroken run below 28 fps went from 61 s in match 2 to **214 s** in match 3,
+with no frameless second in either and a *higher* median in match 3. These are **presentation
+requests, not images displayed** (§9), the owner saw no slowdown, and nothing is concluded. The
+figures go to Trial 7, whose criteria reach the owner before it runs.
+
 ## 7. Trial 5 — sound and commentary
 
 **Question.** Is everything that should be heard, heard, in time with what is seen?
