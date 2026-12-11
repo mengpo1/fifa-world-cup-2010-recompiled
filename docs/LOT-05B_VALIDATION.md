@@ -493,8 +493,18 @@ disappearing during the grace **not** counted as a deliberate close unless the t
 confirms it; and the **critical thresholds watched throughout the grace**. The log-growth windows
 were verified **on the real 30 and 60 seconds**, with the rate scaled down rather than the machine
 saturated. **R-22** — the end-of-session detection, its fault-injection cases, and the **identity**
-of the process rather than its PID alone — is recorded and treated **after** the trial that was
+of the process rather than its PID alone — was recorded and treated **after** the trial that was
 already running, by the owner's choice.
+
+**R-22 is treated** (F-070): `validate_trial4_r22.sh`, **33 checks, 0 failures**, and the 51 earlier
+checks re-run against the modified instrument — **84 in all**. A stub `systemctl` first on `PATH`,
+switchable while a session runs, injects a transient negative answer, a temporary D-Bus outage and a
+permanent one; **nothing of the machine's systemd or D-Bus is touched**, and that was verified after.
+The process's **identity** is now its start time from `/proc/PID/stat`, read once and compared at
+every check, so a reused number does not pass for the game and is never signalled. Two real defects
+came out of it: the grace loop read a `systemctl` failure as the process going away, and the automatic
+stop was a **no-op exactly when systemd was unavailable** — there is now a `SIGTERM`/`SIGKILL`
+fallback. **R-22 had no incidence on Trial 4**, examined rather than assumed (F-070).
 
 **Amended 2026-12-11 by the owner** (F-064): *"Essai 4 : vérifier l'enchaînement de plusieurs matchs
 et l'absence de dégradation progressive."* So the trial has **two** questions and they are judged

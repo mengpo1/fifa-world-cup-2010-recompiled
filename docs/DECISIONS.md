@@ -74,6 +74,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-067 | **Trial 4's watch is built, amended and validated**: `MemAvailable` added as a sixth threshold, the fulltime step turned into a warn that refuses to call itself a leak, swap measured, **the log read incrementally**, and the watch's own cost measured — 20 to 50 ms a measurement, about 1 per mille of wall clock, and **1 to 2 ms to scan a 28 MiB slice of the real storm**. Exercised against dummies with the thresholds moved to meet them, never by saturating the machine: **31 checks, 0 failures**. It found three defects, two of them this record's own. Trial 4 is **not run** | **Recorded** (2026-12-11) |
 | F-068 | **R-19 to R-21 treated and the watch validated in 51 checks, 0 failures**, nothing of the machine saturated and the log-growth windows verified on the real 30 and 60 seconds. **Five defects found, the worst of them this record's own**: `EPOCHREALTIME` uses a comma in this locale, so the overhead arithmetic failed and **killed the watch loop seconds into every session**; and the sustain counters reset on a single dip, so a fluctuating storm could evade a threshold. **R-22 is recorded and not yet treated** — Trial 4 was already running, and the owner chose to let it finish | **Recorded** (2026-12-11) |
 | F-069 | **Trial 4: three matches in one process, and nothing degraded.** The owner: *"Les 3 matches ont démarré et se sont finis sans aucun problème"*, *"Les graphismes étaient strictement identiques sans ralentissement ou autre"* — **COMPLETE SUCCESS on both questions**, closed deliberately after 4 763 s. **Not one of the six thresholds warned**: 0 access violations, log at 101 KiB/s against a 2 MiB/s warn, `VmRSS` 1 141 MiB and **+11 MiB between the two fulltimes** against a 400 MiB warn. `BUG-007` did not recur and **stays open** on the owner's ruling; `BUG-004` fires a fifth time in nine runs, same ordering. **A settings file was written although the owner did not save** — the previous one deleted, same size, different content — which shows the title *can* write settings unprompted without explaining B-bis. `kickoff1` and `fulltime1` were never announced and are **not reconstructed**; a measured match-3 frame-rate difference is kept **beside** the owner's answer, not over it; and this record corrects its own overhead figure | **Recorded** (2026-12-11) |
+| F-070 | **R-22 treated by controlled fault injection — 33 checks, 0 failures, and the 51 earlier ones re-run intact (84 in all)**. A stub `systemctl` on `PATH` exercised a transient negative answer, a temporary D-Bus outage, a real termination, the watch continuing through the outage, the guard rails with systemd away, and **the process's identity** by its start time in `/proc/PID/stat`. **Nothing of the machine's systemd or D-Bus was touched**, and it was verified after. **Two real defects found**: the grace loop read a `systemctl` failure as the process going away, and the automatic stop was a **no-op precisely when systemd was unavailable** — there is now a `SIGTERM`/`SIGKILL` fallback, sent only to a PID whose identity matches. **No incidence on Trial 4**: no transient failure occurred in it, no guard rail was reached, and the figures are of one continuous process — its verdict stands | **Recorded** (2026-12-11) |
 
 ## F-001 — The reference project changes
 
@@ -4195,3 +4196,95 @@ instrument of the running trial was not touched, and nothing was relaunched auto
 nothing pushed, forced, sent or merged.
 
 *R-22 treated next, Trial 4's results examined for its incidence rather than invalidated by it.*
+
+---
+
+## F-070 — R-22 treated by fault injection: 33 checks, two real defects of the instrument, and no incidence on Trial 4
+
+**Treated 2026-12-11**, in the order the owner set: *"Après la fermeture volontaire du jeu et les
+contrôles de fin de session, traiter R-22"*, and by the means they prescribed — *"Éprouver les
+indisponibilités de systemctl et de D-Bus par injection contrôlée de défaillances dans le harnais,
+sans perturber réellement les services système de la machine."*
+
+### How the faults were injected, and what was never touched
+
+A **stub `systemctl`** placed first on `PATH` for the trial script alone, reading its behaviour from
+a file at every call so a failure can be switched on and off **while a session runs** — which is what
+*transient* and *temporary* mean. Three behaviours: pass everything through to the real binary;
+answer `is-active` with *inactive* and exit 3; or fail **every** call the way it fails when the bus
+is away. The instrument gained one line for it — `SYSTEMCTL=${SYSTEMCTL:-systemctl}`, with all
+**eleven** of its `systemctl` calls routed through that name.
+
+**Nothing of the machine's own systemd, D-Bus or any unit was stopped, masked, reloaded or
+signalled**, and it was verified afterwards rather than assumed: **0** residual `lot05b` scopes,
+`dbus` **active**. The user manager reports `degraded`, and that is **not** this work: the one failed
+unit is `app-polkit-gnome-authentication-agent-1@autostart`, which failed at **17:09:06** — at login,
+three hours before these tests, with its own cause in the journal (*"An authentication agent already
+exists for the given subject"*), `NRestarts=0`.
+
+### The six cases, and the log-growth windows: `validate_trial4_r22.sh`, **33 checks, 0 failures**
+
+| The owner's case | What was injected | What the instrument did |
+|---|---|---|
+| a **transient** negative answer from `systemctl`, the process alive | *inactive* for 10 s, 6 s into a 40 s session | named it transient, said **the watch goes on**, and the session **ran its full length** — `end after 40s` |
+| a **temporary** unavailability of D-Bus | every call failing for 12 s | same: no early end, full length |
+| a **real** termination of the process | nothing; the dummy exits | detected on **both** conditions — *systemctl says inactive AND the process is gone or no longer ours, confirmed a second later* |
+| **the watch kept running** through the outage | the same 12 s window | **7 rows** written in it, each carrying real `VmRSS`, `MemAvailable` and free-disk figures. The watch does not depend on systemd for anything it measures |
+| **the guard rails with systemd unavailable** | the bus taken away *after* the control group was read, then a threshold crossed | the stop **could not** be asked of systemd, it said so, and it **signalled the process itself**: `the process ended on SIGTERM — the guard rail held without systemd`, written into `INTERRUPTION.txt` |
+| the **identity** of the process, not its PID alone | the captured start time made to differ from the live one | **`THE NUMBER WAS REUSED by another process`**: the game treated as gone, nothing of the other process measured, **and no signal ever sent to it** |
+| the log-growth windows of **30 s and 60 s**, finished | 100 KiB/s against a bash writer, ~10 MiB in all | warn at `sustained 3Xs over the 30s window`, interrupt at `sustained 6Xs over the 60s window`, and **not** on the absolute size |
+
+**And the 51 earlier checks were re-run against the modified instrument**: `validate_trial4.sh`
+**32/32**, `validate_trial4_r19_r21.sh` **19/19**. **84 checks in all, 0 failures.**
+
+### Two defects R-22 exposed, and they were real
+
+| Defect | What it would have done |
+|---|---|
+| **the grace loop read a `systemctl` failure as the process going away** | during the 15 s given for a deliberate close, a transient failure or an absent bus would have ended the grace early and had the run **classed** — as a close if the title's log happened to hold the line, as a disappearance otherwise. The close is now required to satisfy **both** conditions, systemd inactive **and** the process gone by identity |
+| **the automatic stop was a no-op precisely when it was needed** | every guard rail went through `systemctl --user stop … \|\| true`. With the bus away that call fails silently and **nothing is stopped** — the protection would have been absent in the one circumstance that calls for it. There is now a fallback: ask systemd, verify, then `SIGTERM` and `SIGKILL`, **only** against a PID whose identity still matches |
+
+A third, smaller, was corrected with them: the final *"no scope and no unit record left"* passed as
+**ok** when `systemctl` simply could not answer, an empty listing being read as an empty system. It
+now reports **`COULD NOT BE VERIFIED`**, because an unverifiable check is not a passed one.
+
+### How the identity is established, and where it stops
+
+`/proc/PID/stat` field 22 — the process's start time in clock ticks since boot, fixed for its life,
+and different for any process that later takes the number. Read **once** at launch and compared on
+every check. The `comm` field can hold spaces and parentheses, so the parse starts after the **last**
+`)`. If `/proc` cannot be read the check **falls back to the PID alone and says so in the run's
+output**; it is not silently skipped.
+
+**And a limit of the method, stated**: a stub reproduces what the *script* sees of a failing
+`systemctl`. It does **not** reproduce everything a real loss of D-Bus would do — to `systemd-run`,
+to the scope's own lifecycle, or to the session bus the title itself uses. What is validated is the
+instrument's reaction, not the machine's behaviour in that event.
+
+### R-22's effective incidence on Trial 4 — examined, as the owner required, not assumed
+
+The owner's ruling: *"Ne pas invalider rétroactivement l'essai 4 du seul fait de R-22. Examiner son
+incidence effective sur les résultats."*
+
+| Question | Evidence | Answer |
+|---|---|---|
+| did a transient `systemctl` failure occur during Trial 4? | the note the instrument prints for it appears **0 times** in the session's output | **no** |
+| so was any session boundary misread? | the end was detected on both conditions, and the title's own log confirms the close at 19:40:19.612 | **no** |
+| was the defective guard rail ever reached? | **no interruption at all**: not one of the six thresholds warned | **never invoked** |
+| could the PID we measured have been a reused number? | the module stayed mapped from the candidate's own folder; `VmRSS` runs continuously from 587 to 1 141 MiB with a single step over 50 MiB (**+98 MiB at 1 872 s**, a growth during play, not a discontinuity); the game's log kept growing under incremental reading until 19:40:19; `Result=success` | **nothing suggests it**, and the figures are of one continuous process |
+
+**So R-22 changes nothing in Trial 4's results**, and its verdict of F-069 stands as recorded. The
+defects it exposed are defects of **what the instrument would have done in circumstances that did not
+arise** — which is why they were worth finding and why the trial is not thrown away for them.
+
+### Governance
+
+The instrument was modified **only after the trial had ended**, never during it. No SDK, binary,
+save, shader cache, logging level, milestone or system service was touched; the validations wrote
+**10 MiB** of dummy log into a temporary folder and saturated nothing. **LOT-05C stays not begun.**
+The local commits and the tag are kept; the remote is still unreachable; nothing pushed, forced,
+sent or merged.
+
+*The campaign's remainder: Trial 6 — keyboard and gamepad separately, with the effective mappings,
+which confirms or dismisses `BUG-006` — then Trial 7, whose criteria go to the owner before it runs.
+Trial 5 keeps its unfavourable result for revalidation after LOT-05C. Operation 8 comes after them.*
