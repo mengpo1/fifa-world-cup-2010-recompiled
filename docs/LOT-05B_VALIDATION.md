@@ -359,6 +359,35 @@ Windows to compare with, and the record must not assign the blame.
 | that no new class of error appears on entering or leaving the competition's screens | the competition resumes where it stopped, with the same team, the same table |
 | the save listing before `quit` and after it | the calendar, the squad screens and the draw are drawn and readable |
 
+**Amended 2026-12-11 by the owner** (F-064): *"Essai 3 : vérifier le fonctionnement du mode Coupe du
+monde, les résultats, le classement, la progression et la conservation de cette progression après
+redémarrage."* Five things, each judged on its own line, and **the fifth is the one Trial 2 makes
+worth watching**:
+
+| | What is verified | Who can say it |
+|---|---|---|
+| 1 | **the mode works**: the competition starts, a team is picked, the group stage is reached, its screens are drawn and readable | the owner |
+| 2 | **the result**: the score of the match played is the score the competition records | the owner, reading the game |
+| 3 | **the standings**: the group table reflects that result — the right teams, the right points | the owner |
+| 4 | **the progression**: the competition advances — the next match is the right one, against the right opponent | the owner |
+| 5 | **the progression survives a restart**: after a deliberate close and a fresh start, the competition resumes with the same team, the same table, the same place in the calendar | the owner **and** the listings |
+
+**Why the fifth is the one to watch.** Trial 2 established that a save is written at profile creation
+and found again (`0008`'s path works), **and** that a setting changed in session is **not** written
+(`BUG-005`). A competition's progression is state written *during* play, not at profile creation.
+**So this trial asks of competition state the question `BUG-005` answered for settings**, and the two
+answers may differ. The listings say whether anything was written; the owner says whether the game
+found it.
+
+| What the listings establish, without the owner | |
+|---|---|
+| before `quit`, after `quit`, and after `resume` | the saves folder each time: what appeared, what changed size or mtime, what disappeared |
+| the save device | every mount and unmount, with its time — a **second** mount was the signature of the write in session A |
+| **`BUG-004`** | every `rmcsave:` line and its order against the registration. **This is the first trial that writes inside a competition**, so it is the first that can show a consequence of that error where none has been seen yet |
+
+**Two sessions, both ended by a deliberate window close** (§4 as amended). Nothing is modified before
+the state has been observed, as in session C.
+
 Budget: proposed 60 minutes over the two sessions. **One group match is the trial.** Playing the
 competition through to the final is a separate decision, and a long one.
 
@@ -383,6 +412,16 @@ this build; this trial is where it would appear if it did.
 
 **A clean result does not show that 0010 was needed**, and a degraded one does not show that it
 failed: no run without it exists to compare with (F-034).
+
+**Amended 2026-12-11 by the owner** (F-064): *"Essai 4 : vérifier l'enchaînement de plusieurs matchs
+et l'absence de dégradation progressive."* So the trial has **two** questions and they are judged
+apart: **(a)** that the matches follow one another at all — each starts, plays and ends without the
+process dying or a match refusing to begin — and **(b)** that **nothing degrades progressively**,
+which is a comparison of match 3 against match 1, not an impression of match 3 alone. The owner is
+asked for each overlay and each class of thing they looked at **in both**, and the figures — frame
+rate per match, memory at each `fulltime` — are set side by side rather than averaged. `BUG-001`
+being known to **vary between runs** (F-061), a difference between match 1 and match 3 inside one
+process is not read as the same kind of variation without the owner saying so.
 
 ## 7. Trial 5 — sound and commentary
 
@@ -410,9 +449,32 @@ commentary from silence.
 Budget: 20 minutes. It can be folded into Trial 1 if the owner prefers; it is separate here so that
 *"I was watching, not listening"* is not the answer.
 
+**State and standing instruction, 2026-12-11** (F-064): *"Essai 5 : conserver le résultat défavorable
+déjà documenté. Prévoir sa revalidation après LOT-05C."* This trial was **folded into Trial 1 at the
+owner's choice** and its result is **unfavourable and stands as documented** (F-052): the menus' music
+*"présente et correcte"*, the commentary *"présent, intelligible dans la bonne langue"*, and the crowd,
+the reactions, the ball and the whistle *"présents, défectueux"*, with the crackle that is now
+`BUG-001`. **It is not run again now**, and it is **not** counted among the trials that remain: it is
+counted as **not passed**. Its **revalidation is scheduled after LOT-05C**, when there is something to
+revalidate against — and `BUG-001`'s known variation between runs (F-061) is why that revalidation
+will need more than one session to mean anything.
+
 ## 8. Trial 6 — keyboard and gamepad
 
 **Question.** Does every control do what the table says, on both devices?
+
+**Amended 2026-12-11 by the owner** (F-064): *"Essai 6 : vérifier séparément le clavier et la manette,
+avec les correspondances de touches effectives."* Two things follow:
+
+* **separately** — two sessions, one device each, and **no session judges both**. The gamepad has
+  answered since F-050, so what this trial adds for it is the detail: every button, every axis, in the
+  menus and in a match. For the keyboard it is the first real trial, and it is what confirms or
+  dismisses **`BUG-006`**;
+* **the mappings that are actually in effect** — the table below is *upstream's*, for Windows. What the
+  candidate's own configuration holds is **read out and recorded before the session**: the value of
+  `mnk_mode` in `userdata/fifawc10.toml`, and any binding the host registers at run time (our host
+  registers one itself, `bind_fps_counter` on `F2`, F-028). **A key that does nothing is only a defect
+  once the mapping in force is known**, and no record has yet printed that mapping.
 
 Two sessions, because the device is chosen in the configuration, not in the game: `mnk_mode = true`
 is the keyboard, `false` the controller (the key upstream's launcher writes; there is no launcher on
@@ -449,6 +511,22 @@ Budget: 20 minutes a session.
 ## 9. Trial 7 — performance and memory
 
 **Question.** How fast, how steadily, and at what cost in memory — as figures fixed in advance.
+
+**Amended 2026-12-11 by the owner** (F-064): *"Essai 7 : soumettre les critères de performance et de
+mémoire avant exécution. Distinguer les demandes de présentation des images effectivement
+affichées."*
+
+* **the criteria go to the owner before the trial runs**, and are theirs to set: which figures count,
+  which thresholds mean pass or fail, and over which segments. Nothing in this section is a threshold
+  until they have said so. What exists here is a **proposal**;
+* **and the figures must not be called what they are not.** `tools/summarise_present_log.py` counts
+  the lines the renderer writes **when it hands a frame to the presenter** — *presentation requests*.
+  That is **not** the number of images the screen showed: a request may be dropped by the presenter,
+  by the compositor or by the display, and the log of this port records none of that. The log also
+  holds, in Trial 1 and in every session since, **one line where the renderer declined to present a
+  frame** — proof that a request and an image are two different things. So every figure of this trial
+  is reported as *frames requested*, never as *frames displayed*, and the one thing that would bridge
+  the two — what the owner saw — stays the owner's column.
 
 This trial adds no session of its own if Trials 1 and 4 ran with their instruments on. It is the
 reduction of their records.

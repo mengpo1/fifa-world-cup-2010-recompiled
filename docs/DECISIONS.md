@@ -68,6 +68,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-061 | **Trial 2, session B: the save written on 10 December is found again across a restart** — no profile setup asked for, and the file read without being rewritten, which is patch `0008`'s symptom not happening. **`BUG-004` fired in the same session, 118 ms before the device's registration as in Trial 1 — and the save was found anyway**, a pairing no run had given. **The modification was not carried out**, so session C has nothing new to look for, and session A's setting stays **inconclusive** for want of a name. The sound "seems to crackle less" on the same bytes: `BUG-001` **varies between runs** | **Recorded** (2026-12-11) |
 | F-062 | **Session B-bis: a setting changed in session is NOT persisted.** The difficulty and the match time were changed and held across matches — memory, not disk: **not one byte of the saves changed**, before or after the close, and the save device was mounted only once. **The termination was a deliberate close**, established by the title's own log — *Window closing, shutting down…* then a hard exit 201 ms later — which also settles sessions A and B retroactively; this record's compositor watch had said the opposite and was wrong. The owner's two corrections are taken: identical binaries exclude **no** non-deterministic software cause for `BUG-001`, and a spontaneous exit is not a deliberate close. `BUG-004`: third occurrence in seven runs | **Recorded** (2026-12-11) |
 | F-063 | **Session C completes Trial 2**: the profile is **kept**, the difficulty and the match duration are **lost** — the owner saw it in the game and the listings show it on disk, the two agreeing. **`BUG-005` is created** on the owner's instruction, kept distinct from `BUG-004` with no causal link established; `BUG-004` reaches 4 occurrences in 8 runs with **no observed consequence** and stays open for the owner to close. **LOT-05C is broadened** to the save anomalies, with a comparison against the original title and the other ports. The campaign's record is set out explicitly: what is validated, the five anomalies, and what is not conclusive | **Recorded** (2026-12-11) |
+| F-064 | **Trial 2 is closed with its reserves; LOT-05B is not.** The campaign goes on with Trials 3, 4, 6 and 7; Trial 5 keeps its unfavourable result and is revalidated after LOT-05C. **`BUG-006` is created** — the keyboard not answering, provisional, for Trial 6 to confirm — and `BUG-001` to `BUG-005` stay open. The owner's caution on `BUG-004` is taken literally: *no consequence observed* means in the eight runs watched, not in general. The four trials are amended in the owner's terms, **Trial 3 is prepared and not started**, and the remote ancestry check still cannot run — 25 commits wait | **Recorded** (2026-12-11) |
 
 ## F-001 — The reference project changes
 
@@ -3585,3 +3586,83 @@ are untouched in their set-aside folder. **LOT-05C is broadened to the graphics,
 anomalies, with the comparison of save behaviour against the original title and the other ports when a
 usable reference is at hand — and none of it is begun.** Nothing sent, nothing merged, no premature
 merge: pull request nº 2 stays a draft.
+
+*Trial 2 was closed by the owner the same day, who ordered the four remaining trials: F-064.*
+
+## F-064 — Trial 2 is closed with its reserves, `BUG-006` is created, and the four remaining trials are ordered
+
+**Decided 2026-12-11 by the owner**: *"Je valide la clôture de l'essai 2 avec les réserves et
+anomalies consignées. Ne pas clôturer LOT-05B maintenant. Poursuivre la campagne initialement prévue
+avec les essais 3, 4, 6 et 7."*
+
+### What is settled
+
+| | |
+|---|---|
+| Trial 2 | **closed, with its reserves and anomalies as recorded** (F-059, F-061, F-062, F-063) |
+| LOT-05B | **not closed.** Operation 8 comes **after** the remaining trials and their summary, and **the open anomalies are not to be presented as resolved** |
+| The campaign | goes on with **Trials 3, 4, 6 and 7** |
+| Trial 5 | **not re-run**: its unfavourable result stands as documented, and its **revalidation is scheduled after LOT-05C** |
+| `BUG-001` to `BUG-005` | **all kept open** |
+| LOT-05C | planned, not begun, and it **will also cover `BUG-006` if Trial 6 confirms it** |
+
+### `BUG-006` is created, provisional
+
+> *"Créer BUG-006 : absence de réponse du clavier observée lors de l'essai 0. Statut provisoire, à
+> confirmer lors de l'essai 6."*
+
+Registered as such: one observation, at one screen, on one evening — *"j'ai essayé le clavier et il ne
+répond pas"* (F-049) — and **no cause attributed**. Trial 6 confirms it or dismisses it, and the entry
+says what each outcome means. What the register also demands of Trial 6: **the mapping actually in
+force must be read out**, `mnk_mode` included, because *a key that does nothing is only a defect once
+the mapping in force is known* — and no record has printed that mapping yet.
+
+### The caution on `BUG-004`, taken literally
+
+> *"Ne pas assimiler l'absence de conséquence observée de BUG-004 à une absence générale de
+> conséquence."*
+
+Taken, and written into the register beside the sentence it qualifies. *No consequence observed* now
+means exactly: **in the eight runs watched, on the paths those runs took, none was seen.** Nothing is
+known of what the error may do to a save made inside a competition, to a second profile, to a memory
+unit absent or full, or to any path no session has walked. **Trial 3 is the first that writes inside a
+competition**, and it watches this error for that reason.
+
+### The four remaining trials, as the owner specified them
+
+Each is amended in `docs/LOT-05B_VALIDATION.md` in the owner's own terms:
+
+| | |
+|---|---|
+| **Trial 3** | five verifications, each on its own line: the mode works; **the result**; **the standings**; **the progression**; and **the progression surviving a restart**. Why the last one matters: Trial 2 showed a save written at profile creation and found again, **and** a setting changed in session never written (`BUG-005`). A competition's progression is state written *during* play — so this trial asks of competition state the question `BUG-005` answered for settings, **and the two answers may differ** |
+| **Trial 4** | **two** questions judged apart: that the matches follow one another at all, and that **nothing degrades progressively** — which is match 3 compared with match 1, not an impression of match 3 alone. Figures set side by side, never averaged; and `BUG-001`'s known variation between runs is not borrowed to explain a difference inside one process unless the owner says so |
+| **Trial 6** | the keyboard and the gamepad **separately**, no session judging both, and **the mappings actually in effect read out and recorded before the session** — upstream's table is Windows's, not this build's |
+| **Trial 7** | **its criteria go to the owner before it runs**; nothing in that section is a threshold until they have set it. And the figures are named for what they are: `summarise_present_log.py` counts **presentation requests**, not images displayed — a request may be dropped by the presenter, the compositor or the display, and the log holds one line per session where the renderer **declined** to present a frame, which proves the two are different things |
+
+### Trial 3 is prepared
+
+| | |
+|---|---|
+| The instrument | `trial3.sh`, derived from the script that ran Trial 2, with `SESSION=1\|2`, one folder per session, and **a refusal to set any save aside** — the profile and the progression are what this trial is about |
+| What it adds | every **mount and unmount of the save device with its time** — a *second* mount was the signature of the write in Trial 2 — beside the saves listed before and after and compared, and the `rmcsave:` block |
+| Preconditions | **12 pass, 0 fail**, nothing started: the profile Trial 2 wrote is in the saves folder, which is what this trial continues from |
+| Rule 9 | the instruments exercised against a dummy process the same day, and the set-aside refusal verified |
+| Both sessions | end by a **deliberate window close**, read from the title's own log (§4 as amended) |
+| The authorisation | **not given. Nothing is launched**, and the protocol is put before the owner first, as they asked |
+
+### Publication: the ancestry check cannot be made
+
+> *"Vérifier l'ancestralité distante avant publication des commits locaux. Aucun force-push."*
+
+Taken as a standing rule. **It cannot be executed today**: `git ls-remote origin` still fails with
+`Could not resolve hostname github-fifawc10` — this session has no `~/.ssh`, so the host alias the
+remote names is defined nowhere (F-053). **25 commits are waiting** on the branch since `ca94288`,
+and the annotated tag of arbitrage 7 with them. Nothing was pushed, nothing was forced, and the check
+runs the moment the remote answers: `git fetch origin`, then
+`git merge-base --is-ancestor origin/lot-05b-linux-stabilisation HEAD`, and on a divergence nothing is
+pushed and the divergence is reported.
+
+### Governance
+
+No SDK, binary or milestone was modified. No external communication. No premature merge: pull request
+nº 2 stays a draft, and **operation 8 will not present an open anomaly as resolved**.

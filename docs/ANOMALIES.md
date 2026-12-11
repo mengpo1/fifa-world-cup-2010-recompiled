@@ -17,6 +17,7 @@ named at all.
 | **BUG-003** | grey haze and abnormal blur | open, **not patch 0011's** | LOT-05C |
 | **BUG-004** | the `rmcsave:` error | open; Trial 2 is complete and **no consequence of it has been observed**. Qualifying it is the owner's | LOT-05B qualified it, LOT-05C corrects it if it needs correcting |
 | **BUG-005** | settings changed in session are not persisted | open, **established on both sides** — in the game and on disk | LOT-05C |
+| **BUG-006** | the keyboard does not respond | **open, provisional** — one observation, to be confirmed by Trial 6 | LOT-05C **if Trial 6 confirms it** |
 
 **`BUG-004` and `BUG-005` are kept distinct, and no causal link between them is established** — the
 owner, 2026-12-11. They touch the same area of the title, the save device, and that is not a reason
@@ -165,6 +166,14 @@ waiting for:
 **It is left open all the same**: closing an entry is the owner's act, as opening it was, and what is
 recorded here is the evidence, not the closure.
 
+> **And the owner's caution, 2026-12-11** (F-064): *"Ne pas assimiler l'absence de conséquence
+> observée de BUG-004 à une absence générale de conséquence."* So the sentence above means what it
+> says and no more: **in the eight runs watched, on the paths those runs took, no consequence was
+> seen.** It is not a statement that the error is harmless. Nothing was observed of what it may do to
+> a save made inside a competition, to a second profile, to a memory unit absent or full, or to any
+> path no session has walked. Trial 3 is the first that writes inside a competition, and it watches
+> this error too.
+
 | Established | Not established |
 |---|---|
 | the error exists on the candidate, once, in one run | **whether it has any consequence.** Nothing is known of what the title wanted from `rmcsave:` |
@@ -221,10 +230,39 @@ of them; the loss here is of writes that were never attempted on disk.
 
 ---
 
+## BUG-006 — The keyboard does not respond  *(provisional)*
+
+**Created on the owner's instruction, 2026-12-11** (F-064): *"Créer BUG-006 : absence de réponse du
+clavier observée lors de l'essai 0. Statut provisoire, à confirmer lors de l'essai 6."*
+
+**Observed by the owner**, 2026-12-08, in the first run of Trial 0 (F-049), in their own words:
+*"Cela fonctionne mais pas les touches"*, and, answering the question put to them: *"Le menu principal
+s'affiche ; j'ai essayé le clavier et il ne répond pas. Pas de manette essayée."* That run was
+therefore **not passed**, and arbitrage 15 moved the gate to the gamepad, which passed (F-050).
+
+| Established | Not established |
+|---|---|
+| in **one** session, at the main menu, the keyboard did not answer | **anything about a match**: the owner never got past the menu with it |
+| the gamepad answers, in that session's successor and in every session since | **why** the keyboard did not. Nothing has been looked into |
+| the log of that run names the SDL input driver as initialised | whether the keyboard was reaching the title at all, or reaching it and being ignored |
+
+**Its status is provisional, and deliberately so.** One observation, at one screen, on one evening,
+with a configuration nobody has since re-read. **Trial 6 is what confirms or dismisses it**: that
+trial takes the keyboard and the gamepad **separately**, and it must also establish **which mapping is
+actually in effect** — `mnk_mode` is a configuration key, and what the candidate's own configuration
+holds for it has not been read out in any record.
+
+**No cause is attributed**, as the owner requires. If Trial 6 confirms the entry, LOT-05C covers it;
+if Trial 6 finds the keyboard answering, the entry is closed as an observation that did not reproduce,
+and the record says so plainly.
+
+---
+
 ## What is not in this register
 
 The frame rate, the memory, the `E:\dvdini` errors of every run, the files the title probes for and
 does not find — 62 of them in Trial 1, 35 under `d:\audiodata\` — and the one frame the renderer
 declined to present. They are measurements and counts in the trials' records (F-054, F-055), and
 none of them is an anomaly the owner has named. Trial 7 is where the frame rate and the memory are
-judged.
+judged — and **its criteria go to the owner before it runs**, including the distinction between a frame
+the renderer *asked* to present and an image actually shown, which no log of this port can establish.
