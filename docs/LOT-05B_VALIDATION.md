@@ -487,6 +487,15 @@ running to the end of the disk.
 changing the log level, and it will **not** touch the competition save. Both are what the trial
 measures.
 
+**Validated 2026-12-11 in 51 checks, 0 failures** (F-067, F-068), with the owner's reserves R-19 to
+R-21 treated: elapsed time and CPU reported apart and the share computed correctly; a process
+disappearing during the grace **not** counted as a deliberate close unless the title's own log
+confirms it; and the **critical thresholds watched throughout the grace**. The log-growth windows
+were verified **on the real 30 and 60 seconds**, with the rate scaled down rather than the machine
+saturated. **R-22** — the end-of-session detection, its fault-injection cases, and the **identity**
+of the process rather than its PID alone — is recorded and treated **after** the trial that was
+already running, by the owner's choice.
+
 **Amended 2026-12-11 by the owner** (F-064): *"Essai 4 : vérifier l'enchaînement de plusieurs matchs
 et l'absence de dégradation progressive."* So the trial has **two** questions and they are judged
 apart: **(a)** that the matches follow one another at all — each starts, plays and ends without the
