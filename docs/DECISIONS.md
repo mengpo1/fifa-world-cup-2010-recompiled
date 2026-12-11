@@ -69,6 +69,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-062 | **Session B-bis: a setting changed in session is NOT persisted.** The difficulty and the match time were changed and held across matches — memory, not disk: **not one byte of the saves changed**, before or after the close, and the save device was mounted only once. **The termination was a deliberate close**, established by the title's own log — *Window closing, shutting down…* then a hard exit 201 ms later — which also settles sessions A and B retroactively; this record's compositor watch had said the opposite and was wrong. The owner's two corrections are taken: identical binaries exclude **no** non-deterministic software cause for `BUG-001`, and a spontaneous exit is not a deliberate close. `BUG-004`: third occurrence in seven runs | **Recorded** (2026-12-11) |
 | F-063 | **Session C completes Trial 2**: the profile is **kept**, the difficulty and the match duration are **lost** — the owner saw it in the game and the listings show it on disk, the two agreeing. **`BUG-005` is created** on the owner's instruction, kept distinct from `BUG-004` with no causal link established; `BUG-004` reaches 4 occurrences in 8 runs with **no observed consequence** and stays open for the owner to close. **LOT-05C is broadened** to the save anomalies, with a comparison against the original title and the other ports. The campaign's record is set out explicitly: what is validated, the five anomalies, and what is not conclusive | **Recorded** (2026-12-11) |
 | F-064 | **Trial 2 is closed with its reserves; LOT-05B is not.** The campaign goes on with Trials 3, 4, 6 and 7; Trial 5 keeps its unfavourable result and is revalidated after LOT-05C. **`BUG-006` is created** — the keyboard not answering, provisional, for Trial 6 to confirm — and `BUG-001` to `BUG-005` stay open. The owner's caution on `BUG-004` is taken literally: *no consequence observed* means in the eight runs watched, not in general. The four trials are amended in the owner's terms, **Trial 3 is prepared and not started**, and the remote ancestry check still cannot run — 25 commits wait | **Recorded** (2026-12-11) |
+| F-065 | **Trial 3: the profile, the settings and the competition progression all survive a restart** — the owner played Côte d'Ivoire 1–0 Portugal in full, used the game's own save function, and found everything in place afterwards: *"tout est pareil et je suis au même endroit"*. The save function **works** — 4 files written, confirmed by content — which **narrows `BUG-005`** without closing it. **And session 2's log holds 41 976 940 unhandled guest access violations**, one address, one thread, ~95 000 a second, **from start-up**, where every previous session had zero: a candidate anomaly for the owner to name. A correction is owed on memory: the cgroup figure was the log's page cache, not the game | **Recorded** (2026-12-11) |
 
 ## F-001 — The reference project changes
 
@@ -3666,3 +3667,120 @@ pushed and the divergence is reported.
 
 No SDK, binary or milestone was modified. No external communication. No premature merge: pull request
 nº 2 stays a draft, and **operation 8 will not present an open anomaly as resolved**.
+
+*Trial 3 was authorised and run the same day, both sessions: F-065.*
+
+## F-065 — Trial 3: the competition, its progression and its save all survive a restart — and 42 million access violations appear at start-up
+
+**Run 2026-12-11 on the owner's authorisation**, session 1 and then session 2, the second on the
+conditional authorisation they gave — *"j'autorise le lancement de la session 2 si toutes les
+préconditions sont satisfaites"* — which was checked and met, 12 preconditions and 0 failures.
+
+### The owner's words, verbatim
+
+> **"Premier match de groupe joué intégralement : Côte d'Ivoire 1 – Portugal 0."**
+> **"Prochain adversaire : Brésil."**
+> **"J'ai utilisé la fonction de sauvegarde du jeu et écrasé la sauvegarde existante."**
+> — session 1
+>
+> **"Je ne sia pas ce qu'il se passe mais le jeu est très très lent !"**
+> **"Pas de profil demandé. Oui les réglages sont bien là."**
+> **"Tout est pareil et je suis au même endroit que ma précédente sauvegarde"**
+> — session 2
+
+### The three kinds of result, kept separate as the owner required
+
+| | |
+|---|---|
+| **the profile** | **kept** — no profile setup asked for |
+| **the settings** | **kept** — those the game's own save function wrote in session 1 |
+| **the competition progression** | **kept** — *"tout est pareil et je suis au même endroit que ma précédente sauvegarde"* |
+
+**None of these three is read off another.** Each is the owner's own statement about what the game
+showed.
+
+### The five verifications
+
+| | |
+|---|---|
+| 1 — the mode works | **yes**: the competition started, a team was picked, the group stage was reached and its screens read |
+| 2 — the result | **Côte d'Ivoire 1 – Portugal 0**, a match **played in full**, not simulated, as the owner preferred |
+| 3 — the standings | **partial**: the owner did not name the points or the goals for and against. **Recorded as not stated, not as a failure** |
+| 4 — the progression | the next opponent is **Brazil** |
+| 5 — it survives a restart | **yes**, on all three kinds of state above |
+
+### What the listings establish, without the owner
+
+| | |
+|---|---|
+| **session 1 wrote** | **4 new files**: `Tournament0`, **2 061 972 bytes** — an object no session had seen — and a **rewritten** `WCSettings0` of 494 349 bytes with **new content**, each with its header. The two files of 10 December are **gone**. Confirmed **by content**, which is what the owner's addition of hashes is for: a rewrite at identical length and date would otherwise have passed for untouched |
+| **the game's save function** | **exists and works.** It was used, and it wrote |
+| **session 2 wrote nothing** | 4 files **byte for byte identical** before and after. It read, and only read |
+| the save device | **7 mounts in session 1**, two of them the writes, against **2 in session 2** — and against one or two in every session before this trial |
+| termination | **a deliberate close** in both sessions, by the title's own log |
+| rule 6 | **23 checks, 0 failures**, both sessions |
+
+**What this does to `BUG-005`, and it narrows it rather than closing it.** The write-and-read-back
+path **works** when the game's own save function is used: a setting saved that way was written and
+found again across a restart. What remains in defect is B-bis's case — a setting changed **without**
+invoking that function is written **neither during the session nor at the close** (F-062). The entry
+stays open and its wording will need the owner's hand in the final summary; **no claim is made here
+that it is resolved**.
+
+### The defect this trial found, and it is not small
+
+Session 2's log holds **41 976 940** occurrences of one line:
+
+```
+[error] [sys] Unhandled guest access violation: read of guest 0x00000004
+              (host 0x0000000100000004) on thread 0xF800002C
+```
+
+| | |
+|---|---|
+| Always | **the same guest address** — `0x00000004`, four bytes above zero — and **the same thread** |
+| Rate | about **95 000 per second**, from 16:38:35.550 to the close |
+| When it began | **256 ms after the log's first line — at start-up.** Right after *"Created 152 graphics pipelines from Vulkan storage"* and a `XamNotifyCreateListener` call. **Not when the competition was loaded**: the assistant said so while measuring and **was wrong**; the timestamps are what settle it |
+| Against the campaign | **every previous session recorded zero access violations.** It was one of the lines each trial checked for and never found |
+| What differs in this session, as a **correlation and not a cause** | it is the first session that **started with a `Tournament0` save present**. The title's content enumerator still reported *"added 0 items"* four times, as in every session |
+| What it did **not** prevent | the profile, the settings and the progression were all found. The game ran — slowly — and closed deliberately |
+| What it cost | the log reached **6.4 GiB in 441 seconds**, growing at ~14 MiB/s, plus as much again in the copy this instrument keeps |
+
+**No cause is attributed**, and nothing was changed to chase it: not the log level — which is the
+milestone's own, and part of what is measured — not a setting, not a binary, not the SDK.
+
+**It is not registered as an anomaly here.** Naming them has been the owner's own act for `BUG-001`
+to `BUG-006`, and this is put to them as a candidate: *a storm of unhandled guest access violations
+at start-up, on one address and one thread, which slows the game without stopping it*. An evidence
+sample of 398 890 lines with their timestamps, address and thread is kept outside the log.
+
+### A correction the record owes on memory
+
+While measuring live, the assistant reported the scope at *"2 069 MiB — double every previous
+session"*. **That figure was wrong as a statement about the game.** A control group's
+`memory.current` includes the **page cache of the files written**, and the log was growing at the
+same ~14 MiB/s. Over the session it rose 877 → 6 566 MiB in step with the log, while the process's
+own resident memory, `VmRSS`, went **542 → 787 MiB** — in line with every earlier session. The
+figure that bears on the game is the second one, and `docs/LOT-05B_VALIDATION.md` §9's memory
+section is to be read with that distinction from now on.
+
+### `BUG-004`
+
+Session 1: **one** error, before the first of seven mounts. Session 2: **two** errors, the first
+before the first registration. The ordering holds for the sixth and seventh time. **It prevented
+neither the two writes of session 1 nor the three readings of session 2** — and that remains an
+absence of observed consequence on the paths walked, nothing more (F-064).
+
+### Where this leaves the campaign
+
+Trial 3 is **answered on its five verifications**, with the standings' figures not stated. Trials 4,
+6 and 7 remain; Trial 5 keeps its unfavourable result for revalidation after LOT-05C. **Nothing is
+started**, each launch waiting on the owner's word. **The six anomalies stay open, `BUG-006`
+provisional**, and the candidate for a seventh is the owner's to name.
+
+### Governance
+
+No SDK, binary, shader cache, system setting or milestone was touched. The initial saves of
+9 December are untouched in their set-aside folder. **LOT-05C stays planned and not begun.** The
+local commits and the tag are kept; the remote is still unreachable, so the ancestry check still
+cannot run, and nothing was pushed or forced.

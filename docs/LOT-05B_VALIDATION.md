@@ -567,6 +567,14 @@ does not), the render resolution, and `vsync`.
 
 ### Memory
 
+**Read with this distinction from 2026-12-11** (F-065). The figure this campaign has been recording is
+the scope's `memory.current`, and **a control group's `memory.current` includes the page cache of the
+files the process writes**. In Trial 3's second session the log grew at ~14 MiB/s and that figure rose
+in step with it — 877 MiB at 30 s to 6 566 MiB at 420 s — while the process's own resident memory,
+`VmRSS`, went 542 → 787 MiB. **The two must be reported apart**: `memory.current` is what the scope
+held, cache included; `VmRSS` is what the game itself held. A claim about the game rests on the
+second.
+
 | Figure | Source |
 |---|---|
 | peak memory of the game's scope over the trial | the scope's control group (`memory.peak`) |
