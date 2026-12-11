@@ -291,6 +291,14 @@ sauvegardes."* So, beside the three answers above:
 | **a deadline voids a session** | already §4's rule, and the instrument now enforces it: `Result=timeout` is written as `SESSION VOID`, not as a result. A session run again is a **new session**, on the owner's word, never a retry (§0, rule 4) |
 | **one folder per session** | `trial2a`, `trial2b`, `trial2c`, the three together being Trial 2's record (§10). None is reused |
 
+**State on 2026-12-11, after session B** (F-061): **the re-reading is established** — no profile setup
+was asked for and the save of 10 December was read without being rewritten — **the modification was
+not carried out**, nothing having been written, and session A's setting stays **inconclusive** for
+want of a name. `BUG-004` **fired in that session and the save was found anyway**. So **session C has
+nothing new to look for** as the table above defines it: whether a further session B makes the change,
+or C goes ahead with the narrower purpose of confirming A's save once more, is the owner's to settle,
+and **session C waits on their authorisation** in any case.
+
 **State on 2026-12-10, after session A was run** (F-059): the profile was asked for, a setting was
 changed, **2 save files were written** — a settings blob of 494 349 bytes and its header — rule 6 was
 met, `BUG-004` was **not reproduced**, and the initial saves were never touched. **But §4's requirement

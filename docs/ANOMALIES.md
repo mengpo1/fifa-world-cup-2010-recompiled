@@ -36,6 +36,12 @@ rebuild as well (F-055): *"Tous les défauts sont présnets"*.
 | the menus' music is judged correct and the crackle begins with the 3D scenes — the owner's own distinction | whether the two are the same sound path |
 | it does not depend on a warm shader cache: the control's was empty | whether it depends on the audio hardware, the driver, the sample rate or the title's own data |
 
+**It varies from run to run** (F-061, 2026-12-11). On the same binary as Trial 1, byte for byte, the
+owner found that *"le son a l'air de moins grésiller"* — their own hedge. A difference between two
+runs of identical bytes cannot come from patch 0011 or from any code: it comes from the conditions or
+from perception. **This is recorded before any correction is attempted**, so that a later *"it
+crackles less"* is not mistaken for proof of a fix.
+
 **Counted in the logs, and diagnosed from nothing** (F-054, F-055): the audio endpoint is named once
 per run, *6 ch, 48000 Hz, format 0x8120; submitting 6 ch*; `[apu] XMA: Write to unknown register`
 accounts for **89 % of the log on both runs**; the submission cycle, with its silence callbacks,
@@ -116,9 +122,17 @@ and at 16:36:58, the second being the moment the save was written, each register
 So **four of the five runs show no error**, and Trial 1 remains the only one that does.
 
 **Kept open by the owner on 2026-12-10** (F-060): *"Maintenir BUG-004 ouvert jusqu'au verdict complet
-de l'essai 2."* The qualification does not close on five counts. What sessions B and C can add is what
-no run has shown yet — whether a save **written before** is found again across a restart — which is
-the half of the question this error was suspected of bearing on.
+de l'essai 2."* The qualification does not close on counts alone.
+
+**A sixth run, 2026-12-11: Trial 2's session B — and the error is back** (F-061). One error, one
+registration, and **the error falls 118 ms before the registration, the ordering of Trial 1 exactly**.
+So **two occurrences in six runs**, both on a first registration, both before it.
+
+**And this run gives the pairing that was missing**: the error fired **and the save written the day
+before was found again** — no profile setup was asked for, and the file was read without being
+rewritten. **In this session the error did not stop the title from reading back what it had saved.**
+One session is not a qualification, and Trial 2 is not complete — its modification half was not
+carried out — so this entry stays open, as the owner ruled.
 
 | Established | Not established |
 |---|---|

@@ -65,6 +65,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-058 | **pstore holds nothing and the examination is closed**: systemd reads it as root at every boot and found it **empty every time**, its archive was never created, and the `efi_pstore` backend was armed all along — so **no panic and no oops was recorded at the freeze**. No further significant anomaly. **A new session A is prepared**: the saves folder is already empty, so the initial saves are not touched at all, and 12 preconditions pass with nothing started. A second complete freeze now **suspends the campaign** and opens its own investigation (§11) | **Recorded** (2026-12-10) |
 | F-059 | **Trial 2, session A: the profile was asked for and a save was written** — 2 files, a settings blob of 494 349 bytes and its header; rule 6 met with 23 checks and 0 failures; the initial saves not touched at all. **`BUG-004` was not reproduced**: four of the five runs show no `rmcsave:` error. And **§4 asked for a quit through the game's own menu, which a console title cannot do** — an unachievable requirement, this record's fault, and the amendment it needs is the owner's. Session B is not started | **Recorded** (2026-12-10) |
 | F-060 | **§4 is amended by the owner: all three sessions of Trial 2 end by closing the window normally**, the menu quit being impossible on a console title. **B and C are kept** and divide the three verifications the owner named — the re-reading, the modification, the persistence — a mapping written down as a reading that can be corrected. **`BUG-004` stays open until Trial 2's complete verdict.** Session B is prepared, 12 preconditions passing, and **not started**: the authorisation has not been given and the setting A changed is still unnamed | **Recorded** (2026-12-10) |
+| F-061 | **Trial 2, session B: the save written on 10 December is found again across a restart** — no profile setup asked for, and the file read without being rewritten, which is patch `0008`'s symptom not happening. **`BUG-004` fired in the same session, 118 ms before the device's registration as in Trial 1 — and the save was found anyway**, a pairing no run had given. **The modification was not carried out**, so session C has nothing new to look for, and session A's setting stays **inconclusive** for want of a name. The sound "seems to crackle less" on the same bytes: `BUG-001` **varies between runs** | **Recorded** (2026-12-11) |
 
 ## F-001 — The reference project changes
 
@@ -3298,3 +3299,82 @@ Nothing of the SDK, the binaries, the shader cache or the system was touched. Th
 intact, the control rebuild untouched, the initial saves where the owner put them. **LOT-05C stays
 planned and not begun**: no port compared, nothing read of the later ReXGlue versions, no
 investigation of the audio or of the renderer. Nothing sent, nothing merged, no push attempted.
+
+*Session B was authorised and run the next day: F-061.*
+
+## F-061 — Trial 2, session B: the save is found again across a restart, and `BUG-004` fires anyway
+
+**Run 2026-12-11 on the owner's explicit authorisation** — *"J'autorise explicitement le lancement de
+la session B de l'essai 2"* — with the owner at the screen. 275 s, the process exited, nothing
+stopped it, `Result=success`.
+
+**A first attempt the same day was refused before anything started**: no gamepad was connected, and
+the instrument said so and started nothing. The owner connected it and asked for the relaunch. A
+refusal before any start is not a trial that failed, so rule 4's *"starting again is a new trial"*
+did not apply; the authorisation already given covered the launch that had not happened, and that
+reading was put to the owner before the relaunch.
+
+### The owner's words, verbatim
+
+> **"Non pas demande de profil. J'ai lancé un match tout est identique mais le son a l'air de moins
+> grésiller"** — 15:14:05 +0100.
+
+### The three verifications, one at a time
+
+| | |
+|---|---|
+| **The re-reading** | **established.** No profile setup was asked for, so what session A wrote on 10 December **was found again across a restart and a new day**. That is patch `0008`'s symptom *not* happening. Corroborated without the owner: the save was read and **not rewritten** — 2 files before, 2 after, the same sizes, the same mtimes of 10 December 16:36, not a byte changed |
+| **The modification** | **not done.** Nothing at all was written to the saves folder, so the identifiable setting the owner meant to change was not recorded, and **session C has nothing new to look for** as §4 now defines it. It is a verification not carried out — not a failure of the game, and not of the owner. What follows is the owner's: a further session B to make the change, or session C with the narrower purpose of confirming A's save once more |
+| **Session A's setting** | **inconclusive**, exactly as the owner ruled on 2026-12-11: *"Si le réglage de la session A n'est pas identifié, consigner cette vérification comme non concluante, sans bloquer la suite."* It was never named. What *can* be said is that the file holding the settings was found and accepted; whether **that** setting held cannot |
+
+### `BUG-004` fired — and the save was found anyway
+
+```
+15:11:48.693  [warning] VFS: 'rmcsave:\' -> [no device]
+15:11:48.693  [error]   ResolvePath(rmcsave:\) failed - device not found
+15:11:48.693  [warning] [NtCreateFile] FAILED: path='rmcsave:\' -> 0xc000000f
+15:11:48.811  [debug]   Registered symbolic link: rmcsave: => \Device\Content\1\
+```
+
+The error falls **118 ms before** the device is registered — **the ordering of Trial 1 exactly**
+(F-054 measured 117 ms there). **Second occurrence in six runs.**
+
+**And this is the pairing no run had given before**: the error happened, **and the save written
+earlier was found again all the same** — no profile setup, nothing rewritten. The error therefore did
+not stop the title from reading back what it had saved, in this session.
+
+**It is not qualified here.** The owner's instruction of 2026-12-10 stands: `BUG-004` is open until
+Trial 2's complete verdict, and Trial 2 is not complete — its modification half was not carried out.
+What this entry adds is one occurrence and one pairing, in `docs/ANOMALIES.md`.
+
+### The sound: an impression, and what it does establish
+
+The owner's words are hedged by the owner themselves — *"a l'air de moins grésiller"* — and they were
+heard on **the same binary as Trial 1**, byte for byte. A difference between two runs of identical
+bytes **cannot come from patch 0011 or from any code**: it comes from the conditions or from
+perception. The conditions that differ: another day, a fresh boot, a shader cache now warm where
+Trial 1's was warm and the control's was cold, USB-C power, and a few minutes of play against
+twenty.
+
+**What it does establish, and it goes in the register: `BUG-001` varies from run to run.** That is
+worth having on record *before* any correction is attempted — otherwise a *"ça grésille moins"* could
+one day be taken for proof of a fix. **No investigation of the audio was opened**, and LOT-05C stays
+untouched.
+
+### The session, read without the owner
+
+| | |
+|---|---|
+| Duration, end | 275 s of the 1 800 s cap; the process exited, `Result=success`. **The assistant closed nothing and stopped nothing**: asked to close the window, it first checked what a clean close would take — stopping the scope would be a kill, which §4 says voids a session — and by then the game's window was already gone from the compositor's list |
+| The log | module registered **once**, both graphics settings applied **by the app**; **0** load failures, **0** access violations, **0** invalid indirect calls; **3** errors — two `E:\dvdini` and the one `rmcsave:` — and 53 warnings |
+| Rule 6, as amended | **23 checks, 0 failures**; the one known `xenia_memory_*` leftover recorded and removed |
+| Scale | peak 1 073 MiB |
+| The initial saves | untouched in their set-aside folder, with their dates of 9 December |
+| The candidate | **not modified**: no SDK, no binary, no shader cache, no system setting |
+
+### What waits on the owner
+
+**Session C is not started**: *"Attendre mon autorisation avant la session C."* And before it is even
+defined, one thing is theirs to settle: whether a further session B makes the modification that was
+not made, or whether session C goes ahead with the narrower purpose. **Nothing is decided here, and
+nothing of LOT-05C is begun.**
