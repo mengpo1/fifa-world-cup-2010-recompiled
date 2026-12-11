@@ -71,6 +71,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-064 | **Trial 2 is closed with its reserves; LOT-05B is not.** The campaign goes on with Trials 3, 4, 6 and 7; Trial 5 keeps its unfavourable result and is revalidated after LOT-05C. **`BUG-006` is created** — the keyboard not answering, provisional, for Trial 6 to confirm — and `BUG-001` to `BUG-005` stay open. The owner's caution on `BUG-004` is taken literally: *no consequence observed* means in the eight runs watched, not in general. The four trials are amended in the owner's terms, **Trial 3 is prepared and not started**, and the remote ancestry check still cannot run — 25 commits wait | **Recorded** (2026-12-11) |
 | F-065 | **Trial 3: the profile, the settings and the competition progression all survive a restart** — the owner played Côte d'Ivoire 1–0 Portugal in full, used the game's own save function, and found everything in place afterwards: *"tout est pareil et je suis au même endroit"*. The save function **works** — 4 files written, confirmed by content — which **narrows `BUG-005`** without closing it. **And session 2's log holds 41 976 940 unhandled guest access violations**, one address, one thread, ~95 000 a second, **from start-up**, where every previous session had zero: a candidate anomaly for the owner to name. A correction is owed on memory: the cgroup figure was the log's page cache, not the game | **Recorded** (2026-12-11) |
 | F-066 | **`BUG-007` is created and classed critical for LOT-05C**, with no cause attributed; **`BUG-005` is split** — the explicit save validated, the unprompted settings change still in defect. The storm's 6.5 GiB log is **archived losslessly at 2 056:1 and verified by decompression against the original hash before any copy was deleted**, 13 GiB released, extracts and manifest kept. **Trial 4's watch and five interruption thresholds are put to the owner** — proposed, not in force — and the trial is not run | **Recorded** (2026-12-11) |
+| F-067 | **Trial 4's watch is built, amended and validated**: `MemAvailable` added as a sixth threshold, the fulltime step turned into a warn that refuses to call itself a leak, swap measured, **the log read incrementally**, and the watch's own cost measured — 20 to 50 ms a measurement, about 1 per mille of wall clock, and **1 to 2 ms to scan a 28 MiB slice of the real storm**. Exercised against dummies with the thresholds moved to meet them, never by saturating the machine: **31 checks, 0 failures**. It found three defects, two of them this record's own. Trial 4 is **not run** | **Recorded** (2026-12-11) |
 
 ## F-001 — The reference project changes
 
@@ -3870,3 +3871,86 @@ initial saves of 9 December are untouched. The local commits and the tag are kep
 still unreachable, so the ancestry check still cannot run; nothing was pushed, nothing forced,
 nothing sent, nothing merged. **Trial 4 is not run, and waits on the owner's approval of this
 protocol and on a launch word.**
+
+*Approved with six amendments the same day, and the instrument built and validated: F-067.*
+
+## F-067 — Trial 4's watch is built, amended as the owner asked, and validated against dummies: 31 checks, 0 failures
+
+**Decided and validated 2026-12-11 by the owner**: *"Je valide la compression et l'archivage du
+journal de l'essai 3. Conserver les huit journaux plus petits en l'état. Je valide les seuils
+proposés pour l'essai 4 avec les amendements suivants."*
+
+### The six amendments, each implemented
+
+| | |
+|---|---|
+| **`MemAvailable`** | added as a sixth threshold: **warn under 6 GiB, immediate interruption under 3 GiB** |
+| **the step between two fulltimes** | **no longer a verdict of any kind**: a warn that names what it asks for — the next fulltime figure, the curve in `watch.tsv`, and the owner on whether anything looked different. The instrument prints *"THIS IS A WARN ASKING FOR MORE MEASUREMENT, NOT A LEAK"* in those words |
+| **swap** | measured: the machine's `SwapFree`/`SwapTotal`, and the game's own `VmSwap` with a warn the moment it has any |
+| **the log read incrementally** | only the bytes appended since the previous measurement are scanned, the offset carried between measurements. **The block that re-read the whole log every 30 seconds is gone** |
+| **the watch's own cost** | measured and written out, not assumed |
+| **the interruption arrangement** | a close asked for at any interrupt threshold; **the scope stopped automatically after 15 seconds without one**; the two **critical** thresholds — disk and `MemAvailable` — stopping it **at once**; deliberate closes and automatic interruptions **told apart explicitly**; an interruption **voiding the verifications that need a normal close while the technical observations stay usable**; and **no automatic relaunch** |
+
+### The validation, and how it was done without touching the machine
+
+The owner's constraint: *"Ne pas tester les seuils en saturant réellement la mémoire ou le disque de
+la machine."* So **every threshold was moved to meet a small dummy, and the machine was left alone**.
+Free disk and `MemAvailable` were exercised by setting their thresholds **above** what the machine
+has, which fires the critical path instantly without a byte being written. `LOGDIR` was made
+overridable so no validation ever writes into the candidate's own log folder.
+
+`tools`-side, the harness lives beside the instrument as `validate_trial4.sh`, and it is repeatable.
+
+| | What was exercised | Result |
+|---|---|---|
+| 1 | a quiet dummy: no warn, no interruption, the cost reported, the log read incrementally, rule 6 | **ok**, 6 checks |
+| 2 | access violations: a warn at the first, an interrupt on a sustained rate, the close asked for, **the grace expiring**, the scope **stopped automatically**, rule 6 after it | **ok**, 6 checks |
+| 3 | the same, with the dummy going away **during** the grace: recorded as **a deliberate close**, not an automatic stop | **ok**, 3 checks |
+| 4 | the log reaching an absolute size (4 MiB, nothing filled) | **ok** |
+| 5 | the process's **own** memory: a warn then an interrupt, against a dummy holding 80 MiB | **ok**, 2 checks |
+| 6 | the scope's `memory.current` | **ok** |
+| 7 | **free disk, critical**: fires at once, **no close asked for**, recorded as an immediate stop | **ok**, 4 checks |
+| 8 | **`MemAvailable`, critical**: the same | **ok**, 2 checks |
+| 9 | the fulltime step: both figures recorded, the step computed, the warn raised **and refusing to call it a leak** | **ok**, 6 checks |
+| | | **31 passed, 0 failed** |
+
+### Three defects the validation found — two of them this record's own
+
+| | |
+|---|---|
+| **in the instrument** | its own output file `watch.tsv` **was being reported as a phase boundary**. A phase is a bare word the owner touches; anything with a dot is a file the instrument writes, and the filter now says so. Caught by case 9, which is exactly what a validation is for |
+| **in the measurement of its own cost** | `times` was called through a command substitution, which runs in a **subshell whose accounting is zero** — so the figure was always `0 ms`. It is now redirected from the current shell and reports the shell's and the children's CPU, where the cost actually is |
+| **in the harness** | the first run of it failed **every** check: environment assignments passed through `"$@"` are not recognised as assignments after expansion, so the instrument was never started. `env` fixes it. Worth recording because a harness that fails loudly is harmless, and one that passes falsely is not |
+
+### What the watch costs, measured
+
+| | |
+|---|---|
+| per measurement | **20 ms** on a quiet session, **50 ms mean and 91 ms at worst** on one with a log growing |
+| as a share of wall clock | **about 1 per mille**, at one measurement every 2 seconds |
+| its CPU | shell 31 ms, children 362 ms over a short run — nearly all of it in `stat`, `tail`, `grep` and `awk` |
+| **the incremental read at storm scale** | a 28 MiB slice — what one measurement would scan at Trial 3's 14 MiB/s — was read from the archived storm log and scanned in **1 to 2 ms**. The design choice is validated by measurement, not by argument |
+
+### What the watch will not do
+
+It will **not** quiet the violations by changing the log level, and it will **not** touch the
+competition save or any other save. Both are the owner's instruction, and the instrument refuses
+`SET_ASIDE_SAVES` outright.
+
+### The logs
+
+The owner validated the archiving of Trial 3's log and ruled: *"Conserver les huit journaux plus
+petits en l'état."* They are left exactly as they are, and the archive, its manifest, the extracts
+and the reductions stay where F-066 put them.
+
+### What waits
+
+**Trial 4 is not run.** The owner's word: *"Attendre mon autorisation explicite de lancement."* And
+their standing instruction if the storm returns: *"Si BUG-007 empêche à nouveau l'exécution normale,
+suspendre l'essai et soumettre un arbitrage sur son traitement anticipé"* — so a recurrence does not
+merely interrupt the session, it **suspends the trial and puts the early treatment of `BUG-007` to
+the owner as an arbitrage**.
+
+**Nothing of LOT-05C is begun.** No SDK, binary, milestone, save or log level was modified. The local
+commits and the tag are kept; the remote is still unreachable; nothing pushed, nothing forced,
+nothing sent, nothing merged.

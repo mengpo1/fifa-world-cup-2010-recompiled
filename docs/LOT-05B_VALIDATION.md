@@ -413,11 +413,34 @@ this build; this trial is where it would appear if it did.
 **A clean result does not show that 0010 was needed**, and a degraded one does not show that it
 failed: no run without it exists to compare with (F-034).
 
-### The watch on `BUG-007`, and the thresholds that stop this trial — **proposed, awaiting the owner**
+### The watch on `BUG-007`, and the thresholds that stop this trial — **approved with amendments**
 
-**Required 2026-12-11 by the owner** (F-066): *"Préparer le protocole de l'essai 4, avec une
-surveillance préalable de BUG-007. Soumettre des seuils d'interruption."* **Nothing here is in force
-until the owner approves it**, and the trial is not run before that and before a launch word.
+**Proposed 2026-12-11 and approved the same day by the owner, with amendments** (F-066, F-067):
+*"Je valide les seuils proposés pour l'essai 4 avec les amendements suivants."* The five thresholds
+stand; what the owner added is below, and the whole is **in force for Trial 4**, which is still not
+run before a launch word of theirs.
+
+**The owner's amendments, all implemented and exercised:**
+
+| | |
+|---|---|
+| **`MemAvailable`** | a sixth threshold: **warn under 6 GiB, immediate interruption under 3 GiB** |
+| **the +400 MiB step between two fulltimes** | **a warn asking for more measurement, never a conclusion of a leak.** The instrument prints exactly that, and the warn names what it asks for: the next fulltime figure, the shape of the curve, and the owner on whether anything looked different |
+| **swap** | measured too — the machine's `SwapFree`/`SwapTotal` and the process's own `VmSwap`, with a warn the moment the game has any of its own |
+| **the log read incrementally** | only the bytes appended since the previous measurement are scanned. **The file is never re-read whole** — which is what the old 30-second block did, and it is gone |
+| **the watch's own cost measured** | per-measurement wall time, its mean and its worst, the shell's and its children's CPU, and the final byte offset reached, all written to `watch-overhead.txt` |
+
+**The interruption arrangement, as the owner set it:**
+
+1. **any interrupt threshold** asks for a **deliberate close** of the window;
+2. **no close after 15 seconds** → the scope is **stopped automatically**;
+3. **the critical thresholds** — free disk, and `MemAvailable` — **stop the scope at once**, without
+   asking and without waiting;
+4. **a deliberate close and an automatic interruption are told apart explicitly**, in the record and
+   in the verdict;
+5. **an interruption voids the verifications that need a normal close, and the technical observations
+   gathered stay usable** — the owner's ruling, and the verdict template says so in those terms;
+6. **no automatic relaunch**, ever.
 
 **Why this trial needs it.** Trial 4 keeps one process alive across three matches. If `BUG-007`
 appears as it did in Trial 3 — about 110 000 violations a second and 14 MiB of log a second — then an
