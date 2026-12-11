@@ -291,7 +291,15 @@ sauvegardes."* So, beside the three answers above:
 | **a deadline voids a session** | already §4's rule, and the instrument now enforces it: `Result=timeout` is written as `SESSION VOID`, not as a result. A session run again is a **new session**, on the owner's word, never a retry (§0, rule 4) |
 | **one folder per session** | `trial2a`, `trial2b`, `trial2c`, the three together being Trial 2's record (§10). None is reused |
 
-**State on 2026-12-11, after session B** (F-061): **the re-reading is established** — no profile setup
+**State on 2026-12-11, after session B-bis** (F-062), which the owner chose to verify the whole chain:
+**a setting changed in session is not persisted.** The difficulty and the match time were changed and
+held across matches — memory, not disk — and **not one byte of the saves changed**, before the close or
+after it. **The termination was a deliberate close**, established by the title's own log, which also
+settles sessions A and B: all three ended with a close request received and handled. The profile
+re-reading was not stated for B-bis. **Session C still has no written modification to find again**, and
+waits on the owner's authorisation and on what they decide the session is now for.
+
+**Earlier on 2026-12-11, after session B** (F-061): **the re-reading is established** — no profile setup
 was asked for and the save of 10 December was read without being rewritten — **the modification was
 not carried out**, nothing having been written, and session A's setting stays **inconclusive** for
 want of a name. `BUG-004` **fired in that session and the save was found anyway**. So **session C has

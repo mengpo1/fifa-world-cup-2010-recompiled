@@ -66,6 +66,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-059 | **Trial 2, session A: the profile was asked for and a save was written** — 2 files, a settings blob of 494 349 bytes and its header; rule 6 met with 23 checks and 0 failures; the initial saves not touched at all. **`BUG-004` was not reproduced**: four of the five runs show no `rmcsave:` error. And **§4 asked for a quit through the game's own menu, which a console title cannot do** — an unachievable requirement, this record's fault, and the amendment it needs is the owner's. Session B is not started | **Recorded** (2026-12-10) |
 | F-060 | **§4 is amended by the owner: all three sessions of Trial 2 end by closing the window normally**, the menu quit being impossible on a console title. **B and C are kept** and divide the three verifications the owner named — the re-reading, the modification, the persistence — a mapping written down as a reading that can be corrected. **`BUG-004` stays open until Trial 2's complete verdict.** Session B is prepared, 12 preconditions passing, and **not started**: the authorisation has not been given and the setting A changed is still unnamed | **Recorded** (2026-12-10) |
 | F-061 | **Trial 2, session B: the save written on 10 December is found again across a restart** — no profile setup asked for, and the file read without being rewritten, which is patch `0008`'s symptom not happening. **`BUG-004` fired in the same session, 118 ms before the device's registration as in Trial 1 — and the save was found anyway**, a pairing no run had given. **The modification was not carried out**, so session C has nothing new to look for, and session A's setting stays **inconclusive** for want of a name. The sound "seems to crackle less" on the same bytes: `BUG-001` **varies between runs** | **Recorded** (2026-12-11) |
+| F-062 | **Session B-bis: a setting changed in session is NOT persisted.** The difficulty and the match time were changed and held across matches — memory, not disk: **not one byte of the saves changed**, before or after the close, and the save device was mounted only once. **The termination was a deliberate close**, established by the title's own log — *Window closing, shutting down…* then a hard exit 201 ms later — which also settles sessions A and B retroactively; this record's compositor watch had said the opposite and was wrong. The owner's two corrections are taken: identical binaries exclude **no** non-deterministic software cause for `BUG-001`, and a spontaneous exit is not a deliberate close. `BUG-004`: third occurrence in seven runs | **Recorded** (2026-12-11) |
 
 ## F-001 — The reference project changes
 
@@ -3378,3 +3379,91 @@ untouched.
 defined, one thing is theirs to settle: whether a further session B makes the modification that was
 not made, or whether session C goes ahead with the narrower purpose. **Nothing is decided here, and
 nothing of LOT-05C is begun.**
+
+*The owner chose B-bis and authorised it the same day: F-062.*
+
+## F-062 — Session B-bis: a setting changed in session is **not** persisted, and two corrections of the owner's are taken
+
+**Run 2026-12-11 on the owner's explicit authorisation**, with the owner at the screen and with the
+three distinctions they asked for: *"Distinguer dans le verdict : la relecture du profil ; l'enregistrement
+effectif de la modification ; le mode de terminaison du processus."* 412 s, peak 805 MiB, 24 checks and
+0 failures.
+
+### The owner's words, verbatim
+
+> **"J'ai fait la modification de la difficulté et du temps de jeu"** — 15:38
+> **"Je suis sorti du match et je suis revenu dans un autre match et les réglages sont encore là"** — 15:40
+
+### (1) The profile re-reading — **not stated** for this session
+
+The owner did not say whether a profile setup was asked at start-up this time. Session B established
+the re-reading by their word (F-061); for B-bis it is **left unstated rather than assumed**.
+
+### (2) The effective recording of the modification — **no. Nothing was written**
+
+| | |
+|---|---|
+| What was changed | **the difficulty and the match time**, named by the owner |
+| What held | they survived leaving one match and entering another — **that is memory, not disk** |
+| The saves folder | 2 files before, 2 after. **No file appeared, none disappeared, and not one byte, size or mtime changed.** The settings blob still carries session A's hash and its mtime of 10 December 16:36:58 |
+| The save device | mounted **once**, at 15:36:53, and never a second time — where in session A the **second** mount was the moment of the write |
+| Before the close, checked live at the owner's request | nothing written; reported to them while the game was still running, which is what they had asked to validate |
+| After the close | **still nothing** |
+
+**So, on this build, a setting changed in session is not persisted** — not during the session, and not
+by the close. **The change the owner made is lost.** What session A wrote, it wrote at profile
+creation; a later settings change is not written at all.
+
+**What is not established**: whether the title would have written it elsewhere — on a console, at a
+dashboard shutdown, or at some moment this session did not reach. The hard exit below is a candidate
+and is **not** called the cause.
+
+### (3) The mode of termination — **a deliberate close**, by the game's own log
+
+```
+15:42:01.469  [info]  [core] Window closing, shutting down...
+15:42:01.469  [debug] [sys]  KernelState::TerminateTitle
+15:42:01.474  [info]  [core] Execution complete
+15:42:01.670  [info]  [core] Title terminated; hard-exiting process.
+```
+
+**201 ms from the close request to a hard exit, and no save written in that path.**
+
+**This instrument's compositor watch said the opposite — *"no close was handled"* — and it was
+wrong.** Added hours earlier to answer this very question, it polls every 2 s and this sequence takes
+201 ms, so it reported a false negative. It is corrected to read the title's own log line, and **the
+verdict rests on the log, not on the watch**.
+
+**And that correction settles the two earlier sessions too**, on logs that already existed: session A
+(10 December) and session B both carry *"Window closing, shutting down..."*. **All three sessions ended
+with a close request received and handled.** What F-059 called conformant and F-061 left open are both
+resolved — by evidence, not by assumption — and there was no spontaneous exit to assimilate to
+anything.
+
+### Two corrections of the owner's, taken
+
+| | |
+|---|---|
+| **On `BUG-001`** | *"ne pas exclure une cause logicielle non déterministe au motif que les binaires sont identiques."* **The owner is right and F-061 was wrong.** It said a difference between two runs of identical bytes *"cannot come from patch 0011 or from any code"*. Identical binaries exclude a **deterministic** difference attributable to the code; they exclude **nothing** about a race, a timing dependency, uninitialised memory or thread scheduling — all of which are software causes and all of which vary at constant bytes. `docs/ANOMALIES.md` is corrected |
+| **On the mode of termination** | *"La sortie spontanée de la session B, même avec Result=success, ne doit pas être assimilée à une fermeture volontaire."* Taken, and the instrument now distinguishes them by evidence rather than leaving them merged. As it turns out there was no spontaneous exit: all three sessions show a handled close |
+
+### `BUG-004`: a third occurrence
+
+One error, one registration, the error **119 ms before** the registration — Trial 1's ordering again.
+**Three occurrences in seven runs**, each on a first registration and each before it. **Still open**
+until Trial 2's complete verdict, as the owner requires.
+
+### What this leaves for the owner
+
+* **a candidate anomaly, unnamed and unregistered**: a setting changed in session is not persisted.
+  Naming anomalies has been the owner's own act for `BUG-001` to `BUG-004`, so it is put to them
+  rather than registered here. What is established is in this entry;
+* **the profile re-reading for B-bis**, if they wish to state it;
+* **session C** — not started, and what it is now for depends on the above: there is still no written
+  modification for it to find again.
+
+### Governance
+
+No SDK, binary, shader cache or system setting was touched. The initial saves of 9 December are
+untouched in their set-aside folder. **LOT-05C stays planned and not begun.** Nothing sent, nothing
+merged, no push attempted.

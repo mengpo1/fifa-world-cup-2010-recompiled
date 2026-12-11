@@ -37,10 +37,17 @@ rebuild as well (F-055): *"Tous les défauts sont présnets"*.
 | it does not depend on a warm shader cache: the control's was empty | whether it depends on the audio hardware, the driver, the sample rate or the title's own data |
 
 **It varies from run to run** (F-061, 2026-12-11). On the same binary as Trial 1, byte for byte, the
-owner found that *"le son a l'air de moins grésiller"* — their own hedge. A difference between two
-runs of identical bytes cannot come from patch 0011 or from any code: it comes from the conditions or
-from perception. **This is recorded before any correction is attempted**, so that a later *"it
-crackles less"* is not mistaken for proof of a fix.
+owner found that *"le son a l'air de moins grésiller"* — their own hedge. **This is recorded before any
+correction is attempted**, so that a later *"it crackles less"* is not mistaken for proof of a fix.
+
+> **Corrected on 2026-12-11 by the owner (F-062).** F-061 said that a difference between two runs of
+> identical bytes *"cannot come from patch 0011 or from any code"*. **That is wrong**, and the owner
+> said so: *"ne pas exclure une cause logicielle non déterministe au motif que les binaires sont
+> identiques."* Identical binaries exclude a **deterministic** difference attributable to the code or
+> to patch 0011. They exclude **nothing** about a race between threads, a dependence on timing,
+> uninitialised memory or scheduling — every one of them a software cause, and every one of them able
+> to vary at constant bytes. So the variation narrows nothing: a non-deterministic defect of this port
+> or of the SDK remains open as a possible cause, beside the conditions and perception.
 
 **Counted in the logs, and diagnosed from nothing** (F-054, F-055): the audio endpoint is named once
 per run, *6 ch, 48000 Hz, format 0x8120; submitting 6 ch*; `[apu] XMA: Write to unknown register`
@@ -131,8 +138,12 @@ So **two occurrences in six runs**, both on a first registration, both before it
 **And this run gives the pairing that was missing**: the error fired **and the save written the day
 before was found again** — no profile setup was asked for, and the file was read without being
 rewritten. **In this session the error did not stop the title from reading back what it had saved.**
-One session is not a qualification, and Trial 2 is not complete — its modification half was not
-carried out — so this entry stays open, as the owner ruled.
+
+**A seventh run, the same day: session B-bis** (F-062). **One error, one registration, the error 119 ms
+before it** — Trial 1's ordering a third time. So **three occurrences in seven runs**, each on a first
+registration and each before it. In that session nothing was written to the saves at all, so the error
+cannot be said to have prevented a write either. **The entry stays open**, as the owner ruled: Trial 2
+has no complete verdict yet.
 
 | Established | Not established |
 |---|---|
