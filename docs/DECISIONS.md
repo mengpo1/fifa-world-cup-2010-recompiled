@@ -77,6 +77,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-070 | **R-22 treated by controlled fault injection — 33 checks, 0 failures, and the 51 earlier ones re-run intact (84 in all)**. A stub `systemctl` on `PATH` exercised a transient negative answer, a temporary D-Bus outage, a real termination, the watch continuing through the outage, the guard rails with systemd away, and **the process's identity** by its start time in `/proc/PID/stat`. **Nothing of the machine's systemd or D-Bus was touched**, and it was verified after. **Two real defects found**: the grace loop read a `systemctl` failure as the process going away, and the automatic stop was a **no-op precisely when systemd was unavailable** — there is now a `SIGTERM`/`SIGKILL` fallback, sent only to a PID whose identity matches. **No incidence on Trial 4**: no transient failure occurred in it, no guard rail was reached, and the figures are of one continuous process — its verdict stands | **Recorded** (2026-12-11) |
 | F-071 | **Trial 4 closed with its metrological limits; `BUG-005`'s automatic write recorded but NOT judged** — the owner's ruling: no malfunction is concluded until the original's expected behaviour is established. All seven anomalies stay open. **Trial 6's protocol is built on the sources rather than on upstream's documentation**: `mnk_mode` is **false by default** and the candidate sets it nowhere, so the keyboard drives no pad as things stand — while the host's own `F2` and `F4` bypass the emulation entirely, which makes them the **discriminator** that lets session 1 confirm, precise or dismiss `BUG-006` without changing anything. The effective keybinds are **not** upstream's Windows table. Three sessions, the keyboard ones refusing to start with a pad plugged in (its device is synthetic and shares player one), and **the instrument never edits a control parameter**. `trial6.sh` keeps Trial 4's corrected guard rails — **verified by re-running R-22's cases against it** — and is validated in **59 checks, 0 failures**. **Trial 7's criteria are submitted, C1 to C8**, with C4 putting a real choice to the owner: any pass mark on the frame figures would fail the session they judged perfect | **Recorded** (2026-12-11) |
 | F-072 | **Trial 6's session 1 authorised, the initial configuration put under guard, and Trial 7's C4 settled as option (c)**. The backup is taken **in session 1 only** and sessions 2 and 3 refuse to run without it — a backup taken later would record an already-changed file as *initial*; session 3 requires the configuration **byte for byte**, refuses otherwise, and **restoring it is the owner's act, never the instrument's**. `trial6.sh` now validated in **72 checks, 0 failures**. `BUG-006` stays open **until the comparative summary of the three sessions**, which must distinguish **a default-configuration matter** from **an implementation defect**, the two not being exclusive. C4 takes option (c): median, percentiles and proportions **descriptive**; a frameless second and a gap above 500 ms are **anomalies, during active play only**; loading, transitions and play told apart; requests never called displayed images; **the owner's judgement of smoothness kept as a column of the result**. **Session 1 did not start: the pad was still connected by USB**, which the instrument refuses by design — the configuration was verified intact at the same moment | **Recorded** (2026-12-11) |
+| F-073 | **Trial 6 session 1: the keyboard reaches the title and nothing is mapped to it.** The owner, on the discriminating pair: *"F4/F2 répondent, les touches de jeu non"* — **outcome (i)**. So the keystrokes **reach the process**, the window **has focus**, and the game keys are simply **not mapped to a pad**, `mnk_mode` being false by default and the candidate setting it nowhere. **The observation of 8 December is explained, and not by a broken keyboard: `BUG-006` is PRECISED and is not a defect of the port** — kept **open** until the three sessions are read together, and leaning to **a default-configuration matter** subject to session 2, the only session that can say whether the implementation works *correctly* once enabled. 156 s, deliberate close, 42 checks in all with 0 failures, 0 access violations, **0 mounts of the save device and 4 save files byte-for-byte identical**. The `F4` overlay's **contents** and the **focus walk** are recorded **not done** — the second could not be done at all — and carried forward. **No match was reached: an expected consequence, not a defect.** A correction: the configuration backup's `README` wrongly named session 1 as its origin when a validation run wrote it; the content is byte-identical to the milestone's and the harness can no longer write there | **Recorded** (2026-12-11) |
 
 ## F-001 — The reference project changes
 
@@ -4486,3 +4487,79 @@ the precondition set is satisfied.
 No SDK, binary, milestone, save or control parameter was modified; the candidate's configuration was
 **read** and never written. **LOT-05C stays not begun.** The local commits and the tag are kept; the
 remote is still unreachable; nothing pushed, forced, sent or merged.
+
+---
+
+## F-073 — Trial 6 session 1: the keyboard reaches the title and nothing is mapped to it, which precises `BUG-006` without making it a defect
+
+**Run 2026-12-11 on the owner's explicit authorisation** — *"J'autorise le lancement de la session 1
+de l'essai 6, avec la configuration initiale intacte"* — after they unplugged the pad, which the
+instrument had refused to start without.
+
+Session `trial6s1-20261211T212630Z`, 22:26:30 → 22:29:06 +0100, **156 s**, **deliberate close** at
+22:29:04.869 by the title's own log. **15 preconditions, 27 end-of-session checks, 0 failures.**
+
+### The answer, and what it establishes
+
+> The owner: **"F4/F2 répondent, les touches de jeu non."**
+
+That is **outcome (i)** of §8.3, the one the session was built to distinguish:
+
+| Established | Not established |
+|---|---|
+| **the keystrokes reach the process** — two host keys answer, and they are dispatched by `OnKeyDown → ProcessKeyEvent`, **outside** the keyboard emulation | **whether the emulation works once enabled.** Nothing here tried it |
+| **the window has focus** — without it the input system's active callback returns false and `F2`/`F4` would have been silent too | whether any individual control is correctly bound: none was mapped, so none could be tried |
+| **the game keys are not mapped to a pad** — `mnk_mode` false, `IsEnabled()` false, no pad state produced | **why this port ships no configuration enabling it** — a question about its defaults |
+
+**So the observation of 8 December is explained, and not by a broken keyboard**: *"j'ai essayé le
+clavier et il ne répond pas"* was a keyboard arriving at a title that had nothing mapped for it.
+**`BUG-006` is PRECISED and is not a defect of the port on this evidence** — and it **stays open**,
+by the owner's instruction, until the three sessions can be read side by side.
+
+**On the owner's distinction, with its reservation stated**: this leans to **a default-configuration
+matter** rather than an implementation defect, the implementation never having been switched on.
+Whether it works **correctly** once switched on is session 2's question, and a defect found there
+would be an implementation defect all the same. **The two are not exclusive.**
+
+### What was not done, recorded as not done and not as failure
+
+| | |
+|---|---|
+| the **contents** of the `F4` overlay | the owner: *"Je ne l'ai pas regardé en détail."* So `F4` **opens** something — established — while the **greying** of the controller keybinds, the bind values shown and any device choice are **unknown**. Carried to session 2, where those same lines must appear **not** greyed: a sharper comparison than the single reading would have been |
+| the **focus walk** | not done, and **it could not be**: holding a direction has no effect when no game key answers. Carried to session 2 for the keyboard, session 3 for the pad |
+| **no match was reached** | an **expected consequence, not a defect**: without a pad and without the emulation the menus cannot be navigated. The session is **not voided** by it — what it was built to decide, it decided |
+
+### The technical record
+
+**0 access violations.** 2 errors, both the known `ResolvePath(E:\dvdini)`; 34 warnings. **0 mounts of
+the save device** and **4 save files byte for byte identical** before and after, by content and not
+only by size and date — this trial asked the title for nothing and wrote nothing. No threshold
+approached: `VmRSS` 611 MiB at its peak against a 1 500 MiB warn, 0 swap, `MemAvailable` 28 GiB.
+
+**And the log says nothing of the keyboard**: no input cvar applied, no driver line, no focus line.
+That is consistent with a driver never enabled — and the record states in as many words that **it
+cannot say more**, an unbound key producing no line at all. What the keys did is the owner's
+observation, and nothing else in this record pretends otherwise.
+
+### A correction on the configuration backup, found before the session was judged
+
+The backup of the initial configuration **already existed** when session 1 started, and its `README`
+said it had been taken by *"session 1 of Trial 6"*. **That was wrong**: it was written at 22:18 by a
+**validation run**, because `validate_trial6.sh` did not pass its backup-directory seam on *every*
+run. Two things were done: the harness now forces that seam on every run, so no validation can write
+there again; and the `README` carries the correction **appended**, the false line left visible rather
+than rewritten.
+
+**What is true of the content, verified at 22:27 and not taken on trust**: the file is **byte for byte**
+identical to the milestone's own `config/host-fifawc10.toml` **and** to the candidate's live
+`userdata/fifawc10.toml`, all three carrying `f0e20f28…`. So the restoration check before session 3
+rests on the right bytes; what was wrong was the sentence naming where they came from.
+
+### Governance
+
+No SDK, binary, milestone, save or control parameter was modified. The candidate's configuration was
+**read** and never written, and it still hashes to the milestone's. **LOT-05C stays not begun.**
+**Session 2 is not started and `mnk_mode` is not enabled**: the owner's instruction is *"Attendre mon
+retour avant toute activation de mnk_mode et tout lancement de la session 2"*, and two distinct words
+are awaited — the edit, then the launch. The local commits and the tag are kept; the remote is still
+unreachable; nothing pushed, forced, sent or merged.

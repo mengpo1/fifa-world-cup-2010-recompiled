@@ -839,6 +839,31 @@ words and with the configuration's state recorded beside them.
 
 Budget: **20 minutes a session**, the owner's to shorten or extend out loud.
 
+### 8.8 Session 1 — run 2026-12-11, and it decided what it was built to decide (F-073)
+
+`trial6s1-20261211T212630Z`, 22:26:30 → 22:29:06 +0100, **156 s**, **deliberate close** at 22:29:04.869
+by the title's own log. **15 preconditions and 27 end-of-session checks, 0 failures.** Pad unplugged,
+configuration verified **untouched** (hash `f0e20f28…`, the milestone's), and the initial
+configuration under guard.
+
+| | |
+|---|---|
+| the owner's answer | **"F4/F2 répondent, les touches de jeu non"** — **outcome (i)** |
+| what it establishes | the keystrokes **reach the process**, the window **has focus**, and the game keys are **not mapped to a pad** |
+| `BUG-006` | **PRECISED, and not a defect of the port** — and **kept open** until the three sessions are read together |
+| the owner's distinction | leans to a **default-configuration matter**, subject to session 2, which is the only thing that can say whether the implementation works *correctly* once enabled |
+| technical | 0 access violations, 2 errors (both the known `ResolvePath(E:\dvdini)`), 34 warnings, **0 mounts of the save device**, **4 save files byte-for-byte identical**, no threshold approached (`VmRSS` 611 MiB peak) |
+| the log on input | **nothing**: no input cvar applied, no driver line, no focus line — consistent with a driver never enabled, and **unable to say more**, since an unbound key produces no line |
+
+**Not done, and recorded as not done:** the **contents** of the `F4` overlay — the owner: *"Je ne l'ai
+pas regardé en détail"* — so that it **opens** is established and the greying, the bind values and any
+device choice are **not**. Carried to session 2, where those lines must show **not** greyed. The
+**focus walk** likewise, and it **could not be done**: holding a direction has no effect when no game
+key answers.
+
+**No match was reached**, an **expected consequence and not a defect**: without a pad and without the
+emulation the menus cannot be navigated.
+
 ## 9. Trial 7 — performance and memory
 
 **Question.** How fast, how steadily, and at what cost in memory — as figures fixed in advance.

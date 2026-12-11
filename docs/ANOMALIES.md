@@ -384,6 +384,42 @@ focus explicitly, on both devices.
 > The two are **not exclusive**: a default matter and a defect of some controls can both hold, and then
 > both are recorded.
 
+### Trial 6, session 1, 2026-12-11: the keyboard reaches the title and is not mapped (F-073)
+
+Run with the configuration **untouched** and the pad **unplugged**, 156 s, closed deliberately. The
+owner's answer to the discriminating pair: **"F4/F2 répondent, les touches de jeu non."**
+
+| Established | Not established |
+|---|---|
+| **the keystrokes reach the process**: two host keys answer, and they are dispatched by `OnKeyDown → ProcessKeyEvent`, **outside** the emulation | **whether the emulation works once enabled.** Nothing here tries it; that is session 2 |
+| **the window has focus**: without it the input system's active callback would have silenced `F2` and `F4` as well | whether any particular control is correctly bound. No game key was mapped at all, so none could be tried |
+| **the game keys are not mapped to a pad**: `mnk_mode` false, so `IsEnabled()` false, so the driver produces no pad state | **why the port ships no configuration enabling it.** That is a question about this port's defaults, not about the keyboard |
+| the log says **nothing** of it: no input cvar applied, no driver line, no focus line — consistent with a driver that was never enabled | and the log **cannot** say more: an unbound key produces no line, so its silence is not evidence either way |
+
+**So the observation of 8 December is explained, and not by a broken keyboard.** The entry is
+**PRECISED**: the keys arrive, the emulation is off by default, and nothing was mapped for them to
+drive. It is **not a defect of the port** on this evidence.
+
+**On the owner's distinction, and stated with its reservation**: this leans to **a
+default-configuration matter**, not an implementation defect — the implementation was never
+switched on. Whether it works *correctly* once switched on is session 2's question, and **a defect
+found there would be an implementation defect all the same**. The two are not exclusive.
+
+**Two verifications were not done, and are recorded as not done rather than as failures.** The owner:
+*"Je ne l'ai pas regardé en détail."* So `F4` **opens** something — that is established — but whether
+the overlay **greys out** the controller keybinds, what bind values it shows, and whether it offers a
+device choice are **unknown**, and carried to session 2, where those lines must appear **not** greyed:
+a sharper comparison than the single reading would have been. The **focus walk** was not done either
+and **could not be**: holding a direction has no effect when no game key answers. It is carried to
+session 2 for the keyboard and session 3 for the pad.
+
+**No match was reached**, and that is an **expected consequence, not a defect**: with no pad and no
+keyboard emulation the menus cannot be navigated. The session is not voided by it — what it was built
+to decide, it decided.
+
+**And `BUG-006` stays open**, by the owner's instruction, until the three sessions can be read side by
+side.
+
 **No cause is attributed**, as the owner requires. If Trial 6 confirms the entry, LOT-05C covers it;
 if Trial 6 finds the keyboard answering, the entry is closed as an observation that did not reproduce,
 and the record says so plainly; and if Trial 6 shows the configuration explains it, the entry is
