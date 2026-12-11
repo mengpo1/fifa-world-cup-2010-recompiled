@@ -368,6 +368,22 @@ the gamepad included. The keyboard driver additionally **clears every held key**
 window without focus is another thing that looks like a keyboard not answering, and Trial 6 tests the
 focus explicitly, on both devices.
 
+> **Kept open until the comparative summary of the three sessions** (the owner, 2026-12-11, F-072):
+> *"Maintenir `BUG-006` ouvert jusqu'au bilan comparatif des trois sessions."* So session 1's
+> three-way reading does **not** close this entry on its own.
+>
+> **And the distinction the summary must make**, in the owner's words: *"Si l'activation du clavier
+> suffit à le rendre fonctionnel, distinguer un problème de configuration par défaut d'un défaut
+> d'implémentation."*
+>
+> | | |
+> |---|---|
+> | **a default-configuration matter** | the implementation works, `mnk_mode` is merely off by default, and this port ships no configuration turning it on. What is at fault is a **default**; the remedy is a line in a file, and that is the owner's decision, not a defect of the code |
+> | **an implementation defect** | something answers but wrongly — a key swapped, stuck, needing a second press, a bind that never fires, the stick and the D-pad confusing each other. **Each is listed on its own**, and these are defects whatever the default was |
+>
+> The two are **not exclusive**: a default matter and a defect of some controls can both hold, and then
+> both are recorded.
+
 **No cause is attributed**, as the owner requires. If Trial 6 confirms the entry, LOT-05C covers it;
 if Trial 6 finds the keyboard answering, the entry is closed as an observation that did not reproduce,
 and the record says so plainly; and if Trial 6 shows the configuration explains it, the entry is

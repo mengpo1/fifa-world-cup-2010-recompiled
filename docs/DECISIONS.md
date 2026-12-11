@@ -76,6 +76,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-069 | **Trial 4: three matches in one process, and nothing degraded.** The owner: *"Les 3 matches ont démarré et se sont finis sans aucun problème"*, *"Les graphismes étaient strictement identiques sans ralentissement ou autre"* — **COMPLETE SUCCESS on both questions**, closed deliberately after 4 763 s. **Not one of the six thresholds warned**: 0 access violations, log at 101 KiB/s against a 2 MiB/s warn, `VmRSS` 1 141 MiB and **+11 MiB between the two fulltimes** against a 400 MiB warn. `BUG-007` did not recur and **stays open** on the owner's ruling; `BUG-004` fires a fifth time in nine runs, same ordering. **A settings file was written although the owner did not save** — the previous one deleted, same size, different content — which shows the title *can* write settings unprompted without explaining B-bis. `kickoff1` and `fulltime1` were never announced and are **not reconstructed**; a measured match-3 frame-rate difference is kept **beside** the owner's answer, not over it; and this record corrects its own overhead figure | **Recorded** (2026-12-11) |
 | F-070 | **R-22 treated by controlled fault injection — 33 checks, 0 failures, and the 51 earlier ones re-run intact (84 in all)**. A stub `systemctl` on `PATH` exercised a transient negative answer, a temporary D-Bus outage, a real termination, the watch continuing through the outage, the guard rails with systemd away, and **the process's identity** by its start time in `/proc/PID/stat`. **Nothing of the machine's systemd or D-Bus was touched**, and it was verified after. **Two real defects found**: the grace loop read a `systemctl` failure as the process going away, and the automatic stop was a **no-op precisely when systemd was unavailable** — there is now a `SIGTERM`/`SIGKILL` fallback, sent only to a PID whose identity matches. **No incidence on Trial 4**: no transient failure occurred in it, no guard rail was reached, and the figures are of one continuous process — its verdict stands | **Recorded** (2026-12-11) |
 | F-071 | **Trial 4 closed with its metrological limits; `BUG-005`'s automatic write recorded but NOT judged** — the owner's ruling: no malfunction is concluded until the original's expected behaviour is established. All seven anomalies stay open. **Trial 6's protocol is built on the sources rather than on upstream's documentation**: `mnk_mode` is **false by default** and the candidate sets it nowhere, so the keyboard drives no pad as things stand — while the host's own `F2` and `F4` bypass the emulation entirely, which makes them the **discriminator** that lets session 1 confirm, precise or dismiss `BUG-006` without changing anything. The effective keybinds are **not** upstream's Windows table. Three sessions, the keyboard ones refusing to start with a pad plugged in (its device is synthetic and shares player one), and **the instrument never edits a control parameter**. `trial6.sh` keeps Trial 4's corrected guard rails — **verified by re-running R-22's cases against it** — and is validated in **59 checks, 0 failures**. **Trial 7's criteria are submitted, C1 to C8**, with C4 putting a real choice to the owner: any pass mark on the frame figures would fail the session they judged perfect | **Recorded** (2026-12-11) |
+| F-072 | **Trial 6's session 1 authorised, the initial configuration put under guard, and Trial 7's C4 settled as option (c)**. The backup is taken **in session 1 only** and sessions 2 and 3 refuse to run without it — a backup taken later would record an already-changed file as *initial*; session 3 requires the configuration **byte for byte**, refuses otherwise, and **restoring it is the owner's act, never the instrument's**. `trial6.sh` now validated in **72 checks, 0 failures**. `BUG-006` stays open **until the comparative summary of the three sessions**, which must distinguish **a default-configuration matter** from **an implementation defect**, the two not being exclusive. C4 takes option (c): median, percentiles and proportions **descriptive**; a frameless second and a gap above 500 ms are **anomalies, during active play only**; loading, transitions and play told apart; requests never called displayed images; **the owner's judgement of smoothness kept as a column of the result**. **Session 1 did not start: the pad was still connected by USB**, which the instrument refuses by design — the configuration was verified intact at the same moment | **Recorded** (2026-12-11) |
 
 ## F-001 — The reference project changes
 
@@ -4407,3 +4408,81 @@ kept; the remote is still unreachable; nothing pushed, forced, sent or merged.
 
 *Awaiting the owner on three things: the launch of Trial 6 session 1, the `mnk_mode` line for session
 2, and C4 of Trial 7's criteria.*
+
+---
+
+## F-072 — Trial 6 authorised for session 1, the initial configuration put under guard, and C4 settled as option (c)
+
+**Decided 2026-12-11 by the owner**, who validated §8's protocol and the 59 checks, authorised the
+first session, and settled Trial 7's one open criterion.
+
+### What was authorised, and what was explicitly not
+
+| | |
+|---|---|
+| **session 1** | *"J'autorise explicitement le lancement de la session 1, manette débranchée et configuration intacte."* |
+| `mnk_mode = true` for session 2 | **the principle only**, *"sous réserve des résultats de la session 1"*, and *"Attendre mon autorisation distincte avant cette modification et le lancement de la session 2."* So two further words are needed, not one: the edit, then the launch |
+| `BUG-006` | **open until the comparative summary of the three sessions** |
+| the seven anomalies | all open; LOT-05C not begun |
+
+### The initial configuration is now under guard, and the instrument gained a refusal
+
+The owner's instruction: *"Sauvegarder la configuration initiale et vérifier sa restauration exacte
+avant la session 3."* Implemented and validated:
+
+| | |
+|---|---|
+| taken | **in session 1 only** — the one session whose configuration is the initial one by definition. **Sessions 2 and 3 refuse to run without it**, because a backup taken later would record an already-changed file as *initial*, which is exactly what the instruction exists to prevent |
+| kept | `trials-lot05b/config-initial-trial6/`, outside the run folders, with its `sha256` and a `README` saying restoring it is **the owner's act and never the instrument's** |
+| verified before session 3 | **byte for byte**: the same hash **and** `cmp` clean. Not *equivalent* — identical. Session 3 **refuses otherwise**, names both hashes, keeps the diff and says where to restore from |
+| and the backup itself | re-checked against its own hash at every session, so one that changed under us is **reported**, not trusted |
+
+**`trial6.sh` is now validated in 72 checks, 0 failures** — the 59 of F-071 plus 13 for this, which
+exercise: the backup being taken, its hash being the milestone's, a second run finding it intact and
+not taking it again, session 3 passing on a restored configuration, **refusing** on a non-restored
+one, **refusing** when no backup exists and **creating none** in that refusal, and a tampered backup
+being reported.
+
+### The distinction the comparative summary has to make
+
+*"Si l'activation du clavier suffit à le rendre fonctionnel, distinguer un problème de configuration
+par défaut d'un défaut d'implémentation."* Recorded in §8.2 and in `BUG-006`: a **default matter** is
+an implementation that works with `mnk_mode` merely off by default, whose remedy is a line in a file
+and a decision of the owner's; an **implementation defect** is something that answers wrongly — a key
+swapped, stuck, needing a second press, a bind that never fires. **The two are not exclusive**, and
+if both hold both are recorded.
+
+### Trial 7: C4 is settled as option (c), with five precisions
+
+*"Je retiens l'option C pour le critère C4"*, and each precision is now a rule:
+
+| The owner's words | The rule |
+|---|---|
+| *"Médiane, percentiles et proportions sous les seuils de FPS : descriptifs"* | **no pass mark** on any of them. They compare runs with each other and rank nothing against a standard |
+| *"Seconde sans demande de présentation et intervalle supérieur à 500 ms : anomalies à qualifier pendant les phases de jeu actif"* | these two **are** anomaly criteria, and **only during active play** |
+| *"Distinguer les chargements, les transitions et les phases de jeu"* | three labelled kinds of segment (C4a): **loading** judged on nothing, **transitions** descriptive and never mixed with a match's figures, **active play** where the two criteria apply. A segment whose bounds were never announced **has none** |
+| *"Ne pas assimiler les demandes de présentation aux images effectivement affichées"* | every figure carries the label (C4b). The log records what the renderer handed to the presenter; Trial 1's one line where it **declined** to present is the standing proof the two differ |
+| *"Conserver l'évaluation utilisateur de la fluidité"* | the owner's words are **a column of the result**, not a footnote (C4c), and where figures and judgement disagree **both are reported and neither corrects the other** — as Trial 4's match 3 now stands |
+
+**C9** was added for the last instruction: the memory measurements stay **separate** — `VmRSS` and the
+scope's `memory.current` never merged into one figure or one sentence — and the existing guard rails
+are untouched. **The full protocol of Trial 7 is submitted after Trial 6**, as the owner asked, because
+the segments it still lacks are the **menu** bounds Trial 6 will produce.
+
+### Why session 1 did not start on this word
+
+**The pad was still connected.** `/dev/input/js0`, a *Microsoft Xbox Series S|X Controller* on
+**USB** (`Bus=0003`, `by-id/usb-Microsoft_Controller_…-joystick`), present since the 17:06 boot. The
+instrument **refuses** sessions 1 and 2 with a pad plugged in, and that refusal is the point: the
+keyboard's device is synthetic, it shares player one with a real pad, and the two states are merged —
+so nothing would tell them apart. **The configuration was verified intact at the same moment**, hash
+`f0e20f28…`, the milestone's exactly.
+
+So the launch waits on one physical act, and nothing else: **the USB cable out**. Everything else of
+the precondition set is satisfied.
+
+### Governance
+
+No SDK, binary, milestone, save or control parameter was modified; the candidate's configuration was
+**read** and never written. **LOT-05C stays not begun.** The local commits and the tag are kept; the
+remote is still unreachable; nothing pushed, forced, sent or merged.

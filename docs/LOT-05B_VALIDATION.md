@@ -702,6 +702,36 @@ else can be the cause of a movement.
 The order is fixed: **S1 before any edit**. If the owner declines the edit, S2 does not happen and the
 trial says so; S1 and S3 still stand on their own.
 
+**The initial configuration is backed up, and its exact restoration is verified** (the owner,
+2026-12-11): *"Sauvegarder la configuration initiale et vérifier sa restauration exacte avant la
+session 3."*
+
+| | |
+|---|---|
+| when it is taken | **in session 1 only**, the one session whose configuration is the initial one by definition. A backup taken later would record an already-changed file as *initial*, so sessions 2 and 3 **refuse to run** if none exists |
+| where it lives | `trials-lot05b/config-initial-trial6/`, **outside the run folders**, with its `sha256` and a `README` saying that restoring it is the owner's act and never the instrument's |
+| what session 3 requires | the configuration in place must be **byte for byte** the backup — identical hash **and** `cmp` clean. Not *equivalent*: identical. Session 3 **refuses otherwise**, names both hashes, keeps the difference in `config-diff.txt`, and says where to restore from |
+| who restores it | **the owner.** The instrument reads the configuration and never writes it, with or without its seams |
+| the backup itself | re-checked against its own hash at every session, so a backup that changed under us is **reported**, not trusted |
+
+> **And the owner's distinction, which the comparative summary has to make** (2026-12-11): *"Si
+> l'activation du clavier suffit à le rendre fonctionnel, distinguer un problème de configuration par
+> défaut d'un défaut d'implémentation."* So if S2's keyboard works where S1's did not, the record says
+> which of the two it is:
+>
+> | | |
+> |---|---|
+> | **a default-configuration matter** | the implementation works; `mnk_mode` is simply off by default and this port ships no configuration that turns it on. What is at fault is a **default**, and the remedy is a line in a configuration file — a decision for the owner, not a defect of the code |
+> | **an implementation defect** | something answers but wrongly: a key swapped, stuck, needing a second press, a bind that never fires, the D-pad and the stick confusing each other. **Each one is listed on its own**, and these survive S2 regardless of what the default was |
+>
+> The two are not exclusive — a default matter **and** a defect of some controls can both be true, and
+> then both are recorded.
+
+> **`BUG-006` stays open until the comparative summary of the three sessions** (the owner,
+> 2026-12-11): *"Maintenir BUG-006 ouvert jusqu'au bilan comparatif des trois sessions."* So S1's
+> three-way reading does not close it on its own; the entry is settled once the keyboard's two
+> sessions and the gamepad's can be read side by side.
+
 ### 8.3 Session 1 and session 2 — the keyboard
 
 **Pad physically unplugged before the game starts**, and the trial records that it is absent.
@@ -916,7 +946,10 @@ menus and cutscenes, so a menu figure and a match figure are two columns.
 below 28, the longest unbroken run below 28, seconds with **no** frame, the longest interval between
 two frames, and the count of requests. Each labelled **frames requested, not frames displayed**.
 
-**C4 — and here is a choice the figures cannot make.** Trial 4 measured, on its two bounded matches:
+**C4 — SETTLED by the owner, 2026-12-11: option (c)** — *"Je retiens l'option C pour le critère C4"*,
+with five precisions, each of which is now a rule of this trial.
+
+The choice mattered because Trial 4 measured, on its two bounded matches:
 
 | | match 2 | match 3 |
 |---|---|---|
@@ -925,15 +958,38 @@ two frames, and the count of requests. Each labelled **frames requested, not fra
 | longest run below 28 fps | 61 s | **214 s** |
 | frameless seconds | 0 | 0 |
 
-And the owner, who watched all three, answered: *"Les graphismes étaient strictement identiques sans
-ralentissement ou autre."* **Any pass mark set on these figures would fail a session the owner
-judged perfect.** Three ways to settle it, and the choice is the owner's:
+while the owner, who watched all three, answered *"les graphismes étaient strictement identiques sans
+ralentissement ou autre"*. A pass mark on those figures would have failed that session. **So the pass
+marks are set only on what a request-counter can carry:**
 
-| | What it means |
+| | |
 |---|---|
-| **(a) descriptive only** — *proposed* | no figure is a pass mark. The figures compare runs with each other and nothing else; the verdict on performance stays the owner's eye, which §9 has said from the start. Trial 7 then reports and ranks, and never passes or fails |
-| **(b) pass marks as thresholds** | median ≥ 55, p5 ≥ 30, share below 28 ≤ 10 %, longest run below 28 ≤ 10 s. **Consequence, stated plainly: Trial 4 fails.** That is a defensible choice only if the figures are believed over the observation, and nothing here justifies that |
-| **(c) pass marks on what the metric can carry** | only the two figures that cannot be an artefact of counting requests: **no frameless second**, and **no interval between two frames above 500 ms**. Everything else descriptive. Trial 4 passes; so does Trial 1 |
+| **descriptive, no pass mark** | median, the percentiles, and the **proportions below each fps threshold**. They compare runs with each other and rank nothing against a standard |
+| **anomalies to qualify** | **a second with no presentation request**, and **an interval above 500 ms** between two of them — *"anomalies à qualifier pendant les phases de jeu actif"* |
+| **where they count** | **during active play only.** An interval of a second while a match loads is not the same event as one with the ball in play, and the trial does not pretend otherwise |
+
+**C4a — the three kinds of moment are told apart** (*"Distinguer les chargements, les transitions et
+les phases de jeu"*). Every segment is labelled, and a figure is never carried across a boundary:
+
+| | What it is | How it is bounded | What it is judged on |
+|---|---|---|---|
+| **loading** | the title working, not showing play: start-up, entering a competition, the walk into a match | the owner's word, and the log's own start-up lines where they exist | **nothing**. Figures are recorded and no anomaly is raised from them |
+| **transition** | menus, replays, cutscenes, half-time, the end-of-match screens | the owner's word | **descriptive.** Upstream states 30 fps here, so these figures never mix with a match's |
+| **active play** | the ball in play, between a kick-off and a whistle | the owner's word, and only theirs | **the two anomaly criteria above apply here, and only here** |
+
+Where a boundary was never announced, the segment **has none** and its figures are reported as
+unsegmented — as Trial 4's match 1 is, and stays.
+
+**C4b — presentation requests are never called images displayed** (*"Ne pas assimiler les demandes de
+présentation aux images effectivement affichées"*). Every figure of this trial carries the label. The
+log of this port records what the renderer **handed to the presenter**; what the presenter, the
+compositor and the display then did with it is nowhere in it, and the one line in Trial 1's log where
+the renderer **declined** to present a frame is the standing proof that the two are different things.
+
+**C4c — the user's own judgement of smoothness is kept** (*"Conserver l'évaluation utilisateur de la
+fluidité"*). It is a **column of the result, not a footnote**: for every segment the record carries the
+owner's words beside the figures, and where the two disagree **both are reported and neither is
+corrected by the other** — exactly as Trial 4's match 3 now stands.
 
 **C5 — memory, and the two figures are never merged** (F-065):
 
@@ -953,6 +1009,18 @@ been tried here) and **images actually displayed** (no log of this port records 
 
 **C8 — no session of its own** unless the owner wants one. If they do, the session that would add most
 is a **menu-only** segment, which no record has bounded yet.
+
+**C9 — the memory measurements stay separate and the guard rails stay as they are** (the owner,
+2026-12-11: *"Maintenir les mesures mémoire séparées et les garde-fous existants"*). `VmRSS` and the
+scope's `memory.current` are never merged into one figure and never into one sentence; the six
+thresholds, the grace, the identity check and the systemd-free fallback (F-068, F-070) are untouched
+by this trial.
+
+> **The full protocol of Trial 7 comes after Trial 6** (the owner, 2026-12-11: *"Soumettre le
+> protocole complet de l'essai 7 après l'essai 6"*). What stands here is the **criteria**, C1 to C9,
+> approved with C4 settled as option (c); the protocol built on them — the segments to cut, the
+> commands to run, the tables to fill — is submitted once Trial 6 has produced its own segments, which
+> are the menu bounds this campaign still lacks.
 
 ### What this trial cannot say
 
