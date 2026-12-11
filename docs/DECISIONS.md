@@ -72,6 +72,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-065 | **Trial 3: the profile, the settings and the competition progression all survive a restart** — the owner played Côte d'Ivoire 1–0 Portugal in full, used the game's own save function, and found everything in place afterwards: *"tout est pareil et je suis au même endroit"*. The save function **works** — 4 files written, confirmed by content — which **narrows `BUG-005`** without closing it. **And session 2's log holds 41 976 940 unhandled guest access violations**, one address, one thread, ~95 000 a second, **from start-up**, where every previous session had zero: a candidate anomaly for the owner to name. A correction is owed on memory: the cgroup figure was the log's page cache, not the game | **Recorded** (2026-12-11) |
 | F-066 | **`BUG-007` is created and classed critical for LOT-05C**, with no cause attributed; **`BUG-005` is split** — the explicit save validated, the unprompted settings change still in defect. The storm's 6.5 GiB log is **archived losslessly at 2 056:1 and verified by decompression against the original hash before any copy was deleted**, 13 GiB released, extracts and manifest kept. **Trial 4's watch and five interruption thresholds are put to the owner** — proposed, not in force — and the trial is not run | **Recorded** (2026-12-11) |
 | F-067 | **Trial 4's watch is built, amended and validated**: `MemAvailable` added as a sixth threshold, the fulltime step turned into a warn that refuses to call itself a leak, swap measured, **the log read incrementally**, and the watch's own cost measured — 20 to 50 ms a measurement, about 1 per mille of wall clock, and **1 to 2 ms to scan a 28 MiB slice of the real storm**. Exercised against dummies with the thresholds moved to meet them, never by saturating the machine: **31 checks, 0 failures**. It found three defects, two of them this record's own. Trial 4 is **not run** | **Recorded** (2026-12-11) |
+| F-068 | **R-19 to R-21 treated and the watch validated in 51 checks, 0 failures**, nothing of the machine saturated and the log-growth windows verified on the real 30 and 60 seconds. **Five defects found, the worst of them this record's own**: `EPOCHREALTIME` uses a comma in this locale, so the overhead arithmetic failed and **killed the watch loop seconds into every session**; and the sustain counters reset on a single dip, so a fluctuating storm could evade a threshold. **R-22 is recorded and not yet treated** — Trial 4 was already running, and the owner chose to let it finish | **Recorded** (2026-12-11) |
 
 ## F-001 — The reference project changes
 
@@ -3954,3 +3955,95 @@ the owner as an arbitrage**.
 **Nothing of LOT-05C is begun.** No SDK, binary, milestone, save or log level was modified. The local
 commits and the tag are kept; the remote is still unreachable; nothing pushed, nothing forced,
 nothing sent, nothing merged.
+
+*Three reserves of the owner's followed, and a fourth once a correction came to light: F-068.*
+
+## F-068 — R-19 to R-21 treated, the watch validated in 51 checks, and five defects found — the worst of them this record's own
+
+**Decided and validated 2026-12-11 by the owner**, who set three reserves on the instrument of
+Trial 4, then a fourth once a correction of it came to light.
+
+### R-19, R-20, R-21 — what each asked, and what was done
+
+| | The owner's words | What the instrument does now |
+|---|---|---|
+| **R-19** | *"corriger le calcul de la proportion du temps consacrée à la surveillance et distinguer temps écoulé et consommation CPU"* | the share was **wrong by a factor of ten** — it divided by 10 000 where it should divide by 1 000 — and it is now computed, printed **with its own arithmetic shown**, and labelled: `ELAPSED inside the watch` on one side, `CPU CONSUMPTION` on the other, with a sentence saying they are not comparable and that elapsed time on a 16-core machine is not a share of the machine |
+| **R-20** | *"ne pas assimiler une disparition du processus pendant le délai de fermeture à une fermeture volontaire sans confirmation par le journal du jeu"* | a process going away during the grace is called a **deliberate close only if the title logged *"Window closing, shutting down…"***. Without that line it is recorded as a **disappearance**, a mode of its own, and the session is voided as an interruption |
+| **R-21** | *"maintenir la surveillance des seuils critiques pendant les 15 secondes précédant l'arrêt automatique"* | the grace loop re-measures **free disk and `MemAvailable` every second**, and a critical crossing there stops the scope **at once**, recorded as `immediate-during-grace` rather than as an expiry of the grace |
+
+### The validation: 51 checks, 0 failures, and nothing of the machine saturated
+
+Two harnesses, both kept beside the instrument and both repeatable:
+`validate_trial4.sh` (**32 checks**) and `validate_trial4_r19_r21.sh` (**19 checks**).
+
+The owner's constraint held throughout — *"Ne pas tester les seuils en saturant réellement la mémoire
+ou le disque"*: every threshold was **moved to meet a small dummy**. Free disk and `MemAvailable`
+were exercised by setting their thresholds **above what the machine has**, which fires the critical
+path instantly without a byte written; `LOGDIR` was made overridable so no validation writes into the
+candidate's own log folder.
+
+**The log-growth windows were verified on the real 30 and 60 seconds**, as the owner required: the
+warn at `sustained 31s over the 30s window`, the interrupt at `sustained 61s over the 60s window`,
+then the automatic stop. The **rate** was scaled down to 100 KiB/s instead of 10 MiB/s, because what
+had to be verified was the windows, not the magnitude.
+
+### Five defects the validation found
+
+| | |
+|---|---|
+| **the serious one, and mine** | `${EPOCHREALTIME/./}` strips a **dot**. In this machine's locale the separator is a **comma**, so the value stayed `1797008483,079149`, the arithmetic failed with *"valeur trop grande pour la base"*, **and the failure killed the watch loop a few seconds into every session**. It was the cause of every "dummy death" I had been chasing — and had Trial 4 been launched on that code it would have stopped within seconds. A locale-proof `now_us()` replaces it, stripping both separators and falling back to `date` |
+| **the sustain counters** | they **reset to zero on a single dip**, so a *fluctuating* storm could stay under a "sustained" threshold by pausing for one measurement — which is exactly what a bursty dummy did, never tripping the 30-second window although its rate was above it. They now **decay by the elapsed time instead of resetting**, floored at zero |
+| **the phase filter** | the instrument's own `watch.tsv` was **reported as a phase boundary**. A phase is a bare word the owner touches; anything with a dot is a file the instrument writes |
+| **the cost measurement** | `times` was called through a command substitution — a **subshell, whose accounting is zero** — so the CPU figure was always `0 ms`. It is now redirected from the current shell |
+| **the harness, twice** | its first run failed **every** check, environment assignments passed through `"$@"` not being recognised after expansion; and after R-20 its case 3 still encoded the **old** behaviour and had to be brought to the new one. Recorded because a harness that fails loudly is harmless and one that passes falsely is not |
+
+### What the watch costs, measured
+
+| | |
+|---|---|
+| a quiet session | **19 ms** a measurement, **6 per mille** of wall clock |
+| with a log growing | **50 ms** mean, **91 ms** at worst; in the heaviest validation case, 168 ms a measurement and **74 per mille** |
+| its CPU | nearly all in children — `stat`, `tail`, `grep`, `awk` — reported apart from the elapsed figures |
+| the incremental read at storm scale | a **28 MiB** slice of the real archived storm log, scanned in **1 to 2 ms** |
+
+### R-22, recorded and not yet treated
+
+The correction of the end-of-session detection is the owner's **R-22**: *"Je valide la correction du
+mécanisme de détection de fin de session. Consigner cette nouvelle réserve sous R-22."* What it asks
+for, and what waits:
+
+| | |
+|---|---|
+| the cases to exercise | a **transient negative answer from `systemctl` while the process lives**; a **temporary unavailability of D-Bus**; a **real termination** of the process; the **watch continuing** through a D-Bus outage; and the **guard rails still working while systemd is unavailable** |
+| how | **by controlled fault injection in the harness** — the owner's own instruction — *"sans perturber réellement les services système de la machine"* |
+| and | **the identity of the process is to be checked, not merely the existence of its PID** |
+
+**None of it is done yet, and deliberately.** Trial 4 was already running when the reserve arrived —
+launched on the owner's prior conditional authorisation, the 51 checks and the 12 preconditions
+having passed — and two things made testing impossible there and then: the cases touch `systemctl`
+and D-Bus, which is how the live session is watched, and **bash reads a script as it runs**, so
+editing the instrument under a running trial can corrupt it. Both were put to the owner, who chose
+to let the trial finish: *"Je retiens l'option A."*
+
+**And the owner's ruling on its reach**: *"Ne pas invalider rétroactivement l'essai 4 du seul fait de
+R-22. Examiner son incidence effective sur les résultats."* So when R-22 is treated, what it changes
+about Trial 4's results is **examined, not assumed** — and the trial is not thrown away for a reserve
+about a mechanism whose known defect was already corrected before it started.
+
+### Trial 4, while it runs — an interim note and not a verdict
+
+At 1 410 seconds: the process alive, **0 access violations in total**, `VmRSS` **780 MiB and steady**
+(587 at the start), the scope at 1 322 MiB, the log 63 MiB, `MemAvailable` 28 GiB, free disk
+1 189 GiB, **no warn and no interruption**. **`BUG-007` has not recurred in this session**, and the
+owner has ruled it **stays open all the same**: *"Maintenir BUG-007 ouvert, même en l'absence de
+nouvelle occurrence."*
+
+**No phase boundary has been laid**, because none was announced. The owner's instruction is that they
+are recorded **from their observations, without inventing or backdating what is missing** — so the
+record will say which boundaries exist and which do not, and no time will be reconstructed.
+
+### Governance
+
+No SDK, binary, shader cache, system setting, save or milestone was modified, and the instrument of
+the running trial was not touched. **LOT-05C stays not begun.** The local commits and the tag are
+kept; the remote is still unreachable; nothing pushed, forced, sent or merged.
