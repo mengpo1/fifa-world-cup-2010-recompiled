@@ -18,6 +18,7 @@ named at all.
 | **BUG-004** | the `rmcsave:` error | open; Trial 2 is complete and **no consequence of it has been observed**. Qualifying it is the owner's | LOT-05B qualified it, LOT-05C corrects it if it needs correcting |
 | **BUG-005** | settings changed in session are not persisted | open, **established on both sides** — in the game and on disk | LOT-05C |
 | **BUG-006** | the keyboard does not respond | **open, provisional** — one observation, to be confirmed by Trial 6 | LOT-05C **if Trial 6 confirms it** |
+| **BUG-007** | repetitive guest access violations at `0x00000004` on thread `0xF800002C` | **open**, and the owner has classed it **critical priority** | LOT-05C, **first in order of priority** |
 
 **`BUG-004` and `BUG-005` are kept distinct, and no causal link between them is established** — the
 owner, 2026-12-11. They touch the same area of the title, the save device, and that is not a reason
@@ -207,6 +208,18 @@ word.
 **Created on the owner's instruction, 2026-12-11** (F-063): *"Créer BUG-005 : absence de persistance
 des modifications de réglages effectuées en cours de session."*
 
+> **Narrowed on the owner's instruction, 2026-12-11** (F-066): *"Maintenir BUG-005 ouvert en
+> distinguant la sauvegarde explicite, désormais validée, des modifications de réglages non
+> persistées lors de l'essai 2."* So the entry has **two halves, and only one of them is a defect**:
+>
+> | | |
+> |---|---|
+> | **the explicit save — VALIDATED, not a defect** | the game's own save function **writes and the write is read back**. Trial 3 used it: 4 files written, the settings file rewritten with new content, and after a restart the owner found the settings in place (F-065). This half is **closed as working**, and the register says so rather than leaving it implied |
+> | **a setting changed without it — THE DEFECT, still open** | in session B-bis the owner changed the difficulty and the match time, no save function was invoked, and **nothing was written** — not during the session, not at the deliberate close — so the change was lost, confirmed in the game by session C (F-062, F-063) |
+>
+> **What is therefore still unknown**: whether the title is *supposed* to write a settings change by
+> itself or at exit, and whether a console's own shutdown would have done it. No cause is attributed.
+
 **Established on both sides, and they agree.** In session B-bis the owner changed **the difficulty and
 the match time**, and in session C — a fresh start, nothing modified before the state was observed —
 they reported: *"Le profil est conservé. Mais le reste est perdu (difficulté + durée)"*.
@@ -255,6 +268,46 @@ holds for it has not been read out in any record.
 **No cause is attributed**, as the owner requires. If Trial 6 confirms the entry, LOT-05C covers it;
 if Trial 6 finds the keyboard answering, the entry is closed as an observation that did not reproduce,
 and the record says so plainly.
+
+---
+
+## BUG-007 — Repetitive guest access violations at `0x00000004` on thread `0xF800002C`
+
+**Created on the owner's instruction, 2026-12-11** (F-066): *"Créer BUG-007 : violations d'accès
+invité répétitives à l'adresse 0x00000004 sur le fil 0xF800002C"*, and **classed critical priority
+for LOT-05C, without attributing a cause**.
+
+**Found in Trial 3's second session** (F-065), in a log this register keeps as a verified archive:
+
+```
+[error] [sys] Unhandled guest access violation: read of guest 0x00000004
+              (host 0x0000000100000004) on thread 0xF800002C
+```
+
+| Established | Not established |
+|---|---|
+| **41 976 940 occurrences** in 441 seconds | **why.** Nothing has been looked into, and nothing was changed to chase it |
+| **one single distinct form** across all of them: the same guest address, the same host address, the same thread. Checked over the whole log, not sampled | whether the thread, the address or the moment is the significant part |
+| the rate: **about 110 000 per second**, steady from the first second to the close | what the title was trying to read at `0x00000004` — four bytes above the null page |
+| **when it begins: 256 ms after the log's first line — at start-up.** Right after *"Created 152 graphics pipelines from Vulkan storage"* and a `XamNotifyCreateListener` call | whether it would begin without a saved competition present. **Only one session has ever shown it** |
+| **every other session of the campaign recorded zero.** It is one of the lines each trial checks for and never found | whether it is new to the eleven-patch candidate: no session of the ten-patch control ran with a `Tournament0` save present |
+| what differs in that session, as a **correlation and nothing more**: it is the first to have **started with a `Tournament0` competition save in the saves folder** | any causal link to that save, to `BUG-004`, or to `BUG-005` |
+| the cost: the log grew at **~14 MiB/s to 6.4 GiB**, and the game ran visibly slowly — *"le jeu est très très lent !"* | whether the slowness is the violations, the logging of them, or both |
+| what it did **not** do | it stopped nothing: the profile, the settings and the competition progression were all found, and the window closed deliberately |
+
+**The evidence is kept** in that session's folder, outside the log: the first occurrence with thirty
+lines of context, every distinct form, the rate second by second, a verbatim sample of 2 000 lines,
+every other line class of the log counted, and the close. **The log itself is kept as a lossless
+`zstd` archive** — 6 558 990 562 bytes down to 3 190 477, verified by decompressing and comparing
+SHA-256 with the original **before** any copy was deleted, and the manifest beside it names both
+hashes.
+
+**Not to be masked.** The owner's instruction: the violations are **not** to be hidden by changing
+the log level. The level is the milestone's own and part of what the campaign measures; a quieter log
+would make this entry unobservable rather than absent.
+
+**Watched from now on.** Trial 4 carries a watch on this entry with interruption thresholds the owner
+sets, so that a recurrence stops the trial and is documented rather than filling a disk.
 
 ---
 

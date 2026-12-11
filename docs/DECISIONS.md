@@ -70,6 +70,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-063 | **Session C completes Trial 2**: the profile is **kept**, the difficulty and the match duration are **lost** — the owner saw it in the game and the listings show it on disk, the two agreeing. **`BUG-005` is created** on the owner's instruction, kept distinct from `BUG-004` with no causal link established; `BUG-004` reaches 4 occurrences in 8 runs with **no observed consequence** and stays open for the owner to close. **LOT-05C is broadened** to the save anomalies, with a comparison against the original title and the other ports. The campaign's record is set out explicitly: what is validated, the five anomalies, and what is not conclusive | **Recorded** (2026-12-11) |
 | F-064 | **Trial 2 is closed with its reserves; LOT-05B is not.** The campaign goes on with Trials 3, 4, 6 and 7; Trial 5 keeps its unfavourable result and is revalidated after LOT-05C. **`BUG-006` is created** — the keyboard not answering, provisional, for Trial 6 to confirm — and `BUG-001` to `BUG-005` stay open. The owner's caution on `BUG-004` is taken literally: *no consequence observed* means in the eight runs watched, not in general. The four trials are amended in the owner's terms, **Trial 3 is prepared and not started**, and the remote ancestry check still cannot run — 25 commits wait | **Recorded** (2026-12-11) |
 | F-065 | **Trial 3: the profile, the settings and the competition progression all survive a restart** — the owner played Côte d'Ivoire 1–0 Portugal in full, used the game's own save function, and found everything in place afterwards: *"tout est pareil et je suis au même endroit"*. The save function **works** — 4 files written, confirmed by content — which **narrows `BUG-005`** without closing it. **And session 2's log holds 41 976 940 unhandled guest access violations**, one address, one thread, ~95 000 a second, **from start-up**, where every previous session had zero: a candidate anomaly for the owner to name. A correction is owed on memory: the cgroup figure was the log's page cache, not the game | **Recorded** (2026-12-11) |
+| F-066 | **`BUG-007` is created and classed critical for LOT-05C**, with no cause attributed; **`BUG-005` is split** — the explicit save validated, the unprompted settings change still in defect. The storm's 6.5 GiB log is **archived losslessly at 2 056:1 and verified by decompression against the original hash before any copy was deleted**, 13 GiB released, extracts and manifest kept. **Trial 4's watch and five interruption thresholds are put to the owner** — proposed, not in force — and the trial is not run | **Recorded** (2026-12-11) |
 
 ## F-001 — The reference project changes
 
@@ -3784,3 +3785,88 @@ No SDK, binary, shader cache, system setting or milestone was touched. The initi
 9 December are untouched in their set-aside folder. **LOT-05C stays planned and not begun.** The
 local commits and the tag are kept; the remote is still unreachable, so the ancestry check still
 cannot run, and nothing was pushed or forced.
+
+*Validated by the owner the same day, who created BUG-007 and ordered Trial 4's thresholds: F-066.*
+
+## F-066 — `BUG-007` is created and classed critical, `BUG-005` is split in two, the storm's log is archived, and Trial 4's thresholds are put to the owner
+
+**Decided 2026-12-11 by the owner**, validating Trial 3 and the two corrections the record owed.
+
+### `BUG-007`, created and classed critical
+
+> *"Créer BUG-007 : violations d'accès invité répétitives à l'adresse 0x00000004 sur le fil
+> 0xF800002C. Classer cette anomalie en priorité critique pour LOT-05C, sans attribuer de cause."*
+
+Registered as such, **first in LOT-05C's order of priority**, and **with no cause attributed**. What
+the entry holds is what was measured: 41 976 940 occurrences in 441 s, **one single distinct form**
+over the whole log — same guest address, same host address, same thread — about 110 000 a second,
+beginning **256 ms after the log's first line, at start-up**, where every other session of the
+campaign recorded **zero**. The one thing that differs in that session is recorded as a
+**correlation and nothing more**: it was the first to start with a competition save present.
+
+### `BUG-005`, kept open and split in two
+
+> *"Maintenir BUG-005 ouvert en distinguant la sauvegarde explicite, désormais validée, des
+> modifications de réglages non persistées lors de l'essai 2."*
+
+The entry now carries both halves explicitly:
+
+| | |
+|---|---|
+| **the explicit save** | **validated, and said to be so.** The game's own save function writes, and the write is read back across a restart — Trial 3 proved it on four files and the owner saw the settings in place (F-065) |
+| **a setting changed without it** | **the defect, still open.** Session B-bis: the difficulty and the match time changed, no save function invoked, **nothing written** — not during the session, not at the close — and the loss confirmed in the game by session C |
+
+What stays unknown, and is not guessed at: whether the title is supposed to write such a change by
+itself or at exit.
+
+### The storm's log: archived losslessly, verified, then the redundant copies removed
+
+Done in the order the owner set — *"Vérifier que le contenu décompressé correspond exactement à
+l'original avant toute suppression"*:
+
+| | |
+|---|---|
+| 1. the two copies compared | the trial folder's and the game's own were **byte for byte identical**, 6 558 990 562 bytes, the same SHA-256 |
+| 2. the significant extracts written first | into the session's folder, **outside the log**: the first occurrence with 30 lines of context, **every distinct form of the line over the whole log**, the rate second by second, a verbatim sample of 2 000 lines, every other line class counted, and the close |
+| 3. compressed | `zstd -12`, **6 558 990 562 → 3 190 477 bytes**, a ratio of 2 056 to 1 |
+| 4. **verified before anything was deleted** | `zstd -d -c … \| sha256sum` returned **exactly** the original's hash. A manifest beside the archive names the original size, both hashes, the command that restores it, and what was deleted |
+| 5. then, and only then, deleted | the uncompressed copy in the trial folder and the game's own copy under the candidate's `userdata/logs`. **Neither was in the milestone**, and both were redundant with a verified archive |
+| 6. checked after | `zstd -t` passes and the archive still reads back its first line. **13 GiB released** |
+
+**Kept, as required**: the complete archive, the hashes, the significant extracts and the reduction
+results. The eight smaller logs of earlier sessions are left as they are; whether they get the same
+treatment is the owner's to say, and they are not redundant in the same way.
+
+### Trial 4: the protocol and the thresholds, put to the owner
+
+> *"Préparer le protocole de l'essai 4, avec une surveillance préalable de BUG-007. Soumettre des
+> seuils d'interruption."*
+
+`docs/LOT-05B_VALIDATION.md` §6 now carries a watch and five thresholds at two levels — **proposed,
+and in force only once the owner approves**. They are anchored in what the campaign has measured
+rather than chosen round: violations against a baseline of **zero**, log growth against 0.045 and
+0.17 MiB/s, the process's own memory against a campaign high of 1 030 MiB, the scope's memory against
+the machine's 30 GiB, and free disk against 1.2 TiB.
+
+**Why this trial needs them**: it keeps one process across three matches. At Trial 3's rate an hour
+of it would write some **50 GiB**, and the owner would be judging a game crawling under its own error
+handling.
+
+**The arrangement proposed**: a **warn** is reported at once and the trial continues, the owner's to
+stop; an **interrupt** writes the figure that crossed and **asks the owner to close the window** —
+the instrument does **not** kill the game, since a killed process was never asked to save; and **one
+backstop only**, free disk, where the instrument stops the scope itself because a full disk harms
+more than a trial. Every such end is **interrupted, not failed**, nothing is relaunched
+automatically, the log is archived and verified as Trial 3's was, and what follows goes to the owner.
+
+**Two things the watch will not do**, on the owner's instruction: it will not quiet the violations by
+changing the log level, and it will not touch the competition save.
+
+### Governance
+
+**Nothing of LOT-05C is begun**: no correction, no investigation of `BUG-007` or of any other entry.
+No SDK, binary, shader cache, system setting or milestone was modified. The competition save and the
+initial saves of 9 December are untouched. The local commits and the tag are kept; the remote is
+still unreachable, so the ancestry check still cannot run; nothing was pushed, nothing forced,
+nothing sent, nothing merged. **Trial 4 is not run, and waits on the owner's approval of this
+protocol and on a launch word.**

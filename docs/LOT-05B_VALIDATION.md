@@ -413,6 +413,57 @@ this build; this trial is where it would appear if it did.
 **A clean result does not show that 0010 was needed**, and a degraded one does not show that it
 failed: no run without it exists to compare with (F-034).
 
+### The watch on `BUG-007`, and the thresholds that stop this trial — **proposed, awaiting the owner**
+
+**Required 2026-12-11 by the owner** (F-066): *"Préparer le protocole de l'essai 4, avec une
+surveillance préalable de BUG-007. Soumettre des seuils d'interruption."* **Nothing here is in force
+until the owner approves it**, and the trial is not run before that and before a launch word.
+
+**Why this trial needs it.** Trial 4 keeps one process alive across three matches. If `BUG-007`
+appears as it did in Trial 3 — about 110 000 violations a second and 14 MiB of log a second — then an
+hour of Trial 4 would write **some 50 GiB** and the owner would be judging a game crawling under its
+own error handling. The watch exists so that the trial **stops and is documented** rather than
+running to the end of the disk.
+
+**The figures the campaign has measured**, which is where the thresholds come from:
+
+| | Outside the storm | In the storm (Trial 3, session 2) |
+|---|---|---|
+| access violations | **0**, in every session since Trial 0 | ~110 000 per second |
+| log growth | 0.045 MiB/s (Trial 1), 0.17 MiB/s (Trial 3 s1) | **14 MiB/s**, to 6.4 GiB in 441 s |
+| the process's own memory, `VmRSS` | 542 → 1 030 MiB at the highest | 542 → 787 MiB — *unremarkable* |
+| the scope's `memory.current` | 653 → 1 084 MiB | 6 566 MiB, **the log's page cache included** |
+| free disk | 1.2 TiB | unchanged |
+| machine memory | 30 GiB total | — |
+
+**The thresholds proposed**, two levels, measured every 2 seconds:
+
+| | **Warn** — reported at once, the trial continues unless the owner says otherwise | **Interrupt** — the session ends and is documented as interrupted |
+|---|---|---|
+| **1. access violations** | **any occurrence at all**: the baseline is zero, so one line is already news | **≥ 1 000 per second, sustained 10 seconds** — which separates a stray violation from a storm |
+| **2. log growth** | **≥ 2 MiB/s over 30 seconds** — ten times the busiest healthy session | **the log reaches 2 GiB**, or **≥ 10 MiB/s over 60 seconds** |
+| **3. the process's own memory** (`VmRSS`) | **≥ 1 500 MiB** — half again the campaign's highest | **≥ 2 500 MiB**, or **+400 MiB between two consecutive `fulltime` marks**, which is the progressive degradation this trial is for |
+| **4. the scope's memory** (`memory.current`) | **≥ 8 GiB** | **≥ 16 GiB** — half the machine's 30 GiB, so the machine is never pushed into swap by a trial |
+| **5. free disk** | **< 300 GiB** | **< 100 GiB** |
+
+**The arrangement, when a threshold is crossed:**
+
+1. **a warn**: the instrument writes the line to the run folder and prints it; the assistant reports
+   it to the owner **at once**; the trial **continues** — it is the owner's to stop;
+2. **an interrupt**: the instrument writes `INTERRUPTION` with the figure that crossed and its time,
+   and **asks the owner to close the window**. It does **not** kill the game: a killed process was
+   never asked to save (§4), and the owner's deliberate close is what the protocol wants;
+3. **one backstop, and only one**: free disk below its interrupt threshold. There the instrument
+   **stops the scope itself**, because a full disk harms more than a trial. That stop is written as
+   `INTERRUPTED (disk backstop)` and is **explicitly not a verdict**;
+4. in every case the session is **interrupted, not failed**; **nothing is relaunched automatically**
+   (§0, rule 4); the log is archived losslessly and verified as Trial 3's was; and **what follows goes
+   to the owner**.
+
+**What the watch will not do**, on the owner's instruction: it will **not** quiet the violations by
+changing the log level, and it will **not** touch the competition save. Both are what the trial
+measures.
+
 **Amended 2026-12-11 by the owner** (F-064): *"Essai 4 : vérifier l'enchaînement de plusieurs matchs
 et l'absence de dégradation progressive."* So the trial has **two** questions and they are judged
 apart: **(a)** that the matches follow one another at all — each starts, plays and ends without the
