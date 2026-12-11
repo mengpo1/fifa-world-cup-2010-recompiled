@@ -78,6 +78,8 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-071 | **Trial 4 closed with its metrological limits; `BUG-005`'s automatic write recorded but NOT judged** — the owner's ruling: no malfunction is concluded until the original's expected behaviour is established. All seven anomalies stay open. **Trial 6's protocol is built on the sources rather than on upstream's documentation**: `mnk_mode` is **false by default** and the candidate sets it nowhere, so the keyboard drives no pad as things stand — while the host's own `F2` and `F4` bypass the emulation entirely, which makes them the **discriminator** that lets session 1 confirm, precise or dismiss `BUG-006` without changing anything. The effective keybinds are **not** upstream's Windows table. Three sessions, the keyboard ones refusing to start with a pad plugged in (its device is synthetic and shares player one), and **the instrument never edits a control parameter**. `trial6.sh` keeps Trial 4's corrected guard rails — **verified by re-running R-22's cases against it** — and is validated in **59 checks, 0 failures**. **Trial 7's criteria are submitted, C1 to C8**, with C4 putting a real choice to the owner: any pass mark on the frame figures would fail the session they judged perfect | **Recorded** (2026-12-11) |
 | F-072 | **Trial 6's session 1 authorised, the initial configuration put under guard, and Trial 7's C4 settled as option (c)**. The backup is taken **in session 1 only** and sessions 2 and 3 refuse to run without it — a backup taken later would record an already-changed file as *initial*; session 3 requires the configuration **byte for byte**, refuses otherwise, and **restoring it is the owner's act, never the instrument's**. `trial6.sh` now validated in **72 checks, 0 failures**. `BUG-006` stays open **until the comparative summary of the three sessions**, which must distinguish **a default-configuration matter** from **an implementation defect**, the two not being exclusive. C4 takes option (c): median, percentiles and proportions **descriptive**; a frameless second and a gap above 500 ms are **anomalies, during active play only**; loading, transitions and play told apart; requests never called displayed images; **the owner's judgement of smoothness kept as a column of the result**. **Session 1 did not start: the pad was still connected by USB**, which the instrument refuses by design — the configuration was verified intact at the same moment | **Recorded** (2026-12-11) |
 | F-073 | **Trial 6 session 1: the keyboard reaches the title and nothing is mapped to it.** The owner, on the discriminating pair: *"F4/F2 répondent, les touches de jeu non"* — **outcome (i)**. So the keystrokes **reach the process**, the window **has focus**, and the game keys are simply **not mapped to a pad**, `mnk_mode` being false by default and the candidate setting it nowhere. **The observation of 8 December is explained, and not by a broken keyboard: `BUG-006` is PRECISED and is not a defect of the port** — kept **open** until the three sessions are read together, and leaning to **a default-configuration matter** subject to session 2, the only session that can say whether the implementation works *correctly* once enabled. 156 s, deliberate close, 42 checks in all with 0 failures, 0 access violations, **0 mounts of the save device and 4 save files byte-for-byte identical**. The `F4` overlay's **contents** and the **focus walk** are recorded **not done** — the second could not be done at all — and carried forward. **No match was reached: an expected consequence, not a defect.** A correction: the configuration backup's `README` wrongly named session 1 as its origin when a validation run wrote it; the content is byte-identical to the milestone's and the harness can no longer write there | **Recorded** (2026-12-11) |
+| F-074 | **The deliberate-close criterion was weaker than this record stated**, found by static reading of the pinned SDK: the line *"Window closing, shutting down…"* is emitted by `ReXApp::OnClosing`, which `ProcessQuitRequest` also reaches by turning `SDL_EVENT_QUIT` into a **synthetic** window-close request — and SDL3 raises that on **SIGINT/SIGTERM**, this SDK setting no `SDL_HINT_NO_SIGNAL_HANDLERS`. So `systemctl stop` and a `RuntimeMaxSec` expiry produce **the same line through the same path** as the owner's click: it says a close was handled, not whose. **Every session was re-examined against four conditions** — the line, no interruption record, `Result=success`, and ending before the deadline — and **all twelve with a close line satisfy all four, so no verdict changes**; the two without one are the frozen void session and a refused start. §0 gains **rules 13 and 13bis**, and `trial6.sh` now prints the conditions and claims the owner's act only when they hold. `trial4.sh` is left untouched: its runs were re-examined by hand instead | **Recorded** (2026-12-11) |
+| F-075 | **The night of 2026-12-11: the cloud was impossible and it was said so, and the whole authorised list was done here instead.** The freshness check the owner required **forbids the cloud**: this branch was **never pushed**, the remote does not resolve, and the newest thing it holds is **59 commits** behind — a cloud clone would be exactly the obsolete branch they forbade, and the private material cannot be transferred. **Audit**: 73 entries, 73 rows, no gap, **no dangling reference**, and **four stale statements corrected** — the `ROADMAP` operation-7 cell now leads with its present state, §11's order diagram was wrong, §12's table was dated 2026-12-10, and C8 falsely claimed no menu segment was bounded (Trial 1 bounded one, 128 s). **Instruments re-run on dummies: 168 checks, 0 failures**, with my own concurrency blunder disclosed and the collided run discarded. **Static analysis** gave F-074, a verified mechanism for C4b, and **a trap for session 2**: the host flattens TOML, so `mnk_mode` appended at the end of the candidate's file lands under `[log.categories]` and **does nothing** — my instrument accepted it, and now refuses it. **A real defect in `summarise_present_log.py`**: an interval crossing a segment's end was counted inside it, on the very criterion the owner made an anomaly criterion; corrected, and the effect measured — 37 and 40 ms, so **no figure of Trial 4 changes**, and by the settled criteria **Trial 4 raises no anomaly**. **Trial 7's full protocol (§9.2) and `docs/LOT-05B_SUMMARY.md` are prepared and not submitted.** Eight tasks are logged as impossible, each with its reason. The authorised scope is exhausted and work stops | **Recorded** (2026-12-11) |
 
 ## F-001 — The reference project changes
 
@@ -4563,3 +4565,216 @@ No SDK, binary, milestone, save or control parameter was modified. The candidate
 retour avant toute activation de mnk_mode et tout lancement de la session 2"*, and two distinct words
 are awaited — the edit, then the launch. The local commits and the tag are kept; the remote is still
 unreachable; nothing pushed, forced, sent or merged.
+
+---
+
+## F-074 — The deliberate-close criterion was weaker than this record stated: a signal produces the same line as the owner's click
+
+**Found 2026-12-11 by static reading of the pinned SDK**, in the autonomous work the owner authorised
+for the night, under *"Analyse statique du SDK dans son périmètre actuel"* and *"corrections des
+instruments justifiées par des défauts démontrés"*. **It is a defect of this record's own criterion**,
+not of the port.
+
+### What the campaign has been claiming, and why it does not hold as stated
+
+Since F-062 the test for a deliberate close has been the title's own line *"Window closing, shutting
+down…"*, introduced precisely because `Result=success` was not enough — the owner's own ruling:
+*"La sortie spontanée de la session B, même avec Result=success, ne doit pas être assimilée à une
+fermeture volontaire."* The line is **necessary**. It is **not sufficient**, and the path is explicit
+in the source:
+
+| Read in `bd833a2` | Where |
+|---|---|
+| `ReXApp::OnClosing` logs the line | `src/ui/rex_app.cpp:525` |
+| the listeners get `OnClosing` from `Window::Close()` | `src/ui/window.cpp:566` |
+| a user's click raises `SDL_EVENT_WINDOW_CLOSE_REQUESTED`, which reaches it | `src/ui/window_sdl.cpp:541` |
+| **a signal reaches it too**: `SDL_EVENT_QUIT` is converted into a **synthetic** `SDL_EVENT_WINDOW_CLOSE_REQUESTED` on every window — the comment says why, *"rather than terminating the message loop directly… bypassing it leaves the process hanging during teardown"* | `src/ui/windowed_app_context_sdl.cpp:197`, `ProcessQuitRequest` |
+| SDL3 installs `SIGINT`/`SIGTERM` handlers that raise `SDL_EVENT_QUIT`, and **this SDK sets no `SDL_HINT_NO_SIGNAL_HANDLERS`** | verified by its absence from the whole tree |
+
+**`systemctl --user stop` sends `SIGTERM`. An expiry of `RuntimeMaxSec` stops the scope, which sends
+`SIGTERM`.** Both therefore produce **the same log line, through the same code path, as the owner
+closing the window with the mouse.** The line establishes that a close request was handled. It does
+not establish **whose**.
+
+### Does it invalidate anything already recorded? Every session was re-examined, and no
+
+The stronger criterion is four conditions, and they are mechanically checkable on the records already
+kept: the line present, **no interruption record** (so the instrument asked for no stop), `Result=success`
+(so the deadline did not fire), and the session ending **before** that deadline.
+
+| Session | Line | Interruption record | `Result` | Ended / deadline |
+|---|---|---|---|---|
+| Trial 0 | yes | absent | success | 211 / 540 s |
+| Trial 0b | yes | absent | success | 325 / 540 s |
+| Trial 1 | yes | absent | success | 1 431 / 2 400 s |
+| the ten-patch control | yes | absent | success | 287 / 1 200 s |
+| Trial 2, session A (the new one) | yes | absent | success | 402 / 1 800 s |
+| Trial 2, session B | yes | absent | success | 275 / 1 800 s |
+| Trial 2, session B-bis | yes | absent | success | 412 / 1 800 s |
+| Trial 2, session C | yes | absent | success | 120 / 1 800 s |
+| Trial 3, session 1 | yes | absent | success | 1 588 / 2 400 s |
+| Trial 3, session 2 | yes, in the preserved extract `06-the-close.txt` and in its `reductions.txt` — the log itself is the verified `zstd` archive | absent | success | 441 / 2 400 s |
+| **Trial 4** | yes | absent | success | 4 763 / 6 000 s |
+| **Trial 6, session 1** | yes | absent | success | 156 / 1 500 s |
+
+**All twelve satisfy all four conditions.** The two remaining folders have **no** close line and are
+correctly recorded as not closed: the **session A voided by the machine freeze** (F-057), and a
+**refused start** of session B before the pad was plugged in — neither ever reached the game.
+
+**So no verdict changes, and none is withdrawn.** What was weaker than stated was the **criterion**;
+the facts it was used to establish are confirmed by the stronger one. That includes the retroactive
+settlement of sessions A and B in F-062, which still holds.
+
+### What was corrected
+
+| | |
+|---|---|
+| **the campaign's rules** | §0 gains **rule 13** and **rule 13bis**, which state the four conditions and the reason the obvious test is not enough. It is written once, where a campaign-wide criterion belongs, rather than patched into each trial's section |
+| **the instrument** | `trial6.sh` no longer asserts a deliberate close from the line. It **prints the three further conditions** — interruption record, `Result`, elapsed against the budget — and concludes *"a DELIBERATE CLOSE BY THE OWNER, ESTABLISHED"* only when all hold. Otherwise it records *"a close request was handled, but whose is not established"*, names which condition failed, and says that only the owner can say |
+| **`trial4.sh`** | **not modified.** Its trials are finished, and its finished runs were re-examined by hand above instead. Editing a completed instrument would change a record rather than a tool |
+
+### What this does not mean
+
+It does **not** mean any session was stopped by a signal. It means the record could not have told, and
+now can. And it does **not** touch R-20, which says the converse and stays right: a process that went
+away **without** the line is a **disappearance**, not a close.
+
+---
+
+## F-075 — The night of 2026-12-11: what the autonomous scope allowed, what it forbade, and what could not be done at all
+
+**Ordered 2026-12-11 by the owner**, going to *"mode nuit, exclusivement dans le cloud"*, their local
+machine *"doit pouvoir rester éteint"*, with seven kinds of work authorised, a freshness check
+required first, and the instruction *"Consigner les travaux impossibles faute de sources ou de données
+disponibles et poursuivre les autres tâches autorisées"*, then *"Arrêter les travaux lorsque le
+périmètre autorisé est épuisé"*.
+
+### First, the freshness check the owner asked for — and it forbids the cloud
+
+*"Vérifier préalablement la fraîcheur des sources disponibles. Ne pas travailler sur une branche
+obsolète comme si elle était à jour."* Checked before anything else:
+
+| | |
+|---|---|
+| the remote | **unreachable**: `ssh: Could not resolve hostname github-fifawc10` on `git fetch --all` |
+| this branch at the remote | **`origin/lot-05b-linux-stabilisation` does not exist.** It has **never** been pushed |
+| the newest thing the remote is known to hold | `origin/lot-00-feasibility` of **2026-12-07**, `origin/main` of **2026-10-26** |
+| this branch's lead | **59 commits** not in `origin/main` — the whole LOT-05B campaign |
+| where this session runs | **the owner's local machine**. It is not a cloud session |
+
+**So the work could not be moved to the cloud, and was not.** A cloud environment would clone a branch
+**59 commits obsolete** — precisely what the owner forbade. Making it current would require a push,
+which is impossible (the host does not resolve) and unauthorised (no external communication, and the
+ancestry check must come first). And the matter of this work — the instruments, the trial folders, the
+pinned SDK's source — lives in `wc2010-port/private/` and in the Nix store, **outside the repository**:
+transferring it is the proprietary-data transfer the owner forbids in the same message.
+
+**What was done instead**: the whole authorised list, **in this session, before the machine is switched
+off**, so that nothing is left running and nothing waits on a machine that is off. **No access to the
+local machine was requested beyond this session's own working directories, no cloud agent was started,
+no data was transferred, the game was never run, and no save or local configuration was modified.**
+
+### The coherence audit of the decisions and the protocols
+
+Mechanical first, on all four documents: **73 entries, 73 index rows**, no duplicate, **no gap in
+`F-001`…`F-073`**, index order matching heading order, and **not one dangling reference** — 192
+`F-0NN` references and 23 `BUG-00N` references all resolve. Seven anomaly entries, all open.
+
+Then by reading, and **four stale statements were found and corrected**:
+
+| Found | Corrected |
+|---|---|
+| **`ROADMAP.md`'s operation-7 cell** had grown to 7 600 characters of chronology whose **middle sentences read as the present** — *"no other trial has been run"*, *"Trial 2 is what comes next"*, *"Trials 4, 6 and 7 remain"* | the cell now **leads with its state on 2026-12-11** and labels the rest explicitly *"a chronology … true of their own date, not of today"* |
+| **§11's order diagram** showed `Trial 2 ─► Trial 6` and `Trial 5` after Trial 4 — **neither is what was run** | replaced by the order the owner actually set on 2026-12-11 (F-064), with the old one named as wrong rather than quietly dropped |
+| **§12's table was dated 2026-12-10** and said *"Trials 2 to 7 **not run**"* | re-dated and rewritten trial by trial; its closing *"what may be said today"* paragraph likewise, and it now ends on the seven open anomalies |
+| **criterion C8 of Trial 7** claimed *"no record has bounded a menu segment"* | **false**: Trial 1 bounded one, `menu` 11:55:59 → `stop-on-owner-word` 11:58:07, **128 s**. C8 says so and §9.2.1 inventories it |
+
+### The instruments, re-run against dummies: **168 checks, 0 failures**
+
+| Harness | |
+|---|---|
+| `validate_trial4.sh` | **32 / 32** |
+| `validate_trial4_r19_r21.sh` | **19 / 19** |
+| `validate_trial4_r22.sh` | **33 / 33** |
+| `validate_trial6.sh` | **84 / 84** — the 72 of F-072, plus 2 for the TOML trap below and 10 for F-074's correction |
+| all six instruments | parse |
+
+**No game was executed**, every run was against a dummy process, no threshold was tested by saturating
+anything, and the candidate's configuration was never written.
+
+**One methodological defect of my own, disclosed**: two harnesses were briefly run **concurrently**,
+which made them collide on run-folder names and produced 17 false failures. They were re-run **alone**;
+the figures above are from the clean runs, and the collided run is not counted as a result.
+
+### The static analysis of the SDK, within the current scope
+
+Three readings of `bd833a2`, all read-only, each bearing on something this campaign asserts:
+
+| Read | What it changed |
+|---|---|
+| the close path: `ProcessQuitRequest` turns `SDL_EVENT_QUIT` into a **synthetic** window-close request, and SDL3 raises that on **SIGINT/SIGTERM** | **`F-074`**: the deliberate-close criterion was weaker than stated. All fourteen sessions re-examined; **no verdict changes**. §0 gained rules 13 and 13bis |
+| the counted present line is logged in `IssueSwap` **before** `presenter->RefreshGuestOutput(…)`, whose callback **can return `false`** | **C4b is now a verified mechanism**, not a caution: a counted request can be abandoned inside the presenter with no second line. §9.1 carries the reading |
+| the host flattens TOML with `_` (`ApplyTomlTable`), so a bare key under `[log]` becomes `log_mnk_mode` — **deferred and ignored in silence** | a **trap for session 2**, and a **defect of my instrument**: it accepted `mnk_mode = true` anywhere in the file. **The candidate's configuration ends with `[log.categories]`, so a line appended at the end does nothing at all.** Corrected and tested |
+| the patch set | **eleven patches, no `0012`**, verified again by listing |
+
+**And one thing the pin cannot be checked for offline**, logged as such: `flake.nix` states that
+`bd833a2`'s *"tree is identical to the tag v0.10.1"*. The lock file pins the revision and its
+`narHash` (`sha256-t5iV6KD9Cym3qhSprSXXmjR6ZzWZgICITBIy4cD8174=`), which fixes **what we have**; the
+claim of identity to **that tag** needs the tag, and the remote is unreachable. **Unverified, and not
+restated as verified.**
+
+### The instrument corrections, each on a demonstrated defect
+
+| Instrument | Correction |
+|---|---|
+| `trial6.sh` | **(1)** the close claim is now **conditional** and prints its four conditions (F-074); **(2)** `mnk_mode = true` is accepted **only in the root table**, with a refusal naming where the line must go; **(3)** Trial 2's per-session save branch, keyed on `A\|B\|C` and unreachable under `SESSION=1\|2\|3`, is **removed** rather than left inert — the same trap as the set-aside block |
+| `tools/summarise_present_log.py` | an interval belonged to a segment on its **first** frame alone, so **the gap from a segment's last frame to the next one outside it was counted inside** — on the very criterion the owner made an anomaly criterion. Both frames must now be in the segment, and the crossing interval is **reported on its own line** rather than dropped in silence |
+| `validate_trial6.sh` | its backup-directory seam is now **forced on every run** — it had been passed on only some, which is how a validation run came to write the real backup (F-073) |
+
+**`trial4.sh` was not modified**: its trials are finished, and its finished runs were re-examined by
+hand instead. Editing a completed instrument would change a record, not a tool.
+
+**The effect of the frame-rate correction, measured rather than assumed**: re-run on Trial 4's two
+bounded matches, the crossing intervals are **37 ms and 40 ms** — so **no figure of Trial 4 changes**
+and **no anomaly would have been raised falsely** there. The run also produced two figures the record
+did not hold, and they matter for C4: the **longest interval between two requests is 80 ms in match 2
+and 53 ms in match 3**, and **no second is empty**. By the criteria the owner settled, **Trial 4 raises
+no anomaly at all.**
+
+**And one observation, descriptive and unexplained**: in both matches the lows sit at **exactly 24**
+requests a second — `min` 24, 5th and 1st percentile 24 — never below, with no empty second. The
+distribution is in two clusters, ~56–59 and 24. **No cause is attributed**; it is recorded for Trial 7
+to carry, and it is a figure about requests, not about images.
+
+### Trial 7, and the summary
+
+**§9.2 of the validation document now holds Trial 7's protocol**, prepared and **not submitted**: the
+inventory of every segment that exists with its bounds (and every record that has none), the exact
+commands, the six tables it fills, what it will not do, and the three things still missing before it
+can be submitted. **Trial 7 runs no game**, so it can be written and checked in full in advance.
+
+**`docs/LOT-05B_SUMMARY.md` is created**, prepared and **not submitted**: what is established and in
+whose words, what is not concluded, the seven anomalies with their status, the governance record, and
+what operation 8 still needs. **No open anomaly is presented as resolved**, per the owner's standing
+instruction.
+
+### The work that could not be done, and why
+
+| Task | Why it could not be done |
+|---|---|
+| **anything in a cloud environment** | the sources are not there: this branch was never pushed, the remote does not resolve, and the newest thing the remote holds is 59 commits behind. Transferring the private material to make it available is forbidden |
+| **Trial 6, sessions 2 and 3** | they need the owner present, and session 2 needs two authorisations of theirs that have not been given |
+| **the comparative summary that settles `BUG-006`** | it needs those two sessions |
+| **executing Trial 7** | the owner's order is to submit the protocol **after** Trial 6; it is prepared, not run |
+| **the remote ancestry check and any publication** | the remote is unreachable, and no protection may be bypassed |
+| **verifying `bd833a2`'s identity to tag `v0.10.1`** | needs the remote |
+| **judging `BUG-005`'s unprompted write** | needs the original title's expected behaviour, which is LOT-05C's comparison and needs external references — forbidden here, and LOT-05C is not begun |
+| **Trial 5's revalidation** | after LOT-05C, by the owner's decision |
+
+### Governance
+
+No SDK, binary, milestone, save, shader cache, logging level or local configuration was modified. The
+game was **not** run. **No cloud agent was started, no data was transferred, nothing was sent to
+anyone, nothing was pushed, forced or merged.** **LOT-05C and LOT-06 stay not begun.** The authorised
+scope is **exhausted**, and work stops here with the resumption report in §5 of
+`docs/LOT-05B_SUMMARY.md` and in this entry.

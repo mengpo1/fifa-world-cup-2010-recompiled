@@ -39,6 +39,41 @@ several matches in a row, sound, controls, and how fast and how heavy it all is.
 | 10 | What is published is verdicts and aggregate figures. Trial folders, logs, save listings and anything naming a private path stay private | governance |
 | 11 | **Nothing is started without the owner's availability** — not a generation, not a build, not a launch. Preparing a command is not running it | the mandate of 2026-12-07, F-041 |
 | 12 | **A passed SDK test is never reported as a validated game.** A trial is passed by the owner's statement, and by nothing else | same |
+| 13 | **How a session ended is established by rule 13bis below, not by `Result=success` and not by the close line alone.** Corrected 2026-12-11 after a static reading of the SDK (F-074) | F-062, then F-074 |
+
+### 13bis — what establishes a deliberate close, and why the obvious test is not enough
+
+The campaign's test since F-062 has been the title's own log line *"Window closing, shutting down…"*.
+**That line is necessary and it is not sufficient**, and the reason is in the pinned SDK:
+
+| Read in `bd833a2` | |
+|---|---|
+| `ReXApp::OnClosing` logs the line | `src/ui/rex_app.cpp:525` |
+| `OnClosing` is sent to the listeners by `Window::Close()` | `src/ui/window.cpp:566` |
+| a user closing the window raises `SDL_EVENT_WINDOW_CLOSE_REQUESTED`, which reaches it | `src/ui/window_sdl.cpp:541` |
+| **but so does a signal**: `SDL_EVENT_QUIT` is turned into a **synthetic** `SDL_EVENT_WINDOW_CLOSE_REQUESTED` on every window, *"rather than terminating the message loop directly"* | `src/ui/windowed_app_context_sdl.cpp:197` (`ProcessQuitRequest`) |
+| and SDL3 raises `SDL_EVENT_QUIT` on **SIGINT and SIGTERM**, this SDK setting no `SDL_HINT_NO_SIGNAL_HANDLERS` | verified by its absence in the whole tree |
+
+**So `systemctl --user stop` and an expiry of `RuntimeMaxSec` — both of which send `SIGTERM` — produce
+exactly the same line through exactly the same code path as the owner's own click.** The line says a
+close request was handled; it does not say whose.
+
+**The rule, from 2026-12-11.** A **deliberate close by the owner** is established when all four hold,
+and the instruments print them rather than assume them:
+
+1. the title logged *"Window closing, shutting down…"*;
+2. **no stop was asked of the scope by the instrument** — no interruption record exists;
+3. **the deadline did not fire** — `Result=success`, not `timeout`;
+4. the session ended **before** that deadline.
+
+If 1 holds and any of 2 to 4 does not, the session is recorded as **a close request handled, author
+unattributed** — never as the owner's. If 1 does not hold, R-20 already applies: a process that went
+away without that line is a **disappearance**, not a close.
+
+**Every session of this campaign was re-examined against the four conditions** when the defect was
+found, and **all fourteen satisfy them** (F-074): no interruption record, `Result=success`, and each
+one ending far short of its deadline. **No verdict changes.** What was weaker than stated was the
+criterion, not the facts.
 
 ### What "the owner's words" means
 
@@ -1006,10 +1041,25 @@ Where a boundary was never announced, the segment **has none** and its figures a
 unsegmented — as Trial 4's match 1 is, and stays.
 
 **C4b — presentation requests are never called images displayed** (*"Ne pas assimiler les demandes de
-présentation aux images effectivement affichées"*). Every figure of this trial carries the label. The
-log of this port records what the renderer **handed to the presenter**; what the presenter, the
-compositor and the display then did with it is nowhere in it, and the one line in Trial 1's log where
-the renderer **declined** to present a frame is the standing proof that the two are different things.
+présentation aux images effectivement affichées"*). Every figure of this trial carries the label.
+
+**And the gap is now verified in the source, not merely asserted** (static reading of `bd833a2`,
+2026-12-11, F-075). The line the tool counts —
+`XELOG_GPU PRESENT: swap_texture_view=… packet_size=…`, matched by `tools/summarise_present_log.py` —
+is emitted in `VulkanCommandProcessor::IssueSwap`
+(`src/graphics/vulkan/command_processor.cpp:2398`), which is the **guest asking for a swap**:
+
+| Established by reading | Consequence for the figures |
+|---|---|
+| it is logged **once per guest swap command** | the count is a count of **requests**, exactly as the label says |
+| it is logged **before** `presenter->RefreshGuestOutput(…)` is called | a counted line does not even mean the guest output was refreshed |
+| the refresh callback **can return `false`** — `if (!BeginSubmission(true)) return false;` | a request can be counted and then **abandoned inside the presenter**, with no second line to say so |
+| the three failure variants — `NO PRESENTER`, `BeginSubmission FAILED`, `swap_texture_view=NULL` — are logged as **errors** and counted apart by the tool | those are requests that **certainly** showed nothing, and they are in no frame-rate figure |
+
+So the distinction the owner required is **structural, not a caution**: between the counted line and
+an image on the screen lie the presenter's own refresh, the compositor and the display, and the log of
+this port records none of them. Trial 1's single *"declined to present"* line remains the standing
+illustration; the reading above is the mechanism.
 
 **C4c — the user's own judgement of smoothness is kept** (*"Conserver l'évaluation utilisateur de la
 fluidité"*). It is a **column of the result, not a footnote**: for every segment the record carries the
@@ -1032,8 +1082,12 @@ A was in force. A figure without these is not comparable with another.
 **C7 — what Trial 7 does not measure, and will say so**: **GPU memory** (no vendor-neutral reading has
 been tried here) and **images actually displayed** (no log of this port records them).
 
-**C8 — no session of its own** unless the owner wants one. If they do, the session that would add most
-is a **menu-only** segment, which no record has bounded yet.
+**C8 — no session of its own** unless the owner wants one. **Corrected 2026-12-11** (F-075): this
+criterion said that *no record has bounded a menu segment*, and that was **wrong**. Trial 1 bounded
+one — its `menu` phase at 11:55:59 to `stop-on-owner-word` at 11:58:07, **128 s** — and the inventory
+of §9.2 lists it. So Trial 7 has a menu segment to put beside its match segments without any new
+session, and what a new session would add is a **second** one, for comparison rather than for
+existence.
 
 **C9 — the memory measurements stay separate and the guard rails stay as they are** (the owner,
 2026-12-11: *"Maintenir les mesures mémoire séparées et les garde-fous existants"*). `VmRSS` and the
@@ -1042,10 +1096,81 @@ thresholds, the grace, the identity check and the systemd-free fallback (F-068, 
 by this trial.
 
 > **The full protocol of Trial 7 comes after Trial 6** (the owner, 2026-12-11: *"Soumettre le
-> protocole complet de l'essai 7 après l'essai 6"*). What stands here is the **criteria**, C1 to C9,
-> approved with C4 settled as option (c); the protocol built on them — the segments to cut, the
-> commands to run, the tables to fill — is submitted once Trial 6 has produced its own segments, which
-> are the menu bounds this campaign still lacks.
+> protocole complet de l'essai 7 après l'essai 6"*). What stands above is the **criteria**, C1 to C9,
+> approved with C4 settled as option (c). §9.2 below is the protocol **prepared** on them during the
+> night of 2026-12-11 and **not submitted**: it is complete except where it depends on Trial 6's
+> sessions 2 and 3, and those places say so.
+
+### 9.2 The protocol, prepared 2026-12-11 and NOT submitted (F-075)
+
+**Trial 7 runs no game.** It is a reduction of records already kept, so it can be written and checked
+in full before it is ever executed, and executed without the owner present.
+
+#### 9.2.1 The inventory of segments that exist, read from the records
+
+Every bound below is an owner-announced phase file, with the file's own time; **nothing is
+reconstructed**, and a record with no bound appears here as having none.
+
+| Record | Loading | Transition | Active play | Menu |
+|---|---|---|---|---|
+| **Trial 1** (F-052) | start 11:34:19 → `kickoff` 11:42:49, **510 s** — and **not separable** from the menus inside it, so it is one *loading-and-menus* segment | `fulltime` 11:54:48 → `menu` 11:55:59, **71 s** (the end-of-match screens) | **`kickoff` → `fulltime`, 719 s** | **`menu` 11:55:59 → `stop-on-owner-word` 11:58:07, 128 s** |
+| **the ten-patch control** (F-055) | start 14:15:07 → `kickoff` 14:18:38, **211 s** | — | **unbounded**: no `fulltime` was announced, so the match has a start and no end | — |
+| **Trial 3, session 1** (F-065) | — | — | **no bounds at all** | — |
+| **Trial 3, session 2** (F-065) | — | — | **no bounds**, and it is the `BUG-007` **outlier**, reported apart by C1 | — |
+| **Trial 4** (F-069) | — | `fulltime2` → `kickoff3`, **28 s** | **match 2, 810 s**; **match 3, 1 019 s**; **match 1 unbounded** and not reconstructed | — |
+| **Trial 6, session 1** (F-073) | the whole 156 s is menus and start-up with **no internal bound** | — | **none**: no match was reached | **unbounded within the session** |
+| Trial 6, sessions **2 and 3** | — | — | **to come**, if the owner authorises them | **to come** |
+
+**So the figures Trial 7 can produce today**: four bounded active-play segments (Trial 1, Trial 4's
+two, and the control's unbounded start), one bounded menu segment, two bounded transitions, and two
+loading segments. **What waits for Trial 6**: a second menu segment and, if a match is played there,
+a keyboard-and-pad comparison of the same figures.
+
+#### 9.2.2 The commands, and they are the only ones
+
+```bash
+# one invocation per record, segments named and bounded by the phase files of that record
+python3 tools/summarise_present_log.py "<run>/logs/<log>" \
+        --segment loading=<start>..<kickoff> \
+        --segment play=<kickoff>..<fulltime> \
+        --segment transition=<fulltime>..<menu> \
+        --segment menu=<menu>..<stop>
+```
+
+Trial 3's session 2 is read from its **verified `zstd` archive**, decompressed to a temporary file and
+the temporary file removed afterwards; its 6.5 GiB are never unpacked into a trial folder, and its
+hash is checked against the manifest before it is read (F-066).
+
+Memory needs no tool: `watch.tsv`, `rss-at-fulltime.txt` and `memory.txt` already hold the figures,
+and C5 and C9 forbid merging them.
+
+#### 9.2.3 The tables the trial fills, and nothing else
+
+| Table | Rows | Columns |
+|---|---|---|
+| **T1 — active play** | one per bounded play segment | median, p5, p1, share < 55, share < 28, longest run < 28, **frameless seconds**, **longest interval**, requests counted, and **the owner's words for that segment** |
+| **T2 — transitions and menus** | one per bounded segment | the same figures, **descriptive only**, never averaged with T1 |
+| **T3 — loading** | one per segment | duration and requests counted. **No anomaly is raised from it** (C4a) |
+| **T4 — anomalies** | one per frameless second and per interval above 500 ms **in an active-play segment only** | the moment, the length, the segment, and what the owner said of that moment if anything |
+| **T5 — memory** | one per record | `VmRSS` peak, the step between consecutive `fulltime`s, the shape (rising or flat), and **apart and labelled** the scope's `memory.peak` with *page cache included* |
+| **T6 — conditions** | one per record | shader cache cold or warm, resolution, `vsync`, the eleven-patch candidate, route A (C6) |
+
+**Every figure in T1 to T4 is labelled *frames requested*.** The verified reason is in C4b.
+
+#### 9.2.4 What the trial will not do
+
+No pass mark outside T4's two criteria; no averaging across segment kinds; no GPU memory; no claim
+about images displayed; **no new session** unless the owner asks; and **no figure from an unbounded
+segment presented as if it were bounded** — Trial 4's match 1 and Trial 3's two sessions are reported
+as having no bounds, which is what C2 requires.
+
+#### 9.2.5 What is still missing before it can be submitted
+
+| | |
+|---|---|
+| **Trial 6's sessions 2 and 3** | the owner's two authorisations, and then the sessions themselves. §9.2.1's last row is empty until then |
+| **the owner's words per segment** | T1's last column. For Trial 4 and Trial 1 they exist in the records; for the control session and Trial 3 they were not given per segment, and those cells will say so rather than be filled from a general impression |
+| nothing else | the commands, the tables and the criteria are complete and need no further decision |
 
 ### What this trial cannot say
 
@@ -1071,12 +1196,23 @@ verdict, the owner's words, and the figures that are not private.
 
 ## 11. Order, and what would stop the campaign
 
+**The order as the owner actually set it**, amended 2026-12-11 (F-064) and followed since. The
+diagram this section carried until then put Trial 6 after Trial 2 and Trial 5 after Trial 4; neither
+is what was run, and it is corrected here rather than left to be read as the plan:
+
 ```
-P0 ─► P1 rebuild (ten) ─► P2 candidate (eleven) ─► P3–P5 ─► Trial 0 ─► Trial 1 ─► Trial 2 ─► Trial 6
+P0 ─► P1 rebuild (ten) ─► P2 candidate (eleven) ─► P3–P5 ─► Trial 0 ─► Trial 1 ─► control (§13)
                                                                │                      │
-                                                            (gate)                 Trial 3 ─► Trial 4 ─► Trial 5
+                                                            (gate)                 Trial 2 (A, B, B-bis, C)
+                                                                                      │
+                                                                                   Trial 3 (2 sessions)
+                                                                                      │
+                                                                                   Trial 4 ─► Trial 6 (S1, S2, S3)
                                                                                                   │
                                                                                                Trial 7 (reduction)
+
+Trial 5: its unfavourable result of Trial 1 is KEPT, and its revalidation waits for LOT-05C.
+Operation 8: after the trials and their summary, with no open anomaly presented as resolved.
 ```
 
 The order up to Trial 0 is the owner's, of 2026-12-07 (F-041, then F-044 in eight operations): the
@@ -1105,20 +1241,31 @@ failure is anything else, nothing is tried a third time and the owner decides.
 
 ## 12. What is ready, and what waits
 
-| | State on 2026-12-10 |
+| | State on **2026-12-11**, 23:00 |
 |---|---|
 | The rebuild tool, with the review's reserves R-12 to R-15 treated | **run on the real milestone four times**, three of them on 2026-12-10 (F-045, F-046, F-048, F-053). R-12 to R-15 were each exercised on real data; **their validation is still the owner's to pronounce, at operation 8** (F-044) |
 | P0 to P2: the commands | **run**: operations 1 to 3 on 2026-12-08 and again on 2026-12-10, operation 4 twice, operation 5 once, its criterion met |
 | P3 to P5: the candidate's folder, the trial script, the dry run | **done** on 2026-12-08 and extended on 2026-12-09: `portable.txt` and the runtime configuration out of the milestone, a trial script of its own, and the instruments tried against a dummy process before each trial |
-| Trials 0 to 7 | **Trial 0 run twice** — not passed, then **passed** with the gamepad (F-049, F-050). **Trial 1 run**, the owner finding the sound and the image defective (F-052). Trials 2 to 7 **not run**, and none runs before the control session of §13 |
+| Trials 0 to 7 | **Trial 0 run twice** — not passed, then **passed** with the gamepad (F-049, F-050). **Trial 1 run**, the owner finding the sound and the image defective (F-052). **The control session of §13 run** before any other trial, as arbitrage 17 required (F-055). **Trial 2 run and closed** over four sessions — A, B, B-bis, C — one earlier session A voided by a machine freeze (F-057 to F-064). **Trial 3 run**, two sessions (F-065). **Trial 4 run and judged, COMPLETE SUCCESS on both its questions** (F-069). **Trial 6: session 1 run and judged** (F-073); **session 2 not started** and awaiting two distinct words of the owner's, **session 3 not started**. **Trial 5: not re-run** — its unfavourable result of Trial 1 stands, revalidation after LOT-05C. **Trial 7: criteria approved (C1 to C9, C4 as option (c)), full protocol after Trial 6, no session of its own asked for** |
 | The owner's machine | everything above was run there, on the owner's confirmed availability each day, and nothing was ever started without it |
 | Operation 8, the submission to the owner's final validation | waits for operations 1 to 7. What is submitted is their record: each verdict whatever it is, the milestone shown untouched, the owner's words for each trial |
 
-**What may be said today** — and it is the owner who said it: the game starts on the eleven-patch
-candidate with neither workaround, the menus respond to the gamepad (*"Oui tout fonctionne
-parfaitement"*, F-050), and a full match ran to the final whistle and back to the menu (F-052).
-**What may not**: that the candidate is good enough. The same owner found the sound and the image
-defective in that match, and whether patch 0011 is the cause is what §13 is for.
+**What may be said on 2026-12-11** — and in every case it is the owner who said it: the game starts on
+the eleven-patch candidate with neither workaround; the menus respond to the gamepad (*"Oui tout
+fonctionne parfaitement"*, F-050); a full match ran to the final whistle and back to the menu (F-052);
+a profile and an explicit save are written and read back across a restart (F-061, F-065); the
+**competition mode works** — a group match played in full, the result, the standings and the next
+opponent all right, and the progression surviving a restart (F-065); **three matches ran back to back
+in one process with nothing degrading**, by their own words *"les graphismes étaient strictement
+identiques sans ralentissement ou autre"* (F-069); and the keyboard **reaches the title**, nothing
+being mapped to it as the configuration ships (F-073).
+
+**What may not be said**: that the candidate is good enough. The same owner found the sound and the
+image defective in Trial 1, and §13 established that **all three defects are there without patch
+0011** — they are limits of the port as it stands (F-055). **Seven anomalies are open**, one of them
+critical (`BUG-007`), a settings change made in session is still not persisted (`BUG-005`), and the
+keyboard has not yet been tried with its emulation on. Operation 8 **will not present any of that as
+resolved**.
 
 ## 13. The control session on the pristine ten-patch rebuild
 

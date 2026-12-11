@@ -233,10 +233,24 @@ def main(argv):
             code = 1
         length = int((end - start).total_seconds())
         counts = [per_second.get(start + timedelta(seconds=offset), 0) for offset in range(length)]
+        # An interval belongs to a segment only when BOTH of its frames are in it. Until
+        # 2026-12-11 the condition was on `earlier` alone, so the interval from the last frame of a
+        # segment to the first frame AFTER it was counted inside the segment -- which, on the
+        # criterion the owner made an anomaly criterion ("intervalle superieur a 500 ms pendant les
+        # phases de jeu actif", C4), could have raised an anomaly in active play for a gap that is
+        # really the pause at a whistle. The crossing interval is not dropped in silence either: it
+        # is reported on its own line, so a real stall at a boundary is still visible. (F-075)
         gaps = [(later - earlier).total_seconds() * 1000
-                for earlier, later in zip(moments, moments[1:]) if start <= earlier < end]
+                for earlier, later in zip(moments, moments[1:])
+                if start <= earlier < end and later < end]
+        crossing = next(((later - earlier).total_seconds() * 1000
+                         for earlier, later in zip(moments, moments[1:])
+                         if start <= earlier < end <= later), None)
         for line in summarise(name, start, counts, gaps, thresholds):
             print(line)
+        if crossing is not None:
+            print(f"   interval CROSSING this segment's end: {crossing:.0f} ms -- in NO figure "
+                  f"above, because only one of its two frames is in this segment")
     if unreadable:
         print(f"UNREADABLE: {len(unreadable)} presentation line(s) could not be read and are in "
               "no figure above")
