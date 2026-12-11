@@ -67,6 +67,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-060 | **§4 is amended by the owner: all three sessions of Trial 2 end by closing the window normally**, the menu quit being impossible on a console title. **B and C are kept** and divide the three verifications the owner named — the re-reading, the modification, the persistence — a mapping written down as a reading that can be corrected. **`BUG-004` stays open until Trial 2's complete verdict.** Session B is prepared, 12 preconditions passing, and **not started**: the authorisation has not been given and the setting A changed is still unnamed | **Recorded** (2026-12-10) |
 | F-061 | **Trial 2, session B: the save written on 10 December is found again across a restart** — no profile setup asked for, and the file read without being rewritten, which is patch `0008`'s symptom not happening. **`BUG-004` fired in the same session, 118 ms before the device's registration as in Trial 1 — and the save was found anyway**, a pairing no run had given. **The modification was not carried out**, so session C has nothing new to look for, and session A's setting stays **inconclusive** for want of a name. The sound "seems to crackle less" on the same bytes: `BUG-001` **varies between runs** | **Recorded** (2026-12-11) |
 | F-062 | **Session B-bis: a setting changed in session is NOT persisted.** The difficulty and the match time were changed and held across matches — memory, not disk: **not one byte of the saves changed**, before or after the close, and the save device was mounted only once. **The termination was a deliberate close**, established by the title's own log — *Window closing, shutting down…* then a hard exit 201 ms later — which also settles sessions A and B retroactively; this record's compositor watch had said the opposite and was wrong. The owner's two corrections are taken: identical binaries exclude **no** non-deterministic software cause for `BUG-001`, and a spontaneous exit is not a deliberate close. `BUG-004`: third occurrence in seven runs | **Recorded** (2026-12-11) |
+| F-063 | **Session C completes Trial 2**: the profile is **kept**, the difficulty and the match duration are **lost** — the owner saw it in the game and the listings show it on disk, the two agreeing. **`BUG-005` is created** on the owner's instruction, kept distinct from `BUG-004` with no causal link established; `BUG-004` reaches 4 occurrences in 8 runs with **no observed consequence** and stays open for the owner to close. **LOT-05C is broadened** to the save anomalies, with a comparison against the original title and the other ports. The campaign's record is set out explicitly: what is validated, the five anomalies, and what is not conclusive | **Recorded** (2026-12-11) |
 
 ## F-001 — The reference project changes
 
@@ -3467,3 +3468,120 @@ until Trial 2's complete verdict, as the owner requires.
 No SDK, binary, shader cache or system setting was touched. The initial saves of 9 December are
 untouched in their set-aside folder. **LOT-05C stays planned and not begun.** Nothing sent, nothing
 merged, no push attempted.
+
+*The owner created BUG-005, broadened LOT-05C and authorised session C the same day: F-063.*
+
+## F-063 — Session C completes Trial 2; `BUG-005` is created; and what LOT-05B has established, anomaly by anomaly
+
+**Run 2026-12-11 on the owner's explicit authorisation**, with the amended objective they set: read
+the state **in the game**, change nothing before it has been observed, and end with a deliberate
+close. 118 s, peak 653 MiB, 24 checks and 0 failures.
+
+### The owner's words, verbatim
+
+> **"Le profil est conservé. Mais le reste est perdu (difficulté + durée)"** — 15:49:57 +0100.
+
+| The four amended questions | The answer |
+|---|---|
+| the profile | **kept**, and no profile setup asked for |
+| the difficulty | **lost** — the value set in B-bis is not there |
+| the match duration | **lost**, likewise |
+| the B-bis changes | **lost, confirmed in the game**, exactly as the listings had shown on disk |
+
+Nothing was modified before the state was observed, as instructed. **The mode of termination: a
+deliberate close**, by the title's own log — *Window closing, shutting down…* at 15:49:40.166, a hard
+exit 201 ms later, and no save written in that path.
+
+**The two sides agree.** On disk: 2 files before and after, not one byte, size or mtime changed, the
+settings blob still carrying session A's hash and its mtime of 10 December. In the game: the owner saw
+the settings gone. That is `BUG-005`, and it is established on both sides rather than on one.
+
+### `BUG-005` is created, and kept apart from `BUG-004`
+
+On the owner's instruction — *"Créer BUG-005 : absence de persistance des modifications de réglages
+effectuées en cours de session"* — the register has a fifth entry, with what is established kept apart
+from what is not, and with the hard-exit path named as a **hypothesis for LOT-05C to test, not a
+finding**.
+
+**`BUG-004` and `BUG-005` stay distinct and no causal link between them is established**, as the owner
+required. They touch the same area of the title and that is not a reason to join them.
+
+### `BUG-004`, with Trial 2 complete
+
+Fourth occurrence in eight runs — the error 118 ms before the device's registration, the ordering of
+Trial 1 a fourth time. What the whole trial shows:
+
+| | |
+|---|---|
+| the error appeared in | **4 of the 8 runs** |
+| the one write that happened | **session A — in a run without the error** |
+| the profile read back successfully | in **two runs with the error**, B and C |
+| so | **no consequence of it has been observed** on what the game saves or finds again |
+
+That is the first of the three outcomes the register wrote in advance: *noise, with no observed
+consequence*. **It is left open all the same**: closing an entry is the owner's act, as opening it was.
+
+### What LOT-05B has established — the campaign, explicitly
+
+On the owner's instruction: *"Terminer la campagne LOT-05B en consignant explicitement les
+fonctionnalités validées, les anomalies constatées et les vérifications non concluantes."*
+
+**Validated — and every line of this is the owner's statement, not a log's**
+
+| | |
+|---|---|
+| the module loads with **neither workaround** | no bare-name link, no `LD_LIBRARY_PATH`: patch 0011 does what it was written for, in every session since (F-050) |
+| the menus respond to the gamepad | *"Oui tout fonctionne parfaitement"* (F-050) |
+| **a full match** runs from the kick-off to the final whistle and back to the menu | both halves, the transitions, the replays, the goals, the score and the clock *"joués et justes"*, and the post-match (F-052) |
+| the menus' music | *"Présente et correcte"* (F-052) |
+| the commentary | *"Présent, intelligible dans la bonne langue"* (F-052) |
+| **a save is written** | at profile creation: two files, a settings blob of 494 349 bytes and its header (F-059) |
+| **the save survives a restart** | no profile setup asked for on 11 December, across a restart and a new day, and the file read without being rewritten — patch `0008`'s symptom **not** happening (F-061) |
+| the profile is kept | seen in the game again in session C (this entry) |
+| nothing is left behind | rule 6 as amended, met in **every** session: no process, no scope, no control group, and the one known `xenia_memory_*` leftover recorded and removed each time |
+| the milestone | **untouched** through all of it, the same seal from 7 December to now |
+
+**Anomalies observed** — `docs/ANOMALIES.md`
+
+| | | |
+|---|---|---|
+| `BUG-001` | audio crackle in the 3D scenes | also present **without** patch 0011 (F-055); **varies between runs** (F-061), and a non-deterministic software cause is **not** excluded (F-062) |
+| `BUG-002` | particles drawn in front of everything | also present without 0011 |
+| `BUG-003` | grey haze and abnormal blur | also present without 0011 |
+| `BUG-004` | the `rmcsave:` error | 4 of 8 runs; **no observed consequence**; open, the owner's to close |
+| `BUG-005` | settings changed in session are not persisted | established in the game and on disk |
+
+**Not registered, and the owner's to place: the keyboard.** Trial 0's first run (F-049) was not passed
+because *"j'ai essayé le clavier et il ne répond pas"*. Arbitrage 15 moved the gate to the gamepad and
+the keyboard was never tried again. **It is an observation with no entry of its own**, and Trial 6 —
+keyboard and gamepad — is the trial that would settle it.
+
+**Verifications that are not conclusive**
+
+| | Why |
+|---|---|
+| whether **session A's own setting** held | it was never named, so whether *that* setting held cannot be said (F-061, the owner's ruling) |
+| the **profile re-reading in B-bis** | the owner did not state it for that session; session B had already established it (F-062) |
+| the **frame rate as a judgement** | `FIFAWC10_PERF_LOG=1` writes nothing on a Release build (F-051); the rate was read from the game's own log instead (arbitrage 16) and **measured, not judged** — that is Trial 7's |
+| **memory** | measured at the bounds of Trial 1 and of every session, and **not judged**: Trial 7's again |
+| the **mode of termination of the void session** | its whole record is empty; nothing of it is usable (F-057) |
+| the **cause of the freeze** of 10 December | the journal stops 20 s before the run began, and pstore held nothing (F-057, F-058). **Unexplained, and not attributed** |
+| **`BUG-004`'s closure** | the evidence supports *no observed consequence*; the closing is the owner's |
+
+**What has not been run at all**: Trial 3 (the World Cup competition), Trial 4 (several matches in one
+session), Trial 6 (keyboard and gamepad), Trial 7 (performance and memory). Trial 5, the sound, was
+folded into Trial 1 at the owner's choice and **is not passed as it stands**.
+
+### What this entry does not do
+
+It does **not** close LOT-05B. Operation 8 is the owner's — the submission of the whole record to
+their final validation — and four trials of the campaign have not been run. Whether the campaign ends
+here or those trials still run is **put to the owner**, and nothing is started before they answer.
+
+### Governance
+
+No SDK, binary, shader cache, system setting or milestone was touched. The initial saves of 9 December
+are untouched in their set-aside folder. **LOT-05C is broadened to the graphics, sound and save
+anomalies, with the comparison of save behaviour against the original title and the other ports when a
+usable reference is at hand — and none of it is begun.** Nothing sent, nothing merged, no premature
+merge: pull request nº 2 stays a draft.

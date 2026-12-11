@@ -291,6 +291,22 @@ sauvegardes."* So, beside the three answers above:
 | **a deadline voids a session** | already §4's rule, and the instrument now enforces it: `Result=timeout` is written as `SESSION VOID`, not as a result. A session run again is a **new session**, on the owner's word, never a retry (§0, rule 4) |
 | **one folder per session** | `trial2a`, `trial2b`, `trial2c`, the three together being Trial 2's record (§10). None is reused |
 
+**Trial 2 is complete, 2026-12-11** (F-063). Session C read the state in the game, changed nothing
+before observing it, and ended with a deliberate close. The owner: *"Le profil est conservé. Mais le
+reste est perdu (difficulté + durée)"*. So the chain the owner wanted stands as:
+
+| | |
+|---|---|
+| **creation** | a save is written — at profile creation, two files (session A) |
+| **re-reading** | it is found again across a restart and a new day; no profile setup asked (session B), and the profile seen again in the game (session C) |
+| **modification** | a setting changed in session **is not written** (session B-bis) |
+| **persistence** | and so **it is lost**: the difficulty and the match duration are gone, in the game as on disk (session C). **`BUG-005`** |
+
+**Also on record**: all three sessions, and B-bis, ended with a **deliberate close** established by the
+title's own log; `BUG-004` fired in four of the campaign's eight runs with **no observed consequence**;
+and rule 6 was met in every session. What is validated, what is an anomaly and what is not conclusive
+is set out entry by entry in `docs/DECISIONS.md` F-063.
+
 **State on 2026-12-11, after session B-bis** (F-062), which the owner chose to verify the whole chain:
 **a setting changed in session is not persisted.** The difficulty and the match time were changed and
 held across matches — memory, not disk — and **not one byte of the saves changed**, before the close or

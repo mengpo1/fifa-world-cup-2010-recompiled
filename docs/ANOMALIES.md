@@ -15,7 +15,13 @@ named at all.
 | **BUG-001** | audio crackle during the 3D scenes | open, **not patch 0011's** | LOT-05C |
 | **BUG-002** | particles drawn in the wrong order | open, **not patch 0011's** | LOT-05C |
 | **BUG-003** | grey haze and abnormal blur | open, **not patch 0011's** | LOT-05C |
-| **BUG-004** | the `rmcsave:` error | open, **to be qualified** — Trial 2 is where | LOT-05B qualifies it, LOT-05C corrects it if it needs correcting |
+| **BUG-004** | the `rmcsave:` error | open; Trial 2 is complete and **no consequence of it has been observed**. Qualifying it is the owner's | LOT-05B qualified it, LOT-05C corrects it if it needs correcting |
+| **BUG-005** | settings changed in session are not persisted | open, **established on both sides** — in the game and on disk | LOT-05C |
+
+**`BUG-004` and `BUG-005` are kept distinct, and no causal link between them is established** — the
+owner, 2026-12-11. They touch the same area of the title, the save device, and that is not a reason
+to join them: one is an error line whose consequence nobody has seen, the other a loss the owner saw
+and the listings measured.
 
 ---
 
@@ -140,10 +146,24 @@ before was found again** — no profile setup was asked for, and the file was re
 rewritten. **In this session the error did not stop the title from reading back what it had saved.**
 
 **A seventh run, the same day: session B-bis** (F-062). **One error, one registration, the error 119 ms
-before it** — Trial 1's ordering a third time. So **three occurrences in seven runs**, each on a first
-registration and each before it. In that session nothing was written to the saves at all, so the error
-cannot be said to have prevented a write either. **The entry stays open**, as the owner ruled: Trial 2
-has no complete verdict yet.
+before it** — Trial 1's ordering a third time. In that session nothing was written to the saves at all,
+so the error cannot be said to have prevented a write either.
+
+**An eighth run: session C** (F-063). One error, one registration, **118 ms before it**. So **four
+occurrences in eight runs**, every one of them on a first registration and before it.
+
+**What the complete Trial 2 shows of it** (F-063), and it is the qualification the register was
+waiting for:
+
+| | |
+|---|---|
+| the error appeared in | **4 of the 8 runs** |
+| the one write that happened | **session A — in a run without the error** |
+| the profile read back successfully | in **two runs with the error**, sessions B and C |
+| so | **no consequence of the error has been observed** on what the game saves or finds again. By the first branch above, that is *noise, with no observed consequence* |
+
+**It is left open all the same**: closing an entry is the owner's act, as opening it was, and what is
+recorded here is the evidence, not the closure.
 
 | Established | Not established |
 |---|---|
@@ -170,6 +190,34 @@ what Trial 2 already records.
 freeze interrupted it; the session is **void** and nothing of it is usable, `BUG-004` included
 (F-057). The trial that qualifies this entry is the one that has to be run again, on the owner's
 word.
+
+---
+
+## BUG-005 — Settings changed in session are not persisted
+
+**Created on the owner's instruction, 2026-12-11** (F-063): *"Créer BUG-005 : absence de persistance
+des modifications de réglages effectuées en cours de session."*
+
+**Established on both sides, and they agree.** In session B-bis the owner changed **the difficulty and
+the match time**, and in session C — a fresh start, nothing modified before the state was observed —
+they reported: *"Le profil est conservé. Mais le reste est perdu (difficulté + durée)"*.
+
+| Established | Not established |
+|---|---|
+| **on disk**: B-bis wrote **nothing**. 2 save files before and after, not one byte, size or mtime changed, and the settings blob still carries the hash and mtime session A gave it (F-062) | **why** the title does not write them. Nothing has been looked into |
+| **in the game**: session C shows the two settings gone, by the owner's own observation (F-063) | whether the title would write them elsewhere — at a console dashboard shutdown, or at a moment no session reached |
+| the changes **held in memory** within B-bis, across leaving one match and entering another | whether any other kind of setting, or any other saved state, is affected. Only these two were tried |
+| **what does persist**: the profile, written by session A at its creation, and found again on 11 December across a restart and a new day (F-061, F-063) | — |
+| the save device was mounted **once** in B-bis, where session A's **second** mount was the moment of its write | — |
+
+**A candidate mechanism, named and not asserted**: the close path runs
+*Window closing, shutting down… → TerminateTitle → Execution complete →* **hard exit**, 201 ms end to
+end, with no save written in it (F-049, F-062). A title that meant to write its settings at shutdown
+would not get the chance. **This is a hypothesis for LOT-05C to test, not a finding.**
+
+**Distinct from `BUG-004`** and with **no causal link established** — the owner's instruction. The
+error of `BUG-004` fired in sessions B, B-bis and C alike, and the profile was read back fine in two
+of them; the loss here is of writes that were never attempted on disk.
 
 ---
 
