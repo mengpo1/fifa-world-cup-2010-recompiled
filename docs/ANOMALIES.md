@@ -273,16 +273,34 @@ The owner was asked directly, because the listings showed a write where none had
 | the **competition** save was not touched | `Tournament0 20261211153309` byte for byte identical, before and after |
 | the name is **not** the write time | it reads 18:16:05 where the write is 19:22:39. Trial 3's two files read the same way — `15:31:52` written at 16:34, `15:33:09` at 16:35 — so **the name carries a UTC stamp minted minutes before the write**. A reading of three files, not a fact about the title's code |
 
+> **The owner's ruling on it, 2026-12-11** (F-071): *"Consigner l'enregistrement automatique observé
+> pendant l'essai 4 dans BUG-005, sans conclure à un dysfonctionnement tant que le comportement
+> attendu du jeu original n'est pas établi."*
+>
+> So the write above is **recorded and not judged**. It is **not** called a malfunction, a defect, a
+> regression or an anomaly of this port, and nothing here says the title should or should not have
+> written it. **A console title that saves its settings at a match boundary may be doing exactly what
+> it was built to do** — and what the original on its own hardware does at that moment is **not
+> established**, by this campaign or by anything it has read. Until it is, the write is a **behaviour
+> on record**, no more.
+>
+> **What would establish it** belongs to LOT-05C, which the owner has already widened to the save
+> anomalies with a comparison *"du comportement des sauvegardes avec celui du jeu original et des
+> autres portages, lorsque des références exploitables sont disponibles"* (F-063). This write is now
+> one of the behaviours that comparison has to settle.
+
 **What this changes in this entry, and it is one thing only.** The box above said in so many words
 that it was **unknown** *"whether the title is supposed to write a settings change by itself or at
 exit"*. That is no longer unknown in one direction: **the title does write a settings file by itself,
-mid-session, at a match boundary.** The capability exists and has now been seen.
+mid-session, at a match boundary.** The capability exists and has now been seen. Whether it *should*
+is the separate question the owner has just reserved, above.
 
 | Established | Not established |
 |---|---|
 | the title writes settings **unprompted**, and deletes the file it replaces | **what the new blob contains.** It was not read, and the old one no longer exists to compare against — so whether anything of the owner's settings changed in it cannot be said |
 | it did so at a match boundary, on a mount of its own making | **why B-bis wrote nothing.** A change was made there, no save was invoked, and not one byte moved (F-062). The two sessions now differ on a behaviour known to exist, which is a sharper question than before and not an answer |
 | the competition save was left alone while the settings one was replaced | whether the write is a save of the settings *as changed*, a rewrite of them *as they already were*, or something else entirely |
+| the write fell **6 s before the owner announced the end of a played match** | **what the moment is.** In session B-bis the owner left one match and entered another — a boundary of a kind — and nothing was written. Whether a *completed* match differs from a *left* one for this write is a **question raised by the two sessions, not an answer**: nobody has tested it, and no cause is attributed |
 
 **The entry is neither closed nor reopened by this.** The validated half — the explicit save — is
 untouched; the defective half — a change made without invoking that save — is not explained, and
@@ -317,9 +335,44 @@ trial takes the keyboard and the gamepad **separately**, and it must also establ
 actually in effect** — `mnk_mode` is a configuration key, and what the candidate's own configuration
 holds for it has not been read out in any record.
 
+**A candidate explanation, read in the sources on 2026-12-11 and NOT a result** (F-071). Read-only,
+on the SDK pinned at `bd833a2` and on the candidate's own `userdata/fifawc10.toml`:
+
+| Read | Where |
+|---|---|
+| **`mnk_mode` is declared `false` by default** — *"Enable keyboard/mouse controller emulation"* | `src/input/mnk/mnk_input_driver.cpp:26` |
+| `mnk_passthrough` likewise, and this title reads a pad, not a USB keyboard | the same file, line 61 |
+| what enables the keyboard at all: `IsEnabled()` = `mnk_mode \|\| mnk_passthrough` | line 359 |
+| **the candidate's configuration sets neither** | `userdata/fifawc10.toml` holds `game_data_root` and the log levels, nothing of input |
+
+**So as the configuration stands, the keyboard drives no pad — and a keyboard that does nothing in the
+menus is what that would look like.** That is a reading of source code and of a file. **It is not a
+measurement, it does not close this entry, and it is not offered as the cause**: nothing has yet shown
+that this is why the keys did not answer on 8 December.
+
+**What makes the entry decidable, and it is why Trial 6 is built the way it is.** The host registers
+**its own** keys — `F2` the frame counter (ours, F-028), `F3`, **`F4` the settings overlay**, `F7`,
+`` ` `` — and they are dispatched by `ReXApp::OnKeyDown → rex::ui::ProcessKeyEvent`,
+**independently of `mnk_mode` and of the keyboard driver**. They therefore answer whether the
+emulation is on or off, which separates two things one observation could not:
+
+| In Trial 6 session 1, configuration untouched | Reading | This entry |
+|---|---|---|
+| `F4` and `F2` **answer**, `W` `A` `S` `D` do nothing | the keys reach the process, the window has focus, and they are not mapped to a pad | **PRECISED, and not a defect of the port** |
+| **nothing** answers, `F4` and `F2` included | the keystrokes are not reaching the title or the window | **CONFIRMED**, and LOT-05C takes it |
+| the game keys **do** drive the game with the emulation off | the reading above is wrong, and is corrected as wrong | **DISMISSED** |
+
+**And one more reading that bears on the original observation** (F-071): the input system's *active*
+callback returns **false when the window has no focus**, and it gates **the whole input system** —
+the gamepad included. The keyboard driver additionally **clears every held key** on focus loss. So a
+window without focus is another thing that looks like a keyboard not answering, and Trial 6 tests the
+focus explicitly, on both devices.
+
 **No cause is attributed**, as the owner requires. If Trial 6 confirms the entry, LOT-05C covers it;
 if Trial 6 finds the keyboard answering, the entry is closed as an observation that did not reproduce,
-and the record says so plainly.
+and the record says so plainly; and if Trial 6 shows the configuration explains it, the entry is
+**precised** — the keyboard was never enabled — which is neither a confirmation nor a dismissal, and
+the register will say which of the three happened in the owner's own words.
 
 ---
 

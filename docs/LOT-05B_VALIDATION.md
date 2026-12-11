@@ -582,50 +582,232 @@ will need more than one session to mean anything.
 
 **Question.** Does every control do what the table says, on both devices?
 
-**Amended 2026-12-11 by the owner** (F-064): *"Essai 6 : vérifier séparément le clavier et la manette,
-avec les correspondances de touches effectives."* Two things follow:
+**Amended 2026-12-11 by the owner** (F-064, then F-071): *"Essai 6 : vérifier séparément le clavier et
+la manette, avec les correspondances de touches effectives"*, and then six points to verify, one
+constraint, and one thing the trial must settle:
 
-* **separately** — two sessions, one device each, and **no session judges both**. The gamepad has
-  answered since F-050, so what this trial adds for it is the detail: every button, every axis, in the
-  menus and in a match. For the keyboard it is the first real trial, and it is what confirms or
-  dismisses **`BUG-006`**;
-* **the mappings that are actually in effect** — the table below is *upstream's*, for Windows. What the
-  candidate's own configuration holds is **read out and recorded before the session**: the value of
-  `mnk_mode` in `userdata/fifawc10.toml`, and any binding the host registers at run time (our host
-  registers one itself, `bind_fps_counter` on `F2`, F-028). **A key that does nothing is only a defect
-  once the mapping in force is known**, and no record has yet printed that mapping.
+| The owner's six points | Where it is verified below |
+|---|---|
+| the **effective mappings** of the keyboard's keys | §8.1 read out before the trial, §8.3 pressed one by one |
+| the **configuration of the commands** | §8.1 (what holds it) and §8.4 (the settings overlay, read before anything is changed) |
+| **the window focus being taken into account** | §8.5, and it applies to **both** devices |
+| the keyboard working **independently of the gamepad** | §8.3, pad **unplugged**, and §8.1 on why they are not exclusive |
+| the commands **in the menus and during a match** | each session's two halves |
+| the **comparative** working of the gamepad | §8.6 |
 
-Two sessions, because the device is chosen in the configuration, not in the game: `mnk_mode = true`
-is the keyboard, `false` the controller (the key upstream's launcher writes; there is no launcher on
-Linux). The file is edited **between** the sessions, never during one.
+> **The owner's constraint, and it orders the sessions**: *"Ne modifier aucun paramètre de commande
+> avant d'avoir constaté le comportement initial."* So **session 1 runs the configuration exactly as
+> it stands**, nothing edited, nothing enabled — and no control parameter is touched until the owner
+> has seen what the candidate does untouched and has authorised the change.
 
-**Keyboard**, against upstream's own table:
+> **And what the trial must settle**: *"L'essai 6 devra permettre de confirmer, de préciser ou
+> d'écarter BUG-006."* Three outcomes, provided for in §8.7, and the entry is **not** closed by this
+> protocol.
 
-| Action | Key | Action | Key |
+**The guard rails are Trial 4's, in their corrected version** (the owner, 2026-12-11): the six
+thresholds, the fifteen-second grace, the critical thresholds watched throughout it, the end of
+session decided on **systemd inactive AND the process gone by identity**, and the fallback that
+signals the process when systemd cannot be asked (F-068, F-070). `trial6.sh` derives from `trial4.sh`
+and keeps them; nothing of them is relaxed for a shorter trial.
+
+### 8.1 What was read out BEFORE the trial, in the sources and in the candidate's own files
+
+**Read-only**, on the SDK pinned at `bd833a2` and on the candidate's `userdata/fifawc10.toml`. No file
+was modified. This is the *"correspondances effectives"* the owner asked for, and it is **not**
+upstream's Windows table.
+
+**First, and it bears on `BUG-006` before a key is ever pressed:**
+
+| Read | Value |
+|---|---|
+| `mnk_mode` — *"Enable keyboard/mouse controller emulation"* | declared **`false` by default** (`src/input/mnk/mnk_input_driver.cpp:26`) |
+| `mnk_passthrough` — raw keystrokes for titles that read a USB keyboard | declared **`false` by default**, and this title reads a pad, not a keyboard |
+| what enables the device at all | `IsEnabled()` returns `mnk_mode \|\| mnk_passthrough` (line 359) |
+| what the candidate's `fifawc10.toml` sets | **neither key.** The file holds `game_data_root` and the log levels, and nothing of `[input]` |
+
+**So, as the configuration stands, the keyboard's pad emulation is off.** That is a reading of the
+sources and of the file, not a measurement, and §8.3 is what tests it. It is also why **no key is
+rebound and nothing is enabled before the owner has seen session 1**.
+
+**The effective keyboard mapping**, from the same file's cvar defaults — what the keys are bound to
+*when the emulation is on*:
+
+| Pad control | Key(s) in force | Pad control | Key(s) in force |
 |---|---|---|---|
-| Move | `W` `A` `S` `D` | Pace control | `Q` |
-| Short pass | `Space` | Sprint | `E` |
-| Shoot | `Backspace` | Player run / finesse | `1` / `3` |
-| Lob / cross | `L` | Skill moves | arrow keys |
-| Through ball | `P` | D-pad | `Shift` + arrows |
-| Pause / Back | `Enter` / `Tab` | FPS counter | `F2` |
+| **A** | `;` or `Space` | **Left stick** | `W` `A` `S` `D`, press `F` |
+| **B** | `'` or `Backspace` | **Right stick** | arrow keys, press `K` |
+| **X** | `L` | **D-pad** | `Shift` + arrow keys |
+| **Y** | `P` | **Back** | `Z` or `Tab` |
+| **Left trigger** | `Q` or `I` | **Start** | `X` or `Return` |
+| **Right trigger** | `E` or `O` | **Guide** | **unbound** |
+| **Left shoulder** | `1` | **Right shoulder** | `3` |
 
-**Gamepad**:
+Three things about that table, read in the same source and worth knowing before the owner presses
+anything:
+
+* **modifier matching is exact.** `Up` stays silent while `Shift` is held, and `Shift+Up` stays silent
+  without it — which is how the D-pad shares the arrow keys with the right stick. A bare modifier can
+  never fire;
+* **two alternatives are a real alternative**, not a chord: `;` *or* `Space` both give A;
+* the mapping is **live-editable** — the binds are rebuilt per call from the cvars.
+
+**Compare upstream's own table**, which earlier versions of this section printed as if it were the
+candidate's. It is *for Windows*, and it does **not** match:
+
+| Action | Upstream's key | In force here |
+|---|---|---|
+| Short pass / A | `Space` | `;` **or** `Space` |
+| Shoot / B | `Backspace` | `'` **or** `Backspace` |
+| Pause / Start | `Enter` | `X` **or** `Return` |
+| Back | `Tab` | `Z` **or** `Tab` |
+| Player run, finesse | `1` / `3` | left and right **shoulder** (`1`, `3`) |
+| Skill moves | arrow keys | the **right stick** (arrow keys) |
+
+**The host's own keys, which are NOT the game's and do NOT go through the emulation:**
+
+| Key | What it does | Why it matters here |
+|---|---|---|
+| `F2` | the frame-rate counter | **ours**, registered by this port's host (F-028) |
+| `F3` | debug overlay | |
+| `F4` | **settings overlay** | this is *"la configuration des commandes"*: it lists the binds and lets them be captured |
+| `F7` | achievements overlay | |
+| `` ` `` | console overlay | |
+
+These are dispatched by `ReXApp::OnKeyDown → rex::ui::ProcessKeyEvent` (`src/ui/rex_app.cpp:522`),
+**independently of `mnk_mode` and of the keyboard driver**. That is the discriminator of §8.3.
+
+**The focus, and it is not only the keyboard's business.** The input system is given an *active*
+callback that returns **false when the window does not have focus** (`src/ui/rex_app.cpp:251`), and it
+gates **the whole input system — the gamepad included**. The keyboard driver does something further:
+on losing focus it **clears every held key** and refreshes the bound keystrokes, so a key held when
+the window goes away does not stay held. The gamepad driver's own focus handler is empty; its gating
+comes from the same `is_active()`. And when an overlay is open **and ImGui wants the mouse**, that
+callback returns false too, so the game receives nothing while such an overlay has the pointer.
+
+**Why the two devices are not exclusive.** The keyboard's device registers itself **synthetic**, and a
+synthetic device is assigned to **user 0 — player one** (`src/input/device_assignment.cpp`). A real pad
+on ordinal 0 lands on player one as well, and the two states are **merged**: buttons OR'd, triggers
+and sticks taken at the larger magnitude. So the keyboard does not need the pad unplugged to work —
+but §8.3 unplugs it anyway, because *"indépendamment de la manette"* is only observable when nothing
+else can be the cause of a movement.
+
+### 8.2 The sessions, and why there are three
+
+| | Device | Configuration | What it establishes |
+|---|---|---|---|
+| **S1** | keyboard, **pad unplugged** | **untouched**, exactly as it stands | the **initial behaviour** the owner requires to be seen first. Whether the keys reach the process at all |
+| **S2** | keyboard, **pad unplugged** | `mnk_mode = true` added, **between** the sessions, **only on the owner's authorisation** | whether the keyboard drives the game once the emulation is on, and whether each key does its own action |
+| **S3** | **gamepad**, keyboard present but unused | as S1 — untouched | the **comparative** working of the pad, control by control, in the menus and in a match |
+
+The order is fixed: **S1 before any edit**. If the owner declines the edit, S2 does not happen and the
+trial says so; S1 and S3 still stand on their own.
+
+### 8.3 Session 1 and session 2 — the keyboard
+
+**Pad physically unplugged before the game starts**, and the trial records that it is absent.
+
+**In the menus first**, then in a match. For each, pressed one at a time and said out loud:
+
+| What the owner presses | What is expected to happen in S1 (emulation off) | In S2 (emulation on) |
+|---|---|---|
+| `W` `A` `S` `D` | **nothing** | menu selection / the player moves |
+| `Space` then `;` | **nothing** | A — confirm, short pass |
+| `Backspace` then `'` | **nothing** | B — back, shoot |
+| `L`, `P` | **nothing** | X, Y |
+| `Q`/`I`, `E`/`O` | **nothing** | left, right trigger |
+| `1`, `3` | **nothing** | left, right shoulder |
+| arrow keys, then `Shift`+arrows | **nothing** | right stick, then D-pad |
+| `Return` then `X` | **nothing** | Start — pause |
+| `Tab` then `Z` | **nothing** | Back |
+| `F`, `K` | **nothing** | stick presses |
+| **`F4`** | **the settings overlay opens** | the same |
+| **`F2`** | **the frame counter appears** | the same |
+
+**That last pair is the point of session 1.** The two readings it separates:
+
+| If, in S1 | Then | `BUG-006` |
+|---|---|---|
+| `F4` and `F2` **answer** while `W` `A` `S` `D` do nothing | the keyboard **reaches the process**, the window **has focus**, and the keys are simply **not mapped to a pad** — the emulation being off in the configuration | **precised, not a defect**: the observation of Trial 0 is explained by the configuration. The entry is rewritten to say exactly that, and S2 tests the other half |
+| **nothing at all** answers, `F4` and `F2` included | the keystrokes are not reaching the title, or not reaching the window | **confirmed**, and it is a defect of the port or of this machine's setup. The entry stays open and LOT-05C takes it |
+| `W` `A` `S` `D` **do** drive the game with the emulation off | the reading of §8.1 is wrong and the record says so plainly | **dismissed**, and §8.1 is corrected |
+
+**Session 2** is the same walk with `mnk_mode = true`, and it adds: does **each** key do **its own**
+action, is anything **swapped**, **stuck**, or in need of a **second press**, and do the two
+alternatives of a bind both work. Only the owner can say any of that.
+
+### 8.4 The configuration of the commands — read before it is changed
+
+`F4` opens the settings overlay. **In session 1 it is opened and only read**, and what is read is
+recorded:
+
+* whether the controller keybinds are shown **greyed out** — the overlay greys them when MnK mode is
+  disabled, so this is the configuration's state **visible on screen** and a second, independent
+  reading of §8.1;
+* the bind values the overlay shows beside each control, compared with §8.1's table;
+* whether this overlay offers a device choice, and whether it writes to the config file.
+
+**Nothing is rebound through it in session 1**, and nothing at all is rebound in this trial unless the
+owner asks: *"Ne modifier aucun paramètre de commande avant d'avoir constaté le comportement
+initial."* If the owner later wants a bind changed, it is done **between** sessions, recorded, and the
+original value written down first.
+
+### 8.5 The window focus — on both devices
+
+Done **once per device session**, in a match, and announced before and after:
+
+1. the owner clicks another window, or switches workspace, **while holding a direction**;
+2. they say what the game did: did the player stop, did the held direction **stick**, did anything move;
+3. they come back to the game's window and say whether control returns **at once**, or needs a press
+   first.
+
+What §8.1 predicts, and it is a prediction to be tested, not a result: **neither device drives the game
+without focus** — the active callback gates them both — and the keyboard, unlike the pad, has its held
+keys **cleared**, so nothing should stay stuck. **If something sticks, that is a finding**, and it is
+recorded as its own observation whichever device it happens on.
+
+The overlay case is checked too: with `F4`'s overlay **open**, does the game still take input? §8.1
+says it does not while that overlay wants the pointer.
+
+### 8.6 Session 3 — the gamepad, comparatively
+
+The pad has answered since F-050; what this session adds is the **detail and the comparison**.
 
 | Check | Note |
 |---|---|
 | connected **before** the game starts | upstream asks for this on Windows |
-| every face button, both shoulders, both triggers, both sticks, the D-pad, start and back | in the menus and in a match |
-| the triggers as **analogue** — sprint and pace by degree | the owner's feel |
-| unplugged and plugged back during a match | **exploratory**: upstream makes no promise here, so a failure is recorded, not counted against the port |
-| which controller, and how it is connected | recorded; one model is one data point |
+| every face button, both shoulders, both triggers, both sticks and their presses, the D-pad, start and back | **in the menus and in a match**, one at a time, said out loud |
+| the triggers as **analogue** — sprint and pace by degree, not on/off | the owner's feel; no log can show it |
+| **the same actions as the keyboard's**, control for control | this is the *comparative* part: for each action, does the pad do what the keyboard did (or did not) |
+| the focus test of §8.5 | the same walk, on this device |
+| unplugged and plugged back **during a match** | **exploratory**: upstream makes no promise here, so a failure is recorded and **not** counted against the port |
+| which controller, and how it is connected | recorded; one model is one data point. Trial 4's log named an `Xbox Series X Controller`, `VendorID 0x045E`, `ProductID 0x0B12` |
+
+### 8.7 What the log can establish, what only the owner can, and the verdicts
 
 | The log can establish | Only the owner can say |
 |---|---|
-| which input devices were opened, if the log names them | that each control does its action |
+| which input devices were opened, and their identity as SDL names them | that each control does **its** action |
 | errors on opening or losing a device | that nothing is swapped, stuck, or needs a second press |
+| that the SDL input driver initialised, and whether a controller was connected to a slot | that the triggers are analogue to the feel |
+| `GameControllerDB: file 'gamecontrollerdb.txt' does not exist` — a warning every session has shown | what happened on screen when focus left and came back |
 
-Budget: 20 minutes a session.
+**It cannot establish that a key did nothing.** A key that is not bound produces no line at all, so
+silence in the log is not evidence either way — which is why §8.3 rests on `F2` and `F4` answering,
+and on the owner's word.
+
+**The verdicts, per session and per device**, never merged:
+
+| | |
+|---|---|
+| **COMPLETE SUCCESS** | every control on that device did its own action, in the menus and in a match, and focus behaved as §8.5 predicts |
+| **PARTIAL SUCCESS** | the device drives the game and some controls are wrong, missing, swapped or need a second press. Each one is listed |
+| **DIVERGENCE** | the device does not drive the game at all, with the emulation on where it applies |
+| **CANNOT CONCLUDE** | the session was interrupted, or a precondition failed, or the owner could not reach the state the check needed |
+
+And `BUG-006` is **confirmed, precised or dismissed** by §8.3's three-way reading, in the owner's
+words and with the configuration's state recorded beside them.
+
+Budget: **20 minutes a session**, the owner's to shorten or extend out loud.
 
 ## 9. Trial 7 — performance and memory
 
@@ -705,6 +887,72 @@ GPU memory is **not** measured: there is no vendor-neutral way to read it that h
 The instrument is the one thing in this section that has **not** been written and tested in this
 repository — it depends on how the owner's machine runs the scope — so it is the first item of the
 dry run P5, and until it has passed that dry run no memory figure is to be reported.
+
+### 9.1 The criteria, submitted for approval 2026-12-11 (F-071)
+
+**Nothing below is in force.** The owner's instruction is that the criteria reach them *before*
+execution — *"Préparer ensuite l'essai 7, avec des critères de performance soumis à mon
+approbation"* — so this is a submission, and each item is numbered to be approved, amended or
+struck one by one.
+
+**C1 — what is reduced, and no new session is asked for.** Trial 7 is the reduction of records that
+already exist, with their instruments on:
+
+| Record | What it offers | What it lacks |
+|---|---|---|
+| Trial 1 (F-052) | one full match, bounded | — |
+| Trial 3, session 1 | one full match inside the competition | — |
+| Trial 3, session 2 | the `BUG-007` storm: ~95 000 violations a second, the game *"très très lent"* | it is an **outlier** and is reported **apart**, never merged into a figure |
+| Trial 4 (F-069) | **matches 2 and 3**, bounded | **match 1 has no bounds** and is not reconstructed |
+| the ten-patch control (F-055) | the first minutes of play without patch 0011 | not a full match; comparable on nothing but itself |
+| Trial 6, sessions 1–3 | **menu** segments, once it has run | matches only if the owner plays one |
+
+**C2 — segmentation.** Only bounds the owner announced, their times being those at which their word
+arrived. **No bound is invented or back-dated**, and a segment that has none is reported as having
+none. Menus and matches are **never averaged together**: upstream states 60 in matches and 30 in
+menus and cutscenes, so a menu figure and a match figure are two columns.
+
+**C3 — the figures, per segment.** Median, 5th and 1st percentile, share of seconds below 55 and
+below 28, the longest unbroken run below 28, seconds with **no** frame, the longest interval between
+two frames, and the count of requests. Each labelled **frames requested, not frames displayed**.
+
+**C4 — and here is a choice the figures cannot make.** Trial 4 measured, on its two bounded matches:
+
+| | match 2 | match 3 |
+|---|---|---|
+| median | 56.0 | **58.0** |
+| share below 28 fps | 22.5 % | **36.8 %** |
+| longest run below 28 fps | 61 s | **214 s** |
+| frameless seconds | 0 | 0 |
+
+And the owner, who watched all three, answered: *"Les graphismes étaient strictement identiques sans
+ralentissement ou autre."* **Any pass mark set on these figures would fail a session the owner
+judged perfect.** Three ways to settle it, and the choice is the owner's:
+
+| | What it means |
+|---|---|
+| **(a) descriptive only** — *proposed* | no figure is a pass mark. The figures compare runs with each other and nothing else; the verdict on performance stays the owner's eye, which §9 has said from the start. Trial 7 then reports and ranks, and never passes or fails |
+| **(b) pass marks as thresholds** | median ≥ 55, p5 ≥ 30, share below 28 ≤ 10 %, longest run below 28 ≤ 10 s. **Consequence, stated plainly: Trial 4 fails.** That is a defensible choice only if the figures are believed over the observation, and nothing here justifies that |
+| **(c) pass marks on what the metric can carry** | only the two figures that cannot be an artefact of counting requests: **no frameless second**, and **no interval between two frames above 500 ms**. Everything else descriptive. Trial 4 passes; so does Trial 1 |
+
+**C5 — memory, and the two figures are never merged** (F-065):
+
+| Figure | Source | Proposed criterion |
+|---|---|---|
+| the **game's own** resident memory | `/proc/<pid>/status` `VmRSS` | **descriptive**, with a reported ceiling of 2 500 MiB — the figure that already interrupts a trial |
+| the step between two `fulltime`s | the same, at the owner's bounds | above **400 MiB**, a **warn asking for more measurement** and *not* a leak — the owner's own amendment (F-067), kept as it stands |
+| the shape over a session | `watch.tsv` | **no monotonic rise** across three matches. Trial 4: 1 110 → 1 130 → 1 141 MiB, flat after an early climb |
+| the **scope's** memory | the control group, `memory.peak` | reported **apart and labelled** *page cache included*. It is not a figure about the game |
+
+**C6 — recorded beside every figure, because each changes it**: whether the shader cache was **cold**
+or warm, the render resolution, `vsync`, that the build is the eleven-patch candidate, and that route
+A was in force. A figure without these is not comparable with another.
+
+**C7 — what Trial 7 does not measure, and will say so**: **GPU memory** (no vendor-neutral reading has
+been tried here) and **images actually displayed** (no log of this port records them).
+
+**C8 — no session of its own** unless the owner wants one. If they do, the session that would add most
+is a **menu-only** segment, which no record has bounded yet.
 
 ### What this trial cannot say
 

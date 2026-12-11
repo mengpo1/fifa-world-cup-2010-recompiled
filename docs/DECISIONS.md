@@ -75,6 +75,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-068 | **R-19 to R-21 treated and the watch validated in 51 checks, 0 failures**, nothing of the machine saturated and the log-growth windows verified on the real 30 and 60 seconds. **Five defects found, the worst of them this record's own**: `EPOCHREALTIME` uses a comma in this locale, so the overhead arithmetic failed and **killed the watch loop seconds into every session**; and the sustain counters reset on a single dip, so a fluctuating storm could evade a threshold. **R-22 is recorded and not yet treated** — Trial 4 was already running, and the owner chose to let it finish | **Recorded** (2026-12-11) |
 | F-069 | **Trial 4: three matches in one process, and nothing degraded.** The owner: *"Les 3 matches ont démarré et se sont finis sans aucun problème"*, *"Les graphismes étaient strictement identiques sans ralentissement ou autre"* — **COMPLETE SUCCESS on both questions**, closed deliberately after 4 763 s. **Not one of the six thresholds warned**: 0 access violations, log at 101 KiB/s against a 2 MiB/s warn, `VmRSS` 1 141 MiB and **+11 MiB between the two fulltimes** against a 400 MiB warn. `BUG-007` did not recur and **stays open** on the owner's ruling; `BUG-004` fires a fifth time in nine runs, same ordering. **A settings file was written although the owner did not save** — the previous one deleted, same size, different content — which shows the title *can* write settings unprompted without explaining B-bis. `kickoff1` and `fulltime1` were never announced and are **not reconstructed**; a measured match-3 frame-rate difference is kept **beside** the owner's answer, not over it; and this record corrects its own overhead figure | **Recorded** (2026-12-11) |
 | F-070 | **R-22 treated by controlled fault injection — 33 checks, 0 failures, and the 51 earlier ones re-run intact (84 in all)**. A stub `systemctl` on `PATH` exercised a transient negative answer, a temporary D-Bus outage, a real termination, the watch continuing through the outage, the guard rails with systemd away, and **the process's identity** by its start time in `/proc/PID/stat`. **Nothing of the machine's systemd or D-Bus was touched**, and it was verified after. **Two real defects found**: the grace loop read a `systemctl` failure as the process going away, and the automatic stop was a **no-op precisely when systemd was unavailable** — there is now a `SIGTERM`/`SIGKILL` fallback, sent only to a PID whose identity matches. **No incidence on Trial 4**: no transient failure occurred in it, no guard rail was reached, and the figures are of one continuous process — its verdict stands | **Recorded** (2026-12-11) |
+| F-071 | **Trial 4 closed with its metrological limits; `BUG-005`'s automatic write recorded but NOT judged** — the owner's ruling: no malfunction is concluded until the original's expected behaviour is established. All seven anomalies stay open. **Trial 6's protocol is built on the sources rather than on upstream's documentation**: `mnk_mode` is **false by default** and the candidate sets it nowhere, so the keyboard drives no pad as things stand — while the host's own `F2` and `F4` bypass the emulation entirely, which makes them the **discriminator** that lets session 1 confirm, precise or dismiss `BUG-006` without changing anything. The effective keybinds are **not** upstream's Windows table. Three sessions, the keyboard ones refusing to start with a pad plugged in (its device is synthetic and shares player one), and **the instrument never edits a control parameter**. `trial6.sh` keeps Trial 4's corrected guard rails — **verified by re-running R-22's cases against it** — and is validated in **59 checks, 0 failures**. **Trial 7's criteria are submitted, C1 to C8**, with C4 putting a real choice to the owner: any pass mark on the frame figures would fail the session they judged perfect | **Recorded** (2026-12-11) |
 
 ## F-001 — The reference project changes
 
@@ -4288,3 +4289,121 @@ sent or merged.
 *The campaign's remainder: Trial 6 — keyboard and gamepad separately, with the effective mappings,
 which confirms or dismisses `BUG-006` — then Trial 7, whose criteria go to the owner before it runs.
 Trial 5 keeps its unfavourable result for revalidation after LOT-05C. Operation 8 comes after them.*
+
+---
+
+## F-071 — Trial 4 closed, `BUG-005` kept from judgement, and Trial 6's protocol built on what the sources say the keyboard actually does
+
+**Decided 2026-12-11 by the owner**, closing Trial 4 and ordering the next two trials.
+
+### What the owner validated, and what they held back
+
+| | |
+|---|---|
+| **Trial 4** | *"Je valide la clôture de l'essai 4 avec les limites métrologiques consignées"* — closed **with** its limits: the missing bounds of match 1, and the frame-rate figures being presentation requests and not images displayed |
+| **R-22 and the 84 checks** | *"ainsi que les résultats rapportés pour R-22 et les 84 contrôles"* |
+| `BUG-001` to `BUG-007` | **all seven stay open** |
+| **the automatic settings write** | *"Consigner l'enregistrement automatique observé pendant l'essai 4 dans `BUG-005`, sans conclure à un dysfonctionnement tant que le comportement attendu du jeu original n'est pas établi."* |
+
+**That last ruling is the substantive one, and the register now carries it.** The write of 19:22:39 is
+**recorded and not judged**: it is not called a malfunction, a defect or a regression. A console title
+that saves its settings at a match boundary may be doing exactly what it was built to do, and **what
+the original does at that moment is not established** by this campaign or by anything it has read.
+Until it is, the write is a behaviour on record and nothing more; LOT-05C's comparison with the
+original and the other ports is what would settle it (F-063).
+
+A question the two sessions raise, and the register states it **as a question**: the write fell 6 s
+before the owner announced the end of a **played** match, where session B-bis **left** one match for
+another and nothing was written. Whether a completed match differs from a left one for this write is
+**untested**, and no cause is attributed.
+
+### Trial 6's protocol — and what reading the sources changed about `BUG-006`
+
+The owner asked for six things to be verified, and for the keyboard's **effective** mappings. Those
+were read out, **read-only**, from the SDK pinned at `bd833a2` and from the candidate's own
+`userdata/fifawc10.toml`. Three findings, and they reshape the trial:
+
+| Read | Where | What it means for `BUG-006` |
+|---|---|---|
+| **`mnk_mode` is declared `false` by default** — *"Enable keyboard/mouse controller emulation"* | `src/input/mnk/mnk_input_driver.cpp:26` | and the candidate's configuration **does not set it**. `IsEnabled()` is `mnk_mode \|\| mnk_passthrough`, both false, so **as the configuration stands the keyboard drives no pad** |
+| the host's **own** keys — `F2` frame counter (ours, F-028), `F3` debug, **`F4` settings**, `F7` achievements, `` ` `` console | registered in `src/ui/rex_app.cpp`, dispatched by `OnKeyDown → ProcessKeyEvent` | **they do not go through the emulation.** So they answer even with `mnk_mode` false — which makes them a **discriminator** |
+| the input system's *active* callback returns **false when the window has no focus** | `src/ui/rex_app.cpp:251` | it gates **the whole input system, the gamepad included**. The keyboard driver additionally **clears every held key** on focus loss |
+
+**So Trial 0's observation — *"j'ai essayé le clavier et il ne répond pas"* — has a candidate
+explanation that is not a defect**, and session 1 is built to decide between them without changing
+anything:
+
+| If, in session 1 | Then | `BUG-006` |
+|---|---|---|
+| `F4` and `F2` answer while `W` `A` `S` `D` do nothing | the keys **reach the process**, the window **has focus**, and they are simply not mapped to a pad | **precised, and not a defect** |
+| nothing answers at all, `F4` and `F2` included | the keystrokes are not reaching the title | **confirmed**, and LOT-05C takes it |
+| the game keys **do** drive the game with the emulation off | §8.1's reading is wrong and is corrected | **dismissed** |
+
+**None of this is a result.** It is a reading of source code, and the trial is what tests it.
+
+**Two more readings that shape the sessions.** The keyboard's device registers itself **synthetic**,
+and a synthetic device lands on **user 0 — player one**, where a real pad lands too, the two states
+being **merged** (buttons OR'd, sticks at the larger magnitude). So the keyboard sessions **refuse to
+start with a pad plugged in**: nothing would tell the two apart. And the **effective** keyboard table
+is **not** upstream's Windows one — A is `;` *or* `Space`, B is `'` *or* `Backspace`, Start is `X` or
+`Return`, Back is `Z` or `Tab`, the right stick is the arrows and the D-pad is `Shift`+arrows with
+**exact** modifier matching. Earlier versions of §8 printed upstream's table as if it were the
+candidate's; §8.1 now prints both and says which is which.
+
+### The owner's constraint, and how the instrument obeys it
+
+*"Ne modifier aucun paramètre de commande avant d'avoir constaté le comportement initial."*
+
+* **three sessions**: S1 keyboard with the configuration **untouched**, S2 keyboard with `mnk_mode`
+  enabled, S3 the gamepad. S1 **before any edit**, and if the owner declines the edit, S2 does not
+  happen and the record says so;
+* **the instrument never edits a control parameter.** S2 *reads* a configuration the owner has had
+  changed, and **refuses to start** unless it differs from the milestone's by **exactly** the one
+  authorised line, with `CONFIG_CHANGE_AUTHORISED=1`. One extra line refuses; a missing line refuses;
+* S1 and S3 **refuse** a configuration that sets `mnk_mode`, `mnk_passthrough`, `mnk_mouse` or any
+  `keybind_`;
+* the **settings overlay** (`F4`) is **opened and only read** in S1 — including whether it greys out
+  the controller keybinds, which is the configuration's state **visible on screen**. **Nothing is
+  rebound.**
+
+### The instrument: `trial6.sh`, validated in **59 checks, 0 failures**
+
+Derived from `trial4.sh` and **keeping its guard rails in their corrected version**, as the owner
+required: the six thresholds, the fifteen-second grace, the critical thresholds watched throughout
+it, the end of session on **systemd inactive AND the process gone by identity**, and the fallback that
+signals the process when systemd cannot be asked. **That was verified rather than assumed**: two of
+R-22's cases were re-run against *this* script — a transient negative `systemctl` answer, which did
+not end the session, and a threshold crossed with the bus away, where the fallback stopped the process
+and the unverifiable check reported itself unverifiable.
+
+`validate_trial6.sh` also exercises: the three session names and every refusal; the set-aside code
+being **deleted** rather than left unreachable; the pad refusals both ways; the five configuration
+cases; the **25** keybinds and 4 host binds re-derived from the source into `effective-mappings.txt`,
+and the honest message when the source is unreachable; the verdict template of each session; and that
+a dummy run leaves the saves byte-identical.
+
+**Three seams, each declared and each printing a line when used** — `PAD_SOURCE`, `CONFIG_FILE_OVERRIDE`,
+`SYSTEMCTL` — so that a refusal can be tested **without plugging hardware, without editing the
+candidate's own configuration, and without touching the machine's systemd**. It was checked afterwards
+that the candidate's `fifawc10.toml` still hashes to the milestone's.
+
+### Trial 7's criteria, submitted and not in force
+
+§9.1 now carries them, numbered C1 to C8, *"soumis à mon approbation"* as the owner asked. The one
+that needs a decision rather than a reading is **C4**: Trial 4's match 3 shows **36.8 %** of seconds
+below 28 fps and a **214 s** unbroken run there, and the owner who watched it said the graphics were
+*strictly identical with no slowdown*. **Any pass mark on those figures would fail a session the owner
+judged perfect.** Three ways out are offered — descriptive only (proposed), thresholds as such with
+that consequence stated, or pass marks on the two figures a request-counter can carry (no frameless
+second, no gap above 500 ms) — and the choice is the owner's.
+
+### Governance
+
+No SDK, binary, milestone, save or control parameter was modified; the candidate's configuration was
+**read** and never written; the milestone is read-only and stayed so. **LOT-05C stays not begun.**
+Trial 6 is **prepared and not started**: the owner's explicit authorisation is awaited, and session 2
+needs a second authorisation of its own for the configuration line. The local commits and the tag are
+kept; the remote is still unreachable; nothing pushed, forced, sent or merged.
+
+*Awaiting the owner on three things: the launch of Trial 6 session 1, the `mnk_mode` line for session
+2, and C4 of Trial 7's criteria.*
