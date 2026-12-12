@@ -1736,11 +1736,12 @@ observable. R-34's window file correctly reports that there is no window to spli
    device's first registration, followed 119 ms later by the mount. No consequence observed in this
    session — on the paths it took.
 3. **`BaseHeap::Release failed because address is not a region start`**, twice, at 16:49:42 and
-   16:53:58, **during the match**. It is **not new**: the same line is in the kept logs of the
-   session of 2026-12-11 16:11 (`trial21`, once) and of Trial 4 (`trial3s4`, twice), and in **no
+   16:53:58, **during the match**. It is **not new**: the same line is in the kept logs of
+   Trial 3's session 1 (`trial21`, once) and of Trial 4 (`trial3s4`, twice), and in **no
    other** kept log — not Trial 1's, not Trial 6's, not E1's nor E1-bis's, not the two storm
-   archives. It has **never been named** in the register. It coincided with **no** temporal anomaly
-   and no memory step here. **It is put before the owner to place, and is not interpreted.**
+   archives. It had **never been named** in the register. It coincided with **no** temporal anomaly
+   and no memory step here. **Put before the owner, who created `BUG-008` for it on 2026-12-12**
+   (F-086); it is not interpreted here.
 
 ### 16.9 What Trial 7 does not measure (C7)
 
@@ -1764,3 +1765,24 @@ log of this port records.
 
 **R-25's two gaps are closed**: the game's own memory at every bound of a gameplay arc, and a second
 menu segment. **The verdict on Trial 7 is the owner's.**
+
+
+### 16.11 The owner's verdict on Trial 7 — validated with two reserves, 2026-12-12 (F-086)
+
+*"Je valide l'essai 7 avec les réserves suivantes."*
+
+| | The reserve | What it fixes in the reading of §16 |
+|---|---|---|
+| **R-35** | *"le segment kickoff → fulltime inclut la mi-temps et ne représente donc pas exclusivement le jeu actif"* | every figure of the match segment — the median, the shares below 55 and 28, the runs — is a figure of **a match with its half-time inside**, not of active play alone. The **two anomaly criteria were met over the whole segment** (no second without a request, 44 ms at most), which holds *a fortiori* for the active play inside it; **the descriptive figures cannot be narrowed to active play** and are not |
+| **R-36** | *"maintenir la distinction entre VmRSS et la mémoire du groupe de contrôle. Ne pas conclure à l'absence de fuite mémoire à long terme"* | the two figures stay in two tables and are never merged. **And nothing in this campaign establishes the absence of a long-term leak**: the longest single process ran 79 minutes (Trial 4), `VmRSS` rose 97 MiB across this session's one match, and neither figure is a statement about hours of play. §16.6 describes what was measured; it **does not conclude** |
+
+**On R-25**: *"La session complémentaire répond à R-25 pour les nouvelles mesures, sans reconstituer
+celles des anciennes sessions."* The memory at every bound and the second menu segment exist **for
+this session**. Trial 1, Trial 3 and the control session keep the gaps they had: nothing sampled
+their `VmRSS` at the time, and **no figure is reconstructed for them**.
+
+**No new functional trial is asked for.** *"Je valide la fin de la campagne fonctionnelle de
+LOT-05B."* The campaign's trials are: 0, 0b, 1, the ten-patch control, 2 (four sessions), 3 (two
+sessions), 4, 6 (three sessions, the third run twice — once interrupted by `BUG-007`), and 7's
+complementary session; Trial 5 keeps its unfavourable result for LOT-05C. Beside them, and not
+functional trials: E1 and the five starts of E1-bis.

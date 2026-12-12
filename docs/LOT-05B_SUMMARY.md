@@ -1,16 +1,16 @@
-# LOT-05B — the summary: operation 8, **submitted for the owner's final review**
+# LOT-05B — the final summary: operation 8, **validated by the owner on 2026-12-12**
 
-> **Status, 2026-12-12.** Every trial the owner ordered is run. This is **operation 8's material,
-> submitted for final review** — *"Soumettre le bilan complet de l'essai 7, puis les éléments de
-> l'opération 8 pour revue finale"*. **It closes nothing by itself**: closing LOT-05B is the owner's
-> act, and LOT-05C and LOT-06 do not begin before that closure is validated.
+> **Status, 2026-12-12 (F-086).** The owner's words: *"Je valide la fin de la campagne fonctionnelle
+> de LOT-05B."* Trial 7 is validated **with reserves R-35 and R-36**, the rebuild tool's reserves
+> **R-12 to R-15 are validated operationally**, **`BUG-008` is created**, and **no new functional
+> trial is asked for**.
 >
-> **The standing instruction governs every line**: operation 8 presents **no open anomaly as
-> resolved**. The seven are in §3 with their status, **all open**, and §1 claims nothing they
-> contradict.
+> **What this document is NOT**: it is not the technical closure, and it merges nothing. The pull
+> request stays a **draft**; the publication of the unpublished commits is **prepared and not yet
+> done** (§5); **`BUG-001` to `BUG-008` all stay open**; **LOT-05C and LOT-06 are not started**.
 >
-> The draft of 2026-12-11 that this replaces was prepared during the night work and never
-> submitted; what it listed as not run is now run, and §2 says what is still not concluded.
+> **The standing instruction governs every line**: no open anomaly is presented as resolved. The
+> eight are in §3 with their status, and §1 claims nothing they contradict.
 
 ---
 
@@ -51,12 +51,22 @@ it, their words are quoted.
 **Every frame figure of this campaign is a count of presentation REQUESTS, not of images
 displayed** — the gap is verified in the source (F-075), and no log of this port records the screen.
 
+**Two reserves of the owner's bound this section** (F-086). **R-35**: Trial 7's `kickoff → fulltime`
+segment **includes half-time** and so is **not exclusively active play** — the two anomaly criteria
+held over the whole segment, and the descriptive figures cannot be narrowed to play alone.
+**R-36**: `VmRSS` and the control group's memory stay **distinct**, and **the absence of a long-term
+memory leak is NOT concluded** — the longest single process of this campaign ran 79 minutes.
+And on R-25: the complementary session answers it **for the new measurements only**; nothing is
+reconstructed for the older sessions, which keep the gaps they had.
+
 ### 1.4 What the build and the reproducibility work established
 
 | Established | By |
 |---|---|
 | the ten-patch SDK's content hash is **identical on four machines** | operation 2 |
-| the milestone **matches its own manifest**; its rebuild verdict is **`DIVERGENCE`**, recorded as such — the same functions with the same code, **distributed differently among the files** | operation 3, F-046 |
+| the confinement works and the milestone **matches its own manifest** | operation 3 |
+| the complete rebuild's verdict is **`DIVERGENCE`**, recorded as such — the same functions with the same code, **distributed differently among the files**. **The milestone is not completely reproducible from its recorded inputs**; function by function its code is | **operation 4**, F-046 — an earlier version of this line attributed the verdict to operation 3, which was wrong |
+| the rebuild tool's reserves **R-12, R-13, R-14 and R-15 are validated operationally** by the owner, *"sur la base des opérations documentées"* | F-086. **With the owner's two limits**: operation 4's `DIVERGENCE` and the milestone's limits of reproducibility are **kept**, and **the validation of the instrument is not a statement of complete reproducibility** |
 | the eleven-patch candidate's generated code is **identical, file for file, to the pristine ten-patch rebuild's** | F-047, F-048 |
 | the three defects of `BUG-001`…`BUG-003` are **present without patch 0011**, so none is that patch's | the ten-patch control, F-055 |
 | the SDK stays pinned at `bd833a2`, **eleven patches and no `0012`** | verified again 2026-12-12 |
@@ -76,6 +86,10 @@ displayed** — the gap is verified in the source (F-075), and no log of this po
 
 | | Why |
 |---|---|
+| **the absence of a long-term memory leak** | **not concluded** (R-36). The campaign measured sessions of minutes to 79 minutes, and says nothing about hours |
+| **the frame figures of active play alone** | **not isolated** (R-35): the only fully bounded matches contain their half-time |
+| **complete reproducibility of the milestone** | **not established**: the verdict is `DIVERGENCE`, and validating the rebuild *tool* is not validating the *reproducibility* (F-086) |
+| **`BUG-008`'s nature, cause and criticality** | **not investigated**, by the owner's instruction; deferred to LOT-05C |
 | **`BUG-007`'s cause** | **unknown.** The repeat mechanism is established; the cause of the first violation is not. E1 and the five starts of E1-bis reproduced nothing, and the owner **closed that campaign as inconclusive** and refused a further one (F-082, F-083). H0 to H9 are **all open** |
 | **Trial 5 — sound and commentary** | its unfavourable result of Trial 1 **stands**; its revalidation waits for LOT-05C (F-064) |
 | **the exhaustive validation of the keyboard commands** | **not done**, and it cannot be read from a log: an unbound key writes nothing. Reserved by the owner (F-085) |
@@ -89,7 +103,7 @@ displayed** — the gap is verified in the source (F-075), and no log of this po
 
 ---
 
-## 3. The seven anomalies — **all open**
+## 3. The eight anomalies — **all open**
 
 Their evidence is in `docs/ANOMALIES.md`. **Closing an entry is the owner's act, and none is closed.**
 
@@ -102,10 +116,7 @@ Their evidence is in `docs/ANOMALIES.md`. **Closing an entry is the owner's act,
 | `BUG-005` | settings and the save | **open**, in two halves: the **explicit save works**; a change made **without** it is **lost**. And the title **rewrites its settings file unprompted at a match boundary** — seen in Trial 4 and **again in Trial 7** — **recorded and not judged**, by the owner's ruling, until the original's expected behaviour is established |
 | `BUG-006` | the keyboard does not respond | **open — requalified by the owner as a default-configuration defect, within the scope actually tested** (F-085): `mnk_mode` is false by default and the candidate sets it nowhere. Open **until its definitive correction is validated**; the exhaustive command validation is reserved, and LOT-05C owes the keyboard/gamepad coexistence check |
 | `BUG-007` | an unbounded loop of guest access violations at `0x00000004` on thread `0xF800002C`, from start-up | **open and critical.** **2 sessions of 20.** Diagnosed read-only (`docs/BUG-007_DIAGNOSIS.md`): mechanism established, cause unknown, **ten hypotheses open**, three upstream defects found present in our SDK with **no link proven**. **No correction proposed or applied** |
-
-**One line is in no entry**: `BaseHeap::Release failed because address is not a region start`, in
-three sessions that played matches (once, twice, twice) and in no other kept log. It is recorded in
-the register's notes and **put before the owner to place**.
+| `BUG-008` | `BaseHeap::Release failed because address is not a region start` | **open — created by the owner on 2026-12-12** (F-086): a **technical memory-management anomaly to investigate**, **no functional consequence observed**, **criticality not yet established**, **no link with `BUG-007` presumed**. Five occurrences in three sessions that played matches (Trial 3 session 1, Trial 4, Trial 7); none in the two storm archives. Investigation **deferred to LOT-05C**; the **eighth** anomaly of the SDK comparative study |
 
 ---
 
@@ -124,17 +135,36 @@ the register's notes and **put before the owner to place**.
 | system configuration | **nothing of NixOS, no sysctl, no privilege** was changed; the profiler was used from the store by absolute path |
 | LOT-05C, LOT-06 | **not started.** Two studies are **entered** in LOT-05C's roadmap and not begun: the SDK strategy comparison and the keyboard/gamepad coexistence check |
 | pull request nº 2 | **draft, not merged** |
-| **publication** | **not done, and blocked by SSH access alone.** The remote branch points to `b9b490f`, which **is an ancestor of `HEAD`**: **69 commits since `main`, 36 published, 33 unpublished**, and a publication would be a **fast-forward**. `.ssh` is now **listed** in the impermanence file but is **not yet mounted** — `findmnt` shows no bind at `~/.ssh` and `/persist` holds no `.ssh` — so the rebuild or the reboot has not taken effect, and **no key is created before it has** |
+| **publication** | **prepared, not done.** The remote branch is known to point to `b9b490f`, which **is an ancestor of `HEAD`**, so the publication is a **fast-forward**; the unpublished commits were each checked against the repository's own data rule, tree by tree, with **no finding**; `git fsck --full --strict` reports nothing but unreferenced blobs. **It waits on SSH access being persistent and on the owner's decisions of §5.** *(An earlier version of this row said the persistent `.ssh` directory did not exist. That was a misreading of an empty listing: it exists and is empty, and the bind mount over it was active and then stopped by hand — see F-086.)* |
 
 ---
 
-## 5. What is still owed before LOT-05B can be closed
+## 5. The technical closure — prepared, and what it still waits on
 
-1. **the owner's verdict on Trial 7** — its summary is §16 of the validation document;
-2. **the owner's final validation of the rebuild tool's reserves R-12 to R-15**, which F-044 reserved
-   for operation 8;
-3. **whether `BaseHeap::Release failed` becomes an entry** of the register;
-4. **SSH access effective** — the persistence of `.ssh` verified across a reboot, then a key, the
-   ancestry re-checked against the live remote, and the **33** unpublished commits and the tag pushed
-   as a **fast-forward**, after the proprietary-data check. All of it on the owner's word;
-5. **the owner's validation of the closure itself.** Until then LOT-05C and LOT-06 stay not started.
+**Done, and recorded**: every trial judged by the owner; the register final at **eight entries, all
+open**; the decisions up to F-086; the roadmap updated; R-12 to R-15 validated operationally; this
+summary validated in its substance.
+
+**Verified ahead of the publication, offline** (F-086):
+
+| | |
+|---|---|
+| the repository's integrity | `git fsck --full --strict`: **no error**, only unreferenced blobs that no ref reaches and no push sends |
+| the data rule, on **every** unpublished commit | `tools/check_no_game_data.py`'s own rule applied to the **full tree of each commit** in `b9b490f..HEAD`: **no finding** |
+| ancestry, as far as it can be known offline | `b9b490f` **is an ancestor of `HEAD`**; the tag's commit `1f5f9fe` is an ancestor of `b9b490f`, so **already published** |
+
+**Still to do, in order, and none of it without the owner**:
+
+1. **SSH access made persistent** — the bind mount active again and shown to survive a reboot,
+   **before any key is created**; then a key (never overwriting one), the host alias, and the key
+   registered on GitHub by the owner;
+2. **the ancestry re-checked against the LIVE remote** after a fetch — the offline check rests on a
+   SHA the owner verified independently, not on what this machine has read;
+3. **one decision of the owner's on what is published**: five lines of the unpublished decision
+   record describe the owner's machine — a local user name in two paths and the layout of its
+   persistence configuration — and **nothing of that kind is in the published tree**. Publish as
+   they are, neutralise them, or keep them out of the history is the owner's choice (F-086 §6);
+4. **the fast-forward push** of the unpublished commits and of the tag `first-playable-match-linux-20261207`,
+   **no force**, and the **exact remote SHA submitted for independent review**;
+5. **the owner's last word.** Until then the pull request stays a draft, **nothing is merged**, and
+   LOT-05C and LOT-06 stay not started.

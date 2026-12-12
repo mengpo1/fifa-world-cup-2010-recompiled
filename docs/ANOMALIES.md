@@ -19,6 +19,7 @@ named at all.
 | **BUG-005** | settings changed in session are not persisted | open, **established on both sides** — in the game and on disk | LOT-05C |
 | **BUG-006** | the keyboard does not respond | **open — requalified by the owner on 2026-12-12 as a DEFAULT-CONFIGURATION DEFECT, *"dans le périmètre effectivement testé"*.** Kept open **until its definitive correction is validated**. The reserve on the **exhaustive command validation stands**, and LOT-05C is to verify **keyboard/gamepad coexistence** | LOT-05C |
 | **BUG-007** | repetitive guest access violations at `0x00000004` on thread `0xF800002C` | **open**, and the owner has classed it **critical priority** | LOT-05C, **first in order of priority** |
+| **BUG-008** | `BaseHeap::Release failed because address is not a region start` | **open** — created by the owner on 2026-12-12 (F-086): a **technical memory-management anomaly to investigate**, **no functional consequence observed**, **criticality not yet established**. **No link with `BUG-007` is presumed** | LOT-05C, and it joins the SDK comparative study as the **eighth** anomaly |
 
 **`BUG-004` and `BUG-005` are kept distinct, and no causal link between them is established** — the
 owner, 2026-12-11. They touch the same area of the title, the save device, and that is not a reason
@@ -693,8 +694,50 @@ on the paths this session took.
 **`BUG-007` — not reproduced**, with the diagnostic capture armed for 1 164 s. **2 of 20 sessions.**
 It stays open and critical; H0 to H9 stay open.
 
-**And one line that is in no entry of this register**: `BaseHeap::Release failed because address is
-not a region start`, twice during the match (16:49:42, 16:53:58). It is **not new** — once in the
-session of 2026-12-11 16:11 and twice in Trial 4 — and it appears in **no other kept log**. It
+**And one line that was in no entry of this register — it is `BUG-008` since 2026-12-12 (F-086)**: `BaseHeap::Release failed because address is
+not a region start`, twice during the match (16:49:42, 16:53:58). It is **not new** — once in
+Trial 3's session 1 and twice in Trial 4 — and it appears in **no other kept log**. It
 coincided with no temporal anomaly and no memory step. **Whether it becomes an entry is the owner's
 decision**; it is recorded here so that it is not lost, and it is **not interpreted**.
+
+
+---
+
+## BUG-008 — `BaseHeap::Release failed because address is not a region start`
+
+**Created on the owner's instruction, 2026-12-12** (F-086): *"Créer une entrée BUG-008 pour :
+`BaseHeap::Release failed because address is not a region start`. La qualifier comme anomalie
+technique de gestion mémoire à investiguer, sans conséquence fonctionnelle observée et sans criticité
+encore établie. Ne présumer d'aucun lien avec BUG-007. Reporter son investigation à LOT-05C et
+intégrer cette huitième anomalie à l'étude comparative des SDK."*
+
+### What it is, and the qualification is the owner's
+
+| | |
+|---|---|
+| **the line** | `[error] [sys] BaseHeap::Release failed because address is not a region start` — the SDK's guest-memory heap declining to release an address that is not the start of a region it holds |
+| **qualification** | a **technical memory-management anomaly, to investigate** |
+| **functional consequence** | **none observed** — in no session that logged it did the owner report a defect at that moment, and Trial 7's occurrences coincide with no temporal anomaly and no memory step |
+| **criticality** | **not yet established.** It is neither called minor nor critical here |
+| **link with `BUG-007`** | **none presumed.** Both concern guest memory, and that is **not** evidence of a link: `BUG-007`'s two storm logs contain **no** occurrence of this line, and none of the three sessions that logged this line stormed |
+| **status** | **open.** Its investigation is **deferred to LOT-05C**, and it is the **eighth** anomaly the SDK comparative study must weigh |
+
+### Where it has been seen — every kept log was searched, the two archives included
+
+| session | folder | occurrences | when |
+|---|---|---|---|
+| **Trial 3, session 1** — a competition match played in full (1 588 s, F-065) | `trial21-20261211T151132Z` | **1** | 16:33:46 |
+| Trial 4, three matches | `trial3s4-20261211T172058Z` | **2** | 19:04:31 and 19:17:23 |
+| Trial 7, one match | `trial7perf-20261212T153814Z` | **2** | 16:49:42 and 16:53:58, both between `kickoff` and `fulltime` |
+
+**In no other kept log**: not Trial 1's — which also played a full match — not Trial 6's three
+sessions, not E1's 25 minutes, not E1-bis's five starts, not the ten-patch control, and **not the
+two `BUG-007` storm archives**. So: **three sessions of the 22 kept, five occurrences in all.**
+
+### What is known, and what is not
+
+| | |
+|---|---|
+| **established** | the line, the three sessions, the five timestamps; that all three sessions played at least one match; that Trial 1 played one and logged none |
+| **not established** | which guest call asked for the release, with what address, and why it was not a region start — the line prints neither; whether memory is lost each time (R-36: **no conclusion on long-term leaks is drawn** from this campaign); whether it depends on what is played |
+| **not done, by the owner's instruction** | any investigation. No source was read for it, no hypothesis is ranked, and **no correction is proposed** |
