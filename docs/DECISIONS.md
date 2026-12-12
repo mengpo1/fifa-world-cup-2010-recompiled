@@ -86,6 +86,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-079 | **`BUG-007` diagnosed read-only: the mechanism is established and the discriminating difference is invisible.** The line comes from `Memory::AccessViolationCallback` declining a fault on a non-guest-physical heap — **a null pointer read at offset 4** — and it repeats because `exception_handler_posix.cpp` **leaves the machine context untouched when no handler claims the fault**, so the kernel re-executes the same instruction: **an unbounded fault loop**, one log line per iteration, ~113 000/s. It is **single-threaded** — the GPU presented 393 frames during the storm, which is the owner's *"très très lent"*. **`0xF800002C` is the kernel handle of a guest `XThread`**, not a host tid, sitting between the five kernel threads and the first listener handle. The faulting thread's **entire logged life** is one `XamNotifyCreateListener` call, **in the same millisecond**. **Four candidates rejected on evidence** — the `Tournament0` save, `mnk_mode`, the gamepad, the pipeline restore — plus two readings of my own checked and dropped. **The start-ups are indistinguishable**: only ASLR stack addresses differ, so whatever differs is **not logged**. **H1, a non-deterministic start-up race, is best supported and not established.** The dominant missing datum is **the faulting PC**, which the message never prints though `arch::Exception` has it. **E1 proposed**: sample the host PC inside the grace the watch already gives — no threshold touched — which needs `perf`, absent here, and one authorised launch. The 409 MB log is archived **2 507:1, verified before deletion**, 0.80 GiB freed, with seven extracts kept. And a correction: the shader-cache *cold/warm* inference from mtimes was **unsound** | **Recorded** (2026-12-12) |
 | F-080 | **E1 prepared, and the four reserves demote three of my own conclusions.** **R-26**: the null dereference is **a hypothesis**, not a fact — only the address is established. **R-27** and **R-28** withdraw the two counter-arguments that ranked a recompilation defect and a kernel-export side effect below a race, so **H1, H2 and H3 now stand level**. **R-29** separates the cause of the first violation, **unknown**, from the repeat mechanism, **established**. **Upstream: `d48a36c`, `8585745`, `5899c92` cannot be read here** — a tree export, no git objects, and fetching them would mean contacting ReXGlue, which the mandate forbids; **recorded as not examined**. The half that could be done was: the pinned SDK lowers `sync`/`eieio` to `seq_cst`, `lwsync` to `acq_rel` and `stwcx.` to a proper CAS, but **`lwarx` to an unordered plain load**; and **our own generated code holds zero `REX_UNIMPLEMENTED` traps**, so the title contains **no `isync`** and the dropped-barrier explanation **dies**. **Tooling needs no NixOS change**: `perf-linux-7.3.7` is already in the store and **is the project's own nixpkgs derivation**. Validated on dummies: the default event and every callchain mode fail at paranoid 2, **`-e cpu-clock:u -g --user-callchains` works**, symbols and raw addresses resolve, overhead is **0.02 s CPU** and below noise for the target, **page-fault sampling yields zero samples and is not usable**, and **no binary has a build-id** — sha256 stands in. **`diag007.sh` validated in 37 checks, 0 failures**: one 3 s capture on the existing threshold, asynchronous, killed rather than waited for, three verdicts, and it **declines to decide** between localised and inconclusive. **Not started; the owner's authorisation to run the game is awaited**. **CORRECTED BY F-081**: *"`d48a36c`, `8585745`, `5899c92` cannot be read here"* was **false** — they were readable, and the owner's clarification of the communication ban made reading them authorised; the sentence is left visible above. The `isync` conclusion is **narrowed** by R-30 and the *"harmless inside a global-lock region"* reading is **withdrawn** by R-31 | **Recorded** (2026-12-12), partly **superseded** by F-081 |
 | F-081 | **E1 run: the storm did not come, and the three upstream revisions did — all three concern our paths.** **VERDICT 3 of 3**: **0 access violations in 1 499 s**, no capture triggered (`class: none`, which R-32 keeps distinct from *unusable*), **nothing relaunched**, and it **concludes nothing** — `BUG-007` stays **open and critical** at **2 of 13** sessions. The session itself: 1 502 s ended by its **deadline**, **78 916 presents (52.6/s) to the last second**, RSS 517→692 MiB against a 2 500 MiB threshold, **saves byte-for-byte untouched**, `BUG-004` not reproduced, two pre-existing `dvdini` errors, and **29 checks, 0 failures**. **The owner's clarification unlocked upstream**, and my *"not obtainable"* was **wrong**: **`d48a36c`'s defect is PRESENT** — every `XThread` is created suspended, `Resume()` posts a semaphore nobody consumes, and the next `Suspend()` eats the stale token and **never parks** — but **no reachable caller of `Suspend()` was found**; **`8585745`'s whole architecture is absent** (no permits, no grants, no `ResetHostEvent`) while `RtlLeaveCriticalSection` is used in **628** generated files and the **host** `XEvent` is never reset when a section is re-initialised; **`5899c92`'s `*handle_ptr = 12345;` is still there verbatim**, with `XamTaskCloseHandle` a stub, both imports used by the title — and **`12345` is `0x3039`, so no link to `0xF800002C` is claimed**. **R-31 destroys one of my own arguments**: `REX_ENTER_GLOBAL_LOCK` is `ctx.msr &= ~0x8000`, **one bit in the calling thread's context — not a lock**, so the plain `lwarx` load is **not protected**, the pair is an **ABA-vulnerable value-CAS**, and *"harmless"* is withdrawn (**H6**). **R-30** narrows the `isync` conclusion to the 364 generated `.cpp` actually scanned. **R-32/R-33 implemented and proved**: capture classified complete/partial/unusable/none, the `SIGTERM` sent at once and **never waited for** with the collection **after** the guard rails, hashes moved **before the launch**, and the capture-time snapshot **measured at 10–12 ms against a 1 000 ms tick** — **65 checks, 0 failures**. **Two reporting defects of my own instrument, found by this run and corrected** with the false wording left visible | **Recorded** (2026-12-12) |
+| F-082 | **E1-bis: five starts, zero violations, and the campaign is spent.** The owner authorised **five independent starts of 90 s**, `diag007.sh` reused with **only the time budget changed**, stopping for good at the first reproduction. **All five quiet: 0 access violations, 35 checks and 0 failures**, every start ended on its own deadline, **the saves byte for byte identical five times over**, no shader-cache file lost, nothing left behind. The **ledger is consumed** and the instrument **refuses a sixth start**. **`BUG-007` stays open and critical; H0 to H9 all stay open; nothing was relaunched.** **The campaign covered the right window**: both storms began within the first ~30 s — the rate threshold fell at **11 s** in session 3 — so five 90-second starts cover it **three times over each**. **And the five start-ups are near-identical**: `VmRSS` 648–651 MiB, logs 4.28–4.35 MB, 54–57 presents/s, **6 `dvdini` lines of which 2 errors in every one**, **12 `XamNotifyCreateListener` calls in every one** — which makes *"nothing distinguishes a storm from a quiet session"* **stronger**. **A correction of F-081**: the claim that the `dvdini` count *differed* between quiet sessions was **wrong** — it set 2 error-level lines against 6 lines of any level; **every session measured is identical**. On the crude frequency, **2 of 18 = 11 %** if starts are independent draws at a constant rate (**an assumption, not a finding**): ~6 further starts for an even chance, ~20 for nine in ten — offered for the arbitrage, **not a prediction**. **The owner's analysis instructions were conditional on a reproduction and there was none, so none was performed** — nothing is substituted for the evidence that did not arrive. **And two defects of my own new driver, caught by dummies before any game ran** (31 checks, 0 failures): a reproduction would have been reported as a **suspension**, because `diag007.sh` marks the interruption itself with `bad()`; and *"five starts"* was confused with *"the starts of one invocation"*, which wrote the permanent stop-file after two | **Recorded** (2026-12-12) |
 
 ## F-001 — The reference project changes
 
@@ -5473,3 +5474,102 @@ SDK, binary, save, milestone or configuration was modified; nothing was rebuilt 
 threshold was raised and no log level lowered; no sysctl and nothing of NixOS was touched. All
 captures and profiling data stay in the private tree. **Other LOT-05C investigations and LOT-06 stay
 forbidden.** Nothing pushed, forced, merged or sent; the three upstream pages were **read only**.
+
+
+---
+
+## F-082 — E1-bis: five independent starts, no reproduction, and the owner's arbitrage is awaited
+
+**Date**: 2026-12-12. **Owner's mandate**: *"BUG-007 — Campagne diagnostique E1-bis"* — F-080 and E1
+validated, *"l'absence de reproduction ne permet pas de clôturer BUG-007"*, R-30 to R-33 and the
+upstream comparison validated *"dans les limites démontrées"*, **H0 to H9 kept open** with
+*"une attention particulière à H6 et H8, sans présumer de leur responsabilité"*, and **five
+independent starts of at most 90 s**, a collective authorisation replacing the per-start one **for
+this campaign only**, reusing `diag007.sh`, changing **only the time budget**, stopping **for good**
+at the first reproduction whatever the capture, and suspending at once on a freeze, a cleanup
+failure or an unexpected change of data.
+
+### 1. The campaign: five starts, all quiet
+
+| start | violations | capture | ended | checks |
+|---|---|---|---|---|
+| 1–5 | **0** each | **none** triggered | **on its own 90 s deadline**, every one | **35 passed, 0 failed** over the campaign |
+
+Elapsed 86–88 s a start; `VmRSS` peak **648–651 MiB** of a 2 500 MiB threshold; control group
+**490–491 MiB**; logs **4 284 216–4 354 686 B**; **4 648–5 010** `PRESENT` lines, i.e. **54–57 a
+second**. The saves came out **byte for byte identical five times over**, compared by content by the
+driver as well as by `diag007.sh`; **no shader-cache file disappeared** (the title adding to its own
+cache is normal and is only reported); **no process and no profiler survived any start**.
+
+**The ledger is consumed — five of five, ever — the stop-file is written, and the instrument now
+refuses a sixth start.** `BUG-007` stays **open and critical**. **H0 to H9 all stay open.** Nothing
+was relaunched and no further campaign is proposed.
+
+### 2. What the campaign does establish
+
+**It covered the right window.** Both storms began within the first **~30 s**; in Trial 6 session 3
+the violation-rate threshold was crossed at **11 s**. Five starts of 90 s cover that interval
+**three times over each**. The campaign did not miss the moment — **the entry did not occur**.
+
+**And the five start-ups are near-identical**, on every quantity available: the memory, the log
+size, the present rate, **6 `dvdini` lines of which 2 at error level in every single session**, and
+**12 `XamNotifyCreateListener` calls in every single session**. Five independent start-ups of the
+same bytes reproduce each other to within a few per cent — and in 2 of 18 sessions one of them ends
+in an unbounded fault loop. That **sharpens** §3's negative result: whatever differs is **not** in
+anything this campaign can measure.
+
+### 3. A correction of F-081
+
+F-081 reported *"two errors, both `ResolvePath(E:\dvdini)`; sessions 1 and 2 logged six each of the
+same line, so it is not new; the count differing between quiet sessions is recorded and not
+interpreted."* **The comparison was wrong**: it set **2 error-level lines** against **6 lines of any
+level**. Measured properly, **every session is identical** — 6 `dvdini` lines, 2 of them errors — in
+Trial 6 sessions 1 and 2, in E1 and in all five E1-bis starts. **There is no differing count**, and
+the false sentence is struck through in place in `docs/BUG-007_DIAGNOSIS.md` §8 rather than removed.
+
+### 4. The frequency, as the crude estimate it is
+
+**2 of 18 sessions.** *If* the starts are independent draws at a constant rate — **an assumption,
+not a finding**, and one that 90-second starts may not satisfy — that is **11 %**, so about **6**
+further starts for an even chance of one reproduction and about **20** for nine in ten. Offered for
+the owner's arbitrage; **it is not a prediction**, and no further start is taken without their word.
+
+### 5. What could not be done, said rather than substituted
+
+The owner's analysis instructions — the faulting host PC, the corresponding guest function, the
+synchronisation paths, the separation of the exception's handling from the instruction that raises
+it, and *"vérifier si les hypothèses H6, H8 ou les autres corrections amont concernent effectivement
+ce chemin"* — are all prefaced *"en cas de reproduction"*. **There was none, so none of them was
+performed.** H6 and H8 received the particular attention asked for **by reading**, in §3ter; neither
+was advanced, weakened or implicated by these five starts, and **no run-time evidence about either
+exists**. Nothing was substituted for the evidence that did not arrive.
+
+### 6. Two defects of my own driver, caught on dummies before any game ran
+
+`e1bis.sh` is new code, so rule 9 applied first: `validate_e1bis.sh`, **31 checks, 0 failures**,
+every start a dummy, the real ledger and the real stop-file untouched behind seams.
+
+1. **A reproduction would have been reported as a SUSPENSION.** The storm dummy was detected —
+   19 500 violations, capture **complete** — and the campaign printed **SUSPENDED**, because
+   `diag007.sh` marks **the interruption itself** and the automatic stop with its `bad()`: in
+   Trial 4's language a trial that had to be interrupted did not pass. The driver read those two
+   lines as a cleanup defect. Against *"dès la première reproduction … que la capture soit complète,
+   partielle ou inutilisable"* that is the **opposite** of the instruction. Fixed twice: the
+   reproduction is **judged first**, and the two designed-interruption lines are excluded **by
+   name** while every other `FAIL` still counts; when both hold, **both are recorded**.
+2. **"Five starts" was confused with "the starts of one invocation"**: two quiet starts wrote the
+   permanent stop-file and would have blocked the three that remained. The cap now lives in a
+   **consumed ledger**, and only its `at=` lines count — each start writes two lines, and counting
+   both would have halved the owner's five unnoticed.
+
+Both were mine, both fixed **before** the real campaign, and the five real starts ran on the
+corrected driver.
+
+### Governance
+
+Only the **time budget** differed from E1: no threshold, no log level, no capture length, no
+configuration, no save, no SDK, no binary, no milestone, and the shader cache was never cleared.
+Nothing was rebuilt or generated. **No correction of `BUG-007` is proposed or applied**, and none of
+the three upstream fixes was applied. LOT-05B stays **suspended**; `trial7.sh`'s validation is kept
+and **Trial 7 was not launched**. All captures and profiling data stay in the private tree. **Other
+LOT-05C investigations and LOT-06 stay forbidden.** Nothing pushed, forced, merged or sent.

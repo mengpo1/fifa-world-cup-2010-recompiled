@@ -502,7 +502,7 @@ Run folder: `private/trials-lot05b/diag007-20261212T123256Z`.
 | memory | `VmRSS` **517 → 692 MiB**; the control group's peak **1 102 MiB** (1 156 288 512 B). No threshold was approached: the nearest was `VmRSS` at 692 of 2 500 MiB |
 | the saves | **4 files byte for byte identical, 0 changed, 0 new, 0 gone.** This experiment asks the title for no save and wrote none |
 | `BUG-004` | **not reproduced**: not one `rmcsave` line, and no mount of the save device |
-| errors in the whole log | **two**, both at 13:32:57: `ResolvePath(E:\dvdini) failed - device not found`. Sessions 1 and 2 logged **six** each of the same line, so it is **not new**; the count differing between quiet sessions is **recorded and not interpreted** |
+| errors in the whole log | **two**, both at 13:32:57: `ResolvePath(E:\dvdini) failed - device not found`. ~~Sessions 1 and 2 logged **six** each of the same line, so it is **not new**; the count differing between quiet sessions is **recorded and not interpreted**.~~ **CORRECTED 2026-12-12 (§9)**: that comparison was **wrong** — it set **2 error-level lines** against **6 lines of any level**. The real counts are **identical in every session measured**: **6** `dvdini` lines, of which **2** at `[error]` level, in Trial 6 sessions 1 and 2, in E1 and in all five E1-bis starts. There is **no differing count**, and the start-ups are that much **more** alike, not less |
 | `XamNotifyCreateListener` | called **12** times without incident. In both storm sessions the first violation followed that call by one millisecond (H2); here it was called twelve times and nothing followed |
 | the gamepad | `Microsoft Xbox Series S|X Controller` (USB), seen by SDL with `HasGamepadMapping(true)`. Recorded as a condition, **not** as a cause: both storms had a pad, and so did ten quiet sessions now |
 | how it ended, honestly | the deadline's `SIGTERM` produced `Window closing, shutting down...` at 13:57:56, two seconds before the exit — the same line a user's click produces (F-074). `reductions.txt` records it as **UNATTRIBUTED** and says the owner is the only one who can say whether they closed the window. **Here they did not: the deadline ended it** |
@@ -544,3 +544,93 @@ runs a full 25-minute session with its capture armed and **costs nothing observa
 threshold approached, no save touched, the title presenting frames at 52.6/s to the last second.
 **If the storm comes in a later session, the instrument is ready for it.** Whether there is a later
 session is the owner's decision, and this report asks for nothing.
+
+---
+
+## 9. E1-bis — five starts, 2026-12-12: no reproduction, and the campaign is spent
+
+Authorised by the owner on 2026-12-12: *"une campagne diagnostique limitée à cinq démarrages
+indépendants du jeu, de 90 secondes maximum chacun"*, the collective authorisation replacing the
+per-start one **for this campaign only**, reusing `diag007.sh` and its guard rails with **only the
+time budget changed**. Campaign folder: `private/trials-lot05b/e1bis-20261212T134840Z`.
+
+### The outcome: five starts, zero violations, and the ledger is consumed
+
+| start | run | violations | capture | verdict |
+|---|---|---|---|---|
+| 1 | `e1bis-s1-20261212T134840Z` | **0** | none | 3 of 3 |
+| 2 | `e1bis-s2-20261212T135015Z` | **0** | none | 3 of 3 |
+| 3 | `e1bis-s3-20261212T135149Z` | **0** | none | 3 of 3 |
+| 4 | `e1bis-s4-20261212T135323Z` | **0** | none | 3 of 3 |
+| 5 | `e1bis-s5-20261212T135459Z` | **0** | none | 3 of 3 |
+
+**35 checks, 0 failures** across the campaign. Every start ended **on its own 90 s deadline**; none
+was interrupted, nothing was left behind, **the saves came out byte for byte identical five times
+over**, and no shader-cache file disappeared. `BUG-007` **stays open and critical**; **H0 to H9 all
+stay open**; **nothing was relaunched**, and the instrument now **refuses a sixth start** — the
+ledger is consumed and the stop-file is written.
+
+### The five start-ups are near-identical, which is the campaign's only real finding
+
+| measured on each of the five | spread |
+|---|---|
+| watched elapsed | **86–88 s** |
+| `VmRSS` peak | **648–651 MiB** (threshold 2 500) |
+| control-group peak | **490–491 MiB** |
+| log written | **4 284 216 – 4 354 686 B** |
+| `PRESENT` lines | **4 648 – 5 010**, i.e. **54–57 a second** |
+| `ResolvePath(E:\dvdini)` | **6** lines, **2** of them errors — **in all five, and in every earlier session** |
+| `XamNotifyCreateListener` | **12** calls — **in all five, and in E1** |
+
+**Five independent start-ups of the same binary produce the same start-up to within a few per cent
+of every quantity this campaign can measure** — and one of them, in two sessions out of eighteen,
+ends in an unbounded fault loop. That sharpens §3's negative result rather than softening it:
+whatever differs is **not** in anything measured here.
+
+### What the campaign covered, and it is the right window
+
+Both storms began **within the first ~30 seconds** — in Trial 6 session 3 the watch's rate threshold
+was already crossed at **11 s**. Five starts of **90 s** therefore cover the window in which both
+storms occurred, **three times over each**. The campaign did not miss the interval; **the entry
+simply did not occur**.
+
+### The frequency, stated as the crude estimate it is
+
+**2 of 18 sessions** have stormed — **11 %** if the sessions are taken as independent draws at a
+constant rate, which is an **assumption, not a finding**, and which 90-second starts may well not
+satisfy. On that assumption alone: about **6** further starts for an even chance of one
+reproduction, and about **20** for nine in ten. That arithmetic is offered for the owner's
+arbitrage and **is not a prediction**.
+
+### What could NOT be done, and it is said rather than substituted
+
+The owner's analysis instructions — *"rechercher le PC hôte fautif, la fonction invitée
+correspondante et les chemins de synchronisation éventuellement impliqués"*, *"distinguer le
+traitement de l'exception de l'instruction qui la déclenche"*, *"vérifier si les hypothèses H6, H8
+ou les autres corrections amont concernent effectivement ce chemin"* — were all **conditional on a
+reproduction** (*"en cas de reproduction"*). **There was none, so none of them was performed.**
+H6 and H8 received the particular attention the owner asked for in §3ter, by reading; **neither was
+advanced, weakened or implicated by these five starts**, and no run-time evidence about either
+exists. Nothing is substituted for the evidence that did not arrive.
+
+### Two defects of my own campaign driver, caught by the dummies before any game ran
+
+`e1bis.sh` is new code, so rule 9 applied: `validate_e1bis.sh` exercised it on dummies — **31
+checks, 0 failures** — and it found two defects that mattered:
+
+1. **A reproduction would have been reported as a suspension.** The storm dummy was detected
+   (19 500 violations, capture **complete**) and the campaign nonetheless printed **SUSPENDED**,
+   because `diag007.sh` marks **the interruption itself** and the automatic stop with its `bad()` —
+   in Trial 4's language, a trial that had to be interrupted did not pass — and the driver read
+   those two lines as a cleanup defect. Against the owner's unconditional instruction (*"dès la
+   première reproduction … que la capture soit complète, partielle ou inutilisable"*) that is the
+   **opposite** of what was asked. Fixed twice over: the reproduction is **judged first**, and the
+   two designed-interruption lines are excluded **by name** while every other `FAIL` still counts.
+   When both a reproduction **and** a problem hold, **both are recorded**.
+2. **"Five starts" was confused with "the starts of one invocation"**: two quiet starts wrote the
+   permanent stop-file and would have blocked the three remaining. The cap now lives in a
+   **consumed ledger** — and only its `at=` lines count, since each start writes two lines and
+   counting both would have halved the owner's five unnoticed.
+
+Both were mine, both fixed before the real campaign, and **the five real starts ran on the
+corrected driver**.

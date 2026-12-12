@@ -555,8 +555,8 @@ start-up**.
 | the gamepad's presence | present in both storms **and** in most quiet sessions. Not distinguishing |
 
 **So nothing yet distinguishes a storm session from a quiet one**, and **no cause is attributed or
-guessed**. ~~Twelve sessions, two storms.~~ **Thirteen sessions, two storms** (updated 2026-12-12
-after E1).
+guessed**. ~~Twelve sessions, two storms.~~ ~~**Thirteen sessions, two storms**~~ **Eighteen sessions, two
+storms** (updated 2026-12-12 after E1 and the five starts of E1-bis).
 
 ### Experiment E1, 2026-12-12 — the storm was not reproduced, and that settles nothing
 
@@ -575,6 +575,30 @@ violation-rate threshold.
 **`XamNotifyCreateListener` was called twelve times in this session without incident** — the call
 that preceded the first violation by one millisecond in *both* storms. That weakens nothing and
 establishes nothing: a quiet session is evidence about **frequency**, not about cause.
+
+### E1-bis, 2026-12-12 — five independent starts, and the same negative result
+
+The owner authorised **five** starts of **90 s** each, `diag007.sh` reused with **only the time
+budget changed**, the campaign to stop for good at the first reproduction. **All five were quiet:
+0 access violations, 35 checks and 0 failures, every start ended on its own deadline, the saves
+byte for byte identical five times over, no shader-cache file lost.** The ledger is **consumed**
+and the instrument now refuses a sixth start.
+
+**Both storms began within the first ~30 s** — the rate threshold was crossed at **11 s** in Trial 6
+session 3 — so five 90-second starts **covered the window in which both occurred, three times over
+each**. The entry simply did not occur.
+
+**And the five start-ups are near-identical**: `VmRSS` peak 648–651 MiB, logs 4.28–4.35 MB,
+54–57 presents a second, **6 `dvdini` lines of which 2 errors in every one of them**, and **12
+`XamNotifyCreateListener` calls in every one of them**. A correction belongs here: the earlier
+remark that *"the count differed between quiet sessions"* was **wrong** — it compared 2 error-level
+lines against 6 lines of any level. **Every session measured is identical on that count**, which
+makes §3's *"nothing distinguishes a storm session from a quiet one"* **stronger**, not weaker.
+
+**On the owner's crude-frequency terms**: 2 of 18, so **11 %** if the starts are independent draws
+at a constant rate — an **assumption, not a finding**. About **6** further starts for an even
+chance, **20** for nine in ten. **No further campaign is run or proposed**: the owner's arbitrage is
+awaited.
 
 **Three upstream defects are now known to be present in our pinned SDK** — a suspend token that is
 never consumed, a critical-section release architecture that does not exist here, and
