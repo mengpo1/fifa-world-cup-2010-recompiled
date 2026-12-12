@@ -82,6 +82,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-075 | **The night of 2026-12-11: the cloud was impossible and it was said so, and the whole authorised list was done here instead.** The freshness check the owner required **forbids the cloud**: the remote does not resolve **from this machine** and the private material cannot be transferred — though the claim made there that the branch *"was never pushed"* is **false and corrected by F-076**: it exists at `b9b490f`, 24 commits behind, not 59. **Audit**: 73 entries, 73 rows, no gap, **no dangling reference**, and **four stale statements corrected** — the `ROADMAP` operation-7 cell now leads with its present state, §11's order diagram was wrong, §12's table was dated 2026-12-10, and C8 falsely claimed no menu segment was bounded (Trial 1 bounded one, 128 s). **Instruments re-run on dummies: 168 checks, 0 failures**, with my own concurrency blunder disclosed and the collided run discarded. **Static analysis** gave F-074, a verified mechanism for C4b, and **a trap for session 2**: the host flattens TOML, so `mnk_mode` appended at the end of the candidate's file lands under `[log.categories]` and **does nothing** — my instrument accepted it, and now refuses it. **A real defect in `summarise_present_log.py`**: an interval crossing a segment's end was counted inside it, on the very criterion the owner made an anomaly criterion; corrected, and the effect measured — 37 and 40 ms, so **no figure of Trial 4 changes**, and by the settled criteria **Trial 4 raises no anomaly**. **Trial 7's full protocol (§9.2) and `docs/LOT-05B_SUMMARY.md` are prepared and not submitted.** Eight tasks are logged as impossible, each with its reason. The authorised scope is exhausted and work stops | **Recorded** (2026-12-11) |
 | F-076 | **The remote branch does exist, and this record's claim to the contrary is corrected.** `b9b490f` is an object of this repository and **an ancestor of `HEAD`**: **60 commits since `main`, 36 already published, 24 genuinely unpublished**, and a push would be a **fast-forward with no force**. The error was reading a local `rev-parse` failure as a fact about the remote, and quoting the distance from `main` as the unpublished count; both are corrected in place with the false sentences left visible. **Night work is now strictly cloud-only**: if the cloud or the sources fail, work **stops** and does not fall back to the local machine — which is what should have happened on 11 December. **R-23**: the four conditions of F-074 exclude only *our* signal, so a close is **confirmed solely by the owner's words**; rule 13bis amended and `trial6.sh` corrected — **Trial 4 and Trial 6 session 1 are re-labelled *author awaiting confirmation***. **R-24**: the harnesses wrote their evidence into a tmpfs wiped at boot, and I had deleted the copies myself; all four now keep it on the persistent volume. **R-25**: the coverage justification is §9.3 and it **does not** renounce a new execution — the frame-rate requirements are covered, the **memory and shader-cache ones are not**. **And the SSH loss is traced**: this machine runs NixOS impermanence and `.ssh` **is not in the persisted list**, so the key was erased by a reboot — a seven-step procedure is submitted, none of it executed | **Recorded** (2026-12-12) |
 | F-077 | **Trial 6 session 2: one line of configuration, and the keyboard drives the game.** With `mnk_mode = true` in the **root table** — verified as exactly one added line, placed before `[log]` where alone it has effect — the owner: **"Toutes les touches fonctionnent"**, where session 1 had nothing answer. The two sessions differ by **one line and nothing else**, so the owner's distinction is answered: **a default-configuration matter, not an implementation defect**. `BUG-006` stays **open** until the comparative summary; session 3 remains. **And the campaign's first close confirmed by the user** (R-23): the four technical conditions held *and* the owner said *"Je la ferme"*. **R-23 applied backwards without inventing anything**: twelve sessions read *author not confirmed*, two carry only intent declared in advance, one — Trial 2 session B's *"Tu peux fermer la fenêtre"*, addressed to the assistant, which did not act on it — is **an ambiguity recorded rather than resolved**. No verdict changes, because a signal and a click reach the title by the same path. **Counts recomputed on named references**: 61 total since `main`, **36 published, 25 not**, additive. **SSH**: `.ssh` is still **not** persisted and `~/.ssh` does not exist, so **no key is created and none can be overwritten** — persistence first, verified by `findmnt` and a reboot. §9.4 prepares Trial 7's complementary session | **Recorded** (2026-12-12) |
+| F-078 | **Trial 6 session 3 is interrupted by `BUG-007` at 29 seconds, and the campaign is suspended.** The initial configuration was restored and verified on three sides — candidate == backup == milestone, byte for byte — and 16 preconditions passed with the pad named. Then **194 941 violations in the first second**, 115 427/s sustained 11 s, the threshold fired, no close came within the grace, and the scope was **stopped automatically**: **2 745 725 errors in 29 s, all one form**, `read of guest 0x00000004` on thread `0xF800002C`, identical to Trial 3's. **Verdict `CANNOT CONCLUDE`** — the pad in the menus, the pad in a match, the focus walk and the keyboard comparison were **never reached**. The instrument refused to attribute the close, R-23 earning its keep on first real use. **And the second storm destroys the standing correlation**: the competition save was present in both storms **and** in three quiet sessions, so **nothing yet distinguishes a storm from a quiet session**. **An arbitrage is submitted** — one manual re-attempt (recommended), a bounded read-only diagnosis, closing Trial 6 as it stands, or masking the violations, which is **refused by the owner's own rule**. `BUG-006` now separates **the emulation's general working, observed**, from **the exhaustive control validation, incomplete**. The historical close labels stand and **no session is re-run for them**. **`trial7.sh` is built and validated: 45 checks, 0 failures**, with memory at every bound and the conditions recorded | **Recorded** (2026-12-12) |
 
 ## F-001 — The reference project changes
 
@@ -4998,3 +4999,131 @@ for byte identical before and after, and 0 mounts of the save device**. 0 guest 
 3 errors, 48 warnings; `VmRSS` 1 051 MiB at its peak against a 1 500 MiB warn; **no threshold warned**.
 **`BUG-001` to `BUG-007` stay open. LOT-05C and LOT-06 stay not begun.** Nothing pushed, forced,
 merged or sent.
+
+---
+
+## F-078 — Trial 6 session 3 is interrupted by `BUG-007` at 29 seconds: the campaign is suspended and an arbitrage is submitted
+
+**Run 2026-12-12 on the owner's explicit authorisation**, after they authorised the restoration of the
+initial configuration. The session never reached the game.
+
+### The restoration, verified on three sides before anything was launched
+
+The owner: *"J'autorise explicitement la restauration de la configuration initiale du candidat, avec
+vérification de son identité octet pour octet."* The backup was checked against **its own recorded
+hash first**, and only then used:
+
+| | |
+|---|---|
+| the backup, before being used | **intact**: recorded `f0e20f28…`, file `f0e20f28…` |
+| after the copy | candidate **== backup == the milestone's own `config/host-fifawc10.toml`**, all three `f0e20f28…`, `cmp` clean both ways, `diff` empty |
+| the `mnk_mode` line | **gone**, count 0 |
+
+**The instrument then verified it again on its own**, as §8.2 requires — *"SESSION 3: the configuration
+is EXACTLY the one backed up before session 1 — identical hash and byte for byte identical"* — and
+**16 preconditions passed, 0 failures**, with the gamepad named: *Microsoft Xbox Series S|X
+Controller (USB)*.
+
+### What happened, and the watch did exactly what it was built to do
+
+| | |
+|---|---|
+| 10:41:37 | the session starts |
+| **the first second** | **194 941 guest access violations.** The storm is there **from start-up** |
+| 10:41:49 | the interruption threshold fires — **115 427/s sustained 11 s** against 1 000/s over 10 s, **1 245 634** counted — and **a deliberate close is requested of the owner** |
+| 10:42:04 | **no close within the 15 s grace**, so the scope is **stopped automatically** |
+| 10:42:06 | the process is gone. **29 s of a 1 500 s budget** |
+| in total | **2 745 725 errors**, **all one form**: `read of guest 0x00000004` on thread `0xF800002C` — identical to Trial 3's session 2. **409 MB of log in 29 s** |
+
+**Verdict: `CANNOT CONCLUDE`.** Every verification needing a normal run is **void** — the gamepad in
+the menus, the gamepad in a match, the focus walk on the pad, the comparison with the keyboard.
+**None was reached, and the owner never got to play.** What remains usable is the technical record
+above, by the owner's own ruling on interruptions.
+
+**The termination is an automatic interruption, not a close.** The title logged its close line —
+because the stop sends `SIGTERM` and SDL turns that into the same close path (F-074) — and **the
+instrument correctly refused to attribute it**: *"a close request was handled, but whose is not
+established"*. The author is the instrument. **Nothing here is the owner's act**, and R-23's machinery
+earned its keep on its first real use.
+
+### `BUG-007`: the second occurrence, and what it destroys
+
+**Twelve sessions, two storms.** What they share: the single form, the address, the thread, the onset
+at start-up. What now fails to tell them apart from the quiet sessions:
+
+| Candidate explanation | Verdict |
+|---|---|
+| **the competition save's presence** — the correlation this register recorded | **not sufficient.** `Tournament0` was present in **both** storms **and** in three quiet sessions (Trial 4, Trial 6 sessions 1 and 2) |
+| `mnk_mode` | absent in both storms **and** in six quiet sessions |
+| the gamepad | present in both storms **and** in most quiet sessions |
+
+**So nothing yet distinguishes a storm session from a quiet one.** No cause is attributed and none is
+guessed. The entry stays **critical**.
+
+### The campaign is suspended, and the arbitrage
+
+The owner's standing instruction, given before Trial 4 and unchanged since: *"Si `BUG-007` provoque
+une interruption, suspendre la campagne et me soumettre un arbitrage sur son traitement anticipé."*
+
+**The campaign's trials are suspended as of 10:42 on 2026-12-12.** Nothing was relaunched — rule 4,
+and the owner's standing *"aucune relance automatique"*. The arbitrage put to them, with what each
+option costs:
+
+| | Option | What it gives, and what it costs |
+|---|---|---|
+| **(a)** | **one manual re-attempt of session 3**, on their word alone | **the cheapest decisive datum**: if it storms again in this configuration, the storm is **reproducible** and the two occurrences stop being accidents; if it does not, it is **intermittent**, which is itself a finding. Costs one 30-minute slot of the owner's and ~400 MB of log. **Recommended first** |
+| **(b)** | **treat `BUG-007` now**, as a bounded read-only investigation outside LOT-05C | static analysis only: what raises that violation in the SDK's guest path, what thread `0xF800002C` is, what lies at guest `0x00000004`. **No code changed, nothing rebuilt, no LOT-05C correction begun.** It may explain the storm, and it may not |
+| **(c)** | **close Trial 6 as it stands** and finish LOT-05B with the gap | Trial 6's comparative summary **cannot be completed**, `BUG-006`'s gamepad half stays where F-050 left it, and operation 8 records that honestly. Costs nothing and settles nothing |
+| **(d)** | raise the threshold, or lower the log level, to get through a session | **excluded by the owner's own rule**: *"Ne pas masquer les violations d'accès par une modification du niveau de journalisation."* Named here only so that it is visibly refused |
+
+### `BUG-006`: the distinction the owner ordered
+
+*"Distinguer le fonctionnement général de l'émulation clavier, désormais observé, de la validation
+exhaustive des commandes, qui reste incomplète."* Recorded in the entry:
+
+| | |
+|---|---|
+| **the general working of the emulation** | **OBSERVED** (session 2): with `mnk_mode = true` the keyboard drives the game, with it absent nothing answers. One line of configuration separates them |
+| **the exhaustive validation of the controls** | **INCOMPLETE.** Not one control is recorded as doing its own action, nor as swapped, stuck or needing a second press; the stick-versus-D-pad distinction on the arrows was never tried. *"Toutes les touches fonctionnent"* is a statement about the **device**, and is not promoted into a per-control audit |
+
+And the gamepad half is **unchanged by session 3**, which never got there.
+
+### The historical closes: kept uncertain, and no session re-run for it
+
+The owner: *"Conserver les incertitudes historiques relatives aux fermetures. Ne pas recommencer les
+anciennes sessions pour ce seul motif."* So F-077's table stands as written — twelve sessions *author
+not confirmed*, two with intent declared in advance, one ambiguity in Trial 2 session B, one
+confirmed — **and no session is re-run to improve a label**. The reason it costs nothing: a signal and
+a click reach the title **through the same code path**, so the title had the same chance to act at
+exit either way, and no functional verdict rests on the author.
+
+### `trial7.sh` is built and validated: **45 checks, 0 failures**
+
+Derived from `trial6.sh`, keeping its guard rails in their corrected form, and adding what §9.4 asks:
+
+* **`SESSION=perf` and nothing else**; the **gamepad required** — the owner plays a match here;
+* the configuration must be **byte for byte the initial one**, refusing `mnk_mode` or any other
+  difference, so the figures stay comparable with Trials 1, 3 and 4;
+* **`VmRSS` and the scope's memory recorded at *every* announced bound** — `rss-at-bounds.txt` — which
+  is the first gap R-25 names. Trial 6 recorded them only at the fulltimes;
+* **the execution conditions written to `conditions.txt`**, before and after: the shader cache's file
+  count **and hashes** with *cold* or *warm* stated outright, `vsync` with its provenance (declared
+  `true` by default in the SDK, unset by the configuration), route A, the candidate's path, and the
+  **resolution read from the game's own log after the run** rather than assumed;
+* a verdict template that says the session **asks no new question about the game**, names the four
+  bounds, asks the owner **how it felt** (C4c) and **whether they closed the window** (R-23).
+
+`validate_trial7.sh` exercises all of it against dummies — the refusals, the configuration cases, the
+conditions file, the four bounds and **only** those four, the verdict template, the saves left
+byte-identical, and Trial 6's guard rails including a transient `systemctl` failure, the
+systemd-unavailable fallback and R-23's refusal to attribute a close. **Its evidence is kept on the
+persistent volume**, per R-24. **The session is not started**: the owner's authorisation is awaited.
+
+### Governance
+
+The candidate's configuration is the initial one, verified; the backup is intact. No SDK, binary,
+milestone or save was modified — **0 mounts of the save device and 4 save files byte for byte
+identical** in the interrupted session. **`BUG-001` to `BUG-007` stay open. LOT-05C and LOT-06 stay not
+begun**, and the arbitrage's option (b) would not begin LOT-05C: it is a read-only diagnosis, and it
+happens only if the owner says so. The 409 MB log of session 3 is **kept whole** and nothing of it has
+been compressed or deleted: that would need the owner's word, as Trial 3's did.

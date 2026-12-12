@@ -449,8 +449,21 @@ this campaign** — the key's effect cannot be read there. One line that looked 
 off, and in Trial 4 where a real pad was connected: it discriminates nothing and is not used.
 **The owner's keys are the only evidence that `mnk_mode` took effect.**
 
+> **The distinction the owner ordered, 2026-12-12** (F-078): *"Pour `BUG-006`, distinguer le
+> fonctionnement général de l'émulation clavier, désormais observé, de la validation exhaustive des
+> commandes, qui reste incomplète."* So this entry now carries two statements that must not be
+> confused:
+>
+> | | |
+> |---|---|
+> | **the general working of the keyboard emulation** | **OBSERVED.** With `mnk_mode = true` the keyboard drives the game; with it absent, nothing of the game keys answers. One line of configuration separates the two sessions |
+> | **the exhaustive validation of the controls** | **INCOMPLETE.** No control was walked individually: not one is recorded as doing its own action, nor as swapped, stuck or needing a second press, and the stick-versus-D-pad distinction on the arrow keys was not tried. The owner's *"toutes les touches fonctionnent"* is a statement about the device, **not** a per-control audit, and this register does not promote it into one |
+
 **The entry stays open** until the comparative summary of the three sessions, as the owner required.
-Session 3 — the gamepad, on the restored configuration — is what remains.
+**Session 3 was run on 2026-12-12 and interrupted by `BUG-007` after 29 seconds, before the owner
+could try the pad** (F-078) — so the comparative summary **cannot be completed**, and the gamepad half
+of this entry is exactly where F-050 left it: the pad answers, without the control-by-control detail
+this trial was to supply.
 
 **No cause is attributed**, as the owner requires. If Trial 6 confirms the entry, LOT-05C covers it;
 if Trial 6 finds the keyboard answering, the entry is closed as an observation that did not reproduce,
@@ -515,6 +528,38 @@ folder as in the session that stormed.
 |---|---|
 | the storm is **not systematic**: the candidate can play three matches with a competition save present and produce **zero** violations | it does not establish what made the difference. Nothing was changed between the two sessions by this campaign — no SDK, no binary, no save, no log level, no system setting |
 | **every session of the campaign but one records zero**, as the table above already said, and this is the first of them to run three matches end to end with the competition save in place | it does not make the storm's session an outlier to be set aside. The evidence of it is kept whole, and the entry stays **critical** for LOT-05C |
+
+### Second occurrence — Trial 6, session 3, 2026-12-12: and it interrupted the trial (F-078)
+
+The session was launched on the owner's explicit authorisation, with the configuration **restored
+byte for byte** to the initial one and the gamepad connected. It never reached the game.
+
+| | |
+|---|---|
+| **the first second** | **194 941** violations. The storm is there **from start-up**, as in Trial 3 |
+| at 12 s | the watch's interruption threshold fires — **115 427/s sustained 11 s** against 1 000/s over 10 s, **1 245 634** counted — and a deliberate close is **requested of the owner** |
+| at 27 s | no close within the 15 s grace, so the scope is **stopped automatically** |
+| in total | **2 745 725 errors in 29 s**, **all one form**: `read of guest 0x00000004` on thread `0xF800002C` — **identical** to Trial 3's session 2. 409 MB of log in 29 s, peak 194 941/s |
+| the saves | **0 mounts of the save device**, 4 files byte for byte identical. It wrote nothing |
+| the verdict | **`CANNOT CONCLUDE`**: every verification needing a normal run is void. The gamepad in the menus, the gamepad in a match, the focus walk, the comparison with the keyboard — **none was reached**, and the owner never got to play |
+
+**What the two storms share**: the single form, the address, the thread, and the onset **at
+start-up**.
+
+**What now fails to distinguish them from the quiet sessions** — and this is the substantive change:
+
+| Candidate | Verdict |
+|---|---|
+| **the competition save's presence**, which this entry recorded as a correlation | **not sufficient.** `Tournament0` was present in **both** storms **and** in three quiet sessions — Trial 4 and Trial 6's sessions 1 and 2. The correlation is **weakened further and is not dropped**, because nothing replaces it |
+| `mnk_mode` | absent in both storms **and** in six quiet sessions. Not distinguishing |
+| the gamepad's presence | present in both storms **and** in most quiet sessions. Not distinguishing |
+
+**So nothing yet distinguishes a storm session from a quiet one**, and **no cause is attributed or
+guessed**. Twelve sessions, two storms.
+
+**And the campaign is suspended**, by the owner's standing instruction: *"Si BUG-007 provoque une
+interruption, suspendre la campagne et me soumettre un arbitrage sur son traitement anticipé."*
+Nothing was relaunched.
 
 ---
 
