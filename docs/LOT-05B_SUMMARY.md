@@ -1,14 +1,17 @@
-# LOT-05B — the final summary: operation 8, **validated by the owner on 2026-12-12**
+# LOT-05B — the final summary: **CLOSED on 2026-12-12** (F-090)
 
 > **Status, 2026-12-12 (F-086).** The owner's words: *"Je valide la fin de la campagne fonctionnelle
 > de LOT-05B."* Trial 7 is validated **with reserves R-35 and R-36**, the rebuild tool's reserves
 > **R-12 to R-15 are validated operationally**, **`BUG-008` is created**, and **no new functional
 > trial is asked for**.
 >
-> **What this document is NOT**: it is not the closure, and it merges nothing. The record is
-> **published** on the branch (§5) and the pull request stays a **draft, not merged**: **the owner's
-> final validation is awaited**. **`BUG-001` to `BUG-008` all stay open**; **LOT-05C and LOT-06 are
-> not started**.
+> **Closed, 2026-12-12 (F-090).** The owner: *"Je valide la clôture technique et fonctionnelle de
+> LOT-05B, avec toutes ses limites documentées. J'autorise explicitement la fusion de la PR nº 2."*
+> The pull request is **merged into `lot-00-feasibility`** by the merge commit
+> `16aa6a9e1f3b0d55b9ee18cbb024dfc6ab20b501`. **The closure closes no anomaly**: **`BUG-001` to
+> `BUG-008` stay open** and pass into the scope of LOT-05C, `BUG-007` keeping its criticality.
+> **The limits the closure is made with are §2 of this document**, unchanged by it. LOT-05C and
+> LOT-06 are **not started**.
 >
 > **The standing instruction governs every line**: no open anomaly is presented as resolved. The
 > eight are in §3 with their status, and §1 claims nothing they contradict.
@@ -171,5 +174,8 @@ documentation of the presentation-log tool, **R-38** the conclusions about patch
 SSH mount against its verification after a reboot, **R-40** the roadmap — and published as a
 further fast-forward.
 
-**What remains is the owner's alone**: the final validation, and the merge that follows it. Until then the pull request stays a draft, **nothing is merged**, and LOT-05C and
+**And the last two, on 2026-12-12** (F-090): the owner's **final validation**, and the **merge** of
+pull request nº 2 into `lot-00-feasibility` by a merge commit, `16aa6a9e1f3b0d55b9ee18cbb024dfc6ab20b501`,
+verified on the remote. **Nothing of LOT-05B remains to be done.** What it hands on is §3: eight
+anomalies, all open, in LOT-05C's scope. Until then the pull request stays a draft, **nothing is merged**, and LOT-05C and
 LOT-06 stay not started.

@@ -21,6 +21,12 @@ named at all.
 | **BUG-007** | repetitive guest access violations at `0x00000004` on thread `0xF800002C` | **open**, and the owner has classed it **critical priority** | LOT-05C, **first in order of priority** |
 | **BUG-008** | `BaseHeap::Release failed because address is not a region start` | **open** — created by the owner on 2026-12-12 (F-086): a **technical memory-management anomaly to investigate**, **no functional consequence observed**, **criticality not yet established**. **No link with `BUG-007` is presumed** | LOT-05C, and it joins the SDK comparative study as the **eighth** anomaly |
 
+**All eight passed into the scope of LOT-05C on 2026-12-12, when LOT-05B was closed** (F-090) — the
+owner: *"BUG-001 à BUG-008 restent ouvertes et sont transférées dans le périmètre de LOT-05C.
+BUG-007 conserve sa criticité."* **The closure of the lot closed none of them**, and the last column
+above, where it still names LOT-05B or a condition, is to be read with that transfer. LOT-05C is
+**not started**.
+
 **`BUG-004` and `BUG-005` are kept distinct, and no causal link between them is established** — the
 owner, 2026-12-11. They touch the same area of the title, the save device, and that is not a reason
 to join them: one is an error line whose consequence nobody has seen, the other a loss the owner saw

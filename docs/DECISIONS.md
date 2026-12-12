@@ -94,6 +94,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-087 | **SSH access is back and persistent; the real ancestry is verified against the live remote; and the publication is NOT done — the new key is registered on the wrong repository.** The owner restored the persistent `.ssh`, created a new key and the host alias. **Verified**: the directory is a bind mount from persistent storage and **the same inode on both sides**; the three host keys recorded for GitHub **equal its published fingerprints**; the key authenticates. **The live remote, read after a fetch**: `lot-05b-linux-stabilisation` = **`b9b490fe5d33dc5d663f0269e12b7b427f767f39`**, identical to the SHA the owner verified independently, **an ancestor of `HEAD`**, **35 commits ahead and 0 behind** — a fast-forward. The tag `first-playable-match-linux-20261207` is **not on the remote**. **But the key authenticates as a deploy key of ANOTHER repository of the owner's — the old port's**, which the standing rule says is never modified: **nothing was done to that repository**, and a **dry run** of the push — which sends nothing — is refused, *"Permission … denied to deploy key"*. Reading the project's remote works only because **that remote is publicly readable** — which also means **the five machine-describing lines of F-086 §6 would be published to the public**, so that decision weighs more than it did. **Where the earlier keys went is also established**: no system generation before this morning's persisted `.ssh`, the home directory is on the volatile root, and the last push from this clone was on 2026-12-07 at 12:03 — one hour forty-eight minutes before a reboot. **No rebuild is involved**, and this morning's created the directory empty. **Nothing is pushed** **Read with R-39 (F-089)**: *"persistent"* in this row means **mounted from persistent storage**, which is established; the directory's **survival across a reboot was not verified** — no reboot had occurred. | **Recorded** (2026-12-12) |
 | F-088 | **The unpublished history is rewritten to keep the owner's machine out of it, verified to differ by nothing else, and published as a fast-forward.** The deploy key having been moved to this project's repository with write access, the owner chose to **neutralise the machine-describing lines in the unpublished commits**, ordering a prior backup, the SHA references updated, the tag checked, the absence of any other modification verified and the ancestry re-checked. **My count of five lines was wrong: there were SEVEN** — two more carried the local user name, one with the host name — found by a sweep made before rewriting; the owner was asked and chose **all seven**. **Backup first**: a bundle of every reference, verified, kept in the private tree with its SHA-256, and a local backup reference on the pre-rewrite tip `8939fab`. **The rewrite**: each commit rebuilt from its **raw object**, only `tree` and `parent` changing; **23 of the 36 commits keep their SHA**, 13 are rewritten from the first that carried such a line; **only `docs/DECISIONS.md` differs**. **An independent check on git's own diffs** accepts nothing but the seven listed whole-line replacements and three lines differing solely by a rewritten ancestor's SHA: **no other modification**, identical authors, dates and messages. Afterwards, **in every tree and every message of the range: no user name, no host name, no personal path, no configuration file or option name**; the data rule gives no finding; `git fsck` is clean. **The tag is untouched**: same tag object, same commit `1f5f9fe`. **Against the live remote**: `b9b490f` is an ancestor, 0 behind — **a fast-forward, no force**. **The old port's repository was never contacted** **Verified by the owner's independent review (F-089)**: branch `0849f2cffe30c7c277f6d5672485fcae49187dca`, tag object `2bcc843ecb2911002e87113c67cbf5faa488ae95` on `1f5f9fe810fd8d832ef96204840311d2192e43c0`, both CI runs of `0849f2c` succeeded. | **Recorded** (2026-12-12) |
 | F-089 | **The publication is validated by the owner, its remote SHAs are entered here, and the review's four last reserves are treated.** The owner: *"Je valide la publication F-088 et les SHA distants communiqués. La revue indépendante confirme l'avance rapide de 37 commits, la présence de l'étiquette et la réussite des deux exécutions CI du commit 0849f2c."* **The verified remote SHAs**: branch `lot-05b-linux-stabilisation` = `0849f2cffe30c7c277f6d5672485fcae49187dca`; tag `first-playable-match-linux-20261207` = object `2bcc843ecb2911002e87113c67cbf5faa488ae95` on commit `1f5f9fe810fd8d832ef96204840311d2192e43c0`. **R-37**: the documentation of `tools/summarise_present_log.py` said an interval belongs to a segment *"whose first falls in"* it, while the code, since F-075, requires **both** of its requests inside and prints the crossing interval apart; the documentation now says what the code does, says that the tool counts presentation **requests** and that its output's words *frames* and *fps* count requests — and **a test now holds the rule**, shown to fail against the old one. **R-38**: *"not patch 0011's"* said more than one 287-second control session supports; it now reads **the patch did not introduce these three defects**, its **influence** on them **not measured**, and **nothing established** about it for `BUG-004` to `BUG-008`. **R-39**: the SSH directory is **mounted from persistent storage** — established — and its **survival across a reboot is not yet verified**; the two are no longer written as one word. **R-40**: the roadmap carries the state after the publication. **No trial of the game, no SDK change, no generation; nothing merged** | **Recorded** (2026-12-12) |
+| F-090 | **LOT-05B is closed, and pull request nº 2 is merged.** The owner: *"La revue indépendante du commit bdd9319… est favorable. Les deux exécutions CI Linux, nº 67 et nº 68, sont terminées avec succès. Je valide définitivement R-37 à R-40. Je valide la clôture technique et fonctionnelle de LOT-05B, avec toutes ses limites documentées. J'autorise explicitement la fusion de la PR nº 2."* **Verified before the merge**: the remote head still `bdd93193745d4eb5217c00212b351f5c2d1ef602`; both CI runs of it still successful; the target still `lot-00-feasibility` at `5a098a7`, unprotected; the base an ancestor of the head, so the merge brings **64 commits** and its tree is the head's — **identical to the test merge GitHub had computed**. **One step this assistant could not take**: taking the pull request out of draft needs GitHub's API and a token, and it holds a deploy key only; the owner was asked, had it done on their side, and authorised the rest. **The merge**: a merge commit, **`16aa6a9e1f3b0d55b9ee18cbb024dfc6ab20b501`**, parents `5a098a7` then `bdd9319`, pushed to `lot-00-feasibility` **without force**. **Verified on the remote**: the branch at that SHA, **GitHub marks the pull request merged** with that same merge commit, the tag and the milestone untouched, **no backup reference published**, pull request nº 1 not acted upon. **`BUG-001` to `BUG-008` stay open and pass into LOT-05C's scope; `BUG-007` keeps its criticality.** LOT-05C and LOT-06 are **not started** | **Recorded** (2026-12-12) |
 
 ## F-001 — The reference project changes
 
@@ -6222,3 +6223,80 @@ being unable to contain either.
 reduction tool's **documentation**, with a test. `BUG-001` to `BUG-008` are **open**. LOT-05C and
 LOT-06 are **not started**. **Nothing is merged**: the pull request is a draft, and the merge waits
 on the owner's final validation. The old port's repository was not contacted.
+
+
+---
+
+## F-090 — LOT-05B is closed: the owner's final validation, and the merge of pull request nº 2
+
+**Date**: 2026-12-12. **Owner's mandate**: *"LOT-05B — Validation définitive et fusion. La revue
+indépendante du commit bdd93193745d4eb5217c00212b351f5c2d1ef602 est favorable. Les deux exécutions
+CI Linux, nº 67 et nº 68, sont terminées avec succès. Je valide définitivement R-37 à R-40. Je
+valide la clôture technique et fonctionnelle de LOT-05B, avec toutes ses limites documentées.
+J'autorise explicitement la fusion de la PR nº 2."*
+
+### 1. What was validated, and the SHA it was validated on
+
+| | |
+|---|---|
+| the commit reviewed and validated | **`bdd93193745d4eb5217c00212b351f5c2d1ef602`**, the tip of `lot-05b-linux-stabilisation`, carrying F-089 |
+| its CI | **two runs of the `linux` workflow, both successful**: nº 67 for the push, nº 68 for the pull request. In each, the job `checks` (19 steps) and the job `sdk-ten` (8 steps) succeeded, **no step otherwise** |
+| R-37 to R-40 | **validated definitively** |
+| the closure | **technical and functional, *"avec toutes ses limites documentées"*** — §4 below says where they are |
+
+### 2. The merge, by the owner's protocol
+
+| The owner's step | What was done |
+|---|---|
+| *vérifier que la tête distante correspond toujours au SHA validé* | read from the remote immediately before the push: `bdd93193745d4eb5217c00212b351f5c2d1ef602`, unchanged |
+| *vérifier que les contrôles CI correspondants sont toujours réussis* | read again from GitHub: runs 67 and 68, completed, success |
+| *conserver la branche cible actuelle `lot-00-feasibility`* | kept. It was at `5a098a765ba7ecbd1a3a118dd3fbcdd42dc10065`, unprotected, and is the base the pull request named |
+| *privilégier un commit de fusion* | **a merge commit**, parents `5a098a7` then `bdd9319`. The base being an ancestor of the head, the merge brings **64 commits** and nothing of the base's own; its tree is the head's tree — and **the same tree as the test merge GitHub had itself computed** for the pull request, compared before anything was pushed |
+| *sortir la PR du mode brouillon* | **the one step this assistant could not take**: it needs GitHub's API with a token, and the assistant holds a **deploy key**, which allows git pushes and nothing else. It said so and asked; the owner had it done on their side — *"La PR nº 2 a été passée en Ready for review par ChatGPT, qui a vérifié que sa tête distante est inchangée"* — and authorised the rest. Verified from GitHub before the push: no longer a draft, head and base unchanged |
+| *effectuer la fusion* | the merge commit pushed to `lot-00-feasibility`, **without force**, as a fast-forward of that branch |
+| *vérifier le résultat sur le distant* | §3 |
+
+**The merge commit: `16aa6a9e1f3b0d55b9ee18cbb024dfc6ab20b501`.**
+
+### 3. The remote after the merge, read back
+
+| reference | SHA |
+|---|---|
+| `refs/heads/lot-00-feasibility` | **`16aa6a9e1f3b0d55b9ee18cbb024dfc6ab20b501`** — the merge commit |
+| `refs/heads/lot-05b-linux-stabilisation` | `bdd93193745d4eb5217c00212b351f5c2d1ef602`, unchanged and kept |
+| `refs/heads/main` | `498d18ae09175d4991b24b633a9a5f2e0e1cc73e`, unchanged |
+| `refs/tags/first-playable-match-linux-20261207` | object `2bcc843ecb2911002e87113c67cbf5faa488ae95` on commit `1f5f9fe810fd8d832ef96204840311d2192e43c0`, **unchanged** |
+| pull request nº 2 | **closed and merged, as GitHub itself records it**, with merge commit `16aa6a9…` |
+| pull request nº 1 | open, draft, **not acted upon**. Its head *is* the target branch, so it now shows what that branch holds — said to the owner before the merge, and by their instruction it is neither modified nor merged |
+| backup or temporary references | **none on the remote.** The local backup reference of F-088 stays local |
+
+### 4. What the closure is made with — the limits, where they are written
+
+Closing the lot **resolves none of them**. They are §2 of `docs/LOT-05B_SUMMARY.md`, and the
+reserves that bound them:
+
+| | |
+|---|---|
+| **the eight anomalies** | **`BUG-001` to `BUG-008` all open.** *"BUG-001 à BUG-008 restent ouvertes et sont transférées dans le périmètre de LOT-05C. BUG-007 conserve sa criticité."* |
+| `BUG-007` | cause **unknown**; ten hypotheses open; not reproduced by E1 nor by the five starts of E1-bis; **2 sessions of 20** |
+| reproducibility | operation 4's verdict is **`DIVERGENCE`**; validating the rebuild tool is **not** complete reproducibility (F-086) |
+| the performance figures | presentation **requests**, never images displayed; the bounded matches **include their half-time** (R-35) |
+| memory | `VmRSS` and the control group kept apart; **no conclusion on long-term leaks** (R-36) |
+| patch 0011 | **did not introduce** `BUG-001`…`BUG-003`; its influence **not measured**; nothing established for the others (R-38) |
+| Trial 5 | its unfavourable result **stands** |
+| the keyboard | a default-configuration defect **within the scope tested**; exhaustive validation and coexistence with a gamepad **not done** |
+| the SSH directory | mounted from persistent storage; **survival across a reboot not yet verified** (R-39) |
+| the profiler's influence | a stated limit of the instrument, never exercised (R-34) |
+
+### 5. What LOT-05B hands on
+
+To **LOT-05C**, which is **not started**: the register of eight anomalies; the SDK strategy study,
+now to weigh eight; the keyboard/gamepad coexistence check; `BUG-008`'s investigation; Trial 5's
+revalidation. To the owner: the reboot that will verify R-39, whenever it happens.
+
+### Governance
+
+**No trial of the game, no modification of the SDK, of the binaries or of the milestone, no
+generation, no force-push.** The local backup reference was **not published**. **The old port's
+repository was not contacted.** Pull request nº 1 was **neither modified nor merged**. LOT-05C and
+LOT-06 are **not started** and are not begun in the session that closes this lot.
