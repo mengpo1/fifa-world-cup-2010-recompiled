@@ -1522,3 +1522,86 @@ before any launch:
    logs ~113 000/s — and it is recorded rather than quietly worked around.
 
 **Nothing is launched. The owner's explicit authorisation is awaited for step 1.**
+
+---
+
+## 15. Trial 6's comparative summary — the three sessions read together, 2026-12-12
+
+**Submitted before Trial 7, as the owner required.** Session 3 was authorised and run on 2026-12-12
+under diagnostic surveillance, after the owner explicitly lifted LOT-05B's suspension.
+
+### 15.1 The three sessions side by side
+
+| | **session 1** | **session 2** | **session 3** |
+|---|---|---|---|
+| what was driven | the keyboard, configuration **untouched** | the keyboard, `mnk_mode = true` added at the **TOML root** | the **gamepad**, configuration restored |
+| configuration hash | `f0e20f28…` — the milestone's | `b79744d7…` — one added root line | `f0e20f28…` — **byte for byte the backup**, verified before the launch |
+| **the owner's answer** | *"F4/F2 répondent, les touches de jeu non"* | *"Toutes les touches fonctionnent"*, *"Le focus est ok et F4 non grisés"* | *"Tout est ok"* — the menus, a match, and the focus |
+| watched duration | 152 s | 562 s | 366 s |
+| access violations | **0** | **0** | **0** |
+| `VmRSS` peak | 669 MiB | 1 051 MiB | 987 MiB |
+| log written | 7 443 532 B | 25 412 884 B | 17 164 945 B |
+| `PRESENT` lines | 8 403 | 23 314 | 17 277 |
+| how it ended | `Result=success`, **close unattributed** | `Result=success`, **close CONFIRMED** by the owner (*"Je la ferme"*) | `Result=success`, **close CONFIRMED** by the owner (*"Oui j'ai fermé moi-même"*) |
+| thresholds warned | none | none | none |
+| checks | 0 failures | 0 failures | **29 passed, 0 failed** |
+
+### 15.2 What the three sessions establish, and it is a decidable answer on `BUG-006`
+
+**`BUG-006` is a DEFAULT-CONFIGURATION MATTER, not a defect of the keyboard emulation.** The three
+sessions make that a measurement rather than an opinion, because they differ in **one line of
+configuration** and in nothing else:
+
+| | |
+|---|---|
+| session 1 | the host's own `F2` and `F4` respond — so the window, the focus and the host's input path all work — while **no game key does anything**. The read of the pinned SDK had predicted exactly this: `mnk_mode` is **false by default** and the candidate sets it **nowhere** (F-071) |
+| session 2 | **one line**, `mnk_mode = true` at the root, and *"toutes les touches fonctionnent"* with the focus correct. Nothing else changed: same binary, same milestone, same saves |
+| session 3 | the **gamepad works with the configuration back at its initial bytes** — so the input stack is not the problem, and session 1's silence was not a broken emulation |
+
+**So the distinction the owner asked for (F-077) is answered**: the keyboard emulation **functions**;
+what fails out of the box is that the default configuration leaves `mnk_mode` false and the
+candidate ships no value for it.
+
+**And the owner's own limit stands, unweakened**: *"distinguer le fonctionnement général de
+l'émulation clavier, désormais observé, de la validation exhaustive des commandes, qui reste
+incomplète."* The **general functioning** is observed; the **exhaustive per-key validation is not
+done and cannot be read from any log of this port** — the SDK declares **25 keybinds**, and **a key
+that is not bound produces no line**, so silence proves nothing either way. *"Toutes les touches
+fonctionnent"* is the owner's observation and is recorded as such, not as a per-key verification.
+
+**What is proposed, and it is the owner's to rule on**: `BUG-006` reclassified from an open defect
+to a **default-configuration matter**, with the exhaustive command validation left **explicitly
+incomplete**. It is **not closed here.**
+
+### 15.3 What the diagnostic surveillance cost this session: nothing measurable
+
+The capture was **armed throughout and never fired** — the violation rate never reached the
+existing threshold, because there were **no violations at all**. `CAPTURE-READING.txt` says so, and
+says what it means: *"THIS CONCLUDES NOTHING about BUG-007, which stays OPEN AND CRITICAL"*, the
+quiet session being the majority case. **2 of 19 sessions have now stormed.**
+
+The trigger is a comparison against a figure the watch **already computed** every two seconds, so a
+session with no storm pays nothing for the surveillance beyond that comparison — and this session
+bears it out: 29 checks and 0 failures, no threshold warned, the saves untouched, and the title
+presenting frames to the end.
+
+**R-34's file was written and is empty of a window, correctly**: no capture fired, so there is no
+before/during/after to split, and `capture-rate-window.txt` says exactly that instead of inventing
+three phases.
+
+### 15.4 A false line in this session's own record, found by the owner's answer and corrected
+
+`phases.txt` printed *"NO close was handled -- the process ended by itself"* for the very session
+whose close **the owner confirmed making**. The compositor check behind that sentence can only say
+**the window did not leave before the process ended**; whether the **title** handled a close request
+is a different question, which `reductions.txt` answered correctly in the same run — *"A CLOSE
+REQUEST WAS HANDLED, AND NO SIGTERM OF OURS PRODUCED IT"*, with R-23's reservation that only the
+owner can attribute it.
+
+The branch is corrected in `trial6.sh` and `trial7.sh`, as it was corrected in `diag007.sh` after E1
+(F-081). The harness now checks that **the only replacement in either trial is this one, by name**,
+beside the four additions of the surveillance — so no other change can hide behind it. **52 checks,
+0 failures.**
+
+**With the owner's confirmation, session 3's close is the campaign's second confirmed deliberate
+close**, after session 2's. Session 1's stays **unattributed**, and R-23 forbids inventing it.

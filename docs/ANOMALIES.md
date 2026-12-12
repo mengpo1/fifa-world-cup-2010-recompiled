@@ -17,7 +17,7 @@ named at all.
 | **BUG-003** | grey haze and abnormal blur | open, **not patch 0011's** | LOT-05C |
 | **BUG-004** | the `rmcsave:` error | open; Trial 2 is complete and **no consequence of it has been observed**. Qualifying it is the owner's | LOT-05B qualified it, LOT-05C corrects it if it needs correcting |
 | **BUG-005** | settings changed in session are not persisted | open, **established on both sides** — in the game and on disk | LOT-05C |
-| **BUG-006** | the keyboard does not respond | **open, provisional** — one observation, to be confirmed by Trial 6 | LOT-05C **if Trial 6 confirms it** |
+| **BUG-006** | the keyboard does not respond | **the three sessions are run and read together (2026-12-12)**: a **default-configuration matter**, not a defect of the emulation — one root line turns every key on, and the gamepad works with the configuration back at its initial bytes. **Not closed**: the exhaustive per-key validation is explicitly incomplete, and the reclassification is the owner's to rule | LOT-05C **only if the owner keeps it there** |
 | **BUG-007** | repetitive guest access violations at `0x00000004` on thread `0xF800002C` | **open**, and the owner has classed it **critical priority** | LOT-05C, **first in order of priority** |
 
 **`BUG-004` and `BUG-005` are kept distinct, and no causal link between them is established** — the
@@ -555,8 +555,9 @@ start-up**.
 | the gamepad's presence | present in both storms **and** in most quiet sessions. Not distinguishing |
 
 **So nothing yet distinguishes a storm session from a quiet one**, and **no cause is attributed or
-guessed**. ~~Twelve sessions, two storms.~~ ~~**Thirteen sessions, two storms**~~ **Eighteen sessions, two
-storms** (updated 2026-12-12 after E1 and the five starts of E1-bis).
+guessed**. ~~Twelve sessions, two storms.~~ ~~**Thirteen sessions, two storms**~~ ~~**Eighteen sessions, two
+storms**~~ **Nineteen sessions, two storms** (updated 2026-12-12 after E1, the five starts of
+E1-bis, and Trial 6's session 3 under diagnostic surveillance).
 
 ### Experiment E1, 2026-12-12 — the storm was not reproduced, and that settles nothing
 
@@ -620,3 +621,36 @@ declined to present. They are measurements and counts in the trials' records (F-
 none of them is an anomaly the owner has named. Trial 7 is where the frame rate and the memory are
 judged — and **its criteria go to the owner before it runs**, including the distinction between a frame
 the renderer *asked* to present and an image actually shown, which no log of this port can establish.
+
+
+---
+
+## BUG-006, read across the three sessions — 2026-12-12
+
+Trial 6's three sessions are run, and the comparative summary the owner required before Trial 7 is
+in `docs/LOT-05B_VALIDATION.md` §15. What they establish, in one table:
+
+| | the configuration | the owner's answer |
+|---|---|---|
+| session 1 | the milestone's, `f0e20f28…` | *"F4/F2 répondent, les touches de jeu non"* |
+| session 2 | **one added root line**, `b79744d7…` | *"Toutes les touches fonctionnent"*, *"Le focus est ok et F4 non grisés"* |
+| session 3 | restored, `f0e20f28…`, **verified byte for byte** | *"Tout est ok"* — the menus, a match, the focus, **with the gamepad** |
+
+**The sessions differ in one line of configuration and in nothing else** — same binary, same
+milestone, same saves, no threshold touched. So:
+
+- the host's own `F2`/`F4` responding in session 1 shows **the window, the focus and the host input
+  path all work**, which is what makes session 1's silence informative instead of ambiguous;
+- `mnk_mode = true` turning every key on shows **the keyboard emulation functions**;
+- the gamepad working at the initial configuration shows **the input stack was never the problem**.
+
+**`BUG-006` is therefore a default-configuration matter**: `mnk_mode` is false by default and the
+candidate sets it nowhere (F-071, read from the pinned SDK before any session was run).
+
+**It is NOT closed here, and two limits are kept explicit**: the **exhaustive command validation is
+not done** — the SDK declares 25 keybinds and **a key that is not bound logs nothing**, so
+*"toutes les touches fonctionnent"* is the owner's observation and not a per-key verification — and
+**the reclassification is the owner's to rule**, not this register's.
+
+**Trial 6 asked for no save and wrote none**, in all three sessions, by content and not only by size
+and date.
