@@ -92,6 +92,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-085 | **Trial 7 is run and summarised, `BUG-006` is ruled, and operation 8's material is submitted for final review.** The owner validated Trial 6's comparative summary, **requalified `BUG-006` as a default-configuration defect *"dans le périmètre effectivement testé"*** and kept it **open until its definitive correction is validated**, kept the reserve on the exhaustive command validation, ordered the **keyboard/gamepad coexistence check into LOT-05C**, validated R-34, and authorised Trial 7's complementary session with **C1 to C9 kept whole**. **The session: 1 164 s, 15 preconditions, 32 checks and 0 failures, 0 access violations, no threshold warned, closed by the owner** (*"J'ai fermé"*). **All four bounds announced, none invented.** **No temporal anomaly in active play**: in 894 s of match, **no second without a presentation request** and a longest interval of **44 ms** against the 500 ms criterion. Descriptive figures **left descriptive**: median **56 requests/s**, 21.9 % of seconds below 28 — beside Trial 1's 57 and 20.0 % — and **with half-time unannounced those seconds cannot be assigned**. The owner: ***"La fluidité est plutôt bonne"***, recorded in those words beside the figures, more reserved than Trial 4's and **not interpreted**. **`VmRSS` at every bound: 692 → 925 → 1 024 → 1 027 MiB**, peak 1 029 of a 2 500 ceiling; the scope's memory apart, peak 897. **R-25's two gaps are closed.** Surveillance **armed 1 164 s, never fired**: **2 of 20 sessions**. **Three things recorded and not judged**: the title **rewrote `WCSettings0` unprompted** on a second mount 13 s after the whistle (`BUG-005`, second sighting); `BUG-004` in its usual ordering; and **`BaseHeap::Release failed`**, twice in the match, **in no entry of the register**, present in two earlier match sessions and no other kept log. **Operation 8's summary is rewritten and submitted, closing nothing**: 69 commits since `main`, **33 unpublished**, a fast-forward, **`.ssh` listed but not yet mounted** | **Recorded** (2026-12-12) |
 | F-086 | **The owner validates the end of LOT-05B's functional campaign; `BUG-008` is created; the technical closure is prepared and nothing is merged.** **Trial 7 validated with two reserves** — **R-35**: `kickoff → fulltime` includes half-time and is **not exclusively active play**; **R-36**: `VmRSS` and the control group's memory stay distinct, and **the absence of a long-term leak is not concluded**. The complementary session answers **R-25 for the new measurements only**, reconstructing nothing for the old sessions. **No new functional trial.** **R-12 to R-15 validated operationally**, *"sur la base des opérations documentées"*, with **operation 4's `DIVERGENCE` and the milestone's limits of reproducibility kept** and **the instrument's validation not to be taken for complete reproducibility** — and a line of my summary that attributed that verdict to operation 3 is corrected. **`BUG-008`** created for `BaseHeap::Release failed because address is not a region start`: a **memory-management anomaly to investigate**, **no functional consequence observed**, **criticality not established**, **no link with `BUG-007` presumed**, deferred to LOT-05C and added to the SDK study as the **eighth** anomaly — five occurrences in three match sessions (Trial 3 session 1, Trial 4, Trial 7), none in the two storm archives. **Ahead of the publication, verified offline**: `git fsck --full --strict` clean; the repository's own data rule applied to the **full tree of each of the 35 unpublished commits**, **no finding**; `b9b490f` an ancestor of `HEAD`, the tag's commit already published. **And two things the check turned up**: **five lines of the unpublished record describe the owner's machine** — a local user name and its persistence layout — with **nothing of the kind in the published tree**, which is put to the owner **before** any push; and **my statement that the persistent `.ssh` directory did not exist was wrong** — a misread empty listing: it exists, and the bind mount over it **was active for twenty minutes and was then stopped by hand**. **Nothing is pushed**: SSH access is not yet persistent | **Recorded** (2026-12-12) |
 | F-087 | **SSH access is back and persistent; the real ancestry is verified against the live remote; and the publication is NOT done — the new key is registered on the wrong repository.** The owner restored the persistent `.ssh`, created a new key and the host alias. **Verified**: the directory is a bind mount from persistent storage and **the same inode on both sides**; the three host keys recorded for GitHub **equal its published fingerprints**; the key authenticates. **The live remote, read after a fetch**: `lot-05b-linux-stabilisation` = **`b9b490fe5d33dc5d663f0269e12b7b427f767f39`**, identical to the SHA the owner verified independently, **an ancestor of `HEAD`**, **35 commits ahead and 0 behind** — a fast-forward. The tag `first-playable-match-linux-20261207` is **not on the remote**. **But the key authenticates as a deploy key of ANOTHER repository of the owner's — the old port's**, which the standing rule says is never modified: **nothing was done to that repository**, and a **dry run** of the push — which sends nothing — is refused, *"Permission … denied to deploy key"*. Reading the project's remote works only because **that remote is publicly readable** — which also means **the five machine-describing lines of F-086 §6 would be published to the public**, so that decision weighs more than it did. **Where the earlier keys went is also established**: no system generation before this morning's persisted `.ssh`, the home directory is on the volatile root, and the last push from this clone was on 2026-12-07 at 12:03 — one hour forty-eight minutes before a reboot. **No rebuild is involved**, and this morning's created the directory empty. **Nothing is pushed** | **Recorded** (2026-12-12) |
+| F-088 | **The unpublished history is rewritten to keep the owner's machine out of it, verified to differ by nothing else, and published as a fast-forward.** The deploy key having been moved to this project's repository with write access, the owner chose to **neutralise the machine-describing lines in the unpublished commits**, ordering a prior backup, the SHA references updated, the tag checked, the absence of any other modification verified and the ancestry re-checked. **My count of five lines was wrong: there were SEVEN** — two more carried the local user name, one with the host name — found by a sweep made before rewriting; the owner was asked and chose **all seven**. **Backup first**: a bundle of every reference, verified, kept in the private tree with its SHA-256, and a local backup reference on the pre-rewrite tip `8939fab`. **The rewrite**: each commit rebuilt from its **raw object**, only `tree` and `parent` changing; **23 of the 36 commits keep their SHA**, 13 are rewritten from the first that carried such a line; **only `docs/DECISIONS.md` differs**. **An independent check on git's own diffs** accepts nothing but the seven listed whole-line replacements and three lines differing solely by a rewritten ancestor's SHA: **no other modification**, identical authors, dates and messages. Afterwards, **in every tree and every message of the range: no user name, no host name, no personal path, no configuration file or option name**; the data rule gives no finding; `git fsck` is clean. **The tag is untouched**: same tag object, same commit `1f5f9fe`. **Against the live remote**: `b9b490f` is an ancestor, 0 behind — **a fast-forward, no force**. **The old port's repository was never contacted** | **Recorded** (2026-12-12) |
 
 ## F-001 — The reference project changes
 
@@ -6016,3 +6017,107 @@ the documents, which matters only if the owner chooses to keep those lines out o
 **Nothing is pushed, forced or merged**; the pull request is a draft. The old port's repository was
 **not read, not written and not queried**. `BUG-001` to `BUG-008` are open; LOT-05C and LOT-06 are
 not started.
+
+
+---
+
+## F-088 — The unpublished history rewritten to keep the owner's machine out of it, and published as a fast-forward
+
+**Date**: 2026-12-12. **Owner's mandate**: the deploy key moved to this project's repository with
+write access; *"Je valide la première option concernant F-076 et F-077. Neutralise les cinq lignes
+dans l'historique des commits non publiés. Sauvegarde préalablement l'historique local, actualise
+les références de SHA et vérifie que l'étiquette pointe toujours vers le commit correspondant après
+réécriture. Vérifie l'absence de toute autre modification, puis contrôle de nouveau l'ancestralité
+avec le distant. Si tous les contrôles sont satisfaisants, procède à la publication de la branche et
+de l'étiquette sans force-push. Communique-moi les SHA distants définitifs. Ne modifie en aucun cas
+l'ancien dépôt."*
+
+### 1. The count was wrong: seven lines, not five — and the owner was asked before anything was published
+
+F-086 and F-087 spoke of **five** lines. A sweep made **before** rewriting — every tree of the range
+searched for the local user name itself rather than for the paths that contain it — found **two
+more**: one naming the user and the host in a description of where a session ran (F-075), one in a
+key comment of F-076's procedure. **The earlier search looked for paths and so missed the name where
+it stood alone.** With the owner's instruction naming five, and a publication that cannot be undone,
+the branch was left untouched, a candidate was prepared beside it, and **the owner was asked**. Their
+answer: **all seven**.
+
+**What the seven had in common, and what replaced it**: a local user name, a host name, a personal
+path, or the file and option names of the machine's persistence configuration. Each line was
+replaced **whole** by a sentence that keeps its meaning — the root filesystem is volatile, the
+persistence configuration did not list `.ssh`, no persistent copy existed — **without any of those
+names**. The original wording is not quoted here; it is in the local backup and nowhere else.
+
+### 2. The backup, before anything
+
+| | |
+|---|---|
+| a bundle of **every** reference | created and verified with `git bundle verify`, kept in the **private tree**, with its SHA-256 recorded beside it |
+| a local backup reference | on the pre-rewrite tip **`8939fab67b02e578995c82d6a3421ba79db524cc`**. It is under a namespace no push sends, and it is **never to be pushed**: it holds the wording this entry exists to keep out |
+| the list of the 36 original commits, and the scripts used | kept with the bundle |
+
+### 3. The rewrite
+
+Each commit of the unpublished range was rebuilt **from its raw object**: every header byte and the
+message kept, only `tree` and `parent` changing. A commit that needs no change and whose parent is
+unchanged therefore reproduces **its own SHA**, and that is what happened to the first 23.
+
+| | |
+|---|---|
+| commits in the range | **36** |
+| unchanged, same SHA | **23** |
+| rewritten | **13**, from the first commit that carried one of the lines |
+| files that differ, anywhere in the range | **`docs/DECISIONS.md` and no other** |
+| tip to tip | **10 lines**: the seven, and three that cite a rewritten commit |
+
+**The SHA references, updated as the owner ordered.** Three lines of the record cited commits that
+were rewritten; each now cites the commit that replaced it:
+
+| cited before | cites now | what it is |
+|---|---|---|
+| `b0451c0` (twice) | `1ec60f0` | the commit of F-076 |
+| `a3cea39` | `185f683` | the commit of F-086 |
+
+The pre-rewrite tip `8939fab` became **`258a9d77d836330c96b05915793a38f0425ccb33`**; the complete
+old-to-new table of the thirteen is kept with the backup.
+
+### 4. "Vérifie l'absence de toute autre modification" — an independent check, not the rewrite's own word
+
+A second script, sharing no logic with the first, reads **git's own diff** between each original
+commit and its counterpart and accepts only two things: one of the seven listed whole-line
+replacements, or a line that differs **solely** by the SHA of a rewritten ancestor.
+
+| | |
+|---|---|
+| pairs compared | 36 |
+| author, committer and date headers | **identical** in all 36 |
+| commit messages | **identical** in all 36 |
+| parents | each corresponds to its predecessor's counterpart |
+| accepted replacements | 82 whole-line replacements and 13 citation lines, summed over the 13 commits |
+| anything else | **nothing. Verdict: NO OTHER MODIFICATION** |
+
+### 5. The other controls, all on the rewritten range
+
+| | |
+|---|---|
+| the sweep, over **every tree and every commit message** | the local user name, the host name, any personal path, the persistence configuration's file and option names: **zero occurrences** |
+| what remains, and it carries no identity | generic mentions — that the machine runs NixOS with a volatile root and a persistence mechanism, the name of its persistent mount, and that its system configuration was *read and not written*. Shown to the owner when they were asked |
+| the data rule | `tools/check_no_game_data.py`'s rule on the full tree of each commit: **no finding** |
+| integrity | `git fsck --full --strict`: **no error** |
+| **the tag** | `first-playable-match-linux-20261207`: **the same tag object** (`2bcc843…`) on **the same commit** `1f5f9fe810fd8d832ef96204840311d2192e43c0`, an ancestor of the published part — the rewrite could not reach it and did not |
+| **the ancestry, against the live remote** | fetched again: the remote branch is **`b9b490fe5d33dc5d663f0269e12b7b427f767f39`**, **an ancestor** of the rewritten tip, **0 behind** — **a fast-forward** |
+| the key | now authenticates for **this project's repository**; a dry run of both pushes, which sends nothing, was accepted as a fast-forward and a new tag |
+
+### 6. The publication, and the one SHA this entry cannot contain
+
+The branch and the tag are pushed **without force**, by explicit reference, to this project's remote
+and to nothing else. **The commit that carries this entry is the tip that is published, and a commit
+cannot contain its own SHA**: the definitive remote SHAs are read back from the remote after the
+push and **communicated to the owner for independent review**, as they ordered.
+
+### Governance
+
+**The old port's repository was never contacted**: no command of this operation names it, and every
+push names this project's remote explicitly. No force-push; nothing merged; the pull request stays a
+draft. No SDK, binary, save or milestone was modified and nothing was generated. `BUG-001` to
+`BUG-008` stay open. LOT-05C and LOT-06 are not started.

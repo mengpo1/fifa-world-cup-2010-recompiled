@@ -135,7 +135,7 @@ Their evidence is in `docs/ANOMALIES.md`. **Closing an entry is the owner's act,
 | system configuration | **nothing of NixOS, no sysctl, no privilege** was changed; the profiler was used from the store by absolute path |
 | LOT-05C, LOT-06 | **not started.** Two studies are **entered** in LOT-05C's roadmap and not begun: the SDK strategy comparison and the keyboard/gamepad coexistence check |
 | pull request nº 2 | **draft, not merged** |
-| **publication** | **prepared, not done.** The remote branch is known to point to `b9b490f`, which **is an ancestor of `HEAD`**, so the publication is a **fast-forward**; the unpublished commits were each checked against the repository's own data rule, tree by tree, with **no finding**; `git fsck --full --strict` reports nothing but unreferenced blobs. **It waits on SSH access being persistent and on the owner's decisions of §5.** *(An earlier version of this row said the persistent `.ssh` directory did not exist. That was a misreading of an empty listing: it exists and is empty, and the bind mount over it was active and then stopped by hand — see F-086.)* |
+| **publication** | **done on 2026-12-12 as a fast-forward, without force** (F-088), after the unpublished history was rewritten to keep the owner's machine out of it. *What follows in this cell is the state before it, kept as written:* **prepared, not done.** The remote branch is known to point to `b9b490f`, which **is an ancestor of `HEAD`**, so the publication is a **fast-forward**; the unpublished commits were each checked against the repository's own data rule, tree by tree, with **no finding**; `git fsck --full --strict` reports nothing but unreferenced blobs. **It waits on SSH access being persistent and on the owner's decisions of §5.** *(An earlier version of this row said the persistent `.ssh` directory did not exist. That was a misreading of an empty listing: it exists and is empty, and the bind mount over it was active and then stopped by hand — see F-086.)* |
 
 ---
 
@@ -153,18 +153,16 @@ summary validated in its substance.
 | the data rule, on **every** unpublished commit | `tools/check_no_game_data.py`'s own rule applied to the **full tree of each commit** in `b9b490f..HEAD`: **no finding** |
 | ancestry, as far as it can be known offline | `b9b490f` **is an ancestor of `HEAD`**; the tag's commit `1f5f9fe` is an ancestor of `b9b490f`, so **already published** |
 
-**Still to do, in order, and none of it without the owner**:
+**Done since, on the owner's word** (F-087, F-088):
 
-1. **SSH access made persistent** — the bind mount active again and shown to survive a reboot,
-   **before any key is created**; then a key (never overwriting one), the host alias, and the key
-   registered on GitHub by the owner;
-2. **the ancestry re-checked against the LIVE remote** after a fetch — the offline check rests on a
-   SHA the owner verified independently, not on what this machine has read;
-3. **one decision of the owner's on what is published**: five lines of the unpublished decision
-   record describe the owner's machine — a local user name in two paths and the layout of its
-   persistence configuration — and **nothing of that kind is in the published tree**. Publish as
-   they are, neutralise them, or keep them out of the history is the owner's choice (F-086 §6);
-4. **the fast-forward push** of the unpublished commits and of the tag `first-playable-match-linux-20261207`,
-   **no force**, and the **exact remote SHA submitted for independent review**;
-5. **the owner's last word.** Until then the pull request stays a draft, **nothing is merged**, and
-   LOT-05C and LOT-06 stay not started.
+| | |
+|---|---|
+| SSH access | **restored and persistent**; GitHub's host keys equal its published fingerprints; the key registered on **this** project's repository |
+| the machine-describing lines | **kept out of the published history**: the unpublished commits were rewritten after a verified backup — **seven** lines, not the five first counted — and an independent check found **no other modification** |
+| the ancestry, against the live remote | `b9b490f` an ancestor of the rewritten tip, **0 behind**: a **fast-forward** |
+| the tag | `first-playable-match-linux-20261207` unchanged, on `1f5f9fe` |
+| **the publication** | the branch and the tag pushed **without force**; the definitive remote SHAs **communicated to the owner for independent review** |
+
+**What remains is the owner's alone**: the independent review of the remote SHAs, and the last word
+on the closure. Until then the pull request stays a draft, **nothing is merged**, and LOT-05C and
+LOT-06 stay not started.
