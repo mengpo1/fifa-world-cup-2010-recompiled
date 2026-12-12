@@ -79,7 +79,8 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-072 | **Trial 6's session 1 authorised, the initial configuration put under guard, and Trial 7's C4 settled as option (c)**. The backup is taken **in session 1 only** and sessions 2 and 3 refuse to run without it — a backup taken later would record an already-changed file as *initial*; session 3 requires the configuration **byte for byte**, refuses otherwise, and **restoring it is the owner's act, never the instrument's**. `trial6.sh` now validated in **72 checks, 0 failures**. `BUG-006` stays open **until the comparative summary of the three sessions**, which must distinguish **a default-configuration matter** from **an implementation defect**, the two not being exclusive. C4 takes option (c): median, percentiles and proportions **descriptive**; a frameless second and a gap above 500 ms are **anomalies, during active play only**; loading, transitions and play told apart; requests never called displayed images; **the owner's judgement of smoothness kept as a column of the result**. **Session 1 did not start: the pad was still connected by USB**, which the instrument refuses by design — the configuration was verified intact at the same moment | **Recorded** (2026-12-11) |
 | F-073 | **Trial 6 session 1: the keyboard reaches the title and nothing is mapped to it.** The owner, on the discriminating pair: *"F4/F2 répondent, les touches de jeu non"* — **outcome (i)**. So the keystrokes **reach the process**, the window **has focus**, and the game keys are simply **not mapped to a pad**, `mnk_mode` being false by default and the candidate setting it nowhere. **The observation of 8 December is explained, and not by a broken keyboard: `BUG-006` is PRECISED and is not a defect of the port** — kept **open** until the three sessions are read together, and leaning to **a default-configuration matter** subject to session 2, the only session that can say whether the implementation works *correctly* once enabled. 156 s, deliberate close, 42 checks in all with 0 failures, 0 access violations, **0 mounts of the save device and 4 save files byte-for-byte identical**. The `F4` overlay's **contents** and the **focus walk** are recorded **not done** — the second could not be done at all — and carried forward. **No match was reached: an expected consequence, not a defect.** A correction: the configuration backup's `README` wrongly named session 1 as its origin when a validation run wrote it; the content is byte-identical to the milestone's and the harness can no longer write there | **Recorded** (2026-12-11) |
 | F-074 | **The deliberate-close criterion was weaker than this record stated**, found by static reading of the pinned SDK: the line *"Window closing, shutting down…"* is emitted by `ReXApp::OnClosing`, which `ProcessQuitRequest` also reaches by turning `SDL_EVENT_QUIT` into a **synthetic** window-close request — and SDL3 raises that on **SIGINT/SIGTERM**, this SDK setting no `SDL_HINT_NO_SIGNAL_HANDLERS`. So `systemctl stop` and a `RuntimeMaxSec` expiry produce **the same line through the same path** as the owner's click: it says a close was handled, not whose. **Every session was re-examined against four conditions** — the line, no interruption record, `Result=success`, and ending before the deadline — and **all twelve with a close line satisfy all four, so no verdict changes**; the two without one are the frozen void session and a refused start. §0 gains **rules 13 and 13bis**, and `trial6.sh` now prints the conditions and claims the owner's act only when they hold. `trial4.sh` is left untouched: its runs were re-examined by hand instead | **Recorded** (2026-12-11) |
-| F-075 | **The night of 2026-12-11: the cloud was impossible and it was said so, and the whole authorised list was done here instead.** The freshness check the owner required **forbids the cloud**: this branch was **never pushed**, the remote does not resolve, and the newest thing it holds is **59 commits** behind — a cloud clone would be exactly the obsolete branch they forbade, and the private material cannot be transferred. **Audit**: 73 entries, 73 rows, no gap, **no dangling reference**, and **four stale statements corrected** — the `ROADMAP` operation-7 cell now leads with its present state, §11's order diagram was wrong, §12's table was dated 2026-12-10, and C8 falsely claimed no menu segment was bounded (Trial 1 bounded one, 128 s). **Instruments re-run on dummies: 168 checks, 0 failures**, with my own concurrency blunder disclosed and the collided run discarded. **Static analysis** gave F-074, a verified mechanism for C4b, and **a trap for session 2**: the host flattens TOML, so `mnk_mode` appended at the end of the candidate's file lands under `[log.categories]` and **does nothing** — my instrument accepted it, and now refuses it. **A real defect in `summarise_present_log.py`**: an interval crossing a segment's end was counted inside it, on the very criterion the owner made an anomaly criterion; corrected, and the effect measured — 37 and 40 ms, so **no figure of Trial 4 changes**, and by the settled criteria **Trial 4 raises no anomaly**. **Trial 7's full protocol (§9.2) and `docs/LOT-05B_SUMMARY.md` are prepared and not submitted.** Eight tasks are logged as impossible, each with its reason. The authorised scope is exhausted and work stops | **Recorded** (2026-12-11) |
+| F-075 | **The night of 2026-12-11: the cloud was impossible and it was said so, and the whole authorised list was done here instead.** The freshness check the owner required **forbids the cloud**: the remote does not resolve **from this machine** and the private material cannot be transferred — though the claim made there that the branch *"was never pushed"* is **false and corrected by F-076**: it exists at `b9b490f`, 24 commits behind, not 59. **Audit**: 73 entries, 73 rows, no gap, **no dangling reference**, and **four stale statements corrected** — the `ROADMAP` operation-7 cell now leads with its present state, §11's order diagram was wrong, §12's table was dated 2026-12-10, and C8 falsely claimed no menu segment was bounded (Trial 1 bounded one, 128 s). **Instruments re-run on dummies: 168 checks, 0 failures**, with my own concurrency blunder disclosed and the collided run discarded. **Static analysis** gave F-074, a verified mechanism for C4b, and **a trap for session 2**: the host flattens TOML, so `mnk_mode` appended at the end of the candidate's file lands under `[log.categories]` and **does nothing** — my instrument accepted it, and now refuses it. **A real defect in `summarise_present_log.py`**: an interval crossing a segment's end was counted inside it, on the very criterion the owner made an anomaly criterion; corrected, and the effect measured — 37 and 40 ms, so **no figure of Trial 4 changes**, and by the settled criteria **Trial 4 raises no anomaly**. **Trial 7's full protocol (§9.2) and `docs/LOT-05B_SUMMARY.md` are prepared and not submitted.** Eight tasks are logged as impossible, each with its reason. The authorised scope is exhausted and work stops | **Recorded** (2026-12-11) |
+| F-076 | **The remote branch does exist, and this record's claim to the contrary is corrected.** `b9b490f` is an object of this repository and **an ancestor of `HEAD`**: **60 commits since `main`, 36 already published, 24 genuinely unpublished**, and a push would be a **fast-forward with no force**. The error was reading a local `rev-parse` failure as a fact about the remote, and quoting the distance from `main` as the unpublished count; both are corrected in place with the false sentences left visible. **Night work is now strictly cloud-only**: if the cloud or the sources fail, work **stops** and does not fall back to the local machine — which is what should have happened on 11 December. **R-23**: the four conditions of F-074 exclude only *our* signal, so a close is **confirmed solely by the owner's words**; rule 13bis amended and `trial6.sh` corrected — **Trial 4 and Trial 6 session 1 are re-labelled *author awaiting confirmation***. **R-24**: the harnesses wrote their evidence into a tmpfs wiped at boot, and I had deleted the copies myself; all four now keep it on the persistent volume. **R-25**: the coverage justification is §9.3 and it **does not** renounce a new execution — the frame-rate requirements are covered, the **memory and shader-cache ones are not**. **And the SSH loss is traced**: this machine runs NixOS impermanence and `.ssh` **is not in the persisted list**, so the key was erased by a reboot — a seven-step procedure is submitted, none of it executed | **Recorded** (2026-12-12) |
 
 ## F-001 — The reference project changes
 
@@ -4657,9 +4658,9 @@ obsolète comme si elle était à jour."* Checked before anything else:
 | | |
 |---|---|
 | the remote | **unreachable**: `ssh: Could not resolve hostname github-fifawc10` on `git fetch --all` |
-| this branch at the remote | **`origin/lot-05b-linux-stabilisation` does not exist.** It has **never** been pushed |
-| the newest thing the remote is known to hold | `origin/lot-00-feasibility` of **2026-12-07**, `origin/main` of **2026-10-26** |
-| this branch's lead | **59 commits** not in `origin/main` — the whole LOT-05B campaign |
+| this branch at the remote | **what this record wrote here was WRONG, and it is corrected by F-076**: it said *"`origin/lot-05b-linux-stabilisation` does not exist, it has never been pushed"*. What was true is that **this machine has no remote-tracking ref for it and cannot fetch one**. An independent verification of 2026-12-12 confirms the remote branch **exists** and points to **`b9b490f`**, which is an **ancestor of HEAD** — so **36 of the 60 commits were already published** and **24 are genuinely unpublished** |
+| the newest thing the remote is known to hold | **as read from this machine's stale refs**: `origin/lot-00-feasibility` of **2026-12-07**, `origin/main` of **2026-10-26**. **This was taken for the remote's whole state, and that was the error** (F-076): a machine that cannot fetch knows only what it last fetched |
+| this branch's lead | **59 commits** not in `origin/main` **at that moment** — which is the distance from `main`, **not** the number unpublished. The two are distinguished in F-076: **36 published, 24 not** |
 | where this session runs | **the owner's local machine**. It is not a cloud session |
 
 **So the work could not be moved to the cloud, and was not.** A cloud environment would clone a branch
@@ -4762,7 +4763,7 @@ instruction.
 
 | Task | Why it could not be done |
 |---|---|
-| **anything in a cloud environment** | the sources are not there: this branch was never pushed, the remote does not resolve, and the newest thing the remote holds is 59 commits behind. Transferring the private material to make it available is forbidden |
+| **anything in a cloud environment** | **corrected by F-076.** What holds: the remote does not resolve **from this machine**, and the private material may not be transferred. What was wrong: the remote branch **does** exist at `b9b490f`, so a cloud clone would be **24 commits** behind, not 59 — still obsolete, and still not to be worked on as if it were current, but the reason is a lag of 24 commits and not an absent branch |
 | **Trial 6, sessions 2 and 3** | they need the owner present, and session 2 needs two authorisations of theirs that have not been given |
 | **the comparative summary that settles `BUG-006`** | it needs those two sessions |
 | **executing Trial 7** | the owner's order is to submit the protocol **after** Trial 6; it is prepared, not run |
@@ -4778,3 +4779,105 @@ game was **not** run. **No cloud agent was started, no data was transferred, not
 anyone, nothing was pushed, forced or merged.** **LOT-05C and LOT-06 stay not begun.** The authorised
 scope is **exhausted**, and work stops here with the resumption report in §5 of
 `docs/LOT-05B_SUMMARY.md` and in this entry.
+
+---
+
+## F-076 — The remote branch does exist: a false claim of this record corrected, three reserves taken, and the SSH loss traced to its cause
+
+**Recorded 2026-12-12 on the owner's return.** They validated the night's corrections *"sous réserve
+de leur future revue indépendante"*, fixed the rule for future night work, set three reserves, and
+brought a verification that contradicts something this record asserted.
+
+### 1. The correction, and it is this record's error
+
+The owner: *"Une vérification indépendante confirme que la branche distante
+`lot-05b-linux-stabilisation` existe et pointe sur `b9b490f`. Corriger les affirmations contraires."*
+
+**Verified locally, as far as a machine without network can**: `b9b490f` **is an object of this
+repository**, it is the commit *"LOT-05B: arbitrage 17 put to the owner"* of 2026-12-09 11:24 UTC, and
+**it is an ancestor of `HEAD`**. So:
+
+| | |
+|---|---|
+| **total since `main`** | **60 commits** |
+| **already published** (`main..b9b490f`) | **36** |
+| **genuinely unpublished** (`b9b490f..HEAD`) | **24** |
+| the ancestry condition the owner requires before any push | **satisfied against the stated tip**: `b9b490f` is an ancestor of `HEAD`, so a publication is a **fast-forward** and **no force-push is needed** |
+| the annotated tag | its commit `1f5f9fe` is **already contained in `b9b490f`**, so the commit is published. Whether the **tag reference** is on the remote cannot be read from here |
+
+**What this record got wrong, and how.** F-075 wrote *"`origin/lot-05b-linux-stabilisation` does not
+exist, it has never been pushed"*. That was an inference from a local absence: this machine has no
+remote-tracking ref for the branch and cannot fetch one, so `git rev-parse` fails — and I read the
+failure as a statement about the remote. **A machine that cannot fetch knows only what it last
+fetched.** The right statement was *"this machine cannot see the remote branch"*, and the distance
+figure I then quoted — 59 commits from `main` — was **the distance from `main`, not the number
+unpublished**. The two are now distinguished wherever they appear.
+
+**Corrected in place, with the false sentences left visible**: the three rows of F-075's freshness
+table, its index row, and the publication row of `docs/LOT-05B_SUMMARY.md`.
+
+**And the ancestry check still has to be re-run against the live remote before any push**: what is
+verified here is ancestry against *the tip the owner reported*, not against the remote itself.
+
+### 2. The organisation of future night work, as the owner set it
+
+| The owner's words | What it means for the next night |
+|---|---|
+| *"L'exécution exclusivement cloud est une contrainte stricte."* | the cloud is not a preference to fall back from |
+| *"Si le cloud est indisponible ou si les sources sont obsolètes, arrêter les travaux concernés. Ne pas basculer automatiquement vers ma machine locale."* | **what was done on the night of 11 December would not be done again.** Finding the cloud unusable, the right act was to **stop and report**, not to carry the list out locally. It is recorded as an overstep of the new rule, retroactively legitimate only because the rule did not exist yet |
+
+### 3. The three reserves
+
+| | The owner's words | What was done, the same day |
+|---|---|---|
+| **R-23** | *"distinguer une demande de fermeture traitée d'une fermeture volontaire effectivement confirmée par l'utilisateur"* | §0's rule 13bis is amended: the four conditions of F-074 establish **only that no signal of ours produced the line**; they exclude one author and say nothing of intent. A close is **confirmed** only by the owner's own words. `trial6.sh` no longer prints *"a deliberate close by the owner, established"* — it prints *"a close request was handled, and no `SIGTERM` of ours produced it"* then *"whether it was a deliberate close is NOT established here (R-23) … author awaiting the owner's confirmation"*. Exercised in the harness, both branches |
+| **R-24** | *"conserver durablement les preuves significatives des validations, hors des répertoires temporaires et sans transfert de données privées"* | the four harnesses wrote their per-check output into `/tmp`, which on this machine is **a tmpfs wiped at every boot** — so the evidence behind every figure was ephemeral, and **I deleted the last night's copies myself** before the rule existed. All four now write into `trials-lot05b/validation-runs/harness-…-<timestamp>/`, on the persistent volume, and print where. Nothing leaves this machine |
+| **R-25** | *"justifier la couverture des exigences de l'essai 7 par les mesures existantes avant de renoncer à une nouvelle exécution"* | the justification is §9.3 of the validation document, and **it does not conclude that a new execution can be renounced**: it finds the frame-rate requirements covered and the **memory and shader-cache requirements not covered**, and puts to the owner what a short session would add |
+
+**And R-23's immediate consequence, which is not comfortable**: the two sessions whose results are
+live — **Trial 4 and Trial 6 session 1** — have terminations that satisfy all four technical
+conditions, but **the owner never stated in either that they closed the window**. Under R-23 both are
+re-labelled **"close request handled, author awaiting confirmation"**, and their confirmation is asked
+for. Nothing else about either session changes: Trial 4's verdict rests on the owner's answers about
+the matches and the graphics, and Trial 6 session 1's on their answer about the keys.
+
+### 4. Why SSH access was lost, and the procedure to restore it — submitted, not executed
+
+The owner: *"Identifier les conditions nécessaires au rétablissement de l'accès SSH légitime. Me
+soumettre la procédure."* Read-only diagnosis, nothing changed:
+
+| Checked | Found |
+|---|---|
+| the remote's URL | `git@github-fifawc10:mengpo1/fifa-world-cup-2010-recompiled.git` — an **SSH host alias** |
+| where that alias is defined | **nowhere**: `~/.ssh` **does not exist**, and no `github-fifawc10` block is in `/etc/ssh/ssh_config` or `/etc/ssh/ssh_config.d/` |
+| the network | **fine**: `github.com` resolves to `140.82.121.3`. The failure is the undefined alias, not connectivity |
+| the agent | running (`gcr`, GNOME Keyring, `SSH_AUTH_SOCK=/run/user/1000/gcr/ssh`) and holding **no identities** |
+| **the cause** | **this machine's root filesystem is volatile**: it is **wiped at every boot**, and the machine's persistence configuration lists what is kept across boots. That list holds the user's configuration and development directories … **and not `.ssh`**. A persistent copy of `.ssh` **does not exist** |
+
+**So the key was not revoked and nothing was broken: it was erased by a reboot**, which is exactly
+consistent with 36 commits having been published up to 9 December and nothing since. **Without step 1
+below, any key created now is destroyed at the next boot and the problem returns.**
+
+**The procedure, for the owner to carry out. The assistant executes none of it**: it touches their
+system configuration, their private key and their GitHub account, and none of those is its to touch.
+
+| | Step | Why |
+|---|---|---|
+| **1** | in the machine's persistence configuration, add `".ssh"` to the user's list of persisted directories, then rebuild the system and reboot | **without this, every later step is undone by the next reboot.** This is the actual fix |
+| **2** | `mkdir -p ~/.ssh && chmod 700 ~/.ssh`, then `ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -C "fifawc10"` | a fresh key, in the now-persistent folder. `chmod 600 ~/.ssh/id_ed25519` |
+| **3** | write `~/.ssh/config` with `Host github-fifawc10` / `HostName github.com` / `User git` / `IdentityFile ~/.ssh/id_ed25519` / `IdentitiesOnly yes`, then `chmod 600 ~/.ssh/config` | this is what makes the alias resolve. **The remote's URL is not changed** — it stays as the repository records it |
+| **4** | register `~/.ssh/id_ed25519.pub` on GitHub for `mengpo1`: an account key, or a **deploy key with write access** on `mengpo1/fifa-world-cup-2010-recompiled` | **only the owner can.** The assistant never sees the private key and never touches the account |
+| **5** | `ssh -T git@github-fifawc10` — it must answer *"Hi mengpo1! You've successfully authenticated"* | the check that the first four worked |
+| **6** | `git fetch origin`, then **`git merge-base --is-ancestor origin/lot-05b-linux-stabilisation HEAD`** | the owner's standing condition, re-run against the **live** remote and not against a reported tip |
+| **7** | only if 6 succeeds: `git push origin lot-05b-linux-stabilisation` — a **fast-forward**, 24 commits — and `git push origin first-playable-match-linux-20261207` for the tag, whose publication arbitrage 7 already authorises | if 6 fails, **nothing is pushed** and the divergence is examined first. **No force-push, under any circumstance** |
+
+**What this procedure deliberately does not do**: it bypasses no protection, changes no remote URL,
+touches no `known_hosts` beyond what step 5 writes on the owner's own confirmation, and transfers no
+private data anywhere. A key already existing elsewhere would make step 2 unnecessary — the owner
+knows that and the assistant does not.
+
+### 5. Governance
+
+No SDK, binary, milestone, save or local configuration was modified; nothing was pushed, forced,
+merged or sent. `/etc/nixos` was **read** and not written. **`BUG-001` to `BUG-007` stay open**, and
+**LOT-05C and LOT-06 stay not begun.**

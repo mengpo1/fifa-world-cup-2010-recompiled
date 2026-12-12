@@ -102,7 +102,7 @@ Their evidence is in `docs/ANOMALIES.md`. **Closing an entry is the owner's act*
 | external communication | **none**, to anyone, at any point |
 | LOT-05C | **planned and not begun** |
 | LOT-06 (macOS) | not begun |
-| **publication** | **blocked, and not worked around.** `github-fifawc10` does not resolve from this machine; `origin/lot-05b-linux-stabilisation` **does not exist** — this branch has never been pushed. **every commit of this campaign** — fifty-nine of them when this was written, before its own — and one annotated tag are held locally. No force-push, no protection bypassed, and the remote ancestry check `git merge-base --is-ancestor` **has never been able to run** |
+| **publication** | **blocked by SSH access alone, and not worked around.** `github-fifawc10` does not resolve **from this machine** — the alias is undefined, `~/.ssh` does not exist, and `.ssh` is **not in this machine's impermanence list**, so it is wiped at every boot (F-076). **The remote branch exists** and, by an independent verification of 2026-12-12, points to **`b9b490f`**. That commit **is an ancestor of HEAD**, so: **60 commits since `main`, of which 36 are already published and 24 are genuinely unpublished**, and **a publication would be a fast-forward — no force-push needed**. The annotated tag's commit is already published; whether the tag *ref* is on the remote cannot be read from here. **The ancestry check is satisfied against the stated tip and must be re-run against the live remote before any push.** No force-push, no protection bypassed |
 | pull request nº 2 | **draft, not merged** |
 
 ---
@@ -112,5 +112,5 @@ Their evidence is in `docs/ANOMALIES.md`. **Closing an entry is the owner's act*
 1. **Trial 6's sessions 2 and 3** — two authorisations, then the sessions, then the comparative summary that settles `BUG-006`;
 2. **Trial 7** — the prepared protocol run over the records, which needs no session of its own;
 3. **the owner's final validation** of the rebuild tool's reserves R-12 to R-15, which F-044 reserved for operation 8;
-4. **a reachable remote**, for the ancestry check and the publication of those commits and the tag — or the owner's decision to proceed otherwise;
+4. **SSH access restored** — the procedure is in F-076 §4 and is the owner's to carry out — then the ancestry check re-run against the live remote, then the **24** unpublished commits and the tag pushed as a fast-forward;
 5. **nothing else.** Every other operation of F-044 is done and recorded, verdict by verdict.

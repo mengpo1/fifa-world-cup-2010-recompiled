@@ -58,22 +58,40 @@ The campaign's test since F-062 has been the title's own log line *"Window closi
 exactly the same line through exactly the same code path as the owner's own click.** The line says a
 close request was handled; it does not say whose.
 
-**The rule, from 2026-12-11.** A **deliberate close by the owner** is established when all four hold,
-and the instruments print them rather than assume them:
+**The rule, from 2026-12-11 and amended by R-23 on 2026-12-12.** Four technical conditions, printed by
+the instruments rather than assumed:
 
 1. the title logged *"Window closing, shutting down…"*;
 2. **no stop was asked of the scope by the instrument** — no interruption record exists;
 3. **the deadline did not fire** — `Result=success`, not `timeout`;
 4. the session ended **before** that deadline.
 
-If 1 holds and any of 2 to 4 does not, the session is recorded as **a close request handled, author
-unattributed** — never as the owner's. If 1 does not hold, R-20 already applies: a process that went
-away without that line is a **disappearance**, not a close.
+> **R-23 (the owner, 2026-12-12)**: *"distinguer une demande de fermeture traitée d'une fermeture
+> volontaire effectivement confirmée par l'utilisateur."*
+>
+> **What the four conditions establish is only that no signal of ours produced the line.** They
+> exclude **one** author — this instrument — and nothing more: they cannot tell the owner's click from
+> any other `SIGTERM` the machine might deliver, and they say nothing whatever about intent. So:
+>
+> | | |
+> |---|---|
+> | all four hold | **a close request was handled and no `SIGTERM` of ours produced it.** The termination is recorded as **author awaiting the owner's confirmation** |
+> | the owner then states they closed the window | **a deliberate close, confirmed.** That statement, and only it, makes it one |
+> | 1 holds, any of 2 to 4 does not | **a close request handled, author unattributed** — never the owner's |
+> | 1 does not hold | R-20 applies: a process that went away without that line is a **disappearance**, not a close |
+>
+> The instruments no longer print *"a deliberate close by the owner, established"* on the four
+> conditions alone, and `trial6.sh` was corrected the day the reserve arrived.
 
 **Every session of this campaign was re-examined against the four conditions** when the defect was
-found, and **all fourteen satisfy them** (F-074): no interruption record, `Result=success`, and each
-one ending far short of its deadline. **No verdict changes.** What was weaker than stated was the
-criterion, not the facts.
+found, and **all twelve that carry the close line satisfy them** (F-074): no interruption record,
+`Result=success`, and each one ending far short of its deadline. So **no session's line was produced
+by a signal of ours**, and no technical verdict changes.
+
+**But under R-23 the label does change for the sessions whose owner never said so** (F-076). A close
+is *confirmed* only where the owner's own words are in the record. Where they are not, the termination
+now reads **"close request handled, author awaiting confirmation"** — which is not a doubt about the
+facts, only an honest account of who has stated what.
 
 ### What "the owner's words" means
 
@@ -1171,6 +1189,35 @@ as having no bounds, which is what C2 requires.
 | **Trial 6's sessions 2 and 3** | the owner's two authorisations, and then the sessions themselves. §9.2.1's last row is empty until then |
 | **the owner's words per segment** | T1's last column. For Trial 4 and Trial 1 they exist in the records; for the control session and Trial 3 they were not given per segment, and those cells will say so rather than be filled from a general impression |
 | nothing else | the commands, the tables and the criteria are complete and need no further decision |
+
+### 9.3 R-25 — whether the existing measurements cover Trial 7's requirements
+
+**The reserve** (the owner, 2026-12-12): *"justifier la couverture des exigences de l'essai 7 par les
+mesures existantes avant de renoncer à une nouvelle exécution."* So C8's *"no session of its own"* is
+**not** taken for granted. Requirement by requirement, against what the records actually hold:
+
+| Requirement | What exists | Covered? |
+|---|---|---|
+| **C3/C4 — frame figures for active play** | **three bounded match segments**: Trial 1 (719 s), Trial 4 match 2 (810 s) and match 3 (1 019 s), all with their per-second series readable from the logs kept | **yes** |
+| **C4a — transitions** | two bounded: Trial 1's end-of-match screens (71 s), Trial 4's inter-match gap (28 s) | **yes** |
+| **C4a — menus** | one bounded: Trial 1, 128 s. Trial 6 session 1 is 156 s of menus with **no internal bound** | **yes, by one segment.** A second would make it comparable rather than merely present |
+| **C4a — loading** | two: Trial 1 (510 s, menus mixed in and not separable), the control session (211 s) | **yes, with the mixing stated** |
+| **C4's anomaly criteria** | computable on every bounded segment, and already computed for Trial 4: **no frameless second, longest interval 80 ms and 53 ms** | **yes** |
+| **C1's outlier** | Trial 3 session 2's storm, its log kept as a verified archive | **yes as an outlier** — but it has **no bounds**, so it yields no segmented figure, only totals |
+| **C5/C9 — the game's own resident memory** | **`watch.tsv` with `VmRSS` exists for Trial 4 and Trial 6 session 1 only.** Trial 1, Trial 3's two sessions and the control session hold **`memory.txt` alone** — the scope's `peak_bytes`, which C5 states is **not a figure about the game** (page cache included) | **NO.** One full-gameplay record has it, and the others cannot be made to have it: nothing sampled `VmRSS` while they ran, and no log holds it |
+| **C6 — the conditions beside every figure** | the shader cache was **not recorded per record**. What can be read now: the candidate's cache holds **two files, both dated 2026-12-11 22:26**, written during Trial 6 session 1 — so every earlier record ran with **no cache file present**, and every later one runs with those two. Resolution and `vsync` are likewise not in any record | **NO, and only partly reconstructible**: a file written and later removed would leave no trace, so the reading above is a floor, not a history |
+
+**So the honest answer to R-25 is that coverage is partial, and a new execution is not renounced.**
+
+| | |
+|---|---|
+| **what Trial 7 can produce today, soundly** | every frame-rate figure of C3 and C4, on three match segments, one menu, two transitions and two loading segments, with the anomaly criteria applied to active play only — and **Trial 4's memory**, which is the one record that has it |
+| **what it cannot** | a memory figure for Trial 1, Trial 3 or the control session; a per-record statement of the shader-cache state; any comparison of two menu segments |
+| **what a new session would add, and it is the only way to add it** | one session of about 25 minutes with the Trial 4/6 watch running and **bounds announced out loud** — start, a menu, a kick-off, a full-time, a second menu — which would give `VmRSS` at each bound, a second bounded menu segment, and a **recorded** cache state. It needs no new instrument: `trial4.sh`'s watch and `trial6.sh`'s preconditions already do it |
+| **what the record will say if the owner declines it** | exactly the two "NO" rows above, in the result itself: the memory requirement is met for one record and **stated as unmet for the others**, and C6's conditions are **stated as not recorded** rather than inferred. No figure will be presented as covering what it does not |
+
+**The decision is the owner's**, and Trial 7 can be run either way: with the gap stated, or with one
+session that closes it.
 
 ### What this trial cannot say
 
