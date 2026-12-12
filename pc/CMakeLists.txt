@@ -3,14 +3,19 @@
 # SDK boilerplate lives in generated/rexglue.cmake.
 
 cmake_minimum_required(VERSION 3.25)
-# LLVM's resource compiler for the exe's icon and version info.
-if(NOT CMAKE_RC_COMPILER)
-    find_program(LLVM_RC llvm-rc HINTS "$ENV{ProgramFiles}/LLVM/bin")
-    if(LLVM_RC)
-        set(CMAKE_RC_COMPILER "${LLVM_RC}")
+# LLVM's resource compiler for the exe's icon and version info. Windows only: there is no
+# resource compiler, and nothing to compile, on Linux or macOS.
+if(WIN32)
+    if(NOT CMAKE_RC_COMPILER)
+        find_program(LLVM_RC llvm-rc HINTS "$ENV{ProgramFiles}/LLVM/bin")
+        if(LLVM_RC)
+            set(CMAKE_RC_COMPILER "${LLVM_RC}")
+        endif()
     endif()
+    project(fifawc10 LANGUAGES CXX RC)
+else()
+    project(fifawc10 LANGUAGES CXX)
 endif()
-project(fifawc10 LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -35,9 +40,11 @@ string(REPLACE "." ";" _v "${FIFAWC10_VERSION}")
 list(GET _v 0 FIFAWC10_VERSION_MAJOR)
 list(GET _v 1 FIFAWC10_VERSION_MINOR)
 list(GET _v 2 FIFAWC10_VERSION_PATCH)
-set(FIFAWC10_ICON "${CMAKE_CURRENT_SOURCE_DIR}/../launcher/icon.ico")
-configure_file(res/fifawc10.rc.in "${CMAKE_CURRENT_BINARY_DIR}/fifawc10.rc" @ONLY)
-list(APPEND FIFAWC10_SOURCES "${CMAKE_CURRENT_BINARY_DIR}/fifawc10.rc")
+if(WIN32)
+    set(FIFAWC10_ICON "${CMAKE_CURRENT_SOURCE_DIR}/../launcher/icon.ico")
+    configure_file(res/fifawc10.rc.in "${CMAKE_CURRENT_BINARY_DIR}/fifawc10.rc" @ONLY)
+    list(APPEND FIFAWC10_SOURCES "${CMAKE_CURRENT_BINARY_DIR}/fifawc10.rc")
+endif()
 
 if(WIN32)
     add_executable(fifawc10 WIN32 ${FIFAWC10_SOURCES})

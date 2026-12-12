@@ -1,0 +1,138 @@
+diff --git a/src/graphics/vulkan/command_processor.cpp b/src/graphics/vulkan/command_processor.cpp
+--- a/src/graphics/vulkan/command_processor.cpp
++++ b/src/graphics/vulkan/command_processor.cpp
+@@ -613,14 +613,10 @@
+ void VulkanCommandProcessor::InvalidateAllVertexBufferResidency() {
+   vertex_buffers_in_sync_[0] = 0;
+   vertex_buffers_in_sync_[1] = 0;
+-  for (VertexBufferState& state : vertex_buffer_states_) {
+-    state.address = UINT32_MAX;
+-    state.size = UINT32_MAX;
+-  }
+ }
+ 
+ void VulkanCommandProcessor::InvalidateVertexBufferResidency(uint32_t vfetch_index) {
+-  if (vfetch_index >= vertex_buffer_states_.size()) {
++  if (vfetch_index >= kVertexFetchCount) {
+     return;
+   }
+   vertex_buffers_in_sync_[vfetch_index >> 6] &= ~(uint64_t(1) << (vfetch_index & 63));
+@@ -631,10 +627,10 @@
+   if (first_vfetch > last_vfetch) {
+     std::swap(first_vfetch, last_vfetch);
+   }
+-  if (first_vfetch >= vertex_buffer_states_.size()) {
++  if (first_vfetch >= kVertexFetchCount) {
+     return;
+   }
+-  last_vfetch = std::min(last_vfetch, uint32_t(vertex_buffer_states_.size() - 1));
++  last_vfetch = std::min(last_vfetch, uint32_t(kVertexFetchCount - 1));
+   for (uint32_t vfetch_index = first_vfetch; vfetch_index <= last_vfetch; ++vfetch_index) {
+     InvalidateVertexBufferResidency(vfetch_index);
+   }
+@@ -4009,11 +4005,6 @@
+                       vfetch_index, vfetch_constant.dword_0, vfetch_constant.dword_1);
+           return false;
+       }
+-      VertexBufferState& state = vertex_buffer_states_[vfetch_index];
+-      if (state.address == vfetch_constant.address && state.size == vfetch_constant.size) {
+-        vertex_buffers_in_sync_[vfetch_index >> 6] |= vfetch_bit;
+-        continue;
+-      }
+       if (!shared_memory_->RequestRange(vfetch_constant.address << 2, vfetch_constant.size << 2)) {
+         REXGPU_ERROR(
+             "Failed to request vertex buffer at 0x{:08X} (size {}) in the shared "
+@@ -4021,8 +4012,6 @@
+             vfetch_constant.address << 2, vfetch_constant.size << 2);
+         return false;
+       }
+-      state.address = vfetch_constant.address;
+-      state.size = vfetch_constant.size;
+       vertex_buffers_in_sync_[vfetch_index >> 6] |= vfetch_bit;
+     }
+   }
+diff --git a/include/rex/graphics/vulkan/command_processor.h b/include/rex/graphics/vulkan/command_processor.h
+--- a/include/rex/graphics/vulkan/command_processor.h
++++ b/include/rex/graphics/vulkan/command_processor.h
+@@ -741,11 +741,7 @@
+     uint32_t host_index = UINT32_MAX;
+     bool valid = false;
+   } active_occlusion_query_;
+-  struct VertexBufferState {
+-    uint32_t address = UINT32_MAX;
+-    uint32_t size = UINT32_MAX;
+-  };
+-  std::array<VertexBufferState, 96> vertex_buffer_states_{};
++  static constexpr uint32_t kVertexFetchCount = 96;
+   uint64_t vertex_buffers_in_sync_[2] = {};
+   std::unordered_map<uint64_t, ReadbackBuffer> readback_buffers_;
+   std::unordered_map<uint64_t, ReadbackBuffer> memexport_readback_buffers_;
+diff --git a/src/graphics/d3d12/command_processor.cpp b/src/graphics/d3d12/command_processor.cpp
+--- a/src/graphics/d3d12/command_processor.cpp
++++ b/src/graphics/d3d12/command_processor.cpp
+@@ -117,14 +117,10 @@
+ void D3D12CommandProcessor::InvalidateAllVertexBufferResidency() {
+   vertex_buffers_in_sync_[0] = 0;
+   vertex_buffers_in_sync_[1] = 0;
+-  for (VertexBufferState& state : vertex_buffer_states_) {
+-    state.address = UINT32_MAX;
+-    state.size = UINT32_MAX;
+-  }
+ }
+ 
+ void D3D12CommandProcessor::InvalidateVertexBufferResidency(uint32_t vfetch_index) {
+-  if (vfetch_index >= vertex_buffer_states_.size()) {
++  if (vfetch_index >= kVertexFetchCount) {
+     return;
+   }
+   vertex_buffers_in_sync_[vfetch_index >> 6] &= ~(uint64_t(1) << (vfetch_index & 63));
+@@ -135,10 +131,10 @@
+   if (first_vfetch > last_vfetch) {
+     std::swap(first_vfetch, last_vfetch);
+   }
+-  if (first_vfetch >= vertex_buffer_states_.size()) {
++  if (first_vfetch >= kVertexFetchCount) {
+     return;
+   }
+-  last_vfetch = std::min(last_vfetch, uint32_t(vertex_buffer_states_.size() - 1));
++  last_vfetch = std::min(last_vfetch, uint32_t(kVertexFetchCount - 1));
+   for (uint32_t vfetch_index = first_vfetch; vfetch_index <= last_vfetch; ++vfetch_index) {
+     InvalidateVertexBufferResidency(vfetch_index);
+   }
+@@ -2506,11 +2502,6 @@
+                       vfetch_index, vfetch_constant.dword_0, vfetch_constant.dword_1);
+           return false;
+       }
+-      VertexBufferState& state = vertex_buffer_states_[vfetch_index];
+-      if (state.address == vfetch_constant.address && state.size == vfetch_constant.size) {
+-        vertex_buffers_in_sync_[vfetch_index >> 6] |= vfetch_bit;
+-        continue;
+-      }
+       if (!shared_memory_->RequestRange(vfetch_constant.address << 2, vfetch_constant.size << 2)) {
+         REXGPU_ERROR(
+             "Failed to request vertex buffer at 0x{:08X} (size {}) in the "
+@@ -2518,8 +2509,6 @@
+             vfetch_constant.address << 2, vfetch_constant.size << 2);
+         return false;
+       }
+-      state.address = vfetch_constant.address;
+-      state.size = vfetch_constant.size;
+       vertex_buffers_in_sync_[vfetch_index >> 6] |= vfetch_bit;
+     }
+   }
+diff --git a/include/rex/graphics/d3d12/command_processor.h b/include/rex/graphics/d3d12/command_processor.h
+--- a/include/rex/graphics/d3d12/command_processor.h
++++ b/include/rex/graphics/d3d12/command_processor.h
+@@ -659,11 +659,7 @@
+     uint32_t host_index = UINT32_MAX;
+     bool valid = false;
+   } active_occlusion_query_;
+-  struct VertexBufferState {
+-    uint32_t address = UINT32_MAX;
+-    uint32_t size = UINT32_MAX;
+-  };
+-  std::array<VertexBufferState, 96> vertex_buffer_states_{};
++  static constexpr uint32_t kVertexFetchCount = 96;
+   uint64_t vertex_buffers_in_sync_[2] = {};
+ 
+   // The current fixed-function drawing state.
