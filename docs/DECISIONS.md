@@ -91,6 +91,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-084 | **Trial 6 is complete: session 3 run under surveillance, and `BUG-006` becomes a default-configuration matter.** The owner lifted LOT-05B's suspension, consigned **R-34** — the profiler's possible influence on the measured rate **stays a limit of the instrument**, the measurements before/during/after a capture to be kept, **no threshold changed** — and authorised session 3. **R-34 is implemented with NO further change to either trial**: `capture-rate-window.txt` splits the watch's **own** `watch.tsv` at the capture's bounds, is called from `capture_report` which was already called, reads and writes **no threshold**, and **states the limit instead of resolving it**: *"this instrument CANNOT separate the two … NO causal reading of a difference between them is made"*. Harness: **52 checks, 0 failures**, still **exactly 4 added places** per trial. **Session 3: 366 s, 0 access violations, 29 checks and 0 failures**, no threshold warned, saves byte-for-byte untouched, the capture **armed throughout and never fired** — **2 of 19 sessions have stormed**. The owner: *"Tout est ok"* for the gamepad in the menus, in a match, and for the focus; and *"Oui j'ai fermé moi-même"*, making this **the campaign's second confirmed deliberate close**. **The three sessions differ in ONE line of configuration and in nothing else**, which turns `BUG-006` into a measurement: the host's `F2`/`F4` respond in session 1 while no game key does, one root `mnk_mode = true` turns every key on in session 2, and the gamepad works at the initial bytes in session 3 — so **the emulation functions and the default configuration is what fails**. **Not closed**: the **exhaustive per-key validation is explicitly incomplete** (25 keybinds, and an unbound key logs nothing), and the reclassification is the owner's. **And a false line in session 3's own record, found by the owner's answer**: `phases.txt` said *"NO close was handled"* of the session they confirmed closing — corrected in both trials as it was in `diag007.sh`, with the harness now checking **by name** that this is the only replacement | **Recorded** (2026-12-12) |
 | F-085 | **Trial 7 is run and summarised, `BUG-006` is ruled, and operation 8's material is submitted for final review.** The owner validated Trial 6's comparative summary, **requalified `BUG-006` as a default-configuration defect *"dans le périmètre effectivement testé"*** and kept it **open until its definitive correction is validated**, kept the reserve on the exhaustive command validation, ordered the **keyboard/gamepad coexistence check into LOT-05C**, validated R-34, and authorised Trial 7's complementary session with **C1 to C9 kept whole**. **The session: 1 164 s, 15 preconditions, 32 checks and 0 failures, 0 access violations, no threshold warned, closed by the owner** (*"J'ai fermé"*). **All four bounds announced, none invented.** **No temporal anomaly in active play**: in 894 s of match, **no second without a presentation request** and a longest interval of **44 ms** against the 500 ms criterion. Descriptive figures **left descriptive**: median **56 requests/s**, 21.9 % of seconds below 28 — beside Trial 1's 57 and 20.0 % — and **with half-time unannounced those seconds cannot be assigned**. The owner: ***"La fluidité est plutôt bonne"***, recorded in those words beside the figures, more reserved than Trial 4's and **not interpreted**. **`VmRSS` at every bound: 692 → 925 → 1 024 → 1 027 MiB**, peak 1 029 of a 2 500 ceiling; the scope's memory apart, peak 897. **R-25's two gaps are closed.** Surveillance **armed 1 164 s, never fired**: **2 of 20 sessions**. **Three things recorded and not judged**: the title **rewrote `WCSettings0` unprompted** on a second mount 13 s after the whistle (`BUG-005`, second sighting); `BUG-004` in its usual ordering; and **`BaseHeap::Release failed`**, twice in the match, **in no entry of the register**, present in two earlier match sessions and no other kept log. **Operation 8's summary is rewritten and submitted, closing nothing**: 69 commits since `main`, **33 unpublished**, a fast-forward, **`.ssh` listed but not yet mounted** | **Recorded** (2026-12-12) |
 | F-086 | **The owner validates the end of LOT-05B's functional campaign; `BUG-008` is created; the technical closure is prepared and nothing is merged.** **Trial 7 validated with two reserves** — **R-35**: `kickoff → fulltime` includes half-time and is **not exclusively active play**; **R-36**: `VmRSS` and the control group's memory stay distinct, and **the absence of a long-term leak is not concluded**. The complementary session answers **R-25 for the new measurements only**, reconstructing nothing for the old sessions. **No new functional trial.** **R-12 to R-15 validated operationally**, *"sur la base des opérations documentées"*, with **operation 4's `DIVERGENCE` and the milestone's limits of reproducibility kept** and **the instrument's validation not to be taken for complete reproducibility** — and a line of my summary that attributed that verdict to operation 3 is corrected. **`BUG-008`** created for `BaseHeap::Release failed because address is not a region start`: a **memory-management anomaly to investigate**, **no functional consequence observed**, **criticality not established**, **no link with `BUG-007` presumed**, deferred to LOT-05C and added to the SDK study as the **eighth** anomaly — five occurrences in three match sessions (Trial 3 session 1, Trial 4, Trial 7), none in the two storm archives. **Ahead of the publication, verified offline**: `git fsck --full --strict` clean; the repository's own data rule applied to the **full tree of each of the 35 unpublished commits**, **no finding**; `b9b490f` an ancestor of `HEAD`, the tag's commit already published. **And two things the check turned up**: **five lines of the unpublished record describe the owner's machine** — a local user name and its persistence layout — with **nothing of the kind in the published tree**, which is put to the owner **before** any push; and **my statement that the persistent `.ssh` directory did not exist was wrong** — a misread empty listing: it exists, and the bind mount over it **was active for twenty minutes and was then stopped by hand**. **Nothing is pushed**: SSH access is not yet persistent | **Recorded** (2026-12-12) |
+| F-087 | **SSH access is back and persistent; the real ancestry is verified against the live remote; and the publication is NOT done — the new key is registered on the wrong repository.** The owner restored the persistent `.ssh`, created a new key and the host alias. **Verified**: the directory is a bind mount from persistent storage and **the same inode on both sides**; the three host keys recorded for GitHub **equal its published fingerprints**; the key authenticates. **The live remote, read after a fetch**: `lot-05b-linux-stabilisation` = **`b9b490fe5d33dc5d663f0269e12b7b427f767f39`**, identical to the SHA the owner verified independently, **an ancestor of `HEAD`**, **35 commits ahead and 0 behind** — a fast-forward. The tag `first-playable-match-linux-20261207` is **not on the remote**. **But the key authenticates as a deploy key of ANOTHER repository of the owner's — the old port's**, which the standing rule says is never modified: **nothing was done to that repository**, and a **dry run** of the push — which sends nothing — is refused, *"Permission … denied to deploy key"*. Reading the project's remote works only because **that remote is publicly readable** — which also means **the five machine-describing lines of F-086 §6 would be published to the public**, so that decision weighs more than it did. **Where the earlier keys went is also established**: no system generation before this morning's persisted `.ssh`, the home directory is on the volatile root, and the last push from this clone was on 2026-12-07 at 12:03 — one hour forty-eight minutes before a reboot. **No rebuild is involved**, and this morning's created the directory empty. **Nothing is pushed** | **Recorded** (2026-12-12) |
 
 ## F-001 — The reference project changes
 
@@ -5932,3 +5933,86 @@ effective du répertoire .ssh avant la création d'une nouvelle clé"* — being
 modified; nothing was rebuilt or generated; **no correction of any anomaly is proposed or applied**.
 `BUG-001` to `BUG-008` are **open**. LOT-05C and LOT-06 are **not started**. The checks of §5 read
 the repository and wrote nothing to it.
+
+
+---
+
+## F-087 — SSH access restored and persistent, the live ancestry verified, and the publication held: the key is on the wrong repository
+
+**Date**: 2026-12-12. Under the owner's mandate of F-086: *"M'accompagner dans le rétablissement de
+l'accès SSH persistant. Vérifier l'intégrité du dépôt, l'ancestralité réelle de la branche distante
+et les protections relatives aux données propriétaires. Publier en avance rapide … Soumettre le SHA
+distant exact pour revue indépendante."*
+
+### 1. What happened to the earlier keys — established, and it was not a rebuild
+
+The owner reported losing the SSH directory *"en faisant un nixos-rebuild switch"*. The traces say
+otherwise, and they are stated because the owner's own rule is that no cause is attributed without
+proof:
+
+| | |
+|---|---|
+| the home directory | is on the **volatile root**, emptied at every boot |
+| persistence of `.ssh` | **no system generation before this morning's** carried it; this morning's is the first |
+| the last successful push **from this clone** | **2026-12-07 at 12:03:13** (the clone's own reference log) |
+| the next reboot | **2026-12-07 at 13:51** — nothing in the directory could survive it |
+| rebuilds in that interval | **none** in the system journal; the first of the month is on the 8th |
+| this morning's rebuild | created the directory **empty**, the volatile and the persistent side born two milliseconds apart. **It destroyed nothing** |
+
+**The keys are not recoverable from this machine**: none of their file names is anywhere on
+persistent storage, the snapshot volume is empty and the agent held no identity. **Nothing else was
+lost** — the repository and its unpublished commits are intact.
+
+**And one fact this uncovered, which matters for the publication**: this clone's reference log knows
+only `main` and `lot-00-feasibility`. **It never pushed `lot-05b-linux-stabilisation`**; the remote
+branch was written from elsewhere. That is exactly why the ancestry had to be read from the live
+remote rather than assumed.
+
+### 2. The restored access, verified
+
+| | |
+|---|---|
+| persistence | the SSH directory is a **bind mount from persistent storage**, and it is **the same inode** seen from both sides — the files are on the persistent volume, not on the volatile root. **Not yet observed across a reboot**: the key files themselves are the witness at the next one |
+| GitHub's host keys | the three recorded keys — ED25519, RSA, ECDSA — **equal GitHub's published fingerprints**, compared one by one |
+| the key | **created by the owner**, never by this assistant; nothing was overwritten, the directory having been empty |
+| housekeeping | one empty nested directory removed, **on the owner's word**, with `rmdir`, which refuses anything not empty |
+
+### 3. The real ancestry, read from the live remote
+
+| | |
+|---|---|
+| `origin/lot-05b-linux-stabilisation` | **`b9b490fe5d33dc5d663f0269e12b7b427f767f39`** |
+| against the owner's independent verification | **identical** |
+| against `HEAD` (`185f683…` when read) | **an ancestor**: 35 commits ahead, **0 behind** — a **fast-forward** |
+| the tag `first-playable-match-linux-20261207` | **absent from the remote**; its commit `1f5f9fe` is already there |
+| the other remote references | `main` and `lot-00-feasibility` unchanged; pull request nº 2's head is `b9b490f` |
+
+### 4. Why nothing is published: the key is registered on the wrong repository
+
+The new key **authenticates as a deploy key of another repository of the owner's — the old port's.**
+A deploy key belongs to exactly one repository, so:
+
+- **the old port's repository was not touched.** The standing rule — *"ne jamais modifier … l'ancien
+  portage"* — is why this is said first. The authentication test opens no repository;
+- **a dry run of the push**, which sends nothing and updates no reference, **is refused**:
+  *"Permission to … denied to deploy key"*. The remote was read again afterwards and is unchanged;
+- **reading the project's remote worked anyway**, which a deploy key of another repository can only
+  do if that remote is **publicly readable**.
+
+**What unblocks it is the owner's act on GitHub**: remove that deploy key from the old port's
+repository — a key cannot be a deploy key in two places — and register the same public key on this
+project's repository **with write access**, or as an account key.
+
+### 5. The privacy decision of F-086 §6 weighs more now
+
+The remote being publicly readable, the **five lines** of the unpublished record that name a local
+user name and the machine's persistence layout **would be published to the public**, permanently.
+Their extent: five lines in two entries, and one unpublished commit SHA (`1ec60f0`) is cited once in
+the documents, which matters only if the owner chooses to keep those lines out of the history.
+**The decision is the owner's and nothing is pushed before it.**
+
+### Governance
+
+**Nothing is pushed, forced or merged**; the pull request is a draft. The old port's repository was
+**not read, not written and not queried**. `BUG-001` to `BUG-008` are open; LOT-05C and LOT-06 are
+not started.
