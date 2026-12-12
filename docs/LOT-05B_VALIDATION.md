@@ -1205,7 +1205,7 @@ mesures existantes avant de renoncer à une nouvelle exécution."* So C8's *"no 
 | **C4's anomaly criteria** | computable on every bounded segment, and already computed for Trial 4: **no frameless second, longest interval 80 ms and 53 ms** | **yes** |
 | **C1's outlier** | Trial 3 session 2's storm, its log kept as a verified archive | **yes as an outlier** — but it has **no bounds**, so it yields no segmented figure, only totals |
 | **C5/C9 — the game's own resident memory** | **`watch.tsv` with `VmRSS` exists for Trial 4 and Trial 6 session 1 only.** Trial 1, Trial 3's two sessions and the control session hold **`memory.txt` alone** — the scope's `peak_bytes`, which C5 states is **not a figure about the game** (page cache included) | **NO.** One full-gameplay record has it, and the others cannot be made to have it: nothing sampled `VmRSS` while they ran, and no log holds it |
-| **C6 — the conditions beside every figure** | the shader cache was **not recorded per record**. What can be read now: the candidate's cache holds **two files, both dated 2026-12-11 22:26**, written during Trial 6 session 1 — so every earlier record ran with **no cache file present**, and every later one runs with those two. Resolution and `vsync` are likewise not in any record | **NO, and only partly reconstructible**: a file written and later removed would leave no trace, so the reading above is a floor, not a history |
+| **C6 — the conditions beside every figure** | the shader cache was **not recorded per record**. **The reading first written here was wrong and is corrected** (F-079): it concluded from the files' mtimes that every earlier record ran with no cache file, and an **mtime is the last write, not the first**. What the logs actually show is that **every session restored pipelines from storage** — 140, 145×5, 152, 155×3 — so none was cold. Resolution and `vsync` are in no record either | **NO.** The cache state per record is **not recoverable** after the fact, and the figure that could stand in for it — the pipeline restore count — is in the logs and will be used instead |
 
 **So the honest answer to R-25 is that coverage is partial, and a new execution is not renounced.**
 
@@ -1253,7 +1253,7 @@ which of the five it therefore lacks.
 
 | Condition | Source, and it is read not assumed |
 |---|---|
-| shader cache **cold or warm** | the file count and `sha256` of `userdata/cache/shaders/` **before and after**. As of 2026-12-12 it holds **two files**, both written during Trial 6 session 1 — so this session is **warm**, and that is a fact about it, not a defect |
+| shader cache **cold or warm** | the file count and `sha256` of `userdata/cache/shaders/` **before and after**. **Corrected 2026-12-12** (F-079): this row inferred *cold* versus *warm* from the files' **mtimes**, and that inference is **unsound** — an mtime is the last write, not the first. Every session on record restored pipelines from storage (140 to 155 of them), so **no session was cold** in that sense. The count and hashes are still recorded, and the cold/warm word is now derived from the **count at the start of the session**, not from a date |
 | resolution | the log's own `guest_output_size=` and `packet_size=` — `1280x720` in every session read so far |
 | `vsync` | declared **`true` by default** in the SDK (`src/graphics/command_processor.cpp:38`) and **not set** by the candidate's configuration, so it is on. Recorded with that provenance |
 | the build | the eleven-patch candidate, route A in force, verified by the same preconditions as every trial |

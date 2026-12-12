@@ -83,6 +83,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-076 | **The remote branch does exist, and this record's claim to the contrary is corrected.** `b9b490f` is an object of this repository and **an ancestor of `HEAD`**: **60 commits since `main`, 36 already published, 24 genuinely unpublished**, and a push would be a **fast-forward with no force**. The error was reading a local `rev-parse` failure as a fact about the remote, and quoting the distance from `main` as the unpublished count; both are corrected in place with the false sentences left visible. **Night work is now strictly cloud-only**: if the cloud or the sources fail, work **stops** and does not fall back to the local machine — which is what should have happened on 11 December. **R-23**: the four conditions of F-074 exclude only *our* signal, so a close is **confirmed solely by the owner's words**; rule 13bis amended and `trial6.sh` corrected — **Trial 4 and Trial 6 session 1 are re-labelled *author awaiting confirmation***. **R-24**: the harnesses wrote their evidence into a tmpfs wiped at boot, and I had deleted the copies myself; all four now keep it on the persistent volume. **R-25**: the coverage justification is §9.3 and it **does not** renounce a new execution — the frame-rate requirements are covered, the **memory and shader-cache ones are not**. **And the SSH loss is traced**: this machine runs NixOS impermanence and `.ssh` **is not in the persisted list**, so the key was erased by a reboot — a seven-step procedure is submitted, none of it executed | **Recorded** (2026-12-12) |
 | F-077 | **Trial 6 session 2: one line of configuration, and the keyboard drives the game.** With `mnk_mode = true` in the **root table** — verified as exactly one added line, placed before `[log]` where alone it has effect — the owner: **"Toutes les touches fonctionnent"**, where session 1 had nothing answer. The two sessions differ by **one line and nothing else**, so the owner's distinction is answered: **a default-configuration matter, not an implementation defect**. `BUG-006` stays **open** until the comparative summary; session 3 remains. **And the campaign's first close confirmed by the user** (R-23): the four technical conditions held *and* the owner said *"Je la ferme"*. **R-23 applied backwards without inventing anything**: twelve sessions read *author not confirmed*, two carry only intent declared in advance, one — Trial 2 session B's *"Tu peux fermer la fenêtre"*, addressed to the assistant, which did not act on it — is **an ambiguity recorded rather than resolved**. No verdict changes, because a signal and a click reach the title by the same path. **Counts recomputed on named references**: 61 total since `main`, **36 published, 25 not**, additive. **SSH**: `.ssh` is still **not** persisted and `~/.ssh` does not exist, so **no key is created and none can be overwritten** — persistence first, verified by `findmnt` and a reboot. §9.4 prepares Trial 7's complementary session | **Recorded** (2026-12-12) |
 | F-078 | **Trial 6 session 3 is interrupted by `BUG-007` at 29 seconds, and the campaign is suspended.** The initial configuration was restored and verified on three sides — candidate == backup == milestone, byte for byte — and 16 preconditions passed with the pad named. Then **194 941 violations in the first second**, 115 427/s sustained 11 s, the threshold fired, no close came within the grace, and the scope was **stopped automatically**: **2 745 725 errors in 29 s, all one form**, `read of guest 0x00000004` on thread `0xF800002C`, identical to Trial 3's. **Verdict `CANNOT CONCLUDE`** — the pad in the menus, the pad in a match, the focus walk and the keyboard comparison were **never reached**. The instrument refused to attribute the close, R-23 earning its keep on first real use. **And the second storm destroys the standing correlation**: the competition save was present in both storms **and** in three quiet sessions, so **nothing yet distinguishes a storm from a quiet session**. **An arbitrage is submitted** — one manual re-attempt (recommended), a bounded read-only diagnosis, closing Trial 6 as it stands, or masking the violations, which is **refused by the owner's own rule**. `BUG-006` now separates **the emulation's general working, observed**, from **the exhaustive control validation, incomplete**. The historical close labels stand and **no session is re-run for them**. **`trial7.sh` is built and validated: 45 checks, 0 failures**, with memory at every bound and the conditions recorded | **Recorded** (2026-12-12) |
+| F-079 | **`BUG-007` diagnosed read-only: the mechanism is established and the discriminating difference is invisible.** The line comes from `Memory::AccessViolationCallback` declining a fault on a non-guest-physical heap — **a null pointer read at offset 4** — and it repeats because `exception_handler_posix.cpp` **leaves the machine context untouched when no handler claims the fault**, so the kernel re-executes the same instruction: **an unbounded fault loop**, one log line per iteration, ~113 000/s. It is **single-threaded** — the GPU presented 393 frames during the storm, which is the owner's *"très très lent"*. **`0xF800002C` is the kernel handle of a guest `XThread`**, not a host tid, sitting between the five kernel threads and the first listener handle. The faulting thread's **entire logged life** is one `XamNotifyCreateListener` call, **in the same millisecond**. **Four candidates rejected on evidence** — the `Tournament0` save, `mnk_mode`, the gamepad, the pipeline restore — plus two readings of my own checked and dropped. **The start-ups are indistinguishable**: only ASLR stack addresses differ, so whatever differs is **not logged**. **H1, a non-deterministic start-up race, is best supported and not established.** The dominant missing datum is **the faulting PC**, which the message never prints though `arch::Exception` has it. **E1 proposed**: sample the host PC inside the grace the watch already gives — no threshold touched — which needs `perf`, absent here, and one authorised launch. The 409 MB log is archived **2 507:1, verified before deletion**, 0.80 GiB freed, with seven extracts kept. And a correction: the shader-cache *cold/warm* inference from mtimes was **unsound** | **Recorded** (2026-12-12) |
 
 ## F-001 — The reference project changes
 
@@ -5127,3 +5128,125 @@ identical** in the interrupted session. **`BUG-001` to `BUG-007` stay open. LOT-
 begun**, and the arbitrage's option (b) would not begin LOT-05C: it is a read-only diagnosis, and it
 happens only if the owner says so. The 409 MB log of session 3 is **kept whole** and nothing of it has
 been compressed or deleted: that would need the owner's word, as Trial 3's did.
+
+---
+
+## F-079 — `BUG-007`'s anticipated diagnosis: the mechanism is established, four candidates are rejected, and the difference between a storm and a quiet session is invisible in everything this campaign records
+
+**Mandated 2026-12-12**, arbitrage option B: *"J'autorise une investigation anticipée de `BUG-007`,
+strictement limitée au diagnostic en lecture seule."* The report is `docs/BUG-007_DIAGNOSIS.md`;
+what follows is its substance. **Nothing was modified, nothing rebuilt, the game was not run, no
+threshold was raised and no log level changed.**
+
+### The mechanism, established in the SDK's own source
+
+| | |
+|---|---|
+| **what emits the line** | `Memory::AccessViolationCallback` (`src/system/xmemory.cpp:534`): the faulting guest address resolves to a heap that is **not `kGuestPhysical`**, so it logs and **returns `false` — not handled**. The handler is working **as designed**; a null dereference is not something it can satisfy, so **the defect is in the guest-visible state, not in the exception path** |
+| **the address** | guest `0x00000004`, host `virtual_membase_ + 4`: **a null pointer dereferenced at offset 4** |
+| **why it repeats ~100 000 times a second** | `exception_handler_posix.cpp:263` writes the thread context back **only** when a handler returns true; when none does, the function **falls off the end**, leaving the machine context untouched — so the kernel resumes **at the same faulting instruction**, which faults again. **An unbounded fault loop**, one log line per iteration: measured 85 013 / 112 986 / 112 842 per second |
+| **and it is single-threaded** | during the 29 s storm the GPU presented **393** frames and the audio path submitted 10 — **the emulator kept running** while one guest thread spun. Which is exactly the owner's Trial 3 report: *"le jeu est très très lent !"* |
+
+### `0xF800002C` — the owner's question answered
+
+**It is the kernel handle of a guest `XThread` object, not a host thread id.** The formatted value is
+`rex::thread::current_thread_id()`, and `xthread.cpp:440` overrides that with `handle()` — the comment
+says *"Set thread ID override. This is used by logging."* The five kernel threads of this title hold
+`F8000010` *XMA Decoder*, `F8000014` *Audio Worker*, `F8000018` *GPU Commands*, `F800001C` *GPU VSync*,
+`F8000024` *Kernel Dispatch*, and the first `XamNotifyCreateListener` returns `F8000038`.
+**`F800002C` sits between them** — a title start-up thread the log names **nowhere else**.
+
+### What the faulting thread was doing, and it is one line
+
+Its entire logged life before faulting:
+`XamNotifyCreateListener(mask=1, is_system=0, max_version=5) -> handle=F8000038` — **in the same
+millisecond** as the violation. Trial 3's storm has the same shape.
+
+### Four candidates rejected, on evidence rather than caution
+
+| Rejected | Why |
+|---|---|
+| **the `Tournament0` save's presence** | present in **both** storms **and** in three quiet sessions (Trial 4, Trial 6 sessions 1 and 2). The correlation this register carried is **not sufficient** |
+| **`mnk_mode`** | absent in both storms and in six quiet sessions; the one session that had it enabled was **quiet** |
+| **the gamepad** | present in both storms and in nearly every quiet session |
+| **the pipeline cache restore** | *"Created N graphics pipelines from Vulkan storage"* appears in **every** session — 140, 145×5, 152, 155×3 — storms and quiet alike |
+| and two readings of my own, checked and dropped | the **11-versus-12** listener calls is an artefact of the 29 s truncation (the twelfth comes at 76 s in the quiet session); and *"a different thread runs the listener call in storms"* is **false** — in both sessions that thread's only prior line is the call itself |
+
+### The start-up conditions: a negative result, and it is the finding
+
+The 363 lines before the first violation were compared class by class with the same span of the quiet
+session 6-2, timestamps, thread ids and hex values normalised. **The only differences are the five
+kernel threads' native stack addresses — ASLR noise.** Everything else is identical, down to the
+handle sequence and the position of the listener call.
+
+**So the log cannot distinguish a storm start-up from a quiet one.** Whatever differs is **not logged**.
+
+### The hypotheses, ranked
+
+**H1 — a non-deterministic race in the title's start-up**, the faulting thread reading a pointer
+another has not yet written: **best supported, not established.** For it: the start-ups are
+indistinguishable; 2 of 12 sessions with nothing changed between them; the value is **null**, not
+garbage; the fault lands in the same millisecond as a kernel call returns; and this build is already
+known to vary between runs on identical bytes (F-061, F-062). Against it: nothing found.
+**H2** a kernel export returning zero — argued against by the call having returned a **valid** handle.
+**H3** a defect of the recompiled module's generated code — argued against by the module being
+byte-identical across all twelve sessions, so it cannot alone explain 2 of 12. **H4** an uninitialised
+guest allocation, a variant of H1 with nothing specific for it.
+
+### What is missing, and one item dominates
+
+**The faulting instruction's address.** The message prints the fault **address**, never the **PC** —
+although `arch::Exception` has `pc()` and the MMIO path uses it. With the PC, the module's **174 577
+symbols** name the guest function. Also missing: whether the storm is reproducible (the owner declined
+a relaunch); **later ReXGlue fixes**, unobtainable here and recorded as **not examined** rather than
+*nonexistent* — the repository's own `v0.11.0` knowledge was searched and holds nothing on this; and
+**other ports' solutions**, with `docs/THIRD_PORT_STUDY.md` and `docs/LOT-01_EXECUTABLE_COMPARISON.md`
+searched and silent.
+
+### The next discriminating experiment, proposed and not run
+
+**E1 — sample the host PC while the loop runs, inside the fifteen-second grace the watch already
+gives.** `perf record -p <pid> -g --freq 999` for 3 s, then `perf report`; the hot symbol names the
+guest function. **No threshold is raised, none relaxed, the log level untouched** — the window already
+exists. It needs one session launch, on the owner's **separate authorisation**.
+
+**What it requires of the owner, and it is a system privilege, not a code change**: **`perf` is not
+installed** on this machine, and `kernel.perf_event_paranoid = 2` **does** allow sampling one's own
+processes. `gdb`, `lldb`, `eu-stack` and `pstack` are absent too, and `ptrace_scope = 1` limits tracing
+to a parent — which the trial script is, so a tracer would serve if one existed. `perf` is the smaller
+addition.
+
+**E2 — a frequency measurement** by several short start-up-only sessions, turning *2 of 12* into a rate
+and testing H1 directly. It **resembles the simple relaunch the owner declined** and is offered only as
+the alternative.
+
+**Instrumentation**: a `diag007.sh` derived from `trial6.sh`, identical preconditions and **identical
+guard rails**, adding only a 3-second `perf record` when the access-violation **warn** fires. **Not
+written yet**: the arbitrage between E1 and E2 comes first, and `perf` must exist before a script that
+calls it can be honestly validated.
+
+### The log, archived on the owner's authorisation
+
+**428 739 699 → 170 993 bytes, a ratio of 2 507:1**, `zstd -19 --long`. **Verified before any
+deletion**: the archive was decompressed and its SHA-256 compared with the original's — `55ef94e2…`
+both sides, **identical**. Only then were the two uncompressed copies removed, **0.80 GiB** freed. The
+archive, both hashes, a manifest and **seven extracts** are kept: everything before the first
+violation, the first violations and what follows, the distinct forms (**one**, 2 745 725 times), the
+rate per second, the close, a 2 000-line verbatim sample, and every other line class.
+
+### A correction of this record, found by the same reading
+
+§9.3 and §9.4 inferred the shader cache's *cold* or *warm* state from the cache files' **mtimes**.
+**That inference is unsound** — an mtime is the last write, not the first — and the logs settle it
+differently: **every session restored pipelines from storage**, so none was cold. Both sections are
+corrected, and C6 now says plainly that the per-record cache state is **not recoverable after the
+fact**, with the pipeline-restore count used instead.
+
+### Governance
+
+`BUG-007` stays **open and critical**, and **no correction is proposed for application** — the owner
+reserved that for a further arbitrage. The campaign stays **suspended**. No SDK, binary, save,
+milestone or configuration was modified; nothing was rebuilt or generated; the game was not run; no
+threshold was raised and no log level lowered. **No other LOT-05C investigation was opened. LOT-06
+stays not begun.** `trial7.sh`'s validation results are kept and **Trial 7 was not launched**. Nothing
+pushed, forced, merged or sent.
