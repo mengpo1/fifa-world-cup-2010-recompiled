@@ -555,7 +555,32 @@ start-up**.
 | the gamepad's presence | present in both storms **and** in most quiet sessions. Not distinguishing |
 
 **So nothing yet distinguishes a storm session from a quiet one**, and **no cause is attributed or
-guessed**. Twelve sessions, two storms.
+guessed**. ~~Twelve sessions, two storms.~~ **Thirteen sessions, two storms** (updated 2026-12-12
+after E1).
+
+### Experiment E1, 2026-12-12 — the storm was not reproduced, and that settles nothing
+
+The owner authorised one run of the game with `diag007.sh`, under the conditions of Trial 6
+session 3: gamepad connected, configuration **byte for byte the initial one**, every guard rail in
+force, and **one** 3-second `perf` capture armed to fire on the first sample reaching the existing
+violation-rate threshold.
+
+| | |
+|---|---|
+| **access violations** | **0** in **1 499 s** of watched execution |
+| **the capture** | **never triggered, and none was needed** — classed `none`, which is kept distinct from `unusable` (R-32) |
+| **the session** | 1 502 s, ended by its **deadline**, **78 916 presents at 52.6/s to the last second**, RSS 517 → 692 MiB, saves **byte for byte untouched**, `BUG-004` **not reproduced**, 29 checks and 0 failures |
+| **what it concludes** | **nothing.** `BUG-007` is **open and critical**, unchanged, and **nothing was relaunched** |
+
+**`XamNotifyCreateListener` was called twelve times in this session without incident** — the call
+that preceded the first violation by one millisecond in *both* storms. That weakens nothing and
+establishes nothing: a quiet session is evidence about **frequency**, not about cause.
+
+**Three upstream defects are now known to be present in our pinned SDK** — a suspend token that is
+never consumed, a critical-section release architecture that does not exist here, and
+`XamTaskSchedule` still returning the constant `12345` — **and the connection of all three to
+`BUG-007` is entirely unproven**. They are recorded in `docs/BUG-007_DIAGNOSIS.md` §3ter as
+hypotheses H7, H8 and H9. **No correction of any of them is proposed or applied.**
 
 **And the campaign is suspended**, by the owner's standing instruction: *"Si BUG-007 provoque une
 interruption, suspendre la campagne et me soumettre un arbitrage sur son traitement anticipé."*

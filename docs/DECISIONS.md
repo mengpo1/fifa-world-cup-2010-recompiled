@@ -84,7 +84,8 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-077 | **Trial 6 session 2: one line of configuration, and the keyboard drives the game.** With `mnk_mode = true` in the **root table** — verified as exactly one added line, placed before `[log]` where alone it has effect — the owner: **"Toutes les touches fonctionnent"**, where session 1 had nothing answer. The two sessions differ by **one line and nothing else**, so the owner's distinction is answered: **a default-configuration matter, not an implementation defect**. `BUG-006` stays **open** until the comparative summary; session 3 remains. **And the campaign's first close confirmed by the user** (R-23): the four technical conditions held *and* the owner said *"Je la ferme"*. **R-23 applied backwards without inventing anything**: twelve sessions read *author not confirmed*, two carry only intent declared in advance, one — Trial 2 session B's *"Tu peux fermer la fenêtre"*, addressed to the assistant, which did not act on it — is **an ambiguity recorded rather than resolved**. No verdict changes, because a signal and a click reach the title by the same path. **Counts recomputed on named references**: 61 total since `main`, **36 published, 25 not**, additive. **SSH**: `.ssh` is still **not** persisted and `~/.ssh` does not exist, so **no key is created and none can be overwritten** — persistence first, verified by `findmnt` and a reboot. §9.4 prepares Trial 7's complementary session | **Recorded** (2026-12-12) |
 | F-078 | **Trial 6 session 3 is interrupted by `BUG-007` at 29 seconds, and the campaign is suspended.** The initial configuration was restored and verified on three sides — candidate == backup == milestone, byte for byte — and 16 preconditions passed with the pad named. Then **194 941 violations in the first second**, 115 427/s sustained 11 s, the threshold fired, no close came within the grace, and the scope was **stopped automatically**: **2 745 725 errors in 29 s, all one form**, `read of guest 0x00000004` on thread `0xF800002C`, identical to Trial 3's. **Verdict `CANNOT CONCLUDE`** — the pad in the menus, the pad in a match, the focus walk and the keyboard comparison were **never reached**. The instrument refused to attribute the close, R-23 earning its keep on first real use. **And the second storm destroys the standing correlation**: the competition save was present in both storms **and** in three quiet sessions, so **nothing yet distinguishes a storm from a quiet session**. **An arbitrage is submitted** — one manual re-attempt (recommended), a bounded read-only diagnosis, closing Trial 6 as it stands, or masking the violations, which is **refused by the owner's own rule**. `BUG-006` now separates **the emulation's general working, observed**, from **the exhaustive control validation, incomplete**. The historical close labels stand and **no session is re-run for them**. **`trial7.sh` is built and validated: 45 checks, 0 failures**, with memory at every bound and the conditions recorded | **Recorded** (2026-12-12) |
 | F-079 | **`BUG-007` diagnosed read-only: the mechanism is established and the discriminating difference is invisible.** The line comes from `Memory::AccessViolationCallback` declining a fault on a non-guest-physical heap — **a null pointer read at offset 4** — and it repeats because `exception_handler_posix.cpp` **leaves the machine context untouched when no handler claims the fault**, so the kernel re-executes the same instruction: **an unbounded fault loop**, one log line per iteration, ~113 000/s. It is **single-threaded** — the GPU presented 393 frames during the storm, which is the owner's *"très très lent"*. **`0xF800002C` is the kernel handle of a guest `XThread`**, not a host tid, sitting between the five kernel threads and the first listener handle. The faulting thread's **entire logged life** is one `XamNotifyCreateListener` call, **in the same millisecond**. **Four candidates rejected on evidence** — the `Tournament0` save, `mnk_mode`, the gamepad, the pipeline restore — plus two readings of my own checked and dropped. **The start-ups are indistinguishable**: only ASLR stack addresses differ, so whatever differs is **not logged**. **H1, a non-deterministic start-up race, is best supported and not established.** The dominant missing datum is **the faulting PC**, which the message never prints though `arch::Exception` has it. **E1 proposed**: sample the host PC inside the grace the watch already gives — no threshold touched — which needs `perf`, absent here, and one authorised launch. The 409 MB log is archived **2 507:1, verified before deletion**, 0.80 GiB freed, with seven extracts kept. And a correction: the shader-cache *cold/warm* inference from mtimes was **unsound** | **Recorded** (2026-12-12) |
-| F-080 | **E1 prepared, and the four reserves demote three of my own conclusions.** **R-26**: the null dereference is **a hypothesis**, not a fact — only the address is established. **R-27** and **R-28** withdraw the two counter-arguments that ranked a recompilation defect and a kernel-export side effect below a race, so **H1, H2 and H3 now stand level**. **R-29** separates the cause of the first violation, **unknown**, from the repeat mechanism, **established**. **Upstream: `d48a36c`, `8585745`, `5899c92` cannot be read here** — a tree export, no git objects, and fetching them would mean contacting ReXGlue, which the mandate forbids; **recorded as not examined**. The half that could be done was: the pinned SDK lowers `sync`/`eieio` to `seq_cst`, `lwsync` to `acq_rel` and `stwcx.` to a proper CAS, but **`lwarx` to an unordered plain load**; and **our own generated code holds zero `REX_UNIMPLEMENTED` traps**, so the title contains **no `isync`** and the dropped-barrier explanation **dies**. **Tooling needs no NixOS change**: `perf-linux-7.3.7` is already in the store and **is the project's own nixpkgs derivation**. Validated on dummies: the default event and every callchain mode fail at paranoid 2, **`-e cpu-clock:u -g --user-callchains` works**, symbols and raw addresses resolve, overhead is **0.02 s CPU** and below noise for the target, **page-fault sampling yields zero samples and is not usable**, and **no binary has a build-id** — sha256 stands in. **`diag007.sh` validated in 37 checks, 0 failures**: one 3 s capture on the existing threshold, asynchronous, killed rather than waited for, three verdicts, and it **declines to decide** between localised and inconclusive. **Not started; the owner's authorisation to run the game is awaited** | **Recorded** (2026-12-12) |
+| F-080 | **E1 prepared, and the four reserves demote three of my own conclusions.** **R-26**: the null dereference is **a hypothesis**, not a fact — only the address is established. **R-27** and **R-28** withdraw the two counter-arguments that ranked a recompilation defect and a kernel-export side effect below a race, so **H1, H2 and H3 now stand level**. **R-29** separates the cause of the first violation, **unknown**, from the repeat mechanism, **established**. **Upstream: `d48a36c`, `8585745`, `5899c92` cannot be read here** — a tree export, no git objects, and fetching them would mean contacting ReXGlue, which the mandate forbids; **recorded as not examined**. The half that could be done was: the pinned SDK lowers `sync`/`eieio` to `seq_cst`, `lwsync` to `acq_rel` and `stwcx.` to a proper CAS, but **`lwarx` to an unordered plain load**; and **our own generated code holds zero `REX_UNIMPLEMENTED` traps**, so the title contains **no `isync`** and the dropped-barrier explanation **dies**. **Tooling needs no NixOS change**: `perf-linux-7.3.7` is already in the store and **is the project's own nixpkgs derivation**. Validated on dummies: the default event and every callchain mode fail at paranoid 2, **`-e cpu-clock:u -g --user-callchains` works**, symbols and raw addresses resolve, overhead is **0.02 s CPU** and below noise for the target, **page-fault sampling yields zero samples and is not usable**, and **no binary has a build-id** — sha256 stands in. **`diag007.sh` validated in 37 checks, 0 failures**: one 3 s capture on the existing threshold, asynchronous, killed rather than waited for, three verdicts, and it **declines to decide** between localised and inconclusive. **Not started; the owner's authorisation to run the game is awaited**. **CORRECTED BY F-081**: *"`d48a36c`, `8585745`, `5899c92` cannot be read here"* was **false** — they were readable, and the owner's clarification of the communication ban made reading them authorised; the sentence is left visible above. The `isync` conclusion is **narrowed** by R-30 and the *"harmless inside a global-lock region"* reading is **withdrawn** by R-31 | **Recorded** (2026-12-12), partly **superseded** by F-081 |
+| F-081 | **E1 run: the storm did not come, and the three upstream revisions did — all three concern our paths.** **VERDICT 3 of 3**: **0 access violations in 1 499 s**, no capture triggered (`class: none`, which R-32 keeps distinct from *unusable*), **nothing relaunched**, and it **concludes nothing** — `BUG-007` stays **open and critical** at **2 of 13** sessions. The session itself: 1 502 s ended by its **deadline**, **78 916 presents (52.6/s) to the last second**, RSS 517→692 MiB against a 2 500 MiB threshold, **saves byte-for-byte untouched**, `BUG-004` not reproduced, two pre-existing `dvdini` errors, and **29 checks, 0 failures**. **The owner's clarification unlocked upstream**, and my *"not obtainable"* was **wrong**: **`d48a36c`'s defect is PRESENT** — every `XThread` is created suspended, `Resume()` posts a semaphore nobody consumes, and the next `Suspend()` eats the stale token and **never parks** — but **no reachable caller of `Suspend()` was found**; **`8585745`'s whole architecture is absent** (no permits, no grants, no `ResetHostEvent`) while `RtlLeaveCriticalSection` is used in **628** generated files and the **host** `XEvent` is never reset when a section is re-initialised; **`5899c92`'s `*handle_ptr = 12345;` is still there verbatim**, with `XamTaskCloseHandle` a stub, both imports used by the title — and **`12345` is `0x3039`, so no link to `0xF800002C` is claimed**. **R-31 destroys one of my own arguments**: `REX_ENTER_GLOBAL_LOCK` is `ctx.msr &= ~0x8000`, **one bit in the calling thread's context — not a lock**, so the plain `lwarx` load is **not protected**, the pair is an **ABA-vulnerable value-CAS**, and *"harmless"* is withdrawn (**H6**). **R-30** narrows the `isync` conclusion to the 364 generated `.cpp` actually scanned. **R-32/R-33 implemented and proved**: capture classified complete/partial/unusable/none, the `SIGTERM` sent at once and **never waited for** with the collection **after** the guard rails, hashes moved **before the launch**, and the capture-time snapshot **measured at 10–12 ms against a 1 000 ms tick** — **65 checks, 0 failures**. **Two reporting defects of my own instrument, found by this run and corrected** with the false wording left visible | **Recorded** (2026-12-12) |
 
 ## F-001 — The reference project changes
 
@@ -5356,3 +5357,119 @@ The session is **not started** and the owner's explicit authorisation to run the
 binary, save, milestone or configuration was modified, nothing was rebuilt or generated, no threshold
 was raised and no log level lowered, and no sysctl or NixOS setting was touched. **Other LOT-05C
 investigations and LOT-06 stay forbidden.** Nothing pushed, forced, merged or sent.
+
+
+---
+
+## F-081 — E1 run: the storm did not come, three upstream revisions did, and R-31 destroys one of my own arguments
+
+**Date**: 2026-12-12. **Owner's mandate**: *"BUG-007 — Autorisation de l'expérience E1"* — the 37
+checks validated, `perf` from the Nix store validated, reserves **R-30** to **R-33**, an explicit
+clarification that **passive consultation of public sources is authorised**, the three upstream
+revisions to be examined, and **one authorised run of the game with `diag007.sh`** under the
+conditions of Trial 6 session 3, *"sous réserve du traitement des réserves opérationnelles"*.
+
+### 1. The upstream comparison, and a correction I owe
+
+The owner's clarification — *"L'interdiction de communication externe concerne les messages, les
+publications, les contributions et les transmissions de données, pas la consultation passive des
+sources publiques"* — made the comparison possible. **F-080's claim that the three revisions
+"cannot be read here" was false**, and its false half is left visible there. The obstacles I listed
+(a tree export, no git objects) were real but were **not** the reason; the reason was my own reading
+of *"aucune communication avec … ReXGlue"* as covering a read of a public page.
+
+**All three concern paths present in our pinned SDK** — upstream has only moved the directories
+(`src/base/` → `src/core/`, `src/xam/` → `src/kernel/xam/`). Details in
+`docs/BUG-007_DIAGNOSIS.md` §3ter; in brief:
+
+| | |
+|---|---|
+| **`d48a36c`** | the **defect is present**, mechanism established by reading: `xthread.cpp:434` creates **every** `XThread` suspended, the thread parks on the condition variable, `Resume()` posts the **semaphore** nobody consumes, and the next `Suspend()` **eats the stale token and returns at once** — the thread runs on while the kernel believes it suspended, and the token **reconstitutes** each cycle. **But no reachable caller of `Suspend()` was found**: the title references neither `NtSuspendThread` nor `KeSuspendThread`, and `GraphicsSystem::Pause()` has **no caller**. Recorded as **present, not shown reachable** — and a source search cannot exclude an indirect call → **H7** |
+| **`8585745`** | **the fix and its entire architecture are absent** from ours; we still do the unconditional `KeSetEvent` it removes, and `xeRtlInitializeCriticalSection` clears the **guest** `signal_state` while the **host** `XEvent` keyed on that guest address is **not** reset — precisely what upstream's `ResetHostEvent` was added for. `RtlLeaveCriticalSection` is referenced in **628** of our generated files → **H8** |
+| **`5899c92`** | ours is **older than the version upstream fixed**: `*handle_ptr = 12345;` **verbatim**, the thread handle never returned nor closed, `XamTaskCloseHandle` a **stub**. The title references **both** imports (7 and 5 files). **`12345` is `0x3039`, not `0xF800002C`: no link to the logged identifier is claimed**, and under R-28 the side effects stay open → **H9** |
+
+**H7, H8 and H9 are upstream defects demonstrably present in our tree whose connection to `BUG-007`
+is entirely unproven.** Nothing was applied, and no correction is proposed.
+
+### 2. R-30 and R-31 — two of my own conclusions corrected
+
+**R-30**: the claim *"the title contains no `isync` at all"* is **narrowed** to its real scope — the
+**364 generated `.cpp` of this candidate**, where every trap spelling gives **zero**. The decoder
+does know `isync`, so a recompiled `isync` would have trapped; but this says nothing about the
+original binary, about code the scanner never reached, about words the **decoder** fails to decode
+(`function_scanner.cpp:1244` emits those **as comments, with no trap**), or about instructions built
+**wrongly**. H5 stays rejected **within that scope**.
+
+**R-31 destroys an argument of mine outright.** `REX_ENTER_GLOBAL_LOCK` is, in our own generated
+header, **`(ctx.msr &= ~0x8000)`** — one bit in the calling thread's own context. **It is not a lock:
+it takes no mutex, blocks nothing and excludes nothing.** So *"the plain `lwarx` load is harmless
+inside a global-lock region"* is **withdrawn**, and the "5 outside" figure is **void as a measure of
+protection**. What is left is worse than what I described: the pair is a **value-CAS**, which
+succeeds on an **ABA** sequence where the hardware's `stwcx.` would have failed, and the non-atomic
+load races with another thread's atomic access to the same object. **627** reservation loads and
+**732** store-conditionals in our code → **H6**, now a named mechanism rather than a suspicion.
+
+### 3. R-32 and R-33 in the instrument — 65 checks, 0 failures
+
+**R-32**: `classify_capture` settles **complete / partial / unusable / none** from the data **after
+the stop**, and verdict 2 of 3 now distinguishes *none* from *unusable*. The stop is **split**: the
+`SIGTERM` that makes perf flush `perf.data` goes out **immediately and is never waited for**, and
+the bounded collection (`reap_capture`) runs **after the scope is stopped and after every
+guard-rail check**. One path, no mode argument, **no untested branch**.
+
+**R-33**: the sha256 of the binaries moved **out of the capture** to **before the launch**; the
+capture copies two `/proc` files and **times itself** — **10–12 ms against a 1 000 ms tick**, with
+the harness failing above 300 ms; every reduction runs after the stop, checked **statically** on the
+script text.
+
+**Of the eight failures the extension first produced, five were mine** (a regex against a file the
+capture no longer writes, a stale *"TERMINATED"* wording, a static check mistaking a function
+**definition** for a call site, a `next()` matching no loop header, and an unterminated shell string
+from my own edit) **and three were a real gap in the test**: the first storm dummy let the capture
+finish before the guard rail fired, so the cut-capture path was never exercised. A second dummy with
+a 30 s capture provokes it, **without touching a single threshold**.
+
+### 4. E1 run — VERDICT 3 of 3, the storm was not reproduced
+
+Gamepad connected, configuration **byte for byte the initial one**, 16 preconditions passed, every
+guard rail in force. Run folder `diag007-20261212T123256Z`.
+
+| | |
+|---|---|
+| **access violations** | **0** in **1 499 s** |
+| **capture** | **none triggered, and none needed** — `class: none` |
+| **conclusion** | **none.** Not a resolution, not a fix, not evidence the bug is gone. **2 of 13** sessions have stormed, so a quiet session is the **majority case** |
+| **relaunch** | **none**, and the decision is the owner's alone |
+| the session | 1 502 s, ended by its **deadline** (`Result=timeout`); **78 916 presents, 52.6/s, to the last second**; RSS **517 → 692 MiB** of a 2 500 MiB threshold; control-group peak **1 102 MiB**; **29 checks, 0 failures** |
+| the saves | **4 files byte for byte identical**, nothing written; `BUG-004` **not reproduced** (no `rmcsave` line at all) |
+| the only two errors | `ResolvePath(E:\dvdini) failed` at 13:32:57. Sessions 1 and 2 logged **six** each: **not new**, and the differing count between quiet sessions is **recorded, not interpreted** |
+| `XamNotifyCreateListener` | **12** calls without incident — the call that preceded both storms by one millisecond (H2) |
+| the close | the deadline's `SIGTERM` produced `Window closing, shutting down...`, the **same line a click produces** (F-074). Recorded **UNATTRIBUTED**; **the deadline ended this session, not the owner** |
+
+**Not one hypothesis is settled, advanced or weakened.** A quiet session is evidence about
+**frequency**, not about cause. H6's 627 reservation loads ran and nothing faulted, which is
+**consistent** with a defect needing a particular interleaving and is **not** support for one.
+
+### 5. Two reporting defects of my own instrument, found BY this run
+
+Both are **wording**, neither touches a threshold, a log level or any behaviour, and the false text
+is kept visible beside the correction:
+
+1. `phases.txt` claimed *"NO close was handled -- the process ended by itself"*. **False as worded**:
+   the compositor can only say the window did not leave **before** the process ended, and the
+   title's log says a close request **was** handled because a `SIGTERM` reaches it through the same
+   SDL path. `reductions.txt` had it right; `phases.txt` now says what was actually observed.
+2. `verdict.txt` declared *"SESSION VOID: … the game was never asked to save"* — **Trial 6's**
+   wording. **E1 asks for no save at all**, so a deadline end voids nothing of E1.
+
+**Re-validated after both: 65 checks, 0 failures.**
+
+### Governance
+
+`BUG-007` stays **open and critical**; **no correction of it is proposed or applied**, and none of
+the three upstream fixes was applied. **Nothing was relaunched and no relaunch is proposed.**
+LOT-05B stays **suspended**; `trial7.sh`'s validation is kept and **Trial 7 was not launched**. No
+SDK, binary, save, milestone or configuration was modified; nothing was rebuilt or generated; no
+threshold was raised and no log level lowered; no sysctl and nothing of NixOS was touched. All
+captures and profiling data stay in the private tree. **Other LOT-05C investigations and LOT-06 stay
+forbidden.** Nothing pushed, forced, merged or sent; the three upstream pages were **read only**.
