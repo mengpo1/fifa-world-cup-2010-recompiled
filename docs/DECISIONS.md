@@ -84,6 +84,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-077 | **Trial 6 session 2: one line of configuration, and the keyboard drives the game.** With `mnk_mode = true` in the **root table** — verified as exactly one added line, placed before `[log]` where alone it has effect — the owner: **"Toutes les touches fonctionnent"**, where session 1 had nothing answer. The two sessions differ by **one line and nothing else**, so the owner's distinction is answered: **a default-configuration matter, not an implementation defect**. `BUG-006` stays **open** until the comparative summary; session 3 remains. **And the campaign's first close confirmed by the user** (R-23): the four technical conditions held *and* the owner said *"Je la ferme"*. **R-23 applied backwards without inventing anything**: twelve sessions read *author not confirmed*, two carry only intent declared in advance, one — Trial 2 session B's *"Tu peux fermer la fenêtre"*, addressed to the assistant, which did not act on it — is **an ambiguity recorded rather than resolved**. No verdict changes, because a signal and a click reach the title by the same path. **Counts recomputed on named references**: 61 total since `main`, **36 published, 25 not**, additive. **SSH**: `.ssh` is still **not** persisted and `~/.ssh` does not exist, so **no key is created and none can be overwritten** — persistence first, verified by `findmnt` and a reboot. §9.4 prepares Trial 7's complementary session | **Recorded** (2026-12-12) |
 | F-078 | **Trial 6 session 3 is interrupted by `BUG-007` at 29 seconds, and the campaign is suspended.** The initial configuration was restored and verified on three sides — candidate == backup == milestone, byte for byte — and 16 preconditions passed with the pad named. Then **194 941 violations in the first second**, 115 427/s sustained 11 s, the threshold fired, no close came within the grace, and the scope was **stopped automatically**: **2 745 725 errors in 29 s, all one form**, `read of guest 0x00000004` on thread `0xF800002C`, identical to Trial 3's. **Verdict `CANNOT CONCLUDE`** — the pad in the menus, the pad in a match, the focus walk and the keyboard comparison were **never reached**. The instrument refused to attribute the close, R-23 earning its keep on first real use. **And the second storm destroys the standing correlation**: the competition save was present in both storms **and** in three quiet sessions, so **nothing yet distinguishes a storm from a quiet session**. **An arbitrage is submitted** — one manual re-attempt (recommended), a bounded read-only diagnosis, closing Trial 6 as it stands, or masking the violations, which is **refused by the owner's own rule**. `BUG-006` now separates **the emulation's general working, observed**, from **the exhaustive control validation, incomplete**. The historical close labels stand and **no session is re-run for them**. **`trial7.sh` is built and validated: 45 checks, 0 failures**, with memory at every bound and the conditions recorded | **Recorded** (2026-12-12) |
 | F-079 | **`BUG-007` diagnosed read-only: the mechanism is established and the discriminating difference is invisible.** The line comes from `Memory::AccessViolationCallback` declining a fault on a non-guest-physical heap — **a null pointer read at offset 4** — and it repeats because `exception_handler_posix.cpp` **leaves the machine context untouched when no handler claims the fault**, so the kernel re-executes the same instruction: **an unbounded fault loop**, one log line per iteration, ~113 000/s. It is **single-threaded** — the GPU presented 393 frames during the storm, which is the owner's *"très très lent"*. **`0xF800002C` is the kernel handle of a guest `XThread`**, not a host tid, sitting between the five kernel threads and the first listener handle. The faulting thread's **entire logged life** is one `XamNotifyCreateListener` call, **in the same millisecond**. **Four candidates rejected on evidence** — the `Tournament0` save, `mnk_mode`, the gamepad, the pipeline restore — plus two readings of my own checked and dropped. **The start-ups are indistinguishable**: only ASLR stack addresses differ, so whatever differs is **not logged**. **H1, a non-deterministic start-up race, is best supported and not established.** The dominant missing datum is **the faulting PC**, which the message never prints though `arch::Exception` has it. **E1 proposed**: sample the host PC inside the grace the watch already gives — no threshold touched — which needs `perf`, absent here, and one authorised launch. The 409 MB log is archived **2 507:1, verified before deletion**, 0.80 GiB freed, with seven extracts kept. And a correction: the shader-cache *cold/warm* inference from mtimes was **unsound** | **Recorded** (2026-12-12) |
+| F-080 | **E1 prepared, and the four reserves demote three of my own conclusions.** **R-26**: the null dereference is **a hypothesis**, not a fact — only the address is established. **R-27** and **R-28** withdraw the two counter-arguments that ranked a recompilation defect and a kernel-export side effect below a race, so **H1, H2 and H3 now stand level**. **R-29** separates the cause of the first violation, **unknown**, from the repeat mechanism, **established**. **Upstream: `d48a36c`, `8585745`, `5899c92` cannot be read here** — a tree export, no git objects, and fetching them would mean contacting ReXGlue, which the mandate forbids; **recorded as not examined**. The half that could be done was: the pinned SDK lowers `sync`/`eieio` to `seq_cst`, `lwsync` to `acq_rel` and `stwcx.` to a proper CAS, but **`lwarx` to an unordered plain load**; and **our own generated code holds zero `REX_UNIMPLEMENTED` traps**, so the title contains **no `isync`** and the dropped-barrier explanation **dies**. **Tooling needs no NixOS change**: `perf-linux-7.3.7` is already in the store and **is the project's own nixpkgs derivation**. Validated on dummies: the default event and every callchain mode fail at paranoid 2, **`-e cpu-clock:u -g --user-callchains` works**, symbols and raw addresses resolve, overhead is **0.02 s CPU** and below noise for the target, **page-fault sampling yields zero samples and is not usable**, and **no binary has a build-id** — sha256 stands in. **`diag007.sh` validated in 37 checks, 0 failures**: one 3 s capture on the existing threshold, asynchronous, killed rather than waited for, three verdicts, and it **declines to decide** between localised and inconclusive. **Not started; the owner's authorisation to run the game is awaited** | **Recorded** (2026-12-12) |
 
 ## F-001 — The reference project changes
 
@@ -5250,3 +5251,108 @@ milestone or configuration was modified; nothing was rebuilt or generated; the g
 threshold was raised and no log level lowered. **No other LOT-05C investigation was opened. LOT-06
 stays not begun.** `trial7.sh`'s validation results are kept and **Trial 7 was not launched**. Nothing
 pushed, forced, merged or sent.
+
+---
+
+## F-080 — E1 prepared: the four reserves reshape the diagnosis, upstream cannot be read here, and `diag007.sh` is validated in 37 checks
+
+**Mandated 2026-12-12**, the owner retaining option E1 with four reserves, an upstream comparison, a
+tooling authorisation and nine constraints on the instrument. **The game was not run.**
+
+### R-26 to R-29: what each withdraws from the diagnosis
+
+| | What it changes, and it is a demotion in three cases out of four |
+|---|---|
+| **R-26** | the *null pointer dereferenced at offset 4* was reported as **established**. **It is demoted to a hypothesis** (H0). What is established is the **address** — guest `0x00000004` — and that its heap is not `kGuestPhysical`. An access could reach it by other arithmetic, and no instruction is identified |
+| **R-27** | H3, a recompilation defect, was argued down by *"the module is byte-identical across all twelve sessions"*. **That counter-argument is withdrawn**: identical binaries exclude only a **deterministic** difference, exactly as the owner established for `BUG-001` (F-062). **H3 is re-ranked level with H1** |
+| **R-28** | H2, a kernel-export side effect, was argued down by *"the call returned a valid handle"*. **Withdrawn**: a return value says nothing about what the call wrote, or failed to write, in guest memory. **H2 is re-ranked level with H1** |
+| **R-29** | the cause and the repeat mechanism were reported together. **They are separated throughout**: the fault loop is **established**; the cause of the **first** violation is **unknown**, and every hypothesis is about that first violation only |
+
+**So three of the four hypotheses now stand level**, the two counter-arguments that separated them
+having been withdrawn **by the owner's reasoning, not by new evidence**.
+
+### Upstream: the three revisions cannot be read here, and the half that could be done was
+
+`d48a36c`, `8585745`, `5899c92`: **not examined, and not obtainable.** The SDK in the store is a
+**tree export, not a git repository**; no Nix git cache holds `rexglue-sdk` objects; our own repository
+has none of the three (`git cat-file -t` fails on each). Fetching them means contacting
+`github.com/rexglue/rexglue-sdk`, which **the standing mandate forbids**. **Recorded as not examined,
+never as nothing existing.** What would unblock it: the owner supplying the diffs, which is them
+providing data rather than the assistant communicating.
+
+**What was done instead — the pinned SDK's own memory-synchronisation paths, read in full:**
+
+| Guest instruction | How `bd833a2` lowers it |
+|---|---|
+| `sync` / `eieio` | `std::atomic_thread_fence(seq_cst)` |
+| `lwsync` | `std::atomic_thread_fence(acq_rel)` |
+| `stwcx.` / `stdcx.` | `std::atomic<T>::compare_exchange_strong(…, acq_rel, acquire)` — properly atomic |
+| **`lwarx` / `ldarx`** | **a plain, non-atomic load with no memory order** |
+| `isync` | **no builder, absent from the dispatch table, and `PPC_INST_ISYNC` does not even exist** |
+
+**And a dispatch miss is not silent**: it warns at generation time **and emits a runtime trap**,
+`REX_UNIMPLEMENTED`. **Measured on our own generated code** — 364 `.cpp`, 382 MB: **zero traps** (the
+only two files naming the macro are the precompiled headers that define it), **149** `acq_rel` fences,
+**49** `seq_cst`, **627** reservation loads, **732** store-conditionals, and the reservations sit inside
+`REX_ENTER_GLOBAL_LOCK` regions — a **flow-insensitive** scan finds 5 outside one, *an upper-bound
+estimate and not a count*.
+
+**Two tempting explanations die there and are recorded as rejected**: the barriers are **not** no-ops,
+and **the title contains no `isync` at all** — a missing opcode would have left a loud trap in our own
+generated code. **What survives is narrow**: `lwarx` as an unordered plain load, harmless inside a lock
+region, and **under R-27 not dismissed because the binaries match**.
+
+### Tooling: no NixOS change is needed, and the owner's six checks are answered
+
+**`perf-linux-7.3.7` is already in the Nix store**, matches the running kernel exactly, and **is the
+very derivation the project's own locked nixpkgs revision resolves to** — the same store path. It is
+used **by absolute path**; nothing installed, **nothing of NixOS modified**, no sysctl touched.
+
+| The owner's check | Answer, validated on dummies |
+|---|---|
+| **effective permissions** | the default event **fails** (no PMU at paranoid 2); `-e cpu-clock:u` **works**; `-g`, `--call-graph fp` and `dwarf` **all fail** (a callchain may hold kernel addresses); **`-g --user-callchains` works** |
+| **a three-second capture** | 3.04 s, 331 KB, on the first try |
+| **addresses and stacks** | raw IPs via `perf script -F ip,sym`, and full user stacks |
+| **symbol resolution** | `99.77% inner_hot_function`, and the recompiled module carries **174 577** symbols |
+| **clean stop** | a **failed** `perf record` left a process behind once in this validation — so the instrument **kills** rather than waits, and the harness checks none survives |
+| **overhead** | perf's own cost **0.02 s of CPU per 3 s capture**; three paired runs of the observed process gave **−12.2 %, −0.8 %, 0.0 %** — never slower, so the effect is **below this measurement's noise** and no precise figure is claimed |
+| **page-fault targeting** — the owner's extra question | **NOT USABLE HERE.** `page-faults:u` and `minor-faults:u`, by period and by frequency, **open without error and deliver zero samples**, against a dummy making ~1 000 minor faults a second. Not relied upon, and overhead is moot |
+| **build-ids** | **none of the three binaries has one** — the section does not exist. The capture records each mapped file's **sha256** and the load addresses **in place of** a build-id, and says so in the file |
+
+### `diag007.sh`: validated in **37 checks, 0 failures**
+
+Derived from `trial6.sh` with its preconditions and **guard rails unchanged**. Every constraint of the
+owner's is implemented and **proved by the harness**, which simulates the storm with a dummy writing
+the very log lines the watch counts:
+
+* **one** capture, three seconds, triggered by the **first sample reaching the existing rate
+  threshold** — `TH_AV_CAPTURE` defaults to `TH_AV_RATE`, **no threshold added and none changed**, and
+  the interruption still needs that rate *sustained*, so the capture always precedes it;
+* **asynchronous**: perf is started with `&` and **nothing ever waits on it**;
+* **never extends the close delay**: `end_capture` runs **first** inside `interrupt()` and at the end,
+  and **kills** — recorded as *"terminated before its end … rather than delaying anything"*;
+* **kept**: raw addresses, every host thread id with its name and state, the memory mappings, the
+  mapped binaries' sha256, and the symbols;
+* **the most-sampled function is never called the faulting instruction**, with the reasons printed —
+  the samples also contain the signal delivery, the dispatcher, the heap lookup and the logging;
+* **three verdicts**, the third stating *this concludes nothing*, *nothing is relaunched
+  automatically* and *`BUG-007` stays open and critical* — and the instrument **declines to decide**
+  between *localised* and *inconclusive*: *"the assistant does not decide that line"*;
+* everything under the private tree, the validation's evidence included (R-24).
+
+**Two choices of judgement, stated as such**: the configuration must be **byte for byte the initial
+one** — the conditions session 3 stormed under — and the **gamepad is recorded, not required**, both
+storms having had one and so did nine quiet sessions.
+
+**And two defects of my own harness, disclosed**: `pgrep -c` prints its count *and* exits non-zero, so
+a `|| echo 0` was appending a second zero and failing a passing check; and one regex spanned a line
+break. Both were mine, both fixed, and the 37 are from the clean run.
+
+### Governance
+
+The session is **not started** and the owner's explicit authorisation to run the game is awaited.
+`BUG-007` stays **open and critical**; **no correction of it is proposed or applied.** LOT-05B stays
+**suspended**; `trial7.sh`'s validation results are kept and **Trial 7 was not launched**. No SDK,
+binary, save, milestone or configuration was modified, nothing was rebuilt or generated, no threshold
+was raised and no log level lowered, and no sysctl or NixOS setting was touched. **Other LOT-05C
+investigations and LOT-06 stay forbidden.** Nothing pushed, forced, merged or sent.
