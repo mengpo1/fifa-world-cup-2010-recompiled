@@ -12,9 +12,9 @@ named at all.
 
 | | What it is | Where it stands | Owner |
 |---|---|---|---|
-| **BUG-001** | audio crackle during the 3D scenes | open, **not patch 0011's** | LOT-05C |
-| **BUG-002** | particles drawn in the wrong order | open, **not patch 0011's** | LOT-05C |
-| **BUG-003** | grey haze and abnormal blur | open, **not patch 0011's** | LOT-05C |
+| **BUG-001** | audio crackle during the 3D scenes | open; present without patch 0011, so **not introduced by it**; the patch's influence on it was **not measured** (R-38) | LOT-05C |
+| **BUG-002** | particles drawn in the wrong order | open; present without patch 0011, so **not introduced by it**; the patch's influence on it was **not measured** (R-38) | LOT-05C |
+| **BUG-003** | grey haze and abnormal blur | open; present without patch 0011, so **not introduced by it**; the patch's influence on it was **not measured** (R-38) | LOT-05C |
 | **BUG-004** | the `rmcsave:` error | open; Trial 2 is complete and **no consequence of it has been observed**. Qualifying it is the owner's | LOT-05B qualified it, LOT-05C corrects it if it needs correcting |
 | **BUG-005** | settings changed in session are not persisted | open, **established on both sides** — in the game and on disk | LOT-05C |
 | **BUG-006** | the keyboard does not respond | **open — requalified by the owner on 2026-12-12 as a DEFAULT-CONFIGURATION DEFECT, *"dans le périmètre effectivement testé"*.** Kept open **until its definitive correction is validated**. The reserve on the **exhaustive command validation stands**, and LOT-05C is to verify **keyboard/gamepad coexistence** | LOT-05C |
@@ -75,7 +75,7 @@ objets"*, and of the replays, *"Idem pour les ralentis"*.
 
 | Established | Not established |
 |---|---|
-| there on both builds: **not patch 0011's** | its cause. Nothing has been looked into |
+| there on both builds, so **patch 0011 did not introduce it**. Whether the patch changes its intensity or its frequency was **not measured** (R-38) | its cause. Nothing has been looked into |
 | the falling confetti is drawn in front of everything, replays included | whether it is a depth test, a draw order, a blend state or a missing pass |
 
 Upstream's own Vulkan work is where a comparison would start — the project already carries two
@@ -95,7 +95,7 @@ La brume grise est présente dans les corners et lorsque l'on voit certains spec
 
 | Established | Not established |
 |---|---|
-| there on both builds: **not patch 0011's** | its cause. Nothing has been looked into |
+| there on both builds, so **patch 0011 did not introduce it**. Whether the patch changes its intensity or its frequency was **not measured** (R-38) | its cause. Nothing has been looked into |
 | the haze and the blur are **alternatives** on the same scenes, by the owner's description: where the haze is absent the view is blurred | whether they are one defect or two. **The register keeps them as one entry because the owner named them as one**, and splitting them is a finding LOT-05C may make |
 | the scenes named: the coaches, the corners, some spectators, the replays | whether anything else is affected |
 
@@ -741,3 +741,23 @@ two `BUG-007` storm archives**. So: **three sessions of the 22 kept, five occurr
 | **established** | the line, the three sessions, the five timestamps; that all three sessions played at least one match; that Trial 1 played one and logged none |
 | **not established** | which guest call asked for the release, with what address, and why it was not a region start — the line prints neither; whether memory is lost each time (R-36: **no conclusion on long-term leaks is drawn** from this campaign); whether it depends on what is played |
 | **not done, by the owner's instruction** | any investigation. No source was read for it, no hypothesis is ranked, and **no correction is proposed** |
+
+
+---
+
+## Patch 0011 and the anomalies — the conclusion nuanced, 2026-12-12 (R-38, F-089)
+
+**The owner's independent review asked that the conclusions about patch 0011 be nuanced.** Until
+now this register said of `BUG-001`, `BUG-002` and `BUG-003` that each was *"not patch 0011's"*.
+That sentence said more than the control session established, and it is replaced everywhere it
+stood as a present-tense statement.
+
+| | |
+|---|---|
+| **what the ten-patch control established** (F-055) | the three defects **appear on a build that does not carry patch 0011** — one session of 287 s on the pristine ten-patch rebuild, by the owner's own observation: *"Tous les défauts sont présnets"*. So the patch is **not needed for them to appear: it did not introduce them** |
+| **what it did not establish** | that the patch is **without influence** on them. Their intensity and their frequency were **never compared** between the two builds; the control was **one short session**, with an **empty shader cache**; the two runs **differ in more than patch 0011** (`docs/LOT-05B_VALIDATION.md` §13); and `BUG-001` **varies from one run to the next** on the same build |
+| **`BUG-004` to `BUG-008`** | **nothing is established about patch 0011 for any of them.** The control session was not a test of them. `BUG-007` and `BUG-008` have only ever been seen on the eleven-patch candidate — and **every session but that one ran on the candidate**, so their absence from a single 287-second control session is **no evidence either way** |
+| **the one fact that bounds the question** | the candidate's generated code is **identical, file for file**, to the pristine ten-patch rebuild's (F-047, F-048). An effect of patch 0011 could therefore only come through **the SDK's runtime**, where the patch changes how a recompiled module is located and loaded. **That is a bound, not an exclusion** — the same caution the owner set with R-27 |
+
+**Nothing here changes a status**: `BUG-001` to `BUG-008` are open, and whether patch 0011 bears on
+any of them is a question for LOT-05C's comparison, **not started**.

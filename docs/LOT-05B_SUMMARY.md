@@ -5,9 +5,10 @@
 > **R-12 to R-15 are validated operationally**, **`BUG-008` is created**, and **no new functional
 > trial is asked for**.
 >
-> **What this document is NOT**: it is not the technical closure, and it merges nothing. The pull
-> request stays a **draft**; the publication of the unpublished commits is **prepared and not yet
-> done** (§5); **`BUG-001` to `BUG-008` all stay open**; **LOT-05C and LOT-06 are not started**.
+> **What this document is NOT**: it is not the closure, and it merges nothing. The record is
+> **published** on the branch (§5) and the pull request stays a **draft, not merged**: **the owner's
+> final validation is awaited**. **`BUG-001` to `BUG-008` all stay open**; **LOT-05C and LOT-06 are
+> not started**.
 >
 > **The standing instruction governs every line**: no open anomaly is presented as resolved. The
 > eight are in §3 with their status, and §1 claims nothing they contradict.
@@ -68,7 +69,7 @@ reconstructed for the older sessions, which keep the gaps they had.
 | the complete rebuild's verdict is **`DIVERGENCE`**, recorded as such — the same functions with the same code, **distributed differently among the files**. **The milestone is not completely reproducible from its recorded inputs**; function by function its code is | **operation 4**, F-046 — an earlier version of this line attributed the verdict to operation 3, which was wrong |
 | the rebuild tool's reserves **R-12, R-13, R-14 and R-15 are validated operationally** by the owner, *"sur la base des opérations documentées"* | F-086. **With the owner's two limits**: operation 4's `DIVERGENCE` and the milestone's limits of reproducibility are **kept**, and **the validation of the instrument is not a statement of complete reproducibility** |
 | the eleven-patch candidate's generated code is **identical, file for file, to the pristine ten-patch rebuild's** | F-047, F-048 |
-| the three defects of `BUG-001`…`BUG-003` are **present without patch 0011**, so none is that patch's | the ten-patch control, F-055 |
+| the three defects of `BUG-001`…`BUG-003` **appear on a build without patch 0011**, so the patch **did not introduce them** | the ten-patch control, F-055 — **nuanced by R-38**: one session of 287 s; the patch's *influence* on them was not measured, and nothing is established about it for `BUG-004` to `BUG-008` (§2) |
 | the SDK stays pinned at `bd833a2`, **eleven patches and no `0012`** | verified again 2026-12-12 |
 
 ### 1.5 The instruments, and what they cost to trust
@@ -90,6 +91,8 @@ reconstructed for the older sessions, which keep the gaps they had.
 | **the frame figures of active play alone** | **not isolated** (R-35): the only fully bounded matches contain their half-time |
 | **complete reproducibility of the milestone** | **not established**: the verdict is `DIVERGENCE`, and validating the rebuild *tool* is not validating the *reproducibility* (F-086) |
 | **`BUG-008`'s nature, cause and criticality** | **not investigated**, by the owner's instruction; deferred to LOT-05C |
+| **whether patch 0011 influences any anomaly** | **not measured** (R-38). The control shows three defects appear without it; it compares neither intensity nor frequency, and it was never a test of `BUG-004` to `BUG-008`. The generated code being identical on both builds bounds an effect to the SDK's runtime — a bound, not an exclusion |
+| **the SSH directory's survival across a reboot** | **not yet verified** (R-39). It is mounted from persistent storage, which is established; no reboot has occurred since, so the verification itself has not happened |
 | **`BUG-007`'s cause** | **unknown.** The repeat mechanism is established; the cause of the first violation is not. E1 and the five starts of E1-bis reproduced nothing, and the owner **closed that campaign as inconclusive** and refused a further one (F-082, F-083). H0 to H9 are **all open** |
 | **Trial 5 — sound and commentary** | its unfavourable result of Trial 1 **stands**; its revalidation waits for LOT-05C (F-064) |
 | **the exhaustive validation of the keyboard commands** | **not done**, and it cannot be read from a log: an unbound key writes nothing. Reserved by the owner (F-085) |
@@ -157,12 +160,16 @@ summary validated in its substance.
 
 | | |
 |---|---|
-| SSH access | **restored and persistent**; GitHub's host keys equal its published fingerprints; the key registered on **this** project's repository |
+| SSH access | **restored.** Two things are kept apart (R-39): its directory is **mounted from persistent storage** — established, the same inode being seen from both sides — and its **survival across a reboot, which is NOT yet verified**, no reboot having occurred since. GitHub's host keys equal its published fingerprints; the key is registered on **this** project's repository |
 | the machine-describing lines | **kept out of the published history**: the unpublished commits were rewritten after a verified backup — **seven** lines, not the five first counted — and an independent check found **no other modification** |
 | the ancestry, against the live remote | `b9b490f` an ancestor of the rewritten tip, **0 behind**: a **fast-forward** |
 | the tag | `first-playable-match-linux-20261207` unchanged, on `1f5f9fe` |
-| **the publication** | the branch and the tag pushed **without force**; the definitive remote SHAs **communicated to the owner for independent review** |
+| **the publication** | the branch and the tag pushed **without force**. **Verified by the owner's independent review** (F-089): the branch at `0849f2cffe30c7c277f6d5672485fcae49187dca`, a fast-forward of 37 commits; the tag object `2bcc843ecb2911002e87113c67cbf5faa488ae95` on commit `1f5f9fe810fd8d832ef96204840311d2192e43c0`; **both CI runs of `0849f2c` succeeded** |
 
-**What remains is the owner's alone**: the independent review of the remote SHAs, and the last word
-on the closure. Until then the pull request stays a draft, **nothing is merged**, and LOT-05C and
+**Since then** (F-089): the four last reserves of the review are treated — **R-37** the
+documentation of the presentation-log tool, **R-38** the conclusions about patch 0011, **R-39** the
+SSH mount against its verification after a reboot, **R-40** the roadmap — and published as a
+further fast-forward.
+
+**What remains is the owner's alone**: the final validation, and the merge that follows it. Until then the pull request stays a draft, **nothing is merged**, and LOT-05C and
 LOT-06 stay not started.

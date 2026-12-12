@@ -209,6 +209,25 @@ with tempfile.TemporaryDirectory() as d:
     expect("a log that is not there", run(root / "absent.log"), 2, "could not be read",
            absent=("OK:",))
 
+    # THE INTERVAL RULE THE DOCSTRING STATES (F-075): an interval belongs to a segment only when
+    # BOTH of its requests fall inside it, and the one that crosses the segment's end is printed on
+    # its own line, in no figure of the segment.
+    #   :00 partial   :01 60   :02 60, the last at .983   then NOTHING until :03.800 -- 817 ms
+    #   :03 10 requests from .800, 20 ms apart   :04 60   :05 partial
+    cross = root / "crossing.log"
+    cl = frames_in(sec(0), 2, first_ms=500) + frames_in(sec(1), 60) + frames_in(sec(2), 60)
+    cl += frames_in(sec(3), 10, first_ms=800) + frames_in(sec(4), 60) + frames_in(sec(5), 2)
+    cross.write_text("\n".join(cl) + "\n", encoding="utf-8")
+    expect("the gap that crosses a segment's end is not charged to the segment",
+           run(cross, "--segment", "a=10:00:01..10:00:03"), 0,
+           "(2 seconds, 120 frames)", "longest 17 ms",
+           "interval CROSSING this segment's end: 817 ms", absent=("longest 817 ms",))
+    expect("nor to the segment that follows it",
+           run(cross, "--segment", "b=10:00:03..10:00:05"), 0,
+           "(2 seconds, 70 frames)", "longest 20 ms", absent=("817 ms",))
+    expect("and it IS an interval of a segment that holds both of its requests",
+           run(cross), 0, "longest 817 ms")
+
     # A segment that is not NAME=HH:MM:SS..HH:MM:SS is a usage error, not a silent whole-log run.
     expect("sample numbers instead of times", run(log, "--segment", "a=1:3"), 2,
            "not NAME=HH:MM:SS..HH:MM:SS", absent=("segment all",))
@@ -220,6 +239,8 @@ if failures:
     for failure in failures:
         print("   " + failure)
     sys.exit(1)
-print("OK: the figures are the hand-worked ones; a second without a frame is a sample of zero; and "
+print("OK: the figures are the hand-worked ones; a second without a frame is a sample of zero; an "
+      "interval is counted in a segment only when both of its requests are in it, and the one "
+      "crossing the segment's end is reported apart; and "
       "a log without presentation lines, an unreadable line, an empty segment and a segment beyond "
       "the measured seconds each fail to pass")

@@ -283,7 +283,7 @@ match was validated on play, not on completion.
 |---|---|
 | the process lived from `kickoff` to `menu` with no access violation and no invalid indirect call | players, ball and referee are there and animate through **both** halves |
 | errors and warnings, counted by message, and whether any class of them *starts* at a phase boundary | half-time and full-time happen as transitions, not as a cut or a hang |
-| frames presented per second, per phase (`tools/summarise_present_log.py`, one segment per phase, read from the log after the trial) | replays and goal sequences play; the score and the clock are right |
+| presentation **requests** per second, per phase — *not images displayed* (§9.1, C4b) — (`tools/summarise_present_log.py`, one segment per phase, read from the log after the trial) | replays and goal sequences play; the score and the clock are right |
 | ~~draws submitted per second, per phase~~ — **not available**: nothing in a Release log counts draws, and under Vulkan nothing counts them at all (F-051) | the post-match screens appear and the game returns to the menu |
 
 **Stop** on a black screen that lasts, a freeze, or controls that stop answering. The owner says
@@ -929,7 +929,8 @@ affichées."*
   which thresholds mean pass or fail, and over which segments. Nothing in this section is a threshold
   until they have said so. What exists here is a **proposal**;
 * **and the figures must not be called what they are not.** `tools/summarise_present_log.py` counts
-  the lines the renderer writes **when it hands a frame to the presenter** — *presentation requests*.
+  the lines the renderer writes **when the title asks for a swap, before the presenter is asked to
+  refresh the output** (read from the pinned SDK, F-075) — *presentation requests*.
   That is **not** the number of images the screen showed: a request may be dropped by the presenter,
   by the compositor or by the display, and the log of this port records none of that. The log also
   holds, in Trial 1 and in every session since, **one line where the renderer declined to present a
@@ -1360,7 +1361,8 @@ being mapped to it as the configuration ships (F-073).
 
 **What may not be said**: that the candidate is good enough. The same owner found the sound and the
 image defective in Trial 1, and §13 established that **all three defects are there without patch
-0011** — they are limits of the port as it stands (F-055). **Seven anomalies are open**, one of them
+0011** — they are limits of the port as it stands (F-055), which says the patch **did not introduce
+them** and not that it leaves them unchanged (R-38). **Seven anomalies are open**, one of them
 critical (`BUG-007`), a settings change made in session is still not persisted (`BUG-005`), and the
 keyboard has not yet been tried with its emulation on. Operation 8 **will not present any of that as
 resolved**.
@@ -1409,7 +1411,7 @@ and for each defect, on its own:
 
 | | |
 |---|---|
-| there on the candidate **and** on the control | **it is not patch 0011's.** A limit of the Linux port as it stands. This one no longer bears on the campaign's continuation |
+| there on the candidate **and** on the control | **it is not patch 0011's.** A limit of the Linux port as it stands. This one no longer bears on the campaign's continuation. *(R-38, at the end of this section, bounds what this pre-declared reading may be taken to mean)* |
 | there on the candidate, **not** on the control | **a regression suspected of patch 0011** — suspected, not demonstrated (R-16, R-17). The two runs differ in more than 0011, and what those differences are is listed above. Demonstrating it would take a session that varies one of them at a time, and that is not opened here |
 | there on neither | nothing to attribute. A defect the owner saw once and does not see again is recorded as that, with both observations |
 | **mixed across the three** | the expected case as much as any other. Each defect carries its own line, and the campaign's continuation is put to the owner with the split in hand — it is not decided by a majority of the three |
@@ -1456,6 +1458,16 @@ than invoked. 287 s, stopped on the owner's word, 33 checks and 0 failures, the 
 control rebuild untouched. **The campaign may resume at Trial 2**, and the three defects become a
 piece of work for the owner to place — no investigation of the audio or of the renderer is opened by
 this result.
+
+**Nuanced on 2026-12-12 — R-38 of the owner's independent review (F-089).** The reading declared
+before the session — *"there on the candidate and on the control: it is not patch 0011's"* — was
+applied as written, and what the session supports is **narrower than the sentence sounds**:
+
+| | |
+|---|---|
+| **supported** | the three defects **appear without patch 0011**, so the patch **did not introduce them** |
+| **not supported** | that the patch has **no influence** on them. No intensity and no frequency was compared; the session lasted 287 s; the two runs **differ in more than patch 0011**, as this section itself lists; and *"the candidate is not worse than its own control on them"*, written above, rests on **one qualitative observation in one session** — it is **withdrawn as a comparison** and stands only as *no difference was noticed* |
+| **not addressed at all** | `BUG-004` to `BUG-008`. This session was no test of them, and a 287-second run in which a defect seen in 2 sessions of 20 does not appear says nothing about it |
 
 ---
 

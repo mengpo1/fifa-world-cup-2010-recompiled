@@ -1,27 +1,38 @@
 #!/usr/bin/env python3
-"""Reads a frame rate out of the game's own log, from the lines the renderer writes per frame.
+"""Counts the presentation REQUESTS the game's own log records, second by second.
 
 FIFAWC10_PERF_LOG=1 writes nothing on a Release build against the pinned SDK (docs/DECISIONS.md
 F-051), so tools/summarise_perf_log.py has nothing to read there. What a log at debug level does
-hold is one line for every frame the title swaps and the Vulkan renderer goes on to present,
-written just before the frame is handed to the presenter, with a timestamp to the millisecond:
+hold is one line for every swap the title asks for, with a timestamp to the millisecond:
 
     [2026-12-09 10:42:07.318] [debug] [gpu] [t...] XELOG_GPU PRESENT: swap_texture_view=0x...
         packet_size=1280x720 src_size=1280x720 ...
+
+WHAT THAT LINE IS, AND IS NOT. It is written in the Vulkan command processor's IssueSwap, once per
+guest swap command and BEFORE the presenter is asked to refresh the guest output -- a refresh that
+can itself decline (docs/LOT-05B_VALIDATION.md section 9.1, C4b, read from the pinned SDK's source).
+So a counted line is a presentation REQUEST: it is not an image on the screen, and it is not even
+proof that the guest output was refreshed. Between the line and the display lie the presenter, the
+compositor and the screen, and no log of this port records any of them. Sixty black requests a
+second summarise exactly like a match. It counts no draws either: nothing in a Release log does.
+
+THE WORDS OF THE OUTPUT. The output says "frames", "fps", "seconds with no frame" and "interval
+between frames". Those words are kept as they were, so that the records already made with this tool
+stay comparable line for line; EACH OF THEM COUNTS REQUESTS, in the sense above, and a figure taken
+from this tool is to be labelled "requests", never "images displayed".
 
 This script counts those lines in each second of the log's own clock and reduces the counts to
 the figures fixed before the trials (docs/LOT-05B_VALIDATION.md, section 9):
 
     summarise_present_log.py LOG [--segment NAME=FROM..TO ...] [--below FPS ...]
 
-  * a sample is one whole second, and its value is the number of frames presented in it. A second
-    in which no frame was presented is a sample of 0, not a missing sample: a stall is what this
-    is for.
-  * only the seconds strictly between the first and the last frame of the log are measured. The
-    second in which the first frame falls and the one in which the last falls are partial, and
-    what precedes the first frame or follows the last is not a frame rate. The header says when
-    the first and the last frame were, and when the log itself starts and ends, so that a log
-    which goes on long after its last frame is seen for what it is.
+  * a sample is one whole second, and its value is the number of requests logged in it. A second
+    with no request is a sample of 0, not a missing sample: a stall is what this is for.
+  * only the seconds strictly between the first and the last request of the log are measured. The
+    second in which the first falls and the one in which the last falls are partial, and what
+    precedes the first or follows the last is not a rate. The header says when the first and the
+    last were, and when the log itself starts and ends, so that a log which goes on long after
+    its last request is seen for what it is.
   * --segment NAME=FROM..TO summarises the seconds FROM <= s < TO. FROM and TO are HH:MM:SS on
     the log's clock; either may be empty for "from the first measured second" and "to the last".
     A time of day earlier than the log's first line is taken to be on the following day. Without
@@ -29,19 +40,23 @@ the figures fixed before the trials (docs/LOT-05B_VALIDATION.md, section 9):
   * --below FPS (repeatable; default 55 and 28) reports the share of seconds under that rate and
     the longest run of consecutive seconds under it.
   * percentiles are nearest-rank on the sorted samples, as in summarise_perf_log.py.
-  * the longest interval is the largest time between two consecutive frames whose first falls in
-    the segment, from the timestamps themselves.
+  * AN INTERVAL BELONGS TO A SEGMENT ONLY WHEN BOTH OF ITS TWO REQUESTS FALL INSIDE IT. The median
+    and the longest interval of a segment are taken over those intervals alone, from the timestamps
+    themselves. (Until 2026-12-11 an interval was attributed to a segment on its first request
+    alone, so the gap from a segment's last request to the first one AFTER it was counted inside
+    the segment: a pause at a final whistle could have read as a stall in active play. Corrected
+    in F-075; tools/test_summarise_present_log.py holds the case.)
+  * the interval that CROSSES a segment's end -- its first request inside, its second at or after
+    the end -- is not dropped: it is printed on a line of its own, "interval CROSSING this
+    segment's end", and it is in no figure of the segment. A stall at a boundary stays visible
+    without being charged to either side.
 
-The three lines by which the renderer says a frame was NOT presented ("NO PRESENTER",
+The three lines by which the renderer says a request was certainly NOT presented ("NO PRESENTER",
 "BeginSubmission FAILED", "swap_texture_view=NULL") are counted apart and are in no figure.
-
-It measures frames handed over for presentation, as the log dates them. It does not see the
-screen: sixty black frames a second summarise exactly like a match. It counts no draws: nothing
-in a Release log does.
 
 Exit 0 when every segment asked for was summarised whole; 1 when a presentation line could not be
 read, or a segment is empty or reaches beyond the measured seconds; 2 when the log cannot be
-read or holds no presentation line at all -- which is not a frame rate of zero: the log was not
+read or holds no presentation line at all -- which is not a rate of zero: the log was not
 written at debug level, or it is not a log of the game.
 """
 
