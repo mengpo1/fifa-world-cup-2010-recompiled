@@ -1456,3 +1456,69 @@ than invoked. 287 s, stopped on the owner's word, 33 checks and 0 failures, the 
 control rebuild untouched. **The campaign may resume at Trial 2**, and the three defects become a
 piece of work for the owner to place — no investigation of the audio or of the renderer is opened by
 this result.
+
+---
+
+## 14. The minimal resumption apparatus — submitted 2026-12-12, nothing launched
+
+**The owner's arbitrage of 2026-12-12** closed E1-bis as inconclusive for the localisation of
+`BUG-007`, refused any further campaign *"exclusivement consacré à la reproduction de BUG-007"*, and
+authorised instead the **preparation of a resumption of LOT-05B under reinforced diagnostic
+surveillance**: *"Étudier la réutilisation du mécanisme de capture perf de diag007.sh pendant les
+essais fonctionnels restants. Privilégier la réutilisation des instruments existants et limiter
+strictement les modifications nécessaires. Conserver intégralement les garde-fous, les critères
+fonctionnels et les exigences de mesure."*
+
+### 14.1 What was built, and why it is the smallest thing that answers
+
+| | |
+|---|---|
+| `capture.sh` | **a new file holding nothing new.** Its copied region is a **verbatim extract of `diag007.sh`** — the four capture functions, the profiler knobs and `TH_AV_CAPTURE` — and `validate_capture_reuse.sh` **extracts both copies and fails if they differ by one character**. 142 non-blank copied lines, all found verbatim in `diag007.sh`, and the four function bodies identical as whole blocks |
+| `diag007.sh` | **not modified.** It ran E1 and the five starts of E1-bis and keeps its 65-check validation intact. The reuse was built *around* it rather than *into* it, precisely so that nothing already validated had to be revalidated |
+| `trial6.sh`, `trial7.sh` | **additions only, in four places each, 55 lines each** — proved mechanically: the diff contains **no deletion and no replacement**, and **removing the additions gives back the previous file byte for byte**. Not one threshold definition changed, Trial 7's criteria `C1`…`C9` untouched, Trial 6's session machinery untouched |
+| the four additions | (1) source `capture.sh` **before the preconditions**, so a missing instrument refuses the session before anything starts; (2) `capture_trigger "$av_rate"` in the watch loop, beside the existing rate threshold; (3) `end_capture` **first** inside `interrupt()`, with the campaign suspended on a violation interruption; (4) after the scope is stopped, `reap_capture`, `classify_capture`, `capture_report` |
+
+**No threshold is added or changed.** `TH_AV_CAPTURE` **defaults to `TH_AV_RATE`**, the threshold
+that already existed, and the interruption still needs that rate **sustained** — so the capture
+fires first and never interacts with a guard rail. **No log level is touched.** `CAPTURE=0` runs
+either trial exactly as it ran before, which keeps the pre-surveillance behaviour reachable and
+testable.
+
+### 14.2 What happens on a reproduction, in the owner's four steps
+
+| The owner's step | What the apparatus does |
+|---|---|
+| *déclencher la capture diagnostique* | the capture fires on the **first sample** reaching the existing rate threshold — asynchronously, and the watch never waits on it |
+| *appliquer les règles d'interruption existantes* | **unchanged**: the interruption at a sustained rate, the close grace, the automatic stop. The capture is **signalled and left** — *"not one second is spent here"* — and collected only after the scope is stopped |
+| *suspendre immédiatement la campagne* | `suspend_campaign` writes `LOT05B-SUSPENDED.txt` **outside the run folder**, so it outlives the process. **The next launch of either trial is refused**, with the marker's text quoted back, and **only the owner lifts it** by removing that file after their arbitrage |
+| *soumettre les résultats pour arbitrage* | `CAPTURE-READING.txt` gives the classification, the raw addresses, the samples by host thread, and the handling and logging symbols **counted apart under the heading that they are not the fault**. It states that **the sampled function is not the faulting instruction**, that **the assistant does not decide that line**, and that **no correction is proposed** |
+
+### 14.3 The order, as the owner set it
+
+1. **Trial 6 session 3** — the gamepad, under surveillance. Its preconditions are unchanged: the
+   pad connected, the configuration **byte for byte the initial one**, and the comparative reading
+   of the three sessions that `BUG-006` waits on.
+2. **Trial 7's complementary session** — 25 minutes, under surveillance, with the announced bounds
+   and the execution conditions recorded. `trial7.sh`'s own validation (45 checks) stands, and the
+   surveillance added nothing to its measurement requirements.
+3. **Operation 8 and LOT-05B's final summary** — after both, and it will present **no open anomaly
+   as resolved**.
+
+### 14.4 Validation, and the three defects it found
+
+`validate_capture_reuse.sh`: **40 checks, 0 failures**, dummies only, no game run, the real
+suspension marker behind a seam so a validation cannot block a real launch. It found three defects
+before any launch:
+
+1. **`capture.sh` was missing the line that initialises `capture_pid`** — the extract began one line
+   too late — so the first functional session died under `set -u` **after the window had opened**.
+2. **The library was resolved relative to the working directory**, which the trial has already
+   changed to the build directory by then: the refusal for a missing instrument happened **after the
+   scope was started**. Both fixed by resolving `$TRIALS/capture.sh` and moving the whole block
+   **before the preconditions**.
+3. **A 30-second profiler slowed the dummy enough to swallow the interruption**: at 1 500 log lines
+   a second the measured rate fell under the 1 000/s threshold and the sustain counter decayed. The
+   dummy now writes 4 000/s. **This is a property of the dummy, not of the title** — a real storm
+   logs ~113 000/s — and it is recorded rather than quietly worked around.
+
+**Nothing is launched. The owner's explicit authorisation is awaited for step 1.**

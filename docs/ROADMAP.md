@@ -219,6 +219,31 @@ the old port, communicate anything to the upstream developers (arbitrage 10 is c
 merge early. A correction in this lot is a patch of this repository, decided one at a time, with the
 owner.
 
+### The SDK strategy study — entered on the owner's instruction of 2026-12-12, NOT STARTED
+
+*"Inscrire une étude comparative entre : le maintien du SDK épinglé avec rétroportages sélectifs ;
+la migration vers une version plus récente de ReXGlue ; la validation comparative sur deux
+candidats indépendants. Cette étude devra tenir compte des sept anomalies recensées, des
+corrections amont et des exigences du futur portage macOS. Ne pas commencer cette étude
+maintenant."*
+
+| The three branches to compare | What the study has to weigh, and what is already known |
+|---|---|
+| **1. keep the pin at `bd833a2`, with selective back-ports** | the known cost: **three upstream defects are now demonstrably present in our tree** (F-081, `docs/BUG-007_DIAGNOSIS.md` §3ter) — `d48a36c`'s stale suspend token, `8585745`'s missing critical-section architecture, `5899c92`'s constant task handle — and each back-port is a patch to carry, review and revalidate against `BUG-001`…`BUG-007`. The known benefit: **the milestone, the eleven patches and every measurement of LOT-05B stay comparable**, which is the whole basis of this campaign's evidence |
+| **2. migrate to a later ReXGlue** | the pin is tree-identical to `v0.10.1`; upstream is at `v0.13.1` (`docs/UPSTREAM_REPORTS.md`). The study has to establish **which of our eleven patches upstream has since absorbed**, which would conflict, and **what a migration invalidates**: every figure of LOT-05B was measured on `bd833a2`, so a migration **restarts the comparison**, it does not inherit it |
+| **3. comparative validation on two independent candidates** | the campaign already has the instrument for it — the ten-patch control of 2026-12-10 was exactly that experiment — and the study has to say **what a second candidate costs** in build time, disk and owner's time, and **what it buys**: for a state- or scheduling-dependent defect like `BUG-007`, two candidates double the sessions per unit of evidence without making a rare event less rare |
+
+**The three inputs the owner named, and what each contributes**:
+
+| | |
+|---|---|
+| **the seven anomalies** | `BUG-001` to `BUG-003` (graphics and sound) are **the lot's own subject**; `BUG-004` (the `rmcsave:` probe) and `BUG-005` (settings not persisted, and an unprompted write) are **save behaviour**; `BUG-006` is **a default-configuration matter already decided** by Trial 6's session 2; and `BUG-007` is **open, critical, and the only one with upstream candidates attached**. A strategy that fixes `BUG-007` and loses `BUG-001`…`BUG-003` is not a gain, so the study is a **whole-register** comparison, not a `BUG-007` one |
+| **the upstream corrections** | the three read on 2026-12-12 are a **sample, not an inventory**: between `v0.10.1` and `v0.13.1` there is far more, and the study's first task is to read what exists rather than to decide between the branches from these three |
+| **the macOS port's requirements** | LOT-06 needs the SDK's **Metal/MoltenVK and `threading_posix` paths**, and `bd833a2`'s macOS code is already visible in what was read (`#if defined(__APPLE__)` in the suspend paths, `threading_win.cpp` beside it). If a later ReXGlue carries macOS work we would otherwise write ourselves, **that weighs for branch 2** — and it is a reason to settle this study **before** LOT-06, not after |
+
+**Not started, by the owner's own words.** This entry is the record that it is owed; no reading, no
+build and no comparison has begun.
+
 **State on 2026-12-10**: **nothing is started.** No implementation, and no deep investigation —
 *"Aucune implémentation ni investigation approfondie de LOT-05C pour le moment. Terminer LOT-05B en
 priorité."* What exists is this entry and the register the anomalies are in.

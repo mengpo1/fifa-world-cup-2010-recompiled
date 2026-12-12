@@ -87,6 +87,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-080 | **E1 prepared, and the four reserves demote three of my own conclusions.** **R-26**: the null dereference is **a hypothesis**, not a fact — only the address is established. **R-27** and **R-28** withdraw the two counter-arguments that ranked a recompilation defect and a kernel-export side effect below a race, so **H1, H2 and H3 now stand level**. **R-29** separates the cause of the first violation, **unknown**, from the repeat mechanism, **established**. **Upstream: `d48a36c`, `8585745`, `5899c92` cannot be read here** — a tree export, no git objects, and fetching them would mean contacting ReXGlue, which the mandate forbids; **recorded as not examined**. The half that could be done was: the pinned SDK lowers `sync`/`eieio` to `seq_cst`, `lwsync` to `acq_rel` and `stwcx.` to a proper CAS, but **`lwarx` to an unordered plain load**; and **our own generated code holds zero `REX_UNIMPLEMENTED` traps**, so the title contains **no `isync`** and the dropped-barrier explanation **dies**. **Tooling needs no NixOS change**: `perf-linux-7.3.7` is already in the store and **is the project's own nixpkgs derivation**. Validated on dummies: the default event and every callchain mode fail at paranoid 2, **`-e cpu-clock:u -g --user-callchains` works**, symbols and raw addresses resolve, overhead is **0.02 s CPU** and below noise for the target, **page-fault sampling yields zero samples and is not usable**, and **no binary has a build-id** — sha256 stands in. **`diag007.sh` validated in 37 checks, 0 failures**: one 3 s capture on the existing threshold, asynchronous, killed rather than waited for, three verdicts, and it **declines to decide** between localised and inconclusive. **Not started; the owner's authorisation to run the game is awaited**. **CORRECTED BY F-081**: *"`d48a36c`, `8585745`, `5899c92` cannot be read here"* was **false** — they were readable, and the owner's clarification of the communication ban made reading them authorised; the sentence is left visible above. The `isync` conclusion is **narrowed** by R-30 and the *"harmless inside a global-lock region"* reading is **withdrawn** by R-31 | **Recorded** (2026-12-12), partly **superseded** by F-081 |
 | F-081 | **E1 run: the storm did not come, and the three upstream revisions did — all three concern our paths.** **VERDICT 3 of 3**: **0 access violations in 1 499 s**, no capture triggered (`class: none`, which R-32 keeps distinct from *unusable*), **nothing relaunched**, and it **concludes nothing** — `BUG-007` stays **open and critical** at **2 of 13** sessions. The session itself: 1 502 s ended by its **deadline**, **78 916 presents (52.6/s) to the last second**, RSS 517→692 MiB against a 2 500 MiB threshold, **saves byte-for-byte untouched**, `BUG-004` not reproduced, two pre-existing `dvdini` errors, and **29 checks, 0 failures**. **The owner's clarification unlocked upstream**, and my *"not obtainable"* was **wrong**: **`d48a36c`'s defect is PRESENT** — every `XThread` is created suspended, `Resume()` posts a semaphore nobody consumes, and the next `Suspend()` eats the stale token and **never parks** — but **no reachable caller of `Suspend()` was found**; **`8585745`'s whole architecture is absent** (no permits, no grants, no `ResetHostEvent`) while `RtlLeaveCriticalSection` is used in **628** generated files and the **host** `XEvent` is never reset when a section is re-initialised; **`5899c92`'s `*handle_ptr = 12345;` is still there verbatim**, with `XamTaskCloseHandle` a stub, both imports used by the title — and **`12345` is `0x3039`, so no link to `0xF800002C` is claimed**. **R-31 destroys one of my own arguments**: `REX_ENTER_GLOBAL_LOCK` is `ctx.msr &= ~0x8000`, **one bit in the calling thread's context — not a lock**, so the plain `lwarx` load is **not protected**, the pair is an **ABA-vulnerable value-CAS**, and *"harmless"* is withdrawn (**H6**). **R-30** narrows the `isync` conclusion to the 364 generated `.cpp` actually scanned. **R-32/R-33 implemented and proved**: capture classified complete/partial/unusable/none, the `SIGTERM` sent at once and **never waited for** with the collection **after** the guard rails, hashes moved **before the launch**, and the capture-time snapshot **measured at 10–12 ms against a 1 000 ms tick** — **65 checks, 0 failures**. **Two reporting defects of my own instrument, found by this run and corrected** with the false wording left visible | **Recorded** (2026-12-12) |
 | F-082 | **E1-bis: five starts, zero violations, and the campaign is spent.** The owner authorised **five independent starts of 90 s**, `diag007.sh` reused with **only the time budget changed**, stopping for good at the first reproduction. **All five quiet: 0 access violations, 35 checks and 0 failures**, every start ended on its own deadline, **the saves byte for byte identical five times over**, no shader-cache file lost, nothing left behind. The **ledger is consumed** and the instrument **refuses a sixth start**. **`BUG-007` stays open and critical; H0 to H9 all stay open; nothing was relaunched.** **The campaign covered the right window**: both storms began within the first ~30 s — the rate threshold fell at **11 s** in session 3 — so five 90-second starts cover it **three times over each**. **And the five start-ups are near-identical**: `VmRSS` 648–651 MiB, logs 4.28–4.35 MB, 54–57 presents/s, **6 `dvdini` lines of which 2 errors in every one**, **12 `XamNotifyCreateListener` calls in every one** — which makes *"nothing distinguishes a storm from a quiet session"* **stronger**. **A correction of F-081**: the claim that the `dvdini` count *differed* between quiet sessions was **wrong** — it set 2 error-level lines against 6 lines of any level; **every session measured is identical**. On the crude frequency, **2 of 18 = 11 %** if starts are independent draws at a constant rate (**an assumption, not a finding**): ~6 further starts for an even chance, ~20 for nine in ten — offered for the arbitrage, **not a prediction**. **The owner's analysis instructions were conditional on a reproduction and there was none, so none was performed** — nothing is substituted for the evidence that did not arrive. **And two defects of my own new driver, caught by dummies before any game ran** (31 checks, 0 failures): a reproduction would have been reported as a **suspension**, because `diag007.sh` marks the interruption itself with `bad()`; and *"five starts"* was confused with *"the starts of one invocation"*, which wrote the permanent stop-file after two | **Recorded** (2026-12-12) |
+| F-083 | **E1-bis closed, and LOT-05B's resumption prepared under diagnostic surveillance.** The owner closed E1-bis as **inconclusive for the localisation**, **refused any further campaign devoted to reproducing `BUG-007`**, kept it **open and critical** with **H0 to H9 open** and **particular attention to H6 and H8 without presuming them**, and authorised the **preparation** of a resumption with E1's capture running during the remaining functional trials. **The capture is reused, not reimplemented**: `capture.sh` holds a **verbatim extract of `diag007.sh`** — 142 copied lines, all found verbatim, the four function bodies identical as blocks — and the harness **fails if the two differ by one character**. **`diag007.sh` itself is untouched**, keeping its 65-check validation. `trial6.sh` and `trial7.sh` take **additions only, four places each, 55 lines each**, proved mechanically: **no deletion, no replacement, and removing the additions gives back the previous file byte for byte**; no threshold definition changed, Trial 7's `C1`…`C9` untouched, Trial 6's session machinery untouched, and `TH_AV_CAPTURE` still **defaults to the existing rate**. On a reproduction: the capture fires, **the existing interruption rules apply unchanged**, and `LOT05B-SUSPENDED.txt` **outlives the process** so the next launch is **refused** until the owner lifts it. **40 checks, 0 failures** on dummies — and they found **three defects before any launch**: `capture.sh` was **missing the line initialising `capture_pid`**, so the first session would have died under `set -u` **after the window opened**; the library was resolved against a working directory the trial had already changed, so the refusal came **after the scope was started**; and a 30-second profiler **slowed the dummy enough to swallow the interruption** at 1 500 lines/s, a property of the dummy and not of the title. **The LOT-05C SDK strategy study is entered in the roadmap and not started.** **Nothing is launched** | **Recorded** (2026-12-12) |
 
 ## F-001 — The reference project changes
 
@@ -5573,3 +5574,92 @@ Nothing was rebuilt or generated. **No correction of `BUG-007` is proposed or ap
 the three upstream fixes was applied. LOT-05B stays **suspended**; `trial7.sh`'s validation is kept
 and **Trial 7 was not launched**. All captures and profiling data stay in the private tree. **Other
 LOT-05C investigations and LOT-06 stay forbidden.** Nothing pushed, forced, merged or sent.
+
+
+---
+
+## F-083 — E1-bis closed, and the resumption of LOT-05B prepared under diagnostic surveillance
+
+**Date**: 2026-12-12. **Owner's arbitrage**: *"Arbitrage — Fin d'E1-bis et reprise conditionnelle de
+LOT-05B"*. E1-bis validated and **closed as inconclusive concerning the localisation of
+`BUG-007`**; **no E1-ter and no further start devoted exclusively to reproducing it**; `BUG-007`
+**open and critical**, **H0 to H9 open**, with *"une attention particulière à H6 et H8, sans
+présumer de leur responsabilité"*; the **preparation** of a resumption under reinforced diagnostic
+surveillance authorised, the apparatus to be **submitted before the first launch**, and **no launch
+without their explicit authorisation**.
+
+### 1. The design decision, and why it is this one
+
+The owner asked for reuse and for **strictly limited modifications**. Three ways existed, and the
+one chosen is the only one that changes nothing already validated:
+
+| | |
+|---|---|
+| ~~copy the capture into each trial~~ | three implementations of a guard-rail-adjacent mechanism, free to drift. **Rejected** |
+| ~~refactor `diag007.sh` to share its code~~ | it would **modify the script that ran E1 and the five starts of E1-bis**, voiding a 65-check validation to gain tidiness. **Rejected** |
+| **a shared `capture.sh` extracted verbatim, `diag007.sh` left alone** | the capture exists twice, which is a **real divergence risk** — so the risk is **removed by the harness**: `validate_capture_reuse.sh` extracts both copies and **fails if they differ by one character**, and checks the four function bodies as whole blocks. **Chosen** |
+
+### 2. What the trials received: additions only, and it is proved rather than asserted
+
+`trial6.sh` and `trial7.sh` each take **four insertions, 55 lines**. The harness states it
+mechanically, with `difflib`: **the change is additions only** (no `delete`, no `replace` opcode),
+**not one line deleted or replaced**, the additions sit in **exactly four places**, and **removing
+them reproduces the previous file byte for byte**. Beside that: no `TH_` definition differs, Trial
+7's `C1`…`C9` are untouched, Trial 6's session machinery is untouched, and **`TH_AV_CAPTURE` still
+defaults to `TH_AV_RATE`** — no threshold added, none changed, no log level touched. `CAPTURE=0`
+runs either trial exactly as it ran before.
+
+The four insertions: the module sourced **before the preconditions**, so a missing instrument
+refuses the session **before anything starts**; `capture_trigger` in the watch loop beside the
+existing threshold; `end_capture` **first** inside `interrupt()`, with the campaign suspended on a
+violation interruption; and after the scope is stopped, `reap_capture`, `classify_capture`,
+`capture_report`.
+
+### 3. The owner's four steps on a reproduction
+
+The capture fires on the **first sample** reaching the existing rate; **the existing interruption
+rules apply unchanged**; `LOT05B-SUSPENDED.txt` is written **outside the run folder**, so **the next
+launch of either trial is refused** with the marker quoted back and **only the owner lifts it**; and
+`CAPTURE-READING.txt` carries the classification, the raw addresses, the samples per host thread,
+and the handling and logging symbols **counted apart as not being the fault** — stating that the
+sampled function **is not** the faulting instruction, that **the assistant does not decide that
+line**, and that **no correction is proposed**.
+
+### 4. Validation: 40 checks, 0 failures — and three defects found before any launch
+
+1. **`capture.sh` was missing the line that initialises `capture_pid`**: my extract began one line
+   too late, so the first functional session died under `set -u` **after the window had opened**.
+2. **The library was resolved against the working directory**, which the trial changes to the build
+   directory before the watch starts — so the refusal for a missing instrument arrived **after the
+   scope was started**. Fixed by resolving `$TRIALS/capture.sh` and moving the whole block **before
+   the preconditions**, where a refusal belongs.
+3. **A 30-second profiler slowed the dummy enough to swallow the interruption**: at 1 500 lines a
+   second the measured rate fell under the 1 000/s threshold and the sustain counter decayed, so the
+   guard rail never fired. The dummy now writes 4 000/s. **It is a property of the dummy, not of the
+   title** — a real storm logs ~113 000/s — and it is recorded rather than worked around in silence.
+
+### 5. The order prepared, and nothing launched
+
+**(1)** Trial 6 session 3 under surveillance — pad connected, configuration byte for byte the
+initial one, and the three-session comparative reading `BUG-006` waits on. **(2)** Trial 7's
+complementary 25-minute session under surveillance, its 45-check validation standing and its
+measurement requirements unchanged. **(3)** Operation 8 and LOT-05B's final summary, which **will
+present no open anomaly as resolved**. Documented in `docs/LOT-05B_VALIDATION.md` §14.
+
+### 6. LOT-05C's SDK strategy study — entered, not started
+
+The owner's three branches are recorded in `docs/ROADMAP.md`: **keep `bd833a2` with selective
+back-ports**, **migrate to a later ReXGlue**, or **validate comparatively on two independent
+candidates** — to be weighed against **the seven anomalies** (a whole-register comparison, since a
+strategy that fixes `BUG-007` and loses `BUG-001`…`BUG-003` is not a gain), **the upstream
+corrections** (the three read on 2026-12-12 are a **sample, not an inventory**, between `v0.10.1`
+and `v0.13.1`), and **LOT-06's requirements** (the macOS paths are already visible in what was read,
+which is a reason to settle the study **before** LOT-06). **Not started**, by the owner's own words.
+
+### Governance
+
+**Nothing was launched**, and the owner's explicit authorisation is awaited for step 1. No SDK,
+binary, save, milestone or configuration was modified; nothing was rebuilt or generated; **no
+threshold was raised and no log level lowered**; `diag007.sh` was not touched. **No correction of
+`BUG-007` is proposed or applied** and H0 to H9 stay open. LOT-05C and LOT-06 **stay not started**.
+All diagnostic data stay in the private tree. Nothing pushed, forced, merged or sent.
