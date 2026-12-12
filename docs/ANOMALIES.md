@@ -17,7 +17,7 @@ named at all.
 | **BUG-003** | grey haze and abnormal blur | open, **not patch 0011's** | LOT-05C |
 | **BUG-004** | the `rmcsave:` error | open; Trial 2 is complete and **no consequence of it has been observed**. Qualifying it is the owner's | LOT-05B qualified it, LOT-05C corrects it if it needs correcting |
 | **BUG-005** | settings changed in session are not persisted | open, **established on both sides** — in the game and on disk | LOT-05C |
-| **BUG-006** | the keyboard does not respond | **the three sessions are run and read together (2026-12-12)**: a **default-configuration matter**, not a defect of the emulation — one root line turns every key on, and the gamepad works with the configuration back at its initial bytes. **Not closed**: the exhaustive per-key validation is explicitly incomplete, and the reclassification is the owner's to rule | LOT-05C **only if the owner keeps it there** |
+| **BUG-006** | the keyboard does not respond | **open — requalified by the owner on 2026-12-12 as a DEFAULT-CONFIGURATION DEFECT, *"dans le périmètre effectivement testé"*.** Kept open **until its definitive correction is validated**. The reserve on the **exhaustive command validation stands**, and LOT-05C is to verify **keyboard/gamepad coexistence** | LOT-05C |
 | **BUG-007** | repetitive guest access violations at `0x00000004` on thread `0xF800002C` | **open**, and the owner has classed it **critical priority** | LOT-05C, **first in order of priority** |
 
 **`BUG-004` and `BUG-005` are kept distinct, and no causal link between them is established** — the
@@ -556,8 +556,9 @@ start-up**.
 
 **So nothing yet distinguishes a storm session from a quiet one**, and **no cause is attributed or
 guessed**. ~~Twelve sessions, two storms.~~ ~~**Thirteen sessions, two storms**~~ ~~**Eighteen sessions, two
-storms**~~ **Nineteen sessions, two storms** (updated 2026-12-12 after E1, the five starts of
-E1-bis, and Trial 6's session 3 under diagnostic surveillance).
+storms**~~ ~~**Nineteen sessions, two storms**~~ **Twenty sessions, two storms** (updated 2026-12-12 after
+E1, the five starts of E1-bis, Trial 6's session 3 and Trial 7's session, the last two under
+diagnostic surveillance).
 
 ### Experiment E1, 2026-12-12 — the storm was not reproduced, and that settles nothing
 
@@ -654,3 +655,46 @@ not done** — the SDK declares 25 keybinds and **a key that is not bound logs n
 
 **Trial 6 asked for no save and wrote none**, in all three sessions, by content and not only by size
 and date.
+
+
+---
+
+## The owner's ruling on `BUG-006`, 2026-12-12 (F-085)
+
+*"Je valide la requalification de BUG-006 en défaut de configuration par défaut, dans le périmètre
+effectivement testé. Maintenir BUG-006 ouverte jusqu'à la validation de sa correction définitive.
+Conserver la réserve concernant la validation exhaustive des commandes et prévoir dans LOT-05C la
+vérification de la coexistence clavier/manette."*
+
+| | |
+|---|---|
+| **what it is now** | a **default-configuration defect**: `mnk_mode` is false by default and the candidate sets it nowhere |
+| **the scope of that statement** | **what was actually tested** — three sessions, one line of configuration apart. It is not a statement about every key, nor about the keyboard and a pad together |
+| **status** | **open**, until a definitive correction is **validated** — none is proposed or applied here |
+| **what stays reserved** | the **exhaustive command validation**: 25 declared keybinds, and an unbound key logs nothing |
+| **what LOT-05C owes** | the **keyboard/gamepad coexistence** check. It has a known mechanism to start from: the keyboard's device is **synthetic and lands on player one, where a pad lands too, and the two states are merged** (read from the pinned SDK, F-071) — which is exactly why Trial 6's keyboard sessions refused to start with a pad connected, and why coexistence was **never observed** by this campaign |
+
+---
+
+## Trial 7's session, 2026-12-12 — what it adds to `BUG-004`, `BUG-005` and `BUG-007`
+
+**`BUG-005` — the unprompted settings write, a second time.** The owner asked for no save; the
+title mounted the save device a second time at **16:57:15**, 13 s after the final whistle, and
+**replaced `WCSettings0`**: the file of 2026-12-11 is gone and a new one is there, by content and
+not only by date. Trial 4 showed the same thing at the same kind of moment. **By the owner's ruling
+this stays recorded and not judged a malfunction** until the original title's expected behaviour is
+established — a console title writing its settings at a match boundary may be exactly what it is
+meant to do. The two competition-save files are byte for byte identical.
+
+**`BUG-004` — one more occurrence, in the usual ordering**: the `rmcsave:\` error at 16:41:12,
+before the device's first registration, the mount following 119 ms later. No consequence observed
+on the paths this session took.
+
+**`BUG-007` — not reproduced**, with the diagnostic capture armed for 1 164 s. **2 of 20 sessions.**
+It stays open and critical; H0 to H9 stay open.
+
+**And one line that is in no entry of this register**: `BaseHeap::Release failed because address is
+not a region start`, twice during the match (16:49:42, 16:53:58). It is **not new** — once in the
+session of 2026-12-11 16:11 and twice in Trial 4 — and it appears in **no other kept log**. It
+coincided with no temporal anomaly and no memory step. **Whether it becomes an entry is the owner's
+decision**; it is recorded here so that it is not lost, and it is **not interpreted**.

@@ -1605,3 +1605,162 @@ beside the four additions of the surveillance — so no other change can hide be
 
 **With the owner's confirmation, session 3's close is the campaign's second confirmed deliberate
 close**, after session 2's. Session 1's stays **unattributed**, and R-23 forbids inventing it.
+
+---
+
+## 16. Trial 7 — the complementary session's complete summary, 2026-12-12
+
+Authorised by the owner on 2026-12-12, under diagnostic surveillance, criteria **C1 to C9 kept
+whole**. Run folder: `private/trials-lot05b/trial7perf-20261212T153814Z`.
+**15 preconditions passed; 32 checks, 0 failures; 0 access violations; no threshold warned.**
+
+### 16.1 The conditions, initial and final (C6)
+
+| | before | after |
+|---|---|---|
+| shader cache | **WARM** — 2 files, hashed | the **same 2 files, same hashes**: nothing added, nothing lost |
+| render resolution | — | `guest_output_size=1280x720`, `packet_size=1280x720`, **one value throughout** |
+| `vsync` | **on** — the SDK's default, not set by the candidate's configuration. **Provenance stated; nothing measures it** | |
+| the build | the **eleven-patch candidate**, route A absent (no bare-name link, no `LD_LIBRARY_PATH`) | |
+| the configuration | **byte for byte the initial one**, `f0e20f28…` | not written by anything |
+| the gamepad | `Microsoft Xbox Series S|X Controller` (USB) | |
+| diagnostic surveillance | **armed** | **never fired** — see §16.6 |
+
+### 16.2 The bounds, all four announced by the owner and none invented (C2)
+
+| bound | the owner's word arrived at | elapsed |
+|---|---|---|
+| start | 16:38:14 | 0 s |
+| `menu1` | 16:41:27 | 192 s |
+| `kickoff` | 16:42:08 | 233 s |
+| `fulltime` | 16:57:02 | 1 127 s |
+| `menu2` | 16:57:21 | 1 146 s |
+| end — **closed by the owner**: *"J'ai fermé"* | 16:57:38 | 1 164 s |
+
+**Two limits of these bounds, stated rather than smoothed**: **half-time was not announced**, so the
+`kickoff → fulltime` segment **contains it** and whatever replays and cutscenes the match showed;
+and **`menu2` lasted 17 s** before the close, of which 15 whole seconds are measurable — a second
+menu segment **exists**, which is what R-25 asked for, but it is **short** beside Trial 1's 128 s.
+
+### 16.3 Presentation requests, per segment — **requests, never images displayed** (C3, C4, C4b)
+
+Every figure below counts the line `XELOG_GPU PRESENT`, which is **the guest asking for a swap**
+(§9.1, C4b). **No figure here says what reached the screen**, and no log of this port can.
+
+| segment | kind (C4a) | seconds | requests | median /s | 5th / 1st pct | below 55 | below 28 | longest run < 28 | **seconds with no request** | **longest interval** |
+|---|---|---|---|---|---|---|---|---|---|---|
+| start → `menu1` | loading and menus, **not separable** | 192 | 10 175 | 54 | 27 / 26 | 52.6 % | 6.2 % | 12 s | 0 | 42 ms |
+| `menu1` → `kickoff` | menu, then the walk into the match | 41 | 1 253 | 26 | 26 / 25 | 87.8 % | 80.5 % | 24 s | 0 | 59 ms |
+| **`kickoff` → `fulltime`** | **the match** (half-time inside, unannounced) | **894** | **43 481** | **56** | 24 / 24 | 26.0 % | 21.9 % | 39 s | **0** | **44 ms** |
+| `fulltime` → `menu2` | the end-of-match screens | 19 | 474 | 25 | 24 / 24 | 100 % | 100 % | 19 s | 0 | 43 ms |
+| `menu2` → close | menu, at rest | 15 | 392 | 26 | 26 / 26 | 100 % | 100 % | 15 s | 0 | 40 ms |
+
+55 800 requests in all. **The three lines by which the renderer says a request was certainly not
+presented** — `NO PRESENTER`, `BeginSubmission FAILED`, `swap_texture_view=NULL` — **number zero.**
+
+### 16.4 The two anomaly criteria, which apply to active play and only there (C4)
+
+| criterion | in the match segment |
+|---|---|
+| **a second with no presentation request** | **none**, in 894 seconds |
+| **an interval above 500 ms between two requests** | **none.** The longest is **44 ms** |
+
+**No temporal anomaly in active play.** The same holds, as a description and without being a
+criterion there, in every other segment: no second without a request anywhere in the session, and
+no interval above 59 ms.
+
+**The descriptive figures are NOT turned into pass marks** — the owner's instruction, and C4's rule.
+The match spent **21.9 % of its seconds below 28 requests a second**, in runs of up to 39 s. That is
+**reported and judged against nothing**: it sits beside Trial 4's two bounded matches (22.5 % and
+36.8 %) and Trial 1's (20.0 %), all of which the owner judged smooth, and **with half-time
+unannounced those seconds cannot be assigned** to active play, replays or the interval. The title's
+menus and end screens present at ~25–27 a second here, as they did in Trial 1 (median 27).
+
+### 16.5 The owner's judgement of smoothness — a column of the result (C4c)
+
+> *"La fluidité est plutôt bonne"*
+
+Recorded **in those words**. It is neither corrected by the figures nor used to correct them. It is
+**a more reserved wording** than Trial 4's *"strictement identiques sans ralentissement ou autre"*,
+and that difference is **reported, not interpreted**: one session, one sentence, and the figures of
+this match are **within the range of the earlier matches** — median 56 here, 57 in Trial 1, 56 and
+58 in Trial 4.
+
+### 16.6 Memory — the two figures kept apart, never in one sentence (C5, C9)
+
+**The game's own resident memory** (`VmRSS`, `/proc/<pid>/status`), at every announced bound —
+**the first of R-25's two gaps, now closed**:
+
+| bound | elapsed | `VmRSS` |
+|---|---|---|
+| `menu1` | 192 s | **692 MiB** |
+| `kickoff` | 233 s | **925 MiB** |
+| `fulltime` | 1 127 s | **1 024 MiB** |
+| `menu2` | 1 146 s | **1 027 MiB** |
+
+Peak over the session **1 029 MiB**, against the **2 500 MiB** ceiling that interrupts a trial.
+Across the match it went **927 → 1 024 MiB**, a rise of **97 MiB in 894 s**; a single `fulltime`
+gives **no step between two fulltimes** to compare with the 400 MiB warn, and none is invented.
+Trial 4 is where the shape across three matches was read (1 110 → 1 130 → 1 141 MiB, flat after an
+early climb); this session **adds the bounds Trial 4 lacked and does not replace it**.
+
+**The scope's memory** (the control group, **page cache included — not a figure about the game**):
+
+| bound | `memory.current` |
+|---|---|
+| `menu1` | 525 MiB |
+| `kickoff` | 686 MiB |
+| `fulltime` | 881 MiB |
+| `menu2` | 894 MiB |
+
+`memory.peak` **897 MiB** (940 859 392 B).
+
+### 16.7 What the diagnostic surveillance saw: nothing, and that concludes nothing
+
+The capture was **armed for 1 164 s and never fired**: **0 access violations**. `BUG-007` **was not
+reproduced** — **2 of 20 sessions have stormed** — and it **stays open and critical**. The campaign
+is **not** suspended, no marker was written, and the surveillance cost this session nothing
+observable. R-34's window file correctly reports that there is no window to split.
+
+### 16.8 Three things this session's log holds beyond its own questions — recorded, not judged
+
+1. **The title rewrote its settings file although no save was asked for.** `WCSettings0` of
+   2026-12-11 is **gone** and a new `WCSettings0` is **there**, written on a **second mount of the
+   save device at 16:57:15** — 13 s after `fulltime`, during the end-of-match screens. **The
+   instrument wrote nothing**; the title did. This is the **unprompted write already recorded under
+   `BUG-005`** from Trial 4, seen a second time and at the same kind of moment, a match boundary.
+   By the owner's ruling it is **recorded and not judged a malfunction** until the original's
+   expected behaviour is established. The two competition-save files are **byte for byte
+   identical**.
+2. **`BUG-004` occurred in its usual ordering**: one `rmcsave:\` error at 16:41:12, **before** the
+   device's first registration, followed 119 ms later by the mount. No consequence observed in this
+   session — on the paths it took.
+3. **`BaseHeap::Release failed because address is not a region start`**, twice, at 16:49:42 and
+   16:53:58, **during the match**. It is **not new**: the same line is in the kept logs of the
+   session of 2026-12-11 16:11 (`trial21`, once) and of Trial 4 (`trial3s4`, twice), and in **no
+   other** kept log — not Trial 1's, not Trial 6's, not E1's nor E1-bis's, not the two storm
+   archives. It has **never been named** in the register. It coincided with **no** temporal anomaly
+   and no memory step here. **It is put before the owner to place, and is not interpreted.**
+
+### 16.9 What Trial 7 does not measure (C7)
+
+**GPU memory** — no vendor-neutral reading was tried — and **images actually displayed**, which no
+log of this port records.
+
+### 16.10 Against the criteria
+
+| | |
+|---|---|
+| **C1** | the existing records stay the basis; this session **adds** to them and replaces none |
+| **C2** | four bounds, all the owner's, none invented or back-dated; half-time's absence stated |
+| **C3** | the figures per segment, each labelled *requests* |
+| **C4** | **no anomaly in active play**; descriptive figures left descriptive |
+| **C4a–c** | loading, transition and play kept apart; requests never called images; the owner's words kept as a column |
+| **C5** | `VmRSS` at every bound, well under the ceiling; the scope's memory reported apart |
+| **C6** | conditions recorded before and after |
+| **C7** | the two unmeasured quantities named |
+| **C8** | a **second** bounded menu segment exists — short, and said to be |
+| **C9** | the two memory figures never merged; every guard rail untouched |
+
+**R-25's two gaps are closed**: the game's own memory at every bound of a gameplay arc, and a second
+menu segment. **The verdict on Trial 7 is the owner's.**

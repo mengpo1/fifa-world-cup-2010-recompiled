@@ -1,13 +1,16 @@
-# LOT-05B — the summary, prepared and **not submitted**
+# LOT-05B — the summary: operation 8, **submitted for the owner's final review**
 
-> **Status.** This document was **prepared on 2026-12-11** during the autonomous night work the owner
-> authorised, under *"Préparation du bilan final de LOT-05B"*. **It is not operation 8**, it has not
-> been submitted, and nothing in it is validated by the owner. Operation 8 comes **after** the
-> remaining trials and carries the owner's own validation; this is the draft it will be built from.
+> **Status, 2026-12-12.** Every trial the owner ordered is run. This is **operation 8's material,
+> submitted for final review** — *"Soumettre le bilan complet de l'essai 7, puis les éléments de
+> l'opération 8 pour revue finale"*. **It closes nothing by itself**: closing LOT-05B is the owner's
+> act, and LOT-05C and LOT-06 do not begin before that closure is validated.
 >
-> **The owner's standing instruction governs every line below**: operation 8 *"interviendra après les
-> essais restants et leur bilan, **sans présenter les anomalies ouvertes comme résolues**"*. So the
-> anomalies are in §3 with their status, and §1 claims nothing they contradict.
+> **The standing instruction governs every line**: operation 8 presents **no open anomaly as
+> resolved**. The seven are in §3 with their status, **all open**, and §1 claims nothing they
+> contradict.
+>
+> The draft of 2026-12-11 that this replaces was prepared during the night work and never
+> submitted; what it listed as not run is now run, and §2 says what is still not concluded.
 
 ---
 
@@ -16,76 +19,93 @@
 Nothing here is an impression. Each line names the entry that records it, and where the owner judged
 it, their words are quoted.
 
-### 1.1 The port runs, and a match can be played to its end
+### 1.1 The port runs, and it is played
 
 | Established | By |
 |---|---|
-| the recompiled module loads **with no `LD_LIBRARY_PATH` and no workaround link** | Trial 0b, F-050 — the owner: *"Oui tout fonctionne parfaitement"* |
-| **a full match** runs from the kick-off to the final whistle and back to the menu | Trial 1, F-052 |
-| **the World Cup mode works**: the competition starts, a group match is played in full, the result, the points, the goals, the standings and the next opponent are all right | Trial 3, session 1, F-065 — Côte d'Ivoire 1–0 Portugal, next opponent Brazil |
-| **three matches run back to back in one process with nothing degrading** | Trial 4, F-069 — the owner: *"Les 3 matches ont démarré et se sont finis sans aucun problème"*, *"Les graphismes étaient strictement identiques sans ralentissement ou autre"* |
-| the gamepad answers in the menus and in play | Trial 0b, F-050; every session since |
-| **the keyboard reaches the title** — its keys arrive and the window has focus | Trial 6, session 1, F-073 |
+| the recompiled module loads **with no `LD_LIBRARY_PATH` and no workaround link** | Trial 0b, F-050 — *"Oui tout fonctionne parfaitement"* |
+| **a full match** runs from the kick-off to the final whistle and back to the menu | Trial 1, F-052; again in Trial 7, F-085 |
+| **the World Cup mode works**: the competition starts, a group match is played in full, and the result, the points, the standings and the next opponent are right | Trial 3, session 1, F-065 |
+| **three matches run back to back in one process with nothing degrading** | Trial 4, F-069 — *"Les 3 matches ont démarré et se sont finis sans aucun problème"*, *"strictement identiques sans ralentissement ou autre"* |
+| **the gamepad drives the menus and a match, and the focus is handled** | Trial 6, session 3, F-084 — *"Tout est ok"* |
+| **the keyboard emulation functions** once enabled | Trial 6, session 2, F-077 — *"Toutes les touches fonctionnent"*, *"Le focus est ok"* — **within the scope tested**, §3 |
 
 ### 1.2 What the title writes and finds again
 
 | Established | By |
 |---|---|
-| a **profile** is created, written and **found again across a restart and a new day**, with no profile setup asked for again — which is patch `0008`'s symptom **not** happening | F-059, F-061 |
-| the game's **own save function writes, and the write is read back** across a restart: four files, confirmed by content | Trial 3, F-065 |
-| the **competition progression survives a restart** — same team, same table, same place in the calendar | Trial 3, session 2, F-065 — the owner: *"Tout est pareil et je suis au même endroit que ma précédente sauvegarde"* |
-| the two settings changed before Trial 3's explicit save are **still in effect** two restarts later | F-069, the owner unprompted |
+| a **profile** is created, written and **found again across a restart and a new day** — patch `0008`'s symptom **not** happening | F-059, F-061 |
+| the game's **own save function writes, and the write is read back** across a restart | Trial 3, F-065 |
+| the **competition progression survives a restart** | Trial 3, session 2, F-065 — *"Tout est pareil et je suis au même endroit que ma précédente sauvegarde"* |
 
-### 1.3 What the build and the reproducibility work established
+### 1.3 Performance and memory, as far as a log can carry them
 
 | Established | By |
 |---|---|
-| the ten-patch SDK's content hash is **identical on four machines** | operation 2, F-044's record |
-| the confinement works, and the **milestone matches its own manifest** | operation 3 |
-| the ten-patch milestone's rebuild verdict is **`DIVERGENCE`**, and it is recorded as such: a pristine tree gives the same functions with the same code, **distributed differently among the files**. The milestone is **not completely reproducible from its recorded inputs**; function by function its code is | F-046 |
-| the eleven-patch candidate's generated code is **identical, file for file, to the pristine ten-patch rebuild's** — the criterion the owner set in arbitrage 14 | F-047, F-048 |
-| the three defects of §3 are **present without patch 0011**, so **none of them is patch 0011's** | the ten-patch control session, F-055 |
-| the SDK stays pinned at `bd833a2`, **eleven patches and no `0012`** | verified again 2026-12-11 (F-075): the eleven files are there and nothing else |
+| **no temporal anomaly in active play**: across the bounded matches, **no second without a presentation request** and **no interval above 500 ms** — the longest is 80 ms (Trial 1) and 44 ms (Trial 7) | Trials 1, 4, 7 — §16 of the validation document |
+| the matches' medians sit together: **57** (Trial 1), **56** and **58** (Trial 4), **56** (Trial 7) presentation **requests** a second | the same |
+| the owner's judgement of smoothness, **in their words and beside the figures**: *"sans ralentissement ou autre"* (Trial 4), *"La fluidité est plutôt bonne"* (Trial 7) | F-069, F-085 |
+| the **game's own memory** stays far under the 2 500 MiB ceiling: **692 → 925 → 1 024 → 1 027 MiB** at the four bounds of a gameplay arc, peak 1 029; flat across three matches in Trial 4 (1 110 → 1 130 → 1 141) | Trial 7, Trial 4 |
+| the scope's memory, **page cache included and not a figure about the game**, reported apart: peak 897 MiB in Trial 7 | Trial 7 |
 
-### 1.4 The instruments, and what they cost to trust
+**Every frame figure of this campaign is a count of presentation REQUESTS, not of images
+displayed** — the gap is verified in the source (F-075), and no log of this port records the screen.
+
+### 1.4 What the build and the reproducibility work established
+
+| Established | By |
+|---|---|
+| the ten-patch SDK's content hash is **identical on four machines** | operation 2 |
+| the milestone **matches its own manifest**; its rebuild verdict is **`DIVERGENCE`**, recorded as such — the same functions with the same code, **distributed differently among the files** | operation 3, F-046 |
+| the eleven-patch candidate's generated code is **identical, file for file, to the pristine ten-patch rebuild's** | F-047, F-048 |
+| the three defects of `BUG-001`…`BUG-003` are **present without patch 0011**, so none is that patch's | the ten-patch control, F-055 |
+| the SDK stays pinned at `bd833a2`, **eleven patches and no `0012`** | verified again 2026-12-12 |
+
+### 1.5 The instruments, and what they cost to trust
 
 | | |
 |---|---|
-| every instrument was exercised **against dummy processes before any use on the game** | rule 9 |
-| Trial 4's watch — six thresholds, a fifteen-second grace, the critical thresholds watched throughout it | **84 checks** across three harnesses, 0 failures (F-067, F-068, F-070) |
-| Trial 6's instrument, which keeps those guard rails | **72 checks**, 0 failures (F-071, F-072) |
-| the defects the validations found in the instruments themselves | **eight**, each recorded with what it would have done: the `EPOCHREALTIME` locale bug that killed the watch loop, the sustain counters that reset on a dip, `watch.tsv` counted as a phase, `times` in a subshell, the harness's env assignments, the grace loop reading a `systemctl` failure as a departure, the automatic stop being a no-op without systemd, and the close criterion of F-074 |
+| every instrument was exercised **against dummy processes before any use on the game** | rule 9, without exception |
+| the validations in force at the end | `trial6.sh` 72 checks · `trial7.sh` 45 · `diag007.sh` 65 · `e1bis.sh` 31 · the capture's reuse in the trials 52 — **all at 0 failures** |
+| **what those validations found in the instruments themselves** | every defect is recorded with what it would have done. The two that mattered most, both caught on dummies before a game ran: a **reproduction of `BUG-007` would have been reported as a suspension** (F-082), and the capture library was loaded **after the window had opened** (F-083) |
+| **what the owner's own answers found** | two false lines in the instruments' reports, both about how a session ended: *"SESSION VOID"* on an experiment that asks for no save, and *"NO close was handled"* on a session the owner confirmed closing (F-081, F-084). Both corrected with the false text left visible |
 
 ---
 
-## 2. What is not concluded, and will not be presented as if it were
+## 2. What is not concluded, and is not presented as if it were
 
 | | Why |
 |---|---|
-| **Trial 5 — sound and commentary** | its unfavourable result of Trial 1 **stands**, and its revalidation waits for LOT-05C (F-064) |
-| **Trial 6, sessions 2 and 3** | **not run.** Session 2 waits on two distinct words of the owner's — the `mnk_mode` edit, then the launch — and session 3 on the configuration being restored byte for byte first |
-| **Trial 7** | criteria approved (C1 to C9, C4 as option (c)), protocol **prepared** in §9.2 of the validation document, **not run** |
-| **whether the candidate is good enough** | not a question this campaign answers. The owner found the sound and the image defective in Trial 1, and §13 showed those defects are the port's as it stands, not patch 0011's |
-| **session A's own setting** | never named, so whether *that* setting held cannot be said (F-061) |
-| **the frame-rate figures** | they are **presentation requests**, and the gap to an image on screen is verified in the source (F-075). No figure of this campaign says what was displayed |
-| **the machine freeze of 2026-12-10** | investigated and **unexplained**: the journal stops 20 s before, `pstore` empty on all six boots, no GPU, memory or storage error. One `free_irq`/`pciehp` kernel warning at a resume, **not attributed** (F-057, F-058) |
-| **whether patch `0010` was needed** | a clean Trial 4 does not show it, and a degraded one would not have shown it failed: no run without it exists to compare with (F-034) |
+| **`BUG-007`'s cause** | **unknown.** The repeat mechanism is established; the cause of the first violation is not. E1 and the five starts of E1-bis reproduced nothing, and the owner **closed that campaign as inconclusive** and refused a further one (F-082, F-083). H0 to H9 are **all open** |
+| **Trial 5 — sound and commentary** | its unfavourable result of Trial 1 **stands**; its revalidation waits for LOT-05C (F-064) |
+| **the exhaustive validation of the keyboard commands** | **not done**, and it cannot be read from a log: an unbound key writes nothing. Reserved by the owner (F-085) |
+| **keyboard and gamepad together** | **never observed** by this campaign; entered in LOT-05C on the owner's instruction |
+| **whether the candidate is good enough** | not a question this campaign answers. The owner found the sound and the image defective in Trial 1, and those defects are the port's as it stands |
+| **images actually displayed, and GPU memory** | not measured by anything here (C7) |
+| **the profiler's influence on a measured violation rate** | **a stated limit of the instrument** (R-34). No capture ever fired on the game, so the limit was never exercised — and it is not resolved |
+| **the machine freeze of 2026-12-10** | investigated and **unexplained** (F-057, F-058). It did not recur |
+| **Trial 6 session 1's close** | **unattributed.** R-23 forbids inventing a confirmation, and the session is not re-run for that alone |
+| **whether the three upstream defects found in our tree bear on any anomaly** | **entirely unproven** (F-081). They are present; no link is established and no correction is applied |
 
 ---
 
-## 3. The seven anomalies, all open
+## 3. The seven anomalies — **all open**
 
-Their evidence is in `docs/ANOMALIES.md`. **Closing an entry is the owner's act**, and none is closed.
+Their evidence is in `docs/ANOMALIES.md`. **Closing an entry is the owner's act, and none is closed.**
 
-| | What it is | Status on 2026-12-11 |
+| | What it is | Status on 2026-12-12 |
 |---|---|---|
-| `BUG-001` | audio crackle in the 3D scenes | **open.** Present **without** patch 0011; **varies between runs**, and a non-deterministic software cause is **not** excluded |
+| `BUG-001` | audio crackle in the 3D scenes | **open.** Present without patch 0011; varies between runs |
 | `BUG-002` | particles drawn in the wrong order | **open.** Present without patch 0011 |
 | `BUG-003` | grey haze and abnormal blur | **open.** Present without patch 0011 |
-| `BUG-004` | the `rmcsave:` error | **open.** **Five occurrences in nine runs**, every one on a first registration and before it. **No consequence observed** — and that means *on the paths those runs took*, by the owner's explicit caution |
-| `BUG-005` | a settings change made in session is not persisted | **open**, in two halves: the **explicit save is validated and works**; a change made **without** invoking it is **lost**. And Trial 4 showed the title **writes a settings file unprompted** at a match boundary — **recorded and not judged**, by the owner's ruling, until the original's expected behaviour is established |
-| `BUG-006` | the keyboard does not respond | **open, and precised**: the keys **reach** the title, and nothing is mapped to them because `mnk_mode` is false by default and this port sets it nowhere. **Not a defect of the port on that evidence**, leaning to a **default-configuration matter** — subject to session 2, the only one that can say whether the implementation works *correctly* once enabled. Kept open **until the comparative summary of the three sessions** |
-| `BUG-007` | 41 976 940 guest access violations at `0x00000004` on thread `0xF800002C`, from start-up, ~95 000 a second | **open, critical for LOT-05C.** One session in eleven. Trial 4 played three matches with the same competition save present and recorded **zero** — which **weakens** the correlation and settles nothing. No cause attributed |
+| `BUG-004` | the `rmcsave:` error | **open.** In **10 of the 22 session logs kept**, every time on a first registration and before it — Trial 7's included. **No consequence observed**, on the paths those sessions took |
+| `BUG-005` | settings and the save | **open**, in two halves: the **explicit save works**; a change made **without** it is **lost**. And the title **rewrites its settings file unprompted at a match boundary** — seen in Trial 4 and **again in Trial 7** — **recorded and not judged**, by the owner's ruling, until the original's expected behaviour is established |
+| `BUG-006` | the keyboard does not respond | **open — requalified by the owner as a default-configuration defect, within the scope actually tested** (F-085): `mnk_mode` is false by default and the candidate sets it nowhere. Open **until its definitive correction is validated**; the exhaustive command validation is reserved, and LOT-05C owes the keyboard/gamepad coexistence check |
+| `BUG-007` | an unbounded loop of guest access violations at `0x00000004` on thread `0xF800002C`, from start-up | **open and critical.** **2 sessions of 20.** Diagnosed read-only (`docs/BUG-007_DIAGNOSIS.md`): mechanism established, cause unknown, **ten hypotheses open**, three upstream defects found present in our SDK with **no link proven**. **No correction proposed or applied** |
+
+**One line is in no entry**: `BaseHeap::Release failed because address is not a region start`, in
+three sessions that played matches (once, twice, twice) and in no other kept log. It is recorded in
+the register's notes and **put before the owner to place**.
 
 ---
 
@@ -93,24 +113,28 @@ Their evidence is in `docs/ANOMALIES.md`. **Closing an entry is the owner's act*
 
 | | |
 |---|---|
-| the milestone `first-playable-match-linux-20261207` | **never run and never modified**; it matches its own manifest, and its folder is read-only |
+| the milestone `first-playable-match-linux-20261207` | **never run and never modified**; it matches its own manifest |
 | the old `fifa2010wc` port | **never touched** |
-| the SDK | pinned at `bd833a2`, **eleven patches, no `0012`**, never modified |
-| saves, shader cache, logging level, system settings | **never modified by any instrument**; Trial 6 writes nothing and asks the title for nothing |
-| the candidate's configuration | **read** and never written. Its initial state is backed up with its hash, and **restoring it is the owner's act** |
-| relaunches | **none automatic**, ever; the one manual re-run arbitrage 13 allows was used once, on 2026-12-08 |
-| external communication | **none**, to anyone, at any point |
-| LOT-05C | **planned and not begun** |
-| LOT-06 (macOS) | not begun |
-| **publication** | **blocked by SSH access alone, and not worked around.** `github-fifawc10` does not resolve **from this machine** — the alias is undefined, `~/.ssh` does not exist, and `.ssh` is **not in this machine's impermanence list**, so it is wiped at every boot (F-076). **The remote branch exists** and, by an independent verification of 2026-12-12, points to **`b9b490f`**. That commit **is an ancestor of HEAD**, so: **60 commits since `main`, of which 36 are already published and 24 are genuinely unpublished**, and **a publication would be a fast-forward — no force-push needed**. The annotated tag's commit is already published; whether the tag *ref* is on the remote cannot be read from here. **The ancestry check is satisfied against the stated tip and must be re-run against the live remote before any push.** No force-push, no protection bypassed |
+| the SDK | pinned at `bd833a2`, **eleven patches, no `0012`**, never modified; **no upstream fix applied** |
+| binaries, generated code | **never rebuilt or regenerated** during the campaign's trials |
+| saves, shader cache, log level, thresholds | **never modified by any instrument.** What changed in the saves was written by the **title** and is in §3 |
+| the candidate's configuration | written **once, by the owner's explicit authorisation**, for Trial 6's session 2 — one root line — and **restored byte for byte**, verified before every session since |
+| relaunches | **none automatic**, ever. E1-bis's five starts were a collective authorisation, **consumed and closed** |
+| external communication | **none.** Three public upstream pages were **read**, on the owner's explicit clarification that passive consultation is not communication (F-081) |
+| system configuration | **nothing of NixOS, no sysctl, no privilege** was changed; the profiler was used from the store by absolute path |
+| LOT-05C, LOT-06 | **not started.** Two studies are **entered** in LOT-05C's roadmap and not begun: the SDK strategy comparison and the keyboard/gamepad coexistence check |
 | pull request nº 2 | **draft, not merged** |
+| **publication** | **not done, and blocked by SSH access alone.** The remote branch points to `b9b490f`, which **is an ancestor of `HEAD`**: **69 commits since `main`, 36 published, 33 unpublished**, and a publication would be a **fast-forward**. `.ssh` is now **listed** in the impermanence file but is **not yet mounted** — `findmnt` shows no bind at `~/.ssh` and `/persist` holds no `.ssh` — so the rebuild or the reboot has not taken effect, and **no key is created before it has** |
 
 ---
 
-## 5. What operation 8 still needs before it can be submitted
+## 5. What is still owed before LOT-05B can be closed
 
-1. **Trial 6's sessions 2 and 3** — two authorisations, then the sessions, then the comparative summary that settles `BUG-006`;
-2. **Trial 7** — the prepared protocol run over the records, which needs no session of its own;
-3. **the owner's final validation** of the rebuild tool's reserves R-12 to R-15, which F-044 reserved for operation 8;
-4. **SSH access restored** — the procedure is in F-076 §4 and is the owner's to carry out — then the ancestry check re-run against the live remote, then the **24** unpublished commits and the tag pushed as a fast-forward;
-5. **nothing else.** Every other operation of F-044 is done and recorded, verdict by verdict.
+1. **the owner's verdict on Trial 7** — its summary is §16 of the validation document;
+2. **the owner's final validation of the rebuild tool's reserves R-12 to R-15**, which F-044 reserved
+   for operation 8;
+3. **whether `BaseHeap::Release failed` becomes an entry** of the register;
+4. **SSH access effective** — the persistence of `.ssh` verified across a reboot, then a key, the
+   ancestry re-checked against the live remote, and the **33** unpublished commits and the tag pushed
+   as a **fast-forward**, after the proprietary-data check. All of it on the owner's word;
+5. **the owner's validation of the closure itself.** Until then LOT-05C and LOT-06 stay not started.

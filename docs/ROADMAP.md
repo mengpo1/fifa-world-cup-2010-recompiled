@@ -242,7 +242,20 @@ maintenant."*
 | **the macOS port's requirements** | LOT-06 needs the SDK's **Metal/MoltenVK and `threading_posix` paths**, and `bd833a2`'s macOS code is already visible in what was read (`#if defined(__APPLE__)` in the suspend paths, `threading_win.cpp` beside it). If a later ReXGlue carries macOS work we would otherwise write ourselves, **that weighs for branch 2** — and it is a reason to settle this study **before** LOT-06, not after |
 
 **Not started, by the owner's own words.** This entry is the record that it is owed; no reading, no
-build and no comparison has begun.
+build and no comparison has begun. **The owner validated its inscription on 2026-12-12** and
+repeated: *"Ne pas commencer cette étude maintenant."*
+
+### Keyboard/gamepad coexistence — entered on the owner's instruction of 2026-12-12, NOT STARTED
+
+*"Prévoir dans LOT-05C la vérification de la coexistence clavier/manette."* `BUG-006` is requalified
+as a **default-configuration defect within the scope actually tested** and stays **open until its
+definitive correction is validated**. Two things are owed to it in this lot, and neither is begun:
+
+| | |
+|---|---|
+| **the coexistence check** | the keyboard's device is **synthetic, lands on player one where a pad lands too, and the two states are merged** (F-071). LOT-05B never observed the two together — its keyboard sessions **refused to start with a pad connected**, precisely so that the keyboard's own behaviour stayed observable. What happens with both is unknown |
+| **the exhaustive command validation** | 25 declared keybinds, and **an unbound key logs nothing**: it needs a per-key protocol with the owner at the keyboard, not a log |
+| **the definitive correction** | not designed. Shipping `mnk_mode = true` is the obvious candidate and is **not proposed here**: whether it is right depends on the coexistence check above |
 
 **State on 2026-12-10**: **nothing is started.** No implementation, and no deep investigation —
 *"Aucune implémentation ni investigation approfondie de LOT-05C pour le moment. Terminer LOT-05B en

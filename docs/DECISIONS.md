@@ -89,6 +89,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-082 | **E1-bis: five starts, zero violations, and the campaign is spent.** The owner authorised **five independent starts of 90 s**, `diag007.sh` reused with **only the time budget changed**, stopping for good at the first reproduction. **All five quiet: 0 access violations, 35 checks and 0 failures**, every start ended on its own deadline, **the saves byte for byte identical five times over**, no shader-cache file lost, nothing left behind. The **ledger is consumed** and the instrument **refuses a sixth start**. **`BUG-007` stays open and critical; H0 to H9 all stay open; nothing was relaunched.** **The campaign covered the right window**: both storms began within the first ~30 s — the rate threshold fell at **11 s** in session 3 — so five 90-second starts cover it **three times over each**. **And the five start-ups are near-identical**: `VmRSS` 648–651 MiB, logs 4.28–4.35 MB, 54–57 presents/s, **6 `dvdini` lines of which 2 errors in every one**, **12 `XamNotifyCreateListener` calls in every one** — which makes *"nothing distinguishes a storm from a quiet session"* **stronger**. **A correction of F-081**: the claim that the `dvdini` count *differed* between quiet sessions was **wrong** — it set 2 error-level lines against 6 lines of any level; **every session measured is identical**. On the crude frequency, **2 of 18 = 11 %** if starts are independent draws at a constant rate (**an assumption, not a finding**): ~6 further starts for an even chance, ~20 for nine in ten — offered for the arbitrage, **not a prediction**. **The owner's analysis instructions were conditional on a reproduction and there was none, so none was performed** — nothing is substituted for the evidence that did not arrive. **And two defects of my own new driver, caught by dummies before any game ran** (31 checks, 0 failures): a reproduction would have been reported as a **suspension**, because `diag007.sh` marks the interruption itself with `bad()`; and *"five starts"* was confused with *"the starts of one invocation"*, which wrote the permanent stop-file after two | **Recorded** (2026-12-12) |
 | F-083 | **E1-bis closed, and LOT-05B's resumption prepared under diagnostic surveillance.** The owner closed E1-bis as **inconclusive for the localisation**, **refused any further campaign devoted to reproducing `BUG-007`**, kept it **open and critical** with **H0 to H9 open** and **particular attention to H6 and H8 without presuming them**, and authorised the **preparation** of a resumption with E1's capture running during the remaining functional trials. **The capture is reused, not reimplemented**: `capture.sh` holds a **verbatim extract of `diag007.sh`** — 142 copied lines, all found verbatim, the four function bodies identical as blocks — and the harness **fails if the two differ by one character**. **`diag007.sh` itself is untouched**, keeping its 65-check validation. `trial6.sh` and `trial7.sh` take **additions only, four places each, 55 lines each**, proved mechanically: **no deletion, no replacement, and removing the additions gives back the previous file byte for byte**; no threshold definition changed, Trial 7's `C1`…`C9` untouched, Trial 6's session machinery untouched, and `TH_AV_CAPTURE` still **defaults to the existing rate**. On a reproduction: the capture fires, **the existing interruption rules apply unchanged**, and `LOT05B-SUSPENDED.txt` **outlives the process** so the next launch is **refused** until the owner lifts it. **40 checks, 0 failures** on dummies — and they found **three defects before any launch**: `capture.sh` was **missing the line initialising `capture_pid`**, so the first session would have died under `set -u` **after the window opened**; the library was resolved against a working directory the trial had already changed, so the refusal came **after the scope was started**; and a 30-second profiler **slowed the dummy enough to swallow the interruption** at 1 500 lines/s, a property of the dummy and not of the title. **The LOT-05C SDK strategy study is entered in the roadmap and not started.** **Nothing is launched** | **Recorded** (2026-12-12) |
 | F-084 | **Trial 6 is complete: session 3 run under surveillance, and `BUG-006` becomes a default-configuration matter.** The owner lifted LOT-05B's suspension, consigned **R-34** — the profiler's possible influence on the measured rate **stays a limit of the instrument**, the measurements before/during/after a capture to be kept, **no threshold changed** — and authorised session 3. **R-34 is implemented with NO further change to either trial**: `capture-rate-window.txt` splits the watch's **own** `watch.tsv` at the capture's bounds, is called from `capture_report` which was already called, reads and writes **no threshold**, and **states the limit instead of resolving it**: *"this instrument CANNOT separate the two … NO causal reading of a difference between them is made"*. Harness: **52 checks, 0 failures**, still **exactly 4 added places** per trial. **Session 3: 366 s, 0 access violations, 29 checks and 0 failures**, no threshold warned, saves byte-for-byte untouched, the capture **armed throughout and never fired** — **2 of 19 sessions have stormed**. The owner: *"Tout est ok"* for the gamepad in the menus, in a match, and for the focus; and *"Oui j'ai fermé moi-même"*, making this **the campaign's second confirmed deliberate close**. **The three sessions differ in ONE line of configuration and in nothing else**, which turns `BUG-006` into a measurement: the host's `F2`/`F4` respond in session 1 while no game key does, one root `mnk_mode = true` turns every key on in session 2, and the gamepad works at the initial bytes in session 3 — so **the emulation functions and the default configuration is what fails**. **Not closed**: the **exhaustive per-key validation is explicitly incomplete** (25 keybinds, and an unbound key logs nothing), and the reclassification is the owner's. **And a false line in session 3's own record, found by the owner's answer**: `phases.txt` said *"NO close was handled"* of the session they confirmed closing — corrected in both trials as it was in `diag007.sh`, with the harness now checking **by name** that this is the only replacement | **Recorded** (2026-12-12) |
+| F-085 | **Trial 7 is run and summarised, `BUG-006` is ruled, and operation 8's material is submitted for final review.** The owner validated Trial 6's comparative summary, **requalified `BUG-006` as a default-configuration defect *"dans le périmètre effectivement testé"*** and kept it **open until its definitive correction is validated**, kept the reserve on the exhaustive command validation, ordered the **keyboard/gamepad coexistence check into LOT-05C**, validated R-34, and authorised Trial 7's complementary session with **C1 to C9 kept whole**. **The session: 1 164 s, 15 preconditions, 32 checks and 0 failures, 0 access violations, no threshold warned, closed by the owner** (*"J'ai fermé"*). **All four bounds announced, none invented.** **No temporal anomaly in active play**: in 894 s of match, **no second without a presentation request** and a longest interval of **44 ms** against the 500 ms criterion. Descriptive figures **left descriptive**: median **56 requests/s**, 21.9 % of seconds below 28 — beside Trial 1's 57 and 20.0 % — and **with half-time unannounced those seconds cannot be assigned**. The owner: ***"La fluidité est plutôt bonne"***, recorded in those words beside the figures, more reserved than Trial 4's and **not interpreted**. **`VmRSS` at every bound: 692 → 925 → 1 024 → 1 027 MiB**, peak 1 029 of a 2 500 ceiling; the scope's memory apart, peak 897. **R-25's two gaps are closed.** Surveillance **armed 1 164 s, never fired**: **2 of 20 sessions**. **Three things recorded and not judged**: the title **rewrote `WCSettings0` unprompted** on a second mount 13 s after the whistle (`BUG-005`, second sighting); `BUG-004` in its usual ordering; and **`BaseHeap::Release failed`**, twice in the match, **in no entry of the register**, present in two earlier match sessions and no other kept log. **Operation 8's summary is rewritten and submitted, closing nothing**: 69 commits since `main`, **33 unpublished**, a fast-forward, **`.ssh` listed but not yet mounted** | **Recorded** (2026-12-12) |
 
 ## F-001 — The reference project changes
 
@@ -5757,3 +5758,78 @@ configuration was modified; nothing was rebuilt or generated; **no threshold was
 level lowered**. The SDK comparative study stays **entered and not started**. LOT-05C and LOT-06
 **stay not started**. All diagnostic data stay in the private tree. Nothing pushed, forced, merged
 or sent.
+
+
+---
+
+## F-085 — Trial 7 run and summarised, `BUG-006` ruled, operation 8 submitted for final review
+
+**Date**: 2026-12-12. **Owner's mandate**: *"Validation de l'essai 6 et lancement de l'essai 7"*.
+
+### 1. The owner's rulings, recorded as given
+
+| | |
+|---|---|
+| Trial 6's comparative summary | **validated** |
+| `BUG-006` | **requalified as a default-configuration defect, *"dans le périmètre effectivement testé"***; **kept open until its definitive correction is validated**; the reserve on the **exhaustive command validation kept**; **keyboard/gamepad coexistence** to be verified in LOT-05C |
+| R-34 and the documentary corrections | **validated** |
+| the SDK comparative study | its inscription **validated**; *"Ne pas commencer cette étude maintenant"* |
+| `BUG-001` to `BUG-007` | **all kept open** |
+| LOT-05C and LOT-06 | **not before the closure of LOT-05B is validated** |
+
+### 2. Trial 7's complementary session
+
+Launched on the owner's explicit authorisation, under diagnostic surveillance, **C1 to C9 kept
+whole**. The complete summary is `docs/LOT-05B_VALIDATION.md` §16; its substance:
+
+- **1 164 s, 32 checks and 0 failures, 0 access violations, no threshold warned.** Closed by the
+  owner — *"J'ai fermé"* — the campaign's **third confirmed deliberate close**.
+- **Four bounds, all the owner's**: `menu1` 192 s, `kickoff` 233 s, `fulltime` 1 127 s, `menu2`
+  1 146 s. **Half-time was not announced**, so the match segment contains it; `menu2` lasted 17 s.
+  Both limits are stated in the summary rather than smoothed.
+- **The two anomaly criteria, in active play: none.** No second without a presentation request in
+  894 s; longest interval **44 ms** against 500 ms. The three "certainly not presented" lines
+  number zero.
+- **The descriptive figures stay descriptive**, as the owner required: median 56 requests a second,
+  21.9 % of seconds below 28 in runs of up to 39 s — beside Trial 1 (57, 20.0 %) and Trial 4 (56 and
+  58; 22.5 % and 36.8 %). **Requests, never images displayed.**
+- **The owner's judgement**: *"La fluidité est plutôt bonne"* — a column of the result. More
+  reserved than Trial 4's wording; **reported, not interpreted**, and neither corrected by the
+  figures nor used to correct them.
+- **Memory, two figures never merged**: the game's own `VmRSS` **692 → 925 → 1 024 → 1 027 MiB** at
+  the four bounds, peak 1 029 of a 2 500 MiB ceiling, +97 MiB across the match; the scope's
+  `memory.current` 525 → 686 → 881 → 894 MiB, peak 897, page cache included. **R-25's two gaps are
+  closed.**
+- **Conditions recorded before and after**: shader cache warm and **unchanged by hash**, 1280x720
+  throughout, vsync on by the SDK's default (provenance stated, not measured), the eleven-patch
+  candidate, route A absent.
+- **The surveillance never fired.** `BUG-007` not reproduced: **2 of 20 sessions.**
+
+### 3. Three things in the log beyond the trial's own questions — recorded, not judged
+
+1. **An unprompted rewrite of `WCSettings0`**, on a second mount of the save device 13 s after the
+   final whistle. The instrument wrote nothing; the title did. `BUG-005`'s unprompted write, a
+   second sighting at the same kind of moment — **not judged a malfunction**, by the owner's ruling.
+2. **`BUG-004`** in its usual ordering, before the first registration; no consequence observed.
+3. **`BaseHeap::Release failed because address is not a region start`**, twice during the match. In
+   **no entry** of the register; present once in the session of 2026-12-11 16:11 and twice in
+   Trial 4, and in no other kept log. **Put before the owner to place; not interpreted.**
+
+### 4. Operation 8
+
+`docs/LOT-05B_SUMMARY.md` is **rewritten and submitted for final review**. It closes nothing: it
+lists what is established with the entry and the owner's words for each line, what is **not**
+concluded, the **seven anomalies all open**, the governance as it stands, and what is still owed —
+the owner's verdict on Trial 7, the final validation of R-12 to R-15, the placement of the
+heap-release line, effective SSH access and the fast-forward publication of **33** unpublished
+commits, and the validation of the closure itself.
+
+**On SSH, the state and nothing more**: `.ssh` is now in the impermanence list, but `findmnt` shows
+**no bind mount** at `~/.ssh` and `/persist` holds no `.ssh`, so the change has **not taken effect**
+— and, by the owner's instruction, **no key is created before the persistence is verified**.
+
+### Governance
+
+No SDK, binary, save, milestone or configuration was modified; nothing was rebuilt or generated; no
+threshold raised, no log level lowered; **no correction of any anomaly proposed or applied**.
+LOT-05C and LOT-06 **not started**. Nothing pushed, forced, merged or sent.
