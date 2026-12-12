@@ -22,12 +22,33 @@ jobs:
       - name: The Python tools parse
         run: python3 -m compileall -q tools
 
-      - name: The tools' own tests
+      # tools/test_rebuild_milestone.py confines what it starts with the real bubblewrap and
+      # fails, rather than skip, where there is none (reserves R-12 and R-13). So the runner
+      # gets one, and this step shows that it confines here before any test relies on it: a
+      # command inside must run, and must not be able to write outside. Hosted runners restrict
+      # unprivileged user namespaces through AppArmor, with an exception for the system's own
+      # bubblewrap; the restriction is lifted only if the first attempt fails, and the step
+      # says so.
+      - name: Bubblewrap confines on this runner
         run: |
-          python3 tools/test_check_no_game_data.py
-          python3 tools/test_check_ctest.py
-          python3 tools/test_check_edition.py
-          python3 tools/test_stage_edition.py
+          command -v bwrap >/dev/null || { sudo apt-get update -q; sudo apt-get install -y -q bubblewrap; }
+          bwrap --version
+          if ! bwrap --ro-bind / / true 2>/dev/null; then
+            echo "::notice::unprivileged user namespaces are restricted here; lifting the AppArmor restriction for this job"
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          bwrap --ro-bind / / true
+          if bwrap --ro-bind / / touch "$PWD/written-through-the-confinement" 2>/dev/null; then
+            echo "::error::bubblewrap let a command write outside: nothing below may rely on it"
+            exit 1
+          fi
+          test ! -e written-through-the-confinement
+
+      # Every tools/test_*.py, found on disk rather than listed here by hand. The runner
+      # fails if a test file is in no list, if a listed one is missing, if one announces a
+      # skip, or if one does not end by stating a pass (tools/run_tool_tests.py).
+      - name: The tools' own tests, none omitted
+        run: python3 tools/run_tool_tests.py
 
       - uses: cachix/install-nix-action@v27
         with:
@@ -37,11 +58,101 @@ jobs:
       - name: The flake inputs match flake.lock
         run: nix flake metadata --no-update-lock-file
 
+      # docs/REPRODUCIBILITY.md names two bubblewraps for the rebuild: the machine's own when
+      # it has one, and otherwise the one of the nixpkgs revision flake.lock pins. The tests
+      # above ran with the runner's own; this runs the rebuild tool's again with the pinned
+      # one, so that both documented commands are exercised before the owner needs them.
+      # Measured here on 2026-12-07: the runner's AppArmor policy lets /usr/bin/bwrap create a
+      # user namespace and refuses one to a bubblewrap from the Nix store ("setting up uid
+      # map: Permission denied"). The restriction is lifted for this job only when that
+      # happens, and the step says so; the tests themselves are what show the confinement.
+      - name: The rebuild tool's tests again, with the pinned bubblewrap
+        run: |
+          bwrap="$(nix build --inputs-from . nixpkgs#bubblewrap --no-link --print-out-paths)/bin/bwrap"
+          "$bwrap" --version
+          if ! "$bwrap" --ro-bind / / true 2>/dev/null; then
+            echo "::notice::a bubblewrap that is not the system's own is refused a user namespace here; lifting the AppArmor restriction for this job"
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          "$bwrap" --ro-bind / / true
+          WC2010_TEST_BWRAP="$bwrap" python3 tools/test_rebuild_milestone.py
+
+      # The first playable match was built against the ten-patch SDK and its binaries name
+      # that store path. Evaluating is enough to know whether it has moved: the path is
+      # derived from the inputs, and nothing has to be built to compare it.
+      - name: The two reference SDK builds still evaluate to their recorded store paths
+        run: python3 tools/check_sdk_variant.py --evaluate
+
       # The derivation's own checkPhase runs ctest and then tools/check_ctest.py against
-      # the console log, the JUnit report and ctest's exit code: 1 677 tests, 1 668 passed,
+      # the console log, the JUnit report and ctest's exit code: 1 682 tests, 1 673 passed,
       # the five known upstream failures by name, 4 skipped. Any other outcome fails here.
+      # It then runs tools/check_test_verdicts.py: the five tests patch 0011 adds must be
+      # present and Passed by name, and the skipped tests must be exactly the four named.
+      # Before compiling anything it runs tools/check_vertex_fetch_sync.py on the patched
+      # tree: the invariant of patch 0010, read from the structure of both command processors.
+      #
+      # This step can also fail with nothing changed: the pinned SDK's own tests have a race
+      # (docs/DECISIONS.md F-042). By the owner's decision of 2026-12-07 (arbitrage 13, F-044)
+      # nothing here retries, the expected failures are not extended and no patch is added.
+      # When the one unexpected failure is an "OpenExisting ..." case and nothing else
+      # differs, the job is run again ONCE, by hand, and the occurrence is recorded in F-042.
+      # A second refusal, or any other failure, is reported and is the owner's to decide.
       - name: The pinned SDK builds on Linux, and its test run is complete
         run: nix build .#rexglue-sdk -L
+
+      - name: What was built is the eleven-patch SDK, by its own record
+        run: python3 tools/check_sdk_variant.py --sdk result --expect eleven
+
+      # The store path says which derivation was built; the content hash says which bytes came
+      # out of it. docs/REPRODUCIBILITY.md records, on one line with the store path, the hash
+      # measured where that document was written. This step prints the hash of the SDK built
+      # on this runner beside it.
+      # It reports and does not gate, and stays so for now by the owner's decision of
+      # 2026-12-07 (arbitrage 12, F-040). Whether the SDK is the same on two machines is a
+      # measurement to record (F-036), not a property this repository requires yet. What
+      # does fail is a hash that cannot be read: a comparison that silently did not happen.
+      # When the store path has moved since the document was written there is nothing to
+      # compare, and the step says so.
+      - name: The content hash of the SDK built here, beside the one recorded
+        run: |
+          path="$(readlink -f result)"
+          here="$(nix path-info --json "$path" | grep -o '"narHash": *"sha256-[^"]*"' | head -1 | grep -o 'sha256-[^"]*')" || true
+          recorded="$(grep -F "\`$path\`" docs/REPRODUCIBILITY.md | grep -o 'sha256-[A-Za-z0-9+/=]*' | head -1)" || true
+          echo "store path : $path"
+          echo "built here : ${here:-could not be read}"
+          echo "recorded   : ${recorded:-none for this store path}"
+          if [ -z "$here" ]; then
+            echo "::error::the content hash of the SDK built here could not be read"
+            exit 1
+          elif [ -z "$recorded" ]; then
+            echo "::notice::docs/REPRODUCIBILITY.md records no hash for this store path: nothing to compare"
+          elif [ "$here" = "$recorded" ]; then
+            echo "::notice::SAME: the SDK built on this runner has the bytes recorded on another machine"
+          else
+            echo "::warning::DIFFERENT: the SDK built on this runner does not have the bytes recorded on another machine"
+          fi
+
+      # The same check the build made, made again here on the record the build installed, so
+      # that the names are in this file and a build that stopped checking them is noticed.
+      - name: The tests of patch 0011 ran and passed, and no skip is unnamed
+        run: |
+          python3 tools/check_test_verdicts.py \
+            --verdicts result/share/rexglue-sdk/test-verdicts.txt \
+            --count ppc.=1462 --count unit.=220 \
+            --require-passed "unit.LoadNamed turns a library name into one path beside the executable" \
+            --require-passed "unit.LoadNamed loads from the folder of the executable with no LD_LIBRARY_PATH" \
+            --require-passed "unit.LoadNamed refuses a name it cannot place beside the executable" \
+            --require-passed "unit.LoadNamed refuses a library only LD_LIBRARY_PATH can reach" \
+            --require-passed "unit.LoadNamed prefers the folder of the executable to LD_LIBRARY_PATH" \
+            --expect-skipped "unit.BitStream Write 16-bit value" \
+            --expect-skipped "unit.BitStream Write byte-aligned" \
+            --expect-skipped "unit.BitStream Write non-byte-aligned" \
+            --expect-skipped "unit.BitStream Write preserves surrounding bits"
+
+      # The installed geometry: the runtime in the SDK, a host executable and its module
+      # somewhere else, LD_LIBRARY_PATH unset. A stand-in for the game, with no game in it.
+      - name: A consumer of the installed SDK loads its module from the folder of its executable
+        run: nix build .#checks.x86_64-linux.sdk-consumer-loads-a-module -L --no-link
 
       - name: The build carries the Vulkan backend and the fetch fix
         run: |
@@ -57,5 +168,53 @@ jobs:
         if: always()
         with:
           name: sdk-test-verdicts
-          path: result/share/rexglue-sdk/test-verdicts.txt
+          path: |
+            result/share/rexglue-sdk/test-verdicts.txt
+            result/share/rexglue-sdk/patch-set.txt
           if-no-files-found: ignore
+
+  # The ten-patch SDK is the one the binaries of the first playable match name by store path.
+  # The job above evaluates it and does not build it; this one builds it from nothing, on a
+  # machine that is not the owner's, and prints the content hash of what came out beside the
+  # one docs/REPRODUCIBILITY.md records (arbitrage 11, F-040). Like the step above for the
+  # eleven-patch SDK it reports and does not gate (arbitrage 12): what fails here is a build
+  # that fails, an SDK that is not the ten-patch one by its own record, or a hash that cannot
+  # be read. The owner's half of the comparison is one command on their machine.
+  sdk-ten:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      # Its checkPhase is the one the milestone's SDK went through: ctest, then
+      # tools/check_ctest.py -- 1 677 tests, 1 668 passed, the five known failures, 4 skipped.
+      # The rule of arbitrage 13 applies here as above: no retry in this workflow; one re-run
+      # by hand when the failure is the race of F-042 and nothing else.
+      - name: The ten-patch SDK, the milestone's, builds from nothing
+        run: nix build .#rexglue-sdk-ten -L --out-link result-ten
+
+      - name: What was built is the ten-patch SDK, by its own record
+        run: python3 tools/check_sdk_variant.py --sdk result-ten --expect ten
+
+      - name: The content hash of the ten-patch SDK built here, beside the one recorded
+        run: |
+          path="$(readlink -f result-ten)"
+          here="$(nix path-info --json "$path" | grep -o '"narHash": *"sha256-[^"]*"' | head -1 | grep -o 'sha256-[^"]*')" || true
+          recorded="$(grep -F "\`$path\`" docs/REPRODUCIBILITY.md | grep -o 'sha256-[A-Za-z0-9+/=]*' | head -1)" || true
+          echo "store path : $path"
+          echo "built here : ${here:-could not be read}"
+          echo "recorded   : ${recorded:-none for this store path}"
+          if [ -z "$here" ]; then
+            echo "::error::the content hash of the SDK built here could not be read"
+            exit 1
+          elif [ -z "$recorded" ]; then
+            echo "::notice::docs/REPRODUCIBILITY.md records no hash for this store path: nothing to compare"
+          elif [ "$here" = "$recorded" ]; then
+            echo "::notice::SAME: the ten-patch SDK built on this runner has the bytes recorded on another machine"
+          else
+            echo "::warning::DIFFERENT: the ten-patch SDK built on this runner does not have the bytes recorded on another machine"
+          fi

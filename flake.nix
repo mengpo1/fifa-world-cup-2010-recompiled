@@ -26,14 +26,36 @@
     in
     {
       packages = forAll (pkgs: {
+        # The SDK this project builds with: the pin and the eleven patches. Its version reads
+        # "0.10.1-eleven" and its output says which patches it carries
+        # (share/rexglue-sdk/patch-set.txt), so it cannot be taken for either reference below.
         rexglue-sdk = pkgs.callPackage ./nix/rexglue-sdk.nix { src = rexglue-src; };
+        rexglue-sdk-eleven = self.packages.${pkgs.system}.rexglue-sdk;
+        # The ten-patch tree: the SDK the first playable match was built with, and the one
+        # that milestone has to be rebuilt with (docs/REPRODUCIBILITY.md). It is the same
+        # derivation `rexglue-sdk` named until 0011 was integrated; nix/reference-sdk.json
+        # holds its store path and CI fails if it moves.
+        rexglue-sdk-ten = pkgs.callPackage ./nix/rexglue-sdk.nix {
+          src = rexglue-src;
+          withNamedModuleLoad = false;
+        };
         # The nine-patch tree, kept buildable so the effect of 0010 is comparable and the
         # state validated before it stays reproducible.
         rexglue-sdk-nine = pkgs.callPackage ./nix/rexglue-sdk.nix {
           src = rexglue-src;
           withVertexFetchFix = false;
+          withNamedModuleLoad = false;
         };
         default = self.packages.${pkgs.system}.rexglue-sdk;
+      });
+
+      # `nix flake check` and CI. Nothing here reads the game either.
+      checks = forAll (pkgs: {
+        # A stand-in for the game, built against the installed SDK, loads a module from the
+        # folder of its executable with no LD_LIBRARY_PATH (nix/sdk-consumer-check.nix).
+        sdk-consumer-loads-a-module = pkgs.callPackage ./nix/sdk-consumer-check.nix {
+          rexglue-sdk = self.packages.${pkgs.system}.rexglue-sdk;
+        };
       });
 
       devShells = forAll (pkgs: {

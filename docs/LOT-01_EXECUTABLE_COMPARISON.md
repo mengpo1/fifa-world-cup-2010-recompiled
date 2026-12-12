@@ -3,6 +3,13 @@
 Measured 2026-12-06. No game was run, no original data was changed, and no guest code was
 generated. Each row says whether it is **measured**, **read** or **unavailable**.
 
+**State on 2026-12-07.** The measurements below stand. The **recommendation of §5 does not**: it
+priced re-deriving the configuration at *"days to weeks"*, an estimate; F-017 measured it at 1.4
+seconds for the pointers, the owner kept our own copy (F-020), and a match was played from the
+rebuilt configuration (F-028). §5.1 and §5.2 are kept as the reasoning of that morning. The two
+copies compared here are **ours and upstream's** — 0.0.0.3 and 0.0.0.2 of the same PAL release
+(F-016). The technical referential is not a third copy: it was built from ours (F-035).
+
 ## 1. What reference data actually exists
 
 This matters more than anything below, because most of the comparison the mandate lists **cannot be

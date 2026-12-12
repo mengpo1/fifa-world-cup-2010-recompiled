@@ -1,8 +1,15 @@
 # The graphics settings inherited from upstream, and how to test them
 
 Read from the pinned SDK (`bd833a2`, tree identical to `v0.10.1`) and from upstream's
-`pc/src/fifawc10_app.h` on 2026-12-06. **No game was run.** Everything below is the source, the
-default values, and a protocol for a trial that has not taken place.
+`pc/src/fifawc10_app.h` on 2026-12-06, **when no game had been run**. Everything below is the
+source, the default values, and a protocol for a four-way trial that has still not taken place.
+
+**Since then** (F-028, 2026-12-07): a match was played on Linux with both settings on, read from the
+app's own log line. Over that session the count of invalid fetch constants was **zero** — the
+setting was on and nothing exercised it. So `gpu_allow_invalid_fetch_constants` is kept because
+upstream requires it and as a precaution, **not** because our edition was measured to need it, and
+§3.2 is to be read with that in mind. The comparison of §4 — the same scene with each setting on and
+off — remains the only thing that would say what either setting is worth here.
 
 ## 1. What upstream applies, and where
 
@@ -98,7 +105,7 @@ their effects apart.
 |---|---|---|
 | 1 | count of *"has \\"invalid\\" type"* warnings, split between vertex and texture | the log, already emitted by the SDK |
 | 2 | draws submitted and draws dropped | the SDK's GPU log at debug |
-| 3 | frames per second over the same fixed interval | the app's own FPS counter and `FIFAWC10_PERF_LOG=1` |
+| 3 | frames per second over the same fixed interval | the app's own FPS counter; `FIFAWC10_PERF_LOG=1` writes nothing on a Release build against the pinned SDK (F-051), so the figure is read from the log's presentation lines, at debug level, by `tools/summarise_present_log.py` |
 | 4 | whether the pitch and the players are drawn | **the owner's eyes**; no screenshot is read by the assistant |
 | 5 | the settings actually in force | the app's own log line of §1 — read, not assumed |
 
@@ -114,9 +121,10 @@ their effects apart.
 
 ### 4.4 What the trial cannot settle
 
-Whether upstream's values are right for *our* disc, if our disc is still the one that fails the
-acceptance test. Until the edition question of F-007 is closed, a trial measures a build whose
-addresses are known not to fit, and any negative result would be uninterpretable.
+Whether upstream's values are *necessary* for our edition. The edition question this paragraph
+first raised is closed — F-020 kept our copy and its configuration was rebuilt for it, so a trial
+no longer measures a build whose addresses do not fit. What a trial with both settings on cannot
+say is what would happen with one off: the first match (F-028) is a single arm of the four.
 
 ## 5. Where this leaves the Linux leg
 
