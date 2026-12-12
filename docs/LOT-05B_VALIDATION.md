@@ -1219,6 +1219,57 @@ mesures existantes avant de renoncer à une nouvelle exécution."* So C8's *"no 
 **The decision is the owner's**, and Trial 7 can be run either way: with the gap stated, or with one
 session that closes it.
 
+### 9.4 The complementary session — prepared 2026-12-12, **not started**, awaiting authorisation
+
+**Retained by the owner, 2026-12-12** (F-077): *"Je retiens la session complémentaire de 25 minutes
+pour compléter les mesures de performance et de mémoire"*, and *"Préparer la session complémentaire
+avec les bornes annoncées et la consignation des conditions d'exécution."*
+
+**It exists to close the two gaps §9.3 names, and nothing else.** It adds no question about the game:
+every judgement of the campaign is already made or already scheduled.
+
+| What it closes | How |
+|---|---|
+| **the game's own memory across a full gameplay arc** | the watch samples `VmRSS` every 2 s and writes it at every announced bound, as it did for Trial 4. Trial 1, Trial 3 and the control session can never be given this |
+| **a second bounded menu segment** | two menu bounds announced, so the one menu segment of Trial 1 becomes comparable instead of merely present |
+| **the execution conditions, recorded rather than inferred** | a conditions block written at the start and again at the end: the shader cache's **file count and hashes**, the resolution the log itself reports, `vsync`, the candidate's identity, route A |
+
+#### The bounds, announced out loud, and they are the point of the session
+
+| Order | Phase file | What the owner says, and when |
+|---|---|---|
+| 1 | `menu1` | when the main menu is **up and idle** — not while it is still loading |
+| 2 | `kickoff` | at the kick-off of a match played normally |
+| 3 | `fulltime` | at the final whistle |
+| 4 | `menu2` | when they are **back in a menu**, after the end-of-match screens |
+| 5 | — | they close the window, **and say that they closed it** (R-23) |
+
+The four bounds give **five** segments, each labelled by C4a's three kinds: `start→menu1` **loading**,
+`menu1→kickoff` **menu**, `kickoff→fulltime` **active play**, `fulltime→menu2` **transition**,
+`menu2→close` **menu**. **A bound not announced is not invented** (rule 7), and the record will say
+which of the five it therefore lacks.
+
+#### The conditions recorded, and where each comes from
+
+| Condition | Source, and it is read not assumed |
+|---|---|
+| shader cache **cold or warm** | the file count and `sha256` of `userdata/cache/shaders/` **before and after**. As of 2026-12-12 it holds **two files**, both written during Trial 6 session 1 — so this session is **warm**, and that is a fact about it, not a defect |
+| resolution | the log's own `guest_output_size=` and `packet_size=` — `1280x720` in every session read so far |
+| `vsync` | declared **`true` by default** in the SDK (`src/graphics/command_processor.cpp:38`) and **not set** by the candidate's configuration, so it is on. Recorded with that provenance |
+| the build | the eleven-patch candidate, route A in force, verified by the same preconditions as every trial |
+| the configuration | **must be byte-identical to the backup** of §8.2 — this session is not a keyboard session and must not carry `mnk_mode` |
+
+#### What it does not do
+
+No save is written or asked for; no setting is changed; the configuration is **read**; `BUG-007`'s watch
+and all six thresholds are in force in their corrected form; the guard rails are Trial 4's as corrected
+by F-068, F-070 and F-074. **It answers no question of the campaign** — it supplies two measurements,
+and the owner's judgement of smoothness is recorded beside them as C4c requires.
+
+Budget **25 minutes**, the owner's to shorten or extend out loud. **The instrument is `trial7.sh`,
+derived from `trial6.sh`, and it is validated against dummies before it is used** — rule 9, and the
+validation is submitted with the launch request.
+
 ### What this trial cannot say
 
 The frame counter counts frames the application presented. It does not know what was in them.

@@ -420,6 +420,38 @@ to decide, it decided.
 **And `BUG-006` stays open**, by the owner's instruction, until the three sessions can be read side by
 side.
 
+### Trial 6, session 2, 2026-12-12: one line of configuration, and the keyboard drives the game (F-077)
+
+Run with `mnk_mode = true` added **in the root table** of the candidate's configuration — the owner's
+explicit authorisation, one line added and nothing else — and the pad unplugged. 566 s, and **the
+campaign's first close confirmed by the user**: *"Je la ferme"*.
+
+> The owner: **"Toutes les touches fonctionnent."**
+
+| Established | Not established |
+|---|---|
+| **the keyboard drives the game once the emulation is enabled.** Session 1 and session 2 differ by **one line of configuration** and by nothing else: the SDK, the binaries, the saves and the milestone are untouched between them | **whether each control does *its own* action.** Nothing swapped, nothing stuck, no second press, a bare arrow giving the stick and `Shift`+arrow the D-pad — the owner said the keys work and **did not walk the table control by control**, and this register does not pretend they did |
+| the settings overlay shows the controller keybinds **not greyed** with `mnk_mode = true`, which is what the source predicts — a second reading of the configuration's state, independent of the code | **the contrast.** Session 1 did not record that display, so greyed-versus-not-greyed is **not observed**; only the not-greyed state under `mnk_mode = true` is |
+| the owner reports **no anomaly** on the focus walk | **the one testable prediction about focus** — that the keyboard driver clears held keys, unlike the pad. The three sub-points were not detailed, so it is **neither confirmed nor denied** |
+
+**So the owner's distinction of 2026-12-11 is answered**, and this is what `BUG-006` has been waiting
+for:
+
+| | |
+|---|---|
+| **a default-configuration matter** | **this.** The implementation works; `mnk_mode` is false by default and this port ships no configuration that turns it on. What is at fault is **a default**, and the remedy is one line in a file — the owner's decision, not a defect of the code |
+| an implementation defect | **nothing supports it.** No control was reported wrong, and the per-control audit that could still find one was not performed |
+
+**And the log confirms none of it, which is said rather than glossed.** The host applies the
+configuration **before** logging starts, so **no `Config:` line has ever been written in any log of
+this campaign** — the key's effect cannot be read there. One line that looked like evidence,
+*"New controller connected to slot 0."*, appears in **session 1 as well**, where the emulation was
+off, and in Trial 4 where a real pad was connected: it discriminates nothing and is not used.
+**The owner's keys are the only evidence that `mnk_mode` took effect.**
+
+**The entry stays open** until the comparative summary of the three sessions, as the owner required.
+Session 3 — the gamepad, on the restored configuration — is what remains.
+
 **No cause is attributed**, as the owner requires. If Trial 6 confirms the entry, LOT-05C covers it;
 if Trial 6 finds the keyboard answering, the entry is closed as an observation that did not reproduce,
 and the record says so plainly; and if Trial 6 shows the configuration explains it, the entry is

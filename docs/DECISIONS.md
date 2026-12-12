@@ -81,6 +81,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-074 | **The deliberate-close criterion was weaker than this record stated**, found by static reading of the pinned SDK: the line *"Window closing, shutting down…"* is emitted by `ReXApp::OnClosing`, which `ProcessQuitRequest` also reaches by turning `SDL_EVENT_QUIT` into a **synthetic** window-close request — and SDL3 raises that on **SIGINT/SIGTERM**, this SDK setting no `SDL_HINT_NO_SIGNAL_HANDLERS`. So `systemctl stop` and a `RuntimeMaxSec` expiry produce **the same line through the same path** as the owner's click: it says a close was handled, not whose. **Every session was re-examined against four conditions** — the line, no interruption record, `Result=success`, and ending before the deadline — and **all twelve with a close line satisfy all four, so no verdict changes**; the two without one are the frozen void session and a refused start. §0 gains **rules 13 and 13bis**, and `trial6.sh` now prints the conditions and claims the owner's act only when they hold. `trial4.sh` is left untouched: its runs were re-examined by hand instead | **Recorded** (2026-12-11) |
 | F-075 | **The night of 2026-12-11: the cloud was impossible and it was said so, and the whole authorised list was done here instead.** The freshness check the owner required **forbids the cloud**: the remote does not resolve **from this machine** and the private material cannot be transferred — though the claim made there that the branch *"was never pushed"* is **false and corrected by F-076**: it exists at `b9b490f`, 24 commits behind, not 59. **Audit**: 73 entries, 73 rows, no gap, **no dangling reference**, and **four stale statements corrected** — the `ROADMAP` operation-7 cell now leads with its present state, §11's order diagram was wrong, §12's table was dated 2026-12-10, and C8 falsely claimed no menu segment was bounded (Trial 1 bounded one, 128 s). **Instruments re-run on dummies: 168 checks, 0 failures**, with my own concurrency blunder disclosed and the collided run discarded. **Static analysis** gave F-074, a verified mechanism for C4b, and **a trap for session 2**: the host flattens TOML, so `mnk_mode` appended at the end of the candidate's file lands under `[log.categories]` and **does nothing** — my instrument accepted it, and now refuses it. **A real defect in `summarise_present_log.py`**: an interval crossing a segment's end was counted inside it, on the very criterion the owner made an anomaly criterion; corrected, and the effect measured — 37 and 40 ms, so **no figure of Trial 4 changes**, and by the settled criteria **Trial 4 raises no anomaly**. **Trial 7's full protocol (§9.2) and `docs/LOT-05B_SUMMARY.md` are prepared and not submitted.** Eight tasks are logged as impossible, each with its reason. The authorised scope is exhausted and work stops | **Recorded** (2026-12-11) |
 | F-076 | **The remote branch does exist, and this record's claim to the contrary is corrected.** `b9b490f` is an object of this repository and **an ancestor of `HEAD`**: **60 commits since `main`, 36 already published, 24 genuinely unpublished**, and a push would be a **fast-forward with no force**. The error was reading a local `rev-parse` failure as a fact about the remote, and quoting the distance from `main` as the unpublished count; both are corrected in place with the false sentences left visible. **Night work is now strictly cloud-only**: if the cloud or the sources fail, work **stops** and does not fall back to the local machine — which is what should have happened on 11 December. **R-23**: the four conditions of F-074 exclude only *our* signal, so a close is **confirmed solely by the owner's words**; rule 13bis amended and `trial6.sh` corrected — **Trial 4 and Trial 6 session 1 are re-labelled *author awaiting confirmation***. **R-24**: the harnesses wrote their evidence into a tmpfs wiped at boot, and I had deleted the copies myself; all four now keep it on the persistent volume. **R-25**: the coverage justification is §9.3 and it **does not** renounce a new execution — the frame-rate requirements are covered, the **memory and shader-cache ones are not**. **And the SSH loss is traced**: this machine runs NixOS impermanence and `.ssh` **is not in the persisted list**, so the key was erased by a reboot — a seven-step procedure is submitted, none of it executed | **Recorded** (2026-12-12) |
+| F-077 | **Trial 6 session 2: one line of configuration, and the keyboard drives the game.** With `mnk_mode = true` in the **root table** — verified as exactly one added line, placed before `[log]` where alone it has effect — the owner: **"Toutes les touches fonctionnent"**, where session 1 had nothing answer. The two sessions differ by **one line and nothing else**, so the owner's distinction is answered: **a default-configuration matter, not an implementation defect**. `BUG-006` stays **open** until the comparative summary; session 3 remains. **And the campaign's first close confirmed by the user** (R-23): the four technical conditions held *and* the owner said *"Je la ferme"*. **R-23 applied backwards without inventing anything**: twelve sessions read *author not confirmed*, two carry only intent declared in advance, one — Trial 2 session B's *"Tu peux fermer la fenêtre"*, addressed to the assistant, which did not act on it — is **an ambiguity recorded rather than resolved**. No verdict changes, because a signal and a click reach the title by the same path. **Counts recomputed on named references**: 61 total since `main`, **36 published, 25 not**, additive. **SSH**: `.ssh` is still **not** persisted and `~/.ssh` does not exist, so **no key is created and none can be overwritten** — persistence first, verified by `findmnt` and a reboot. §9.4 prepares Trial 7's complementary session | **Recorded** (2026-12-12) |
 
 ## F-001 — The reference project changes
 
@@ -4881,3 +4882,119 @@ knows that and the assistant does not.
 No SDK, binary, milestone, save or local configuration was modified; nothing was pushed, forced,
 merged or sent. `/etc/nixos` was **read** and not written. **`BUG-001` to `BUG-007` stay open**, and
 **LOT-05C and LOT-06 stay not begun.**
+
+---
+
+## F-077 — Trial 6 session 2: one line of configuration, and the keyboard drives the game — with the campaign's first confirmed close
+
+**Run 2026-12-12 on the owner's two explicit authorisations** — *"J'autorise explicitement l'ajout de
+`mnk_mode = true` à la racine du TOML du candidat, avant toute section"* and *"J'autorise explicitement
+le lancement de la session 2, manette débranchée"*.
+
+### The edit, and how it was verified rather than trusted
+
+The line was placed at **line 15, in the root table**, immediately after `game_data_root` and **before
+`[log]`** at line 17 — the placement F-075 showed to be the only effective one, the candidate's file
+ending with `[log.categories]` where an appended key would have become `log_categories_mnk_mode` and
+done nothing. Verified against the backup: **one line added, zero removed**, and the instrument's own
+precondition agreed — *"the configuration differs from the milestone's by exactly one added line, and
+it is `mnk_mode = true`"*. The backup of §8.2 was confirmed intact first.
+
+Session `trial6s2-20261212T091616Z`, 10:16:16 → 10:25:42 +0100, **566 s** of a 1 500 s budget.
+**14 preconditions and 27 end-of-session checks, 0 failures.**
+
+### What the owner established
+
+> **"Toutes les touches fonctionnent."** — then *"Le focus est ok et F4 non grisés"*, then
+> **"Je la ferme"**.
+
+| Established | Not established |
+|---|---|
+| **the keyboard drives the game once the emulation is on.** Sessions 1 and 2 differ by **one line of configuration and nothing else** — no SDK, binary, save or milestone changed between them | **whether each control does its own action**: nothing swapped, stuck, needing a second press, a bare arrow giving the stick and `Shift`+arrow the D-pad. The owner said the keys work and **did not walk the table control by control**; the record does not pretend otherwise |
+| the overlay shows the controller keybinds **not greyed** under `mnk_mode = true`, as the source predicts — a second, independent reading of the configuration's state | **the contrast**: session 1 never recorded that display, so greyed-versus-not-greyed is **not observed** |
+| **no anomaly** on the focus walk, by the owner's judgement | the one testable prediction — the keyboard driver clearing held keys where the pad does not — is **neither confirmed nor denied**, the three sub-points not having been detailed |
+
+**So the owner's distinction is answered: a default-configuration matter, not an implementation
+defect.** The implementation works; it had never been switched on. Nothing supports an implementation
+defect, and the per-control audit that could still find one was not performed. **`BUG-006` stays open**
+until the comparative summary of the three sessions, as the owner required; session 3 is what remains.
+
+### The termination — the campaign's first close confirmed by the user (R-23)
+
+All four technical conditions of rule 13bis hold: the title logged the close line at 10:25:42, **no
+stop was asked of the scope**, `Result=success`, and 566 s of a 1 500 s budget — so **no `SIGTERM` of
+ours produced it**. **And the owner stated the act as they performed it**: *"Je la ferme"*.
+
+**That is the first termination of this campaign that satisfies R-23 in full.** The instrument printed
+its own limit while the session ran — *"whether it was a deliberate close is NOT established here
+(R-23) … author awaiting the owner's confirmation"* — and the owner's words supplied what it could not.
+
+### R-23 applied backwards, without inventing a confirmation
+
+The owner: *"réexaminer les sessions antérieures avec le nouveau critère, sans inventer de
+confirmation utilisateur."* Every session re-read for the owner's **own words about the close**:
+
+| Session | What the owner actually said | Under R-23 |
+|---|---|---|
+| Trial 0, Trial 0b, Trial 1, the control session, Trial 2 session C, Trial 3 session 1 and 2, Trial 4, Trial 6 session 1 | **nothing about closing the window.** Trial 1 has *"Tu peux arrêter"* — an instruction to stop, not a statement of the act | **close request handled, author not confirmed** |
+| Trial 2, session A | *"Je ne peux pas fermer le jeu car c'est un jeu console"* — a statement of **inability** through the game's menu, which is what made §4 be amended | **not confirmed** |
+| Trial 2, sessions B-bis and C | the owner's **authorisations**, given *before* each session, announced *"fermer volontairement la fenêtre"* and *"terminer par une fermeture volontaire"* | **intent declared in advance, act not confirmed afterwards.** Closer than the others, and still not a confirmation |
+| Trial 3, session 1 | *"Après fermeture volontaire de la fenêtre et contrôles de fin de session 1, j'autorise le lancement de la session 2"* — their own words describing the close as voluntary, in the message reporting the match | **the strongest case in the campaign**, and still phrased as a sequence, not as *"I closed it"*. **Not counted as a confirmation** |
+| **Trial 2, session B** | **"Tu peux fermer la fenêtre"** — addressed to the assistant | **an ambiguity worth naming.** The assistant does **not** close windows and did not; the title nevertheless handled a close request. So either the owner closed it after writing that, or something else did. **Not confirmed, and the ambiguity is recorded rather than resolved** |
+
+**What this changes, and what it does not.** No functional verdict rests on *who* closed a window —
+and there is a structural reason, read in the source for F-074: **a signal and a click reach the title
+through the same code path**, so the title was given exactly the same chance to act at exit either
+way. What changes is the **label**: twelve sessions now read *"close request handled, author not
+confirmed"*, one reads *"intent declared in advance"* twice, and **one** reads *"confirmed by the
+user"*. **No confirmation was invented, and the owner may supply any of them at any time.**
+
+### The commit counts, recomputed on references named explicitly
+
+The owner: *"Recalculer le nombre de commits publiés et non publiés sur des références identiques."*
+With `main` = `498d18a`, the reported remote tip `b9b490f`, and `HEAD` = `1ec60f0`:
+
+| Interval | Commits |
+|---|---|
+| `main..HEAD` — **total since `main`** | **61** |
+| `main..b9b490f` — **already published** | **36** |
+| `b9b490f..HEAD` — **not published** | **25** |
+
+**Additive: 36 + 25 = 61.** `b9b490f` is an ancestor of `HEAD` and **not** of `main`, which places it
+after `main` as it should be. The total moves with every commit; **the 36 do not**.
+
+### SSH: the persistence check the owner required, done before any key exists
+
+*"Vérifier la persistance effective du répertoire `.ssh` avant la création d'une nouvelle clé"* and
+*"Ne jamais écraser une clé existante."* Checked 2026-12-12:
+
+| | |
+|---|---|
+| `.ssh` in the user's list of persisted directories | **absent** — step 1 of F-076 has not been done |
+| a persistent copy of `.ssh` | **does not exist** |
+| `~/.ssh` | **does not exist**, so **there is no key that could be overwritten** |
+| conclusion | **no key is to be created yet.** Creating one now would put it in a directory wiped at the next boot, which is the fault F-076 exists to fix. The order stands: **persistence first, verified, then the key** |
+
+**The verification to run after the rebuild**, and it is the one that proves persistence rather than
+assuming it: `findmnt ~/.ssh` must show a bind mount from persistent storage, and a file written
+there must still be present **after a reboot**. Only then step 2.
+
+### What is prepared and not started
+
+**§9.4 of the validation document** holds the complementary session of Trial 7, retained by the owner:
+four bounds to be announced out loud (`menu1`, `kickoff`, `fulltime`, `menu2`), the five segments they
+cut and their three kinds, the conditions to be recorded — the shader cache's files and hashes
+(**two files, both written during Trial 6 session 1, so the session is warm**), the resolution the log
+itself gives (**1280x720**), and `vsync`, **declared `true` by default in the SDK and not set by the
+configuration**. Its instrument, `trial7.sh`, is to be derived from `trial6.sh` and **validated against
+dummies before use**, the validation submitted with the launch request.
+
+### Governance
+
+The candidate's configuration now carries **one authorised line** and nothing else; the backup is
+intact and **restoring it before session 3 is the owner's act**, which session 3 refuses to start
+without verifying byte for byte. No SDK, binary, milestone or save was modified — **4 save files byte
+for byte identical before and after, and 0 mounts of the save device**. 0 guest access violations;
+3 errors, 48 warnings; `VmRSS` 1 051 MiB at its peak against a 1 500 MiB warn; **no threshold warned**.
+**`BUG-001` to `BUG-007` stay open. LOT-05C and LOT-06 stay not begun.** Nothing pushed, forced,
+merged or sent.
