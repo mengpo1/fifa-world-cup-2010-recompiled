@@ -85,10 +85,15 @@ jobs:
 
       # LOT-05C's A-candidate (docs/LOT-05C-B_IMPLEMENTATION.md): its six patches touch only the
       # SDK's runtime sources and tests, never an installed header, a template or the code
-      # generator, so the game's generated code cannot differ from the current candidate's; and
-      # the eleven-patch SDK the current Linux candidate was built with has not moved.
+      # generator, so the game's generated text cannot change (whether the compiled objects are
+      # the same is checked on the owner's machine, M4 step 5); and the eleven-patch SDK the
+      # current Linux candidate was built with has not moved. The experimental patch 0201,
+      # outside the A-candidate (F-097), is held to the same rule.
       - name: The A-candidate's patches touch only the SDK's runtime and tests
         run: python3 tools/check_candidate_a.py patches
+
+      - name: The experimental patch touches only the SDK's runtime and tests
+        run: python3 tools/check_candidate_a.py patches --dir patches/rexglue-sdk-experimental
 
       - name: The A-candidate leaves the eleven-patch SDK where it was
         run: python3 tools/check_candidate_a.py evaluate
@@ -229,10 +234,12 @@ jobs:
             echo "::warning::DIFFERENT: the ten-patch SDK built on this runner does not have the bytes recorded on another machine"
           fi
 
-  # LOT-05C's A-candidate, in its two variants (docs/LOT-05C-B_IMPLEMENTATION.md). Each
+  # LOT-05C's A-candidate, in its two variants (docs/LOT-05C-B_IMPLEMENTATION.md), and the
+  # experimental build outside it (the full A-candidate plus 0201, whose setting defaults to the
+  # SDK's behaviour; F-097). Each
   # derivation checks its patched source before compiling, the symbols of the signal-handler
   # code after compiling, and its own test run against expected figures: the eleven-patch
-  # figures plus the tests the candidate adds, each required by name. Neither is used by the
+  # figures plus the tests the candidate adds, each required by name. None is used by the
   # port until the owner builds a candidate with it on their machine. The rule of arbitrage 13
   # applies here as above: no retry in this workflow; one re-run by hand for F-042 alone.
   candidate-a:
@@ -240,7 +247,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [candidate-a-diag, candidate-a]
+        variant: [candidate-a-diag, candidate-a, experimental-edram]
     steps:
       - uses: actions/checkout@v4
 

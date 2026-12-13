@@ -70,6 +70,14 @@
           rexglue-sdk = self.packages.${pkgs.system}.rexglue-sdk;
           withBackports = true;
         };
+        # Outside the A-candidate: its full variant plus the experimental patch 0201 (F-097). Its
+        # setting defaults to the SDK's behaviour; it is built and tested, and nothing of the port
+        # is built against it without the owner's authorisation.
+        rexglue-sdk-experimental-edram = pkgs.callPackage ./nix/rexglue-sdk-candidate-a.nix {
+          rexglue-sdk = self.packages.${pkgs.system}.rexglue-sdk;
+          withBackports = true;
+          withExperimentalEdram = true;
+        };
         # LOT-05C's B-candidate (nix/rexglue-sdk-candidate-b.nix): upstream v0.14.0 as released,
         # independent of the pin and of the A-candidate. Not the default, and nothing of the port
         # is built against it: re-targeting the port to it ends in a regeneration (stage C6).

@@ -79,11 +79,14 @@ void XThread::RundownAPCs() {
 }
 """
 
+EDRAM = ("REXCVAR_DEFINE_BOOL(edram_wrap_render_targets, true, \"GPU\", \"...\");\n"
+         ": LastRenderTargetEndTiles(edram_bases_sorted[0].first, wrap)) -\n")
+
 RELEASE = ('    REXSYS_ERROR("BaseHeap::Release failed because address is not a region start");\n'
            '{report}    return false;\n')
 
 
-def source_tree(root, diagnostics=True, backports=False, **override):
+def source_tree(root, diagnostics=True, backports=False, edram=False, **override):
     """A tree with only what the checker reads. `override` replaces whole files."""
     files = {
         "src/core/exception_handler_posix.cpp":
@@ -103,7 +106,17 @@ def source_tree(root, diagnostics=True, backports=False, **override):
         "src/graphics/vulkan/render_target_cache.cpp": GAMMA.format(op="==" if backports else "!="),
         "src/graphics/d3d12/render_target_cache.cpp": GAMMA.format(op="==" if backports else "!="),
         "src/system/xthread.cpp": APC_FIXED if backports else APC_PIN,
+        "src/core/unclaimed_fault_posix.cpp":
+            "size_t words = StackWordsToCopy(*mapping, sp);\n" if diagnostics else "",
+        "src/core/unclaimed_fault_report.h": "bool readable = false;\n" if diagnostics else "",
+        "src/core/stale_file_mappings.cpp":
+            "if (!ParseFileMappingName(n, prefix, &pid)) continue;\nif (errno == ESRCH) {}\n"
+            if backports else "",
+        "src/graphics/pipeline/render_target/cache.cpp":
+            (EDRAM if edram else "") + "REXCVAR_DEFINE_BOOL(mrt_edram_used_range_clamp_to_min, true,\n",
     }
+    if edram:
+        files["src/graphics/pipeline/render_target/edram_wrap.h"] = "LastRenderTargetEndTiles\n"
     files.update(override)
     for relative, text in files.items():
         write(root / relative, text)
@@ -213,6 +226,34 @@ with tempfile.TemporaryDirectory() as d:
                                   RELEASE.format(report="    release_report::Report(failure);\n")})
     code, out = run(["source", "--source", str(reversed_shm), "--expect", "full"])
     expect("stale names removed after the new name is made are refused", code, out, 1, "0106 shm")
+
+    unbounded = source_tree(root / "src-unbounded", diagnostics=True, backports=False, **{
+        "src/core/unclaimed_fault_posix.cpp": "memcpy(words, sp, kStackWords * 8);\n"})
+    code, out = run(["source", "--source", str(unbounded), "--expect", "diagnostics"])
+    expect("stack words copied without asking the mapping are refused (R-41)", code, out, 1,
+           "0101 stack")
+
+    loose = source_tree(root / "src-loose-names", diagnostics=True, backports=True, **{
+        "src/core/stale_file_mappings.cpp": "if (starts_with(n, prefix)) shm_unlink(n);\n"})
+    code, out = run(["source", "--source", str(loose), "--expect", "full"])
+    expect("stale names matched by prefix only are refused (R-43)", code, out, 1,
+           "0106 exact form")
+
+    edram = source_tree(root / "src-edram", diagnostics=True, backports=True, edram=True)
+    code, out = run(["source", "--source", str(edram), "--expect", "full",
+                     "--experimental-edram"])
+    expect("the experimental build is recognised", code, out, 0, "full variant")
+    code, out = run(["source", "--source", str(edram), "--expect", "full"])
+    expect("an A-candidate carrying the experimental patch is refused", code, out, 1,
+           "0201 edram")
+    code, out = run(["source", "--source", str(full), "--expect", "full", "--experimental-edram"])
+    expect("an experimental build without its patch is refused", code, out, 1, "0201 edram")
+    off = source_tree(root / "src-edram-off", diagnostics=True, backports=True, edram=True, **{
+        "src/graphics/pipeline/render_target/cache.cpp":
+            EDRAM.replace("render_targets, true", "render_targets, false")})
+    code, out = run(["source", "--source", str(off), "--expect", "full", "--experimental-edram"])
+    expect("an experimental setting that is off by default is refused", code, out, 1,
+           "0201 edram")
 
     code, out = run(["source", "--source", str(root / "nowhere"), "--expect", "full"])
     expect("a tree that cannot be read cannot be checked", code, out, 2, "cannot read")

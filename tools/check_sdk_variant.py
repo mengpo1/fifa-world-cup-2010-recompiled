@@ -14,6 +14,12 @@ and, from LOT-05C, two builds of the A-candidate on top of the eleven-patch one 
   candidate-a        eleven, then patches/rexglue-sdk-candidate-a/0101-0106: the diagnostics
                      and the three back-ports
 
+one experimental build on top of the A-candidate, outside it (owner decision of 2026-12-13, F-097):
+
+  experimental-edram candidate-a, then patches/rexglue-sdk-experimental/0201: an init-only GPU
+                     setting whose default is the SDK's behaviour. Never used to build the port
+                     without the owner's authorisation
+
 and one build of the B-candidate, independent of all of them (F-095):
 
   candidate-b        upstream v0.14.0 as released, with no patch: its record is the one line
@@ -57,11 +63,13 @@ REPO = Path(__file__).resolve().parent.parent
 REFERENCES = REPO / "nix" / "reference-sdk.json"
 PATCHES = REPO / "patches" / "rexglue-sdk"
 CANDIDATE_A_PATCHES = REPO / "patches" / "rexglue-sdk-candidate-a"
+EXPERIMENTAL_PATCHES = REPO / "patches" / "rexglue-sdk-experimental"
 # The first three candidate patches are the diagnostics; the diagnostic variant carries only them.
 CANDIDATE_A_DIAGNOSTICS = 3
 # What nix/rexglue-sdk-candidate-b.nix writes into its own patch-set.txt.
 CANDIDATE_B_RECORD = "upstream v0.14.0 54dc932a01b044847f022810a6abbb9d4f8ca4d4, no patch"
-VARIANTS = ("nine", "ten", "eleven", "candidate-a-diag", "candidate-a", "candidate-b")
+VARIANTS = ("nine", "ten", "eleven", "candidate-a-diag", "candidate-a", "experimental-edram",
+            "candidate-b")
 PATCH_SET = Path("share") / "rexglue-sdk" / "patch-set.txt"
 CMAKE_DIR = Path("lib") / "cmake" / "rexglue"
 
@@ -107,7 +115,8 @@ def candidate_patches(candidate_dir):
     return sorted(p.name for p in Path(candidate_dir).glob("*.patch"))
 
 
-def identify(root, refs, patches_dir, candidate_dir=CANDIDATE_A_PATCHES):
+def identify(root, refs, patches_dir, candidate_dir=CANDIDATE_A_PATCHES,
+             experimental_dir=EXPERIMENTAL_PATCHES):
     """(variant, explanation). variant is one of VARIANTS, or None for unknown."""
     record = root / PATCH_SET
     if record.exists():
@@ -128,6 +137,11 @@ def identify(root, refs, patches_dir, candidate_dir=CANDIDATE_A_PATCHES):
             if listed == wanted + candidate:
                 return "candidate-a", (f"its patch set is the {len(wanted)} patches, then the "
                                        f"A-candidate's {len(candidate)} patches")
+            experimental = candidate_patches(experimental_dir)
+            if experimental and listed == wanted + candidate + experimental:
+                return "experimental-edram", (
+                    f"its patch set is the {len(wanted)} patches, the A-candidate's "
+                    f"{len(candidate)} patches, then the {len(experimental)} experimental one(s)")
         missing = [n for n in wanted if n not in listed]
         extra = [n for n in listed if n not in wanted]
         detail = []
@@ -148,7 +162,8 @@ def identify(root, refs, patches_dir, candidate_dir=CANDIDATE_A_PATCHES):
 def check_sdk(args):
     refs, _ = load_references(args.references)
     root = sdk_root(args.sdk)
-    variant, why = identify(root, refs, args.patches, args.candidate_patches)
+    variant, why = identify(root, refs, args.patches, args.candidate_patches,
+                            args.experimental_patches)
     shown = variant or "unknown"
     if variant == args.expect:
         print(f"OK: {root} is the {shown}-patch SDK: {why}")
@@ -216,6 +231,8 @@ def main(argv):
     ap.add_argument("--references", default=str(REFERENCES), help=argparse.SUPPRESS)
     ap.add_argument("--patches", default=str(PATCHES), help=argparse.SUPPRESS)
     ap.add_argument("--candidate-patches", default=str(CANDIDATE_A_PATCHES), help=argparse.SUPPRESS)
+    ap.add_argument("--experimental-patches", default=str(EXPERIMENTAL_PATCHES),
+                    help=argparse.SUPPRESS)
     args = ap.parse_args(argv[1:])
     if args.sdk and not args.expect:
         ap.error("--sdk needs --expect: this script refuses, it does not merely describe")

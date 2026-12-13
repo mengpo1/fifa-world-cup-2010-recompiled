@@ -1,7 +1,9 @@
 Report the first unclaimed fault of the process once, with its context (LOT-05C, arbitrages 2 and 4).
 Diagnostic only: the fault is still returned from unchanged, so the behaviour and the existing
 interruption thresholds stay as they are. Async-signal-safe in the handler; logged once from the
-GPU vsync thread. Adds four tests to the SDK suite. Written for this port.
+GPU vsync thread. Stack words are copied only from a readable mapping that holds the stack
+pointer, and never past its end; otherwise none are copied (reserve R-41). Adds five tests to the
+SDK suite. Written for this port.
 
 diff --git a/src/core/CMakeLists.txt b/src/core/CMakeLists.txt
 index 1ddafd08..586a0697 100644
@@ -142,10 +144,10 @@ index 00000000..84ae4ca6
 +}  // namespace rex::arch::unclaimed_fault
 diff --git a/src/core/unclaimed_fault_posix.cpp b/src/core/unclaimed_fault_posix.cpp
 new file mode 100644
-index 00000000..a2c2cb30
+index 00000000..c4a45397
 --- /dev/null
 +++ b/src/core/unclaimed_fault_posix.cpp
-@@ -0,0 +1,157 @@
+@@ -0,0 +1,159 @@
 +/**
 + * The first unclaimed fault, gathered inside the POSIX signal handler.
 + *
@@ -269,14 +271,16 @@ index 00000000..a2c2cb30
 +#endif
 +  report.thread_id = rex::thread::current_thread_id();
 +
-+  // The stack words are copied only from the mapping that holds the stack pointer, and never past
-+  // its end: a copy that ran off the top of a thread's stack would fault here, where SIGSEGV is
-+  // blocked, and end the process. Where the mapping cannot be read (not Linux), nothing is copied.
++  // The stack words are copied only from the mapping that holds the stack pointer, only if that
++  // mapping is readable, and never past its end: a copy that faulted here, where SIGSEGV is
++  // blocked, would end the process. In doubt -- no mapping found, not readable, not aligned, or
++  // not Linux -- nothing is copied (StackWordsToCopy).
 +  MapsLine stack_mapping;
 +  if (host_sp && FindMapping(host_sp, &stack_mapping)) {
-+    const uint64_t available = (stack_mapping.end - host_sp) / sizeof(uint64_t);
-+    const size_t words = available < kStackWords ? size_t(available) : kStackWords;
-+    std::memcpy(report.stack, reinterpret_cast<const void*>(host_sp), words * sizeof(uint64_t));
++    const size_t words = StackWordsToCopy(stack_mapping, host_sp);
++    if (words) {
++      std::memcpy(report.stack, reinterpret_cast<const void*>(host_sp), words * sizeof(uint64_t));
++    }
 +    report.stack_count = words;
 +  }
 +
@@ -305,10 +309,10 @@ index 00000000..a2c2cb30
 +#endif  // !_WIN32
 diff --git a/src/core/unclaimed_fault_report.h b/src/core/unclaimed_fault_report.h
 new file mode 100644
-index 00000000..73add8f3
+index 00000000..f9ce61d0
 --- /dev/null
 +++ b/src/core/unclaimed_fault_report.h
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,150 @@
 +/**
 + * The first unclaimed fault, recorded once in the signal handler and logged once afterwards.
 + *
@@ -397,12 +401,21 @@ index 00000000..73add8f3
 +  uint64_t start = 0;
 +  uint64_t end = 0;
 +  uint64_t file_offset = 0;
++  /** The mapping's first permission is 'r'. Unknown means not readable. */
++  bool readable = false;
 +  /** Base name of the mapped file, empty for an anonymous mapping. */
 +  char name[kModuleNameMax] = {};
 +};
 +
 +/** Parses `start-end perms offset dev inode [path]`. Async-signal-safe. */
 +bool ParseMapsLine(const char* line, size_t length, MapsLine* out);
++
++/**
++ * How many words of the stack may be copied from `sp`: none unless `sp` lies in `mapping`, the
++ * mapping is readable and `sp` is word-aligned; never past the mapping's end; at most kStackWords.
++ * In doubt, none. Pure and async-signal-safe.
++ */
++size_t StackWordsToCopy(const MapsLine& mapping, uint64_t sp);
 +
 +/**
 + * Formats `report` as the lines of the report, each starting with "[unclaimed-fault] ", into
@@ -452,10 +465,10 @@ index 00000000..73add8f3
 +}  // namespace rex::arch::unclaimed_fault
 diff --git a/src/core/unclaimed_fault_state.cpp b/src/core/unclaimed_fault_state.cpp
 new file mode 100644
-index 00000000..399dfec3
+index 00000000..3caafcbf
 --- /dev/null
 +++ b/src/core/unclaimed_fault_state.cpp
-@@ -0,0 +1,294 @@
+@@ -0,0 +1,304 @@
 +/**
 + * The first unclaimed fault: its storage, the count, and the formatting of the report.
 + *
@@ -608,6 +621,7 @@ index 00000000..399dfec3
 +    return false;
 +  }
 +  ++p;
++  parsed.readable = p < end && *p == 'r';
 +  SkipField(p, end);  // permissions
 +  if (!ParseHex(p, end, &parsed.file_offset)) {
 +    return false;
@@ -634,6 +648,15 @@ index 00000000..399dfec3
 +  parsed.name[count] = '\0';
 +  *out = parsed;
 +  return parsed.end > parsed.start;
++}
++
++size_t StackWordsToCopy(const MapsLine& mapping, uint64_t sp) {
++  if (!mapping.readable || sp < mapping.start || sp >= mapping.end ||
++      sp % sizeof(uint64_t) != 0) {
++    return 0;
++  }
++  const uint64_t available = (mapping.end - sp) / sizeof(uint64_t);
++  return available < kStackWords ? size_t(available) : kStackWords;
 +}
 +
 +size_t FormatReport(const Report& report, char* out, size_t capacity) {
@@ -904,10 +927,10 @@ index 25627577..bc2eb345 100644
      system/guest_path_test.cpp
 diff --git a/tests/unit/core/unclaimed_fault_report_test.cpp b/tests/unit/core/unclaimed_fault_report_test.cpp
 new file mode 100644
-index 00000000..f09f6e7a
+index 00000000..ffc9bdf1
 --- /dev/null
 +++ b/tests/unit/core/unclaimed_fault_report_test.cpp
-@@ -0,0 +1,236 @@
+@@ -0,0 +1,266 @@
 +/**
 + * @file        unclaimed_fault_report_test.cpp
 + * @brief       The report of the first unclaimed fault (added by the 2010 FIFA World Cup port,
@@ -962,6 +985,36 @@ index 00000000..f09f6e7a
 +
 +  const char* broken = "not a maps line";
 +  CHECK_FALSE(uf::ParseMapsLine(broken, std::strlen(broken), &line));
++}
++
++TEST_CASE("unclaimed fault: stack words are copied only from a readable mapping, never past its end",
++          "[core][unclaimed_fault]") {
++  uf::MapsLine stack;
++  const char* rw = "7ffd0000-7ffd2000 rw-p 00000000 00:00 0   [stack]\n";
++  REQUIRE(uf::ParseMapsLine(rw, std::strlen(rw), &stack));
++  CHECK(stack.readable);
++  CHECK(uf::StackWordsToCopy(stack, 0x7ffd1000) == uf::kStackWords);
++  CHECK(uf::StackWordsToCopy(stack, 0x7ffd2000 - 3 * 8) == 3);   // three words before the end
++  CHECK(uf::StackWordsToCopy(stack, 0x7ffd2000 - 8) == 1);
++  CHECK(uf::StackWordsToCopy(stack, 0x7ffd2000) == 0);           // the end is outside
++  CHECK(uf::StackWordsToCopy(stack, 0x7ffcfff8) == 0);           // below the start
++  CHECK(uf::StackWordsToCopy(stack, 0x7ffd1004) == 0);           // not aligned: in doubt, none
++
++  uf::MapsLine guard;
++  const char* none = "7ffc0000-7ffd0000 ---p 00000000 00:00 0 \n";
++  REQUIRE(uf::ParseMapsLine(none, std::strlen(none), &guard));
++  CHECK_FALSE(guard.readable);
++  CHECK(uf::StackWordsToCopy(guard, 0x7ffc8000) == 0);
++
++  uf::MapsLine write_only;
++  const char* wo = "7ffc0000-7ffd0000 -w-p 00000000 00:00 0 \n";
++  REQUIRE(uf::ParseMapsLine(wo, std::strlen(wo), &write_only));
++  CHECK(uf::StackWordsToCopy(write_only, 0x7ffc8000) == 0);
++
++  uf::MapsLine unknown;  // a mapping that was never parsed is not readable
++  unknown.start = 0x1000;
++  unknown.end = 0x2000;
++  CHECK(uf::StackWordsToCopy(unknown, 0x1000) == 0);
 +}
 +
 +TEST_CASE("unclaimed fault: the report is formatted into a bounded buffer that never overflows",

@@ -3,7 +3,9 @@
 **Date**: 2026-12-13. **Owner's mandate**: *"LOT-05C — Validation des arbitrages et poursuite du
 travail"*, the same day, which validates the ten arbitrages of `docs/LOT-05C-A_SDK_STUDY.md` §13 and
 orders the lot on. Recorded in `docs/DECISIONS.md` **F-093** (the arbitrages), **F-094** (the
-A-candidate) and **F-095** (the B-candidate). The verifications and trials that need the owner's
+A-candidate) and **F-095** (the B-candidate). **The owner's decisions and reserves R-41 to R-46
+after the independent review (F-097) are treated in §13, which supersedes the figures and store
+paths of §3 and §12 where they differ.** The verifications and trials that need the owner's
 machine are prepared in **`docs/LOT-05C-B_LOCAL_MANDATES.md`** and **none of them is run**.
 
 **`BUG-001` to `BUG-008` all stay open.** Nothing here has been run with the game; nothing here
@@ -16,7 +18,7 @@ shows any anomaly fixed. A build that passes its tests is not a functional valid
 | | |
 |---|---|
 | **A-candidate** | the eleven-patch SDK plus **six patches**: three diagnostics (0101 the first unclaimed fault with its context, 0102 the context of a refused heap release, 0103 the audio silence spliced in) and three back-ports (0104 = `87bf97d2`, 0105 = `4c26323f`, 0106 = `48846eeb`). Two flake attributes, the diagnostics alone and the whole. **Built in this lot's cloud environment with Nix: 1 693 tests, 1 684 passed, the five known failures, 4 skipped; the eleven new tests passed by name** |
-| **what it leaves unchanged** | the nine-, ten- and eleven-patch SDKs keep their store paths (checked). The patches touch only the SDK's runtime sources and tests — no installed header, template or code generator — so **the game's generated code cannot differ** from the current candidate's (checked on the patches; to be confirmed on the owner's machine, M4) |
+| **what it leaves unchanged** | the nine-, ten- and eleven-patch SDKs keep their store paths (checked). The patches touch only the SDK's runtime sources and tests — no installed header, template or code generator — so **the game's generated text cannot change** (checked on the patches; confirmed on the owner's machine by M4 step 4). Identical text is **not by itself** identical compiled code (R-45): M4 step 5 checks the compilation conditions and the objects |
 | **signal safety** | the part of 0101 that runs in the SIGSEGV handler allocates nothing, takes no lock, calls no logger, reads no guest memory and calls only async-signal-safe functions — **checked on the compiled objects** at every build, and exercised by a test that takes a real SIGSEGV in a child process (§4) |
 | **what the first-fault report identifies** | not only the address read: the **host PC** with its module and file offset — from which the generated function, and so the **guest function**, is **inferred offline** when the PC is in the game's code — the guest `lr`, `ctr`, all 32 GPRs, up to 16 words of host stack, and the guest thread with its name (§4.3) |
 | **B-candidate** | upstream **v0.14.0** as released, its own flake input and derivation, **independent** of the pin and of the A-candidate. Built and tested here: its **first sandbox build was refused by its own checks** and taught two corrections; the **second passed** — 4 522 tests, 4 509 passed, 0 failed, 13 skipped (§6.2). What the port needs on top of it ends in a **regeneration**, which is **not done** and needs the owner's authorisation |
@@ -62,12 +64,12 @@ description.
 
 | | Files | Lines | Tests added |
 |---|---|---|---|
-| 0101 the first unclaimed fault | 12 | +1 011 | 4 |
+| 0101 the first unclaimed fault | 12 | +1 011 | 4 (5 after R-41, §13) |
 | 0102 a refused heap release | 6 | +246 | 3 |
 | 0103 the audio silence | 7 | +246 | 2 |
 | 0104 `87bf97d2` | 2 | ±2 | — (one comparison per backend; see §5) |
 | 0105 `4c26323f` | 1 | +4 −5 | — |
-| 0106 `48846eeb` | 6 | +211 | 2 |
+| 0106 `48846eeb` | 6 | +211 | 2 (4 after R-43, §13) |
 
 Each applies **alone** on the eleven-patch tree and **in sequence** (`git apply --check` and
 `patch --dry-run`, both ways), so one diagnostic can be withdrawn without touching the others.
@@ -109,8 +111,10 @@ built outside Nix on the pin and their full suite run (1 693 tests, the same fig
 * `tools/check_candidate_a.py patches`: every file the six patches touch is under `src/` (not
   `src/codegen/`) or `tests/`. The generated code includes, through its precompiled header, 64 of
   the SDK's installed headers; none is touched, nor any template, nor the generator. **So the
-  generated text and the objects compiled from it cannot differ** — which M4 still confirms with
-  `tools/compare_generated_trees.py` on the owner's machine, because the build re-runs the generator.
+  generated text cannot change** — which M4 still confirms with `tools/compare_generated_trees.py`
+  on the owner's machine, because the build re-runs the generator. *(Wording corrected under R-45:
+  this section first said the objects "cannot differ" either. They also depend on the compiler,
+  its flags and the installed headers as built; §13.5 and M4 step 5.)*
 * The milestone, its tag and its folder; the current candidate; `flake.lock`'s existing inputs
   (only `rexglue-src-v0140` is added, §6).
 
@@ -370,7 +374,9 @@ authorised for the A-candidate's two builds, in new private trees, **on the cond
 identity check finds the generated code identical**; **not** for the B-candidate, whose port is
 therefore not written for now.
 
-**Questions, none blocking what is done:**
+**Questions, none blocking what is done** — *answered by the owner on 2026-12-13 (F-097): 1 yes,
+in the order M1, M7, M2, M3; 2 prepared now, but as an experimental patch outside the A-candidate,
+off by default (§13.2); 3 unchanged; 4 deferred to the Windows validation after LOT-06.*
 
 1. **M1 to M3** use only the current candidate: may they be run in that order, each launch on your
    word as in LOT-05B?

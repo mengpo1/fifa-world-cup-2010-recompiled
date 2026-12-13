@@ -14,6 +14,16 @@
 #                                                          three back-ports 87bf97d2, 4c26323f and
 #                                                          48846eeb
 #
+# and, outside the A-candidate, one experimental build on top of its full variant (owner decision
+# of 2026-12-13, docs/DECISIONS.md F-097):
+#
+#   withExperimentalEdram = true   rexglue-sdk-experimental-edram   0101-0106, then
+#                                  patches/rexglue-sdk-experimental/0201: an init-only GPU setting
+#                                  whose default is the SDK's behaviour. Built and tested here
+#                                  only; the regeneration authorised for the A-candidate's two
+#                                  variants does not extend to it, so nothing of the port is built
+#                                  against it without the owner's authorisation.
+#
 # Every patch here touches src/ (outside src/codegen/) and tests/ only, never an installed header,
 # a code generation template or the code generator: the generated code of the game and the objects
 # compiled from it cannot differ (tools/check_candidate_a.py patches, run in CI).
@@ -21,7 +31,11 @@
   lib,
   rexglue-sdk,
   withBackports ? true,
+  withExperimentalEdram ? false,
 }:
+
+assert lib.assertMsg (withExperimentalEdram -> withBackports)
+  "rexglue-sdk-candidate-a: the experimental patch goes on the full variant only";
 
 let
   dir = ../patches/rexglue-sdk-candidate-a;
@@ -35,12 +49,18 @@ let
     (dir + "/0105-stop-freeing-title-owned-apcs-after-delivery.patch")
     (dir + "/0106-remove-shared-memory-names-left-by-dead-processes.patch")
   ];
-  added = diagnostics ++ lib.optionals withBackports backports;
+  experimental = [
+    (../patches/rexglue-sdk-experimental
+      + "/0201-let-the-last-render-target-stop-at-the-end-of-edram.patch")
+  ];
+  added =
+    diagnostics ++ lib.optionals withBackports backports ++ lib.optionals withExperimentalEdram experimental;
 
   # The tests the patches add to the SDK's own suite, required by name. Measured, not derived:
   # docs/DECISIONS.md F-094 has the runs.
   diagnosticTests = [
     "unit.unclaimed fault: a maps line is parsed and its folder is dropped"
+    "unit.unclaimed fault: stack words are copied only from a readable mapping, never past its end"
     "unit.unclaimed fault: the report is formatted into a bounded buffer that never overflows"
     "unit.unclaimed fault: threads that fault together record one report and every fault is counted"
     "unit.unclaimed fault: the real handler reports the first unclaimed fault once, with its context"
@@ -53,8 +73,16 @@ let
   backportTests = [
     "unit.stale file mappings: a new name puts the process id after the prefix"
     "unit.stale file mappings: only the names of dead processes are removed"
+    "unit.stale file mappings: only the exact form of a name is recognised"
+    "unit.stale file mappings: live and unknown processes keep their names, and a refused removal stops nothing"
   ];
-  addedTests = diagnosticTests ++ lib.optionals withBackports backportTests;
+  experimentalTests = [
+    "unit.edram wrap: with wrapping the last render target may reach the first one's base"
+  ];
+  addedTests =
+    diagnosticTests
+    ++ lib.optionals withBackports backportTests
+    ++ lib.optionals withExperimentalEdram experimentalTests;
   addedCount = builtins.length addedTests;
 
   # The eleven-patch figures, as nix/rexglue-sdk.nix writes them; the override replaces them and
@@ -70,7 +98,13 @@ let
     builtins.replaceStrings [ from ] [ to ] text;
 in
 rexglue-sdk.overrideAttrs (old: {
-  version = if withBackports then "0.10.1-candidate-a" else "0.10.1-candidate-a-diag";
+  version =
+    if withExperimentalEdram then
+      "0.10.1-experimental-edram"
+    else if withBackports then
+      "0.10.1-candidate-a"
+    else
+      "0.10.1-candidate-a-diag";
 
   patches = old.patches ++ added;
 
@@ -78,7 +112,8 @@ rexglue-sdk.overrideAttrs (old: {
   # for the diagnostic variant what must still be as at the pin.
   postPatch = old.postPatch + ''
     python3 ${../tools/check_candidate_a.py} source --source . \
-      --expect ${if withBackports then "full" else "diagnostics"}
+      --expect ${if withBackports then "full" else "diagnostics"} \
+      ${lib.optionalString withExperimentalEdram "--experimental-edram"}
   '';
 
   # The signal half of 0101 is checked from its object files, after they are compiled: the only

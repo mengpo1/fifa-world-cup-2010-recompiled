@@ -7,7 +7,9 @@ Apple Silicon, sans commencer son implémentation."*
 la stabilisation Linux."* And, the same day (F-044): *"Après la clôture de LOT-05B, la priorité
 absolue devient LOT-06 : le portage natif sous macOS Apple Silicon."* It is what comes next, it is
 still not started, and nothing peripheral is to be opened before it. The Windows CI validation of
-arbitrage 9 comes **after** this lot and before LOT-07, not here.
+arbitrage 9 comes **after** this lot and before LOT-07, not here. The validation of the
+A-candidate's back-port 0104 on **Direct3D 12** goes with that Windows validation (the owner,
+2026-12-13, F-097); on macOS only its Vulkan half can apply, as on Linux.
 
 **Nothing in this document has been built, run or changed.** There is no Apple machine in the
 environment it was written from. Every statement about macOS below is a **reading of the pinned

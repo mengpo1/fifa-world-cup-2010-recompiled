@@ -13,9 +13,11 @@ a test that does not run looks exactly like a test that passes. This runner clos
   2. Each test must exit 0.
   3. Each test must *say* it passed: the last line it prints starts with "OK:". Silence, or a
      trailing line that says anything else, is not a pass.
-  4. No test may announce a skip. These tests need nothing but Python; if one of them cannot
-     do its work it must fail, and a line starting with "skip", "skipped" or "skipping" (any
-     case), or the word SKIPPED anywhere, is refused even with exit 0.
+  4. No test may announce a skip. These tests need Python; two need a C compiler as well
+     (test_compare_object_code.py, and test_fault_offset_to_address.py with binutils'
+     addr2line) and one bubblewrap (test_rebuild_milestone.py). If one of them cannot do its
+     work it must fail, and a line starting with "skip", "skipped" or "skipping" (any case), or
+     the word SKIPPED anywhere, is refused even with exit 0.
 
 Exit 0 only when all of that holds; 1 otherwise; 2 on a usage error.
 """
@@ -36,6 +38,8 @@ EXPECTED = [
     "test_check_test_verdicts.py",
     "test_check_vertex_fetch_sync.py",
     "test_compare_generated_trees.py",
+    "test_compare_object_code.py",
+    "test_fault_offset_to_address.py",
     "test_rebuild_milestone.py",
     "test_run_tool_tests.py",
     "test_stage_edition.py",

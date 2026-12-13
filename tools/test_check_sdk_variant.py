@@ -20,6 +20,7 @@ failures = []
 
 PATCHES = [f"{n:04d}-patch-{n}.patch" for n in range(1, 12)]   # eleven patches
 CANDIDATE = [f"{n:04d}-candidate-{n}.patch" for n in range(101, 107)]   # the A-candidate's six
+EXPERIMENTAL = ["0201-experimental-201.patch"]   # the experimental patch, outside the A-candidate
 CANDIDATE_B = "upstream v0.14.0 54dc932a01b044847f022810a6abbb9d4f8ca4d4, no patch"
 
 
@@ -44,6 +45,10 @@ def world(root):
     candidate.mkdir()
     for name in CANDIDATE:
         (candidate / name).write_text("diff\n", encoding="utf-8")
+    experimental = root / "experimental"
+    experimental.mkdir()
+    for name in EXPERIMENTAL:
+        (experimental / name).write_text("diff\n", encoding="utf-8")
     sdks = {
         "nine": make_sdk(root, "aaaa-rexglue-sdk-0.10.1-nine"),
         "ten": make_sdk(root, "bbbb-rexglue-sdk-0.10.1"),
@@ -51,6 +56,8 @@ def world(root):
         "candidate-a-diag": make_sdk(root, "cccd-rexglue-sdk-0.10.1-candidate-a-diag",
                                      PATCHES + CANDIDATE[:3]),
         "candidate-a": make_sdk(root, "ccce-rexglue-sdk-0.10.1-candidate-a", PATCHES + CANDIDATE),
+        "experimental-edram": make_sdk(root, "cccg-rexglue-sdk-0.10.1-experimental-edram",
+                                       PATCHES + CANDIDATE + EXPERIMENTAL),
         "candidate-b": make_sdk(root, "cccf-rexglue-sdk-0.14.0-candidate-b", [CANDIDATE_B]),
     }
     refs = root / "reference-sdk.json"
@@ -80,14 +87,16 @@ with tempfile.TemporaryDirectory() as d:
     root = Path(d).resolve()
     patches, sdks, refs = world(root)
     common = ["--references", str(refs), "--patches", str(patches),
-              "--candidate-patches", str(root / "candidate")]
+              "--candidate-patches", str(root / "candidate"),
+              "--experimental-patches", str(root / "experimental")]
 
     def sdk_case(name, path, variant, want_code, needle=None):
         code, out = run(["--sdk", str(path), "--expect", variant, *common])
         expect(name, code, out, want_code, needle)
 
     # Each build is recognised as itself...
-    variants = ("nine", "ten", "eleven", "candidate-a-diag", "candidate-a", "candidate-b")
+    variants = ("nine", "ten", "eleven", "candidate-a-diag", "candidate-a", "experimental-edram",
+                "candidate-b")
     for variant in variants:
         sdk_case(f"the {variant}-patch SDK is recognised", sdks[variant], variant, 0,
                  needle=f"is the {variant}-patch SDK")
@@ -147,6 +156,16 @@ with tempfile.TemporaryDirectory() as d:
              needle="is unknown")
     sdk_case("a candidate built on ten patches only",
              make_sdk(root, "mmmm-sdk", PATCHES[:-1] + CANDIDATE), "candidate-a", 1,
+             needle="is unknown")
+    # The experimental build is the whole A-candidate and then its own patch, never less.
+    sdk_case("the experimental patch on the diagnostic variant only",
+             make_sdk(root, "qqqq-sdk", PATCHES + CANDIDATE[:3] + EXPERIMENTAL), "experimental-edram",
+             1, needle="is unknown")
+    sdk_case("the experimental patch on the eleven patches alone",
+             make_sdk(root, "rrrr-sdk", PATCHES + EXPERIMENTAL), "experimental-edram", 1,
+             needle="is unknown")
+    sdk_case("the experimental patch before the A-candidate's",
+             make_sdk(root, "ssss-sdk", PATCHES + EXPERIMENTAL + CANDIDATE), "experimental-edram", 1,
              needle="is unknown")
     # A reference path that grew a patch-set file is no longer the reference.
     sdk_case("a ten-patch name carrying an eleven-patch record",

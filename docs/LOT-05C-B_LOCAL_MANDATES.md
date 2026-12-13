@@ -7,6 +7,12 @@ verifications, not to carry them out from the cloud. **Each one needs the owner'
 before it starts**; several also need an authorisation the standing instructions reserve to the
 owner (a launch, a regeneration), and each says which.
 
+**Owner decision of 2026-12-13 (F-097)**: **M1, M7, M2 and M3 are authorised, in that order**, to be
+run **by the owner on their machine**, under the protections below; each launch of the game in M2
+and M3 still rests on the owner's word at the time. M4 to M6 keep the conditions written in each.
+The validation of back-port 0104 on **D3D12** is **deferred** to the Windows validation after
+LOT-06 (M5). Nothing here is run from the cloud.
+
 The order below is the recommended order. M1 needs nothing but a shell; M2 and M3 use the **current
 Linux candidate unchanged**; M4 to M6 need a candidate built against the A-candidate SDK; M7 is a
 static read.
@@ -141,13 +147,65 @@ assumed.
    ```bash
    python3 tools/compare_generated_trees.py "$PRIV/generated" "$NEW/generated"
    ```
-   The expected verdict is identical code (only the two bookkeeping files set aside). **Any other
-   verdict stops the mandate**: the candidate would then not be the current one with a different
-   runtime, and nothing measured on it would be comparable.
-5. `ldd -r` on both binaries, as §5 there: no undefined symbol.
+   The expected verdict is `IDENTICAL`: every file the same, the **three** bookkeeping files the
+   tool sets aside by name excepted — `codegen.stamp` (rewritten by every run of the generator),
+   `codegen.build.stamp` (a digest of the run the build made) and `codegen.d` (that run's
+   dependency list, which holds the tree's absolute path). Those three are reported apart and may
+   differ. **Any other verdict stops the mandate**: the candidate would then not be the
+   current one with a different runtime, and nothing measured on it would be comparable.
+5. **Identical sources are not yet identical compiled code** (reserve R-45). Step 4 proves the
+   generated *text* the same; the objects compiled from it also depend on the compiler, its flags
+   and definitions, and every header the sources include — the SDK's installed headers among them,
+   through the precompiled header. Before any conclusion of comparability:
+   - **the SDK's installed interface**: the A-candidate's patches touch only `src/` (outside
+     `src/codegen/`) and `tests/` (`tools/check_candidate_a.py patches`, in CI). The cloud also
+     compared the built SDKs themselves: see `docs/LOT-05C-B_IMPLEMENTATION.md` §13 for which
+     files of `include/`, `lib/cmake/` and `share/` are identical between the eleven-patch SDK
+     and each A variant, and why the rest differ. Repeat it locally on the SDKs actually used:
+     ```bash
+     SDK11=$(nix build .#rexglue-sdk --no-link --print-out-paths | tail -1)
+     diff -r "$SDK11/include" "$SDKA/include" && echo "installed headers identical"
+     ```
+   - **the compilation conditions**: the same compiler (`clang --version` in the shell the
+     build runs in, recorded for both trees), and the same command lines for the generated
+     sources: compare the two `compile_commands.json` with each tree's own folder replaced by a
+     placeholder — only the SDK's store path may differ;
+   - **the compiled code itself**: the objects of the generated code, pair by pair:
+     ```bash
+     python3 tools/compare_object_code.py "$PRIV/build" "$NEW/build" --under <generated target's object folder>
+     ```
+     `IDENTICAL` (code, data, relocations and symbols the same, debug information aside) is what
+     lets a session on this candidate be compared with one on the current candidate. `DIFFERENT`
+     **stops the mandate** as step 4 does; the differing sections it names are the answer to
+     send.
+   Only the runtime library — the SDK's own objects — is expected to differ, and that is the
+   variable the mandate measures.
+6. `ldd -r` on both binaries, as §5 there: no undefined symbol.
 
 **Sessions** (each launch on the owner's word): the existing `BUG-007` surveillance (`diag007.sh`)
-on every session. What the diagnostics add, and where to read it:
+on every session.
+
+**Before the first session, check that the surveillance keeps stderr** (reserve R-42).
+`diag007.sh` lives on the owner's machine, not in this repository, so the cloud could not read how
+it starts the game; the check is the owner's:
+
+1. read the line of `diag007.sh` that starts the game, and confirm that **its stderr goes to a file
+   of the run folder that the script keeps** (for example `2> "$RUN/stderr.txt"`, or `2>&1` into
+   the kept log) — not to `/dev/null`, not to a terminal only, not into a pipe whose reader may
+   stop first;
+2. confirm that nothing the watch does at a threshold (the interruption, the kill, the perf
+   capture, the cleaning of the run folder) removes or truncates that file;
+3. with `validate_diag007.sh`'s dummies, add one that writes a line beginning `[unclaimed-fault]`
+   **to stderr only** and then loops like the storm, and check that the line is in the kept file
+   after the watch has stopped the dummy.
+
+Why stderr matters: patch 0101 writes the first report to stderr **from the signal handler, at the
+moment of the fault**, with a single `write`; the copy in the log is written later, from the GPU
+vsync thread, and is lost if the process dies before that. If step 1 shows stderr is not kept, the
+session does not start until the line is changed **on the owner's word** (a change to the
+surveillance, not to its thresholds).
+
+What the diagnostics add, and where to read it:
 
 | Diagnostic | Where | What it says |
 |---|---|---|
@@ -160,10 +218,24 @@ nothing** (2 occurrences in 20 starts). If a storm comes, the `[unclaimed-fault]
 evidence the whole lot was built for: keep the log whole, send the block's lines.
 
 **Symbolising the PC offline** (no game data leaves the machine): the block gives the module's file
-name and the file offset of the PC. In the generated code's own binary,
-`llvm-symbolizer --obj=<that module> 0x<offset>` (or `addr2line -f -e`) names the host function, and
-the generated function's name carries its guest address (`sub_XXXXXXXX`). The guest `lr` is a guest
-address directly. Send the two names, not the code.
+name and the **file offset** of the PC (`pc - mapping start + the mapping's file offset`, which is
+what a signal handler can compute safely). **A file offset is not the address a symboliser takes**
+(reserve R-42): llvm-symbolizer and addr2line want the address the linker gave, which differs from
+the file offset by the `p_vaddr - p_offset` of the segment holding it. Convert first, with the very
+binary the session ran (not a rebuild):
+
+```bash
+python3 tools/fault_offset_to_address.py --elf "$NEW/<the module the report names>" --report "$RUN/<the kept stderr file>"
+# prints, for the PC and for every `module+` stack word:
+#   0x<offset> -> 0x<address>  (PT_LOAD n, R E)  llvm-symbolizer --obj=<module> 0x<address>
+```
+
+then run the command it prints (or `addr2line -f -C -e <module> 0x<address>`). This names the host
+function, and the generated function's name carries its guest address (`sub_XXXXXXXX`). The guest
+`lr` is a guest address directly. Send the two names, not the code. The conversion is checked in
+CI by `tools/test_fault_offset_to_address.py`: a program computes its own function's file offset
+exactly as 0101 does, and both symbolisers must name that function through the conversion — on a
+fixed-address build, where the raw offset names nothing.
 
 ---
 
@@ -175,7 +247,7 @@ with M2's sessions**:
 
 | Back-port | What a session can show | What it cannot |
 |---|---|---|
-| 0104 (`87bf97d2`) | whether the haze changes on the same scenes, with the setting at its default. Compared with M2's session G | that the haze is *only* this |
+| 0104 (`87bf97d2`) | whether the haze changes on the same scenes, with the setting at its default. Compared with M2's session G. **Vulkan only**: its D3D12 half is validated with the Windows validation after LOT-06 (owner decision of 2026-12-13, F-097) | that the haze is *only* this; anything about D3D12 |
 | 0105 (`4c26323f`) | whether the `BaseHeap::Release failed` lines change in number, and what 0102 says about the ones that remain | the line's absence over one session is not a resolution of `BUG-008` |
 | 0106 (`48846eeb`) | see M6 | — |
 
@@ -195,8 +267,19 @@ without 0106 — the milestone and the current candidate included.
 | after a forced end of an M5 session (only if one happens on its own — **never provoked** without the owner's authorisation) | the name stays; **at the next M5 start it is removed**, and only it |
 | any time | an old-form name, or a name with another prefix, is never removed. **A new-form name left by any other program built on this SDK whose process is dead is removed too**: the prefix is the SDK's, not the game's |
 
-**Limit**: the process id is read in the process's own PID namespace; two instances in different
-namespaces could see each other's names as dead. Not a case this project has; recorded.
+**What 0106 removes, exactly** (reserve R-43): only a name of the exact form
+`xenia_memory_<pid>_<16 lowercase hex digits>` — `<pid>` decimal, without sign or leading zero, at
+most ten digits, greater than zero, and nothing after the sixteen digits — and only when
+`kill(<pid>, 0)` answers `ESRCH` (no such process). A live process, or any other answer
+(`EPERM` for another user's process included), keeps the name. A removal the system refuses is
+skipped and the others go on. Each case is a test of the SDK suite.
+
+**Limits**: the process id is read in the **PID namespace** of the process doing the removal: a
+name made by a process in another namespace (a container, a sandbox) names an id that means
+something else here, so it may be taken for dead and removed while in use, or kept for a live
+stranger. And a **reused PID** keeps a dead process's name until that new process ends too. Neither
+case is one this project has (one instance, one namespace); both are recorded, and documented in
+the patch's header.
 
 ---
 

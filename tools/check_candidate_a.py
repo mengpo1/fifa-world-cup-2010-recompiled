@@ -7,17 +7,22 @@ then three back-ports), built by nix/rexglue-sdk-candidate-a.nix. Four checks, o
 
     check_candidate_a.py patches [--dir patches/rexglue-sdk-candidate-a]
 
+  (also run on patches/rexglue-sdk-experimental, the experimental patch 0201 built on top of the
+  A-candidate by the experimental-edram attribute, outside it)
+
   Every file a patch touches is under src/ (but not src/codegen/) or tests/. So no installed
   header, no code generation template and nothing of the code generator changes, and the game's
   generated code -- and the objects compiled from it -- cannot differ from the current
   candidate's. A patch that touches anything else is refused.
 
-    check_candidate_a.py source --source DIR --expect diagnostics|full
+    check_candidate_a.py source --source DIR --expect diagnostics|full [--experimental-edram]
 
   Reads a patched SDK tree (the derivation runs it after patching, before compiling). The three
   diagnostics must be wired where they belong. With --expect full the three back-ports must be in
   place; with --expect diagnostics the code they replace must still be as at the pin, so the
-  diagnostic variant cannot silently carry a back-port.
+  diagnostic variant cannot silently carry a back-port. Without --experimental-edram the
+  experimental patch 0201 must be absent (the A-candidate excludes it); with it, it must be present
+  with its setting defaulting to the SDK's behaviour.
 
     check_candidate_a.py objects --build DIR [--nm NM]
 
@@ -118,8 +123,8 @@ def check_patches(args):
         raise CannotTell(f"no *.patch in {folder}")
     problems = []
     for patch in patches:
-        if not re.match(r"^01\d\d-[a-z0-9-]+\.patch$", patch.name):
-            problems.append(f"{patch.name}: not named 01NN-<words>.patch")
+        if not re.match(r"^0[12]\d\d-[a-z0-9-]+\.patch$", patch.name):
+            problems.append(f"{patch.name}: not named 01NN-<words>.patch (02NN- if experimental)")
         files = touched_files(patch.read_text(encoding="utf-8"))
         if not files:
             problems.append(f"{patch.name}: touches no file")
@@ -148,6 +153,11 @@ def read(root, relative):
         return path.read_text(encoding="utf-8", errors="replace")
     except OSError as exc:
         raise CannotTell(f"cannot read {path}: {exc}") from exc
+
+
+def read_if(root, relative):
+    """The file's text, or "" when the tree does not have it (a file a patch adds)."""
+    return read(root, relative) if (Path(root) / relative).exists() else ""
 
 
 def function_body(text, signature, next_signature):
@@ -188,6 +198,13 @@ def check_source(args):
     memory = read(root, "src/system/xmemory.cpp")
     need("0101 provider", "SetGuestSnapshotProvider(" in memory,
          "the runtime registers the guest snapshot provider")
+
+    # 0101, reserve R-41: stack words are copied only as far as the readable mapping that holds the
+    # stack pointer allows.
+    posix = read_if(root, "src/core/unclaimed_fault_posix.cpp")
+    need("0101 stack", "StackWordsToCopy(" in posix and "readable" in
+         read_if(root, "src/core/unclaimed_fault_report.h"),
+         "the stack words copied are bounded by a readable mapping (StackWordsToCopy)")
 
     # 0102: the original line stays, and the report follows it before the refusal returns.
     original = 'REXSYS_ERROR("BaseHeap::Release failed because address is not a region start");'
@@ -233,6 +250,24 @@ def check_source(args):
              "the stale names are removed before the new name is created")
     else:
         need("0106 shm", remove_at < 0 and create_at < 0, "as at the pin: no stale-name removal")
+
+    if full:
+        # Reserve R-43: only the exact name form, and a name is removed only for a dead process.
+        stale = read_if(root, "src/core/stale_file_mappings.cpp")
+        need("0106 exact form", "ParseFileMappingName(" in stale and "ESRCH" in stale,
+             "names are parsed in their exact form, and removed only when kill says ESRCH")
+
+    # 0201, experimental: absent from the A-candidate; when asked for, present with the SDK's
+    # behaviour as its default.
+    cache = read(root, "src/graphics/pipeline/render_target/cache.cpp")
+    default_on = "REXCVAR_DEFINE_BOOL(edram_wrap_render_targets, true," in cache
+    present = "edram_wrap_render_targets" in cache or \
+        (root / "src/graphics/pipeline/render_target/edram_wrap.h").exists()
+    if args.experimental_edram:
+        need("0201 edram", default_on and "LastRenderTargetEndTiles(" in cache,
+             "the experimental setting is there, and on by default (the SDK's behaviour)")
+    else:
+        need("0201 edram", not present, "the experimental patch 0201 is not there")
 
     for label, ok, detail in results:
         print(f"{'ok   ' if ok else 'BAD  '} {label}: {detail}")
@@ -358,6 +393,7 @@ def main(argv):
     s = sub.add_parser("source")
     s.add_argument("--source", required=True)
     s.add_argument("--expect", required=True, choices=("diagnostics", "full"))
+    s.add_argument("--experimental-edram", action="store_true")
     o = sub.add_parser("objects")
     o.add_argument("--build", required=True)
     o.add_argument("--nm")
