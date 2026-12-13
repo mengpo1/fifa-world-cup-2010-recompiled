@@ -46,7 +46,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-039 | **The four reserves of the independent review, R-12 to R-15, are treated** in the rebuild tool: confined writes, no run on an unprotected milestone, a continued tree verified again, four verdicts | **Treated** (2026-12-07) on the owner's mandate; tested with the real bubblewrap on synthetic data, never run on the milestone. **Taken as treated by the owner after review of the code (F-044); their operational validation is still to be done** |
 | F-040 | **Arbitrages 7 to 12 are decided** by the owner: tag, garbage-collection root, Windows CI before LOT-07, defects sent upstream after verification, ten-patch hash compared, reproducibility check kept informative | **Decided** (2026-12-07); carried out as far as this side reaches — the tag is **not published**, for a stated reason. **Arbitrage 10 was amended and closed the same day by F-043**: nothing is sent upstream. All of them validated again by F-044, which places arbitrage 9 after LOT-06 |
 | F-041 | **The order of the Linux validation, and what follows it**: the ten-patch rebuild, the eleven-patch candidate, the module-load trial first, then the campaign with the owner; LOT-06 next; the SDK's tests are not a validation of the game | **Decided** (2026-12-07) by the owner; nothing of it has been run |
-| F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07). Observed three times in two days, each time in isolation: in CI on 2026-12-07, on the owner's machine on 2026-12-08 (F-048), and in CI again that day; the one re-run passed both times it was made. **Arbitrage 13 is decided (F-044)**: nothing is changed, nothing retries by itself, and one re-run by hand is allowed for an isolated reappearance |
+| F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07). Observed three times in two days, each time in isolation: in CI on 2026-12-07, on the owner's machine on 2026-12-08 (F-048), and in CI again that day; the one re-run passed both times it was made. **Arbitrage 13 is decided (F-044)**: nothing is changed, nothing retries by itself, and one re-run by hand is allowed for an isolated reappearance A **fourth** occurrence, in CI on 2026-12-12 (run nº 71, attempt 1, `sdk-ten`, commit `baa9949`): isolated, re-run once on the owner's side, **passed** (F-091) |
 | F-043 | **Arbitrage 10 is amended and closed**: neither upstream is contacted; the report is kept as internal documentation, with no external publication; this is not a condition of LOT-05B's closure | **Decided** (2026-12-07) by the owner; closed, and confirmed by F-044 |
 | F-044 | **The arbitrages 7 to 13 are validated, the reserves R-12 to R-15 are taken as treated after review of the code, and the order of closure is set**: eight operations, the first seven on the owner's machine and none before the owner confirms availability; LOT-06 is the absolute priority once LOT-05B is closed | **Decided** (2026-12-07) by the owner. Recorded. The tag of arbitrage 7 is still not published: its push was refused a second time, and the owner moved its publication to the session on the owner's machine. **The operations began on 2026-12-08: F-045** |
 | F-045 | **Operations 1 to 3 are done on the owner's machine; the first rebuild of the real milestone (operation 4) stopped in the instrument**, not on a difference: the tool prepared the link `pc/generated` and not the folder it leads to, and the real generator stopped on it | **Recorded** (2026-12-08). The tool is corrected and its tests now write where the real generator writes. Run again with the corrected tool the same day: **F-046**. The milestone is untouched |
@@ -95,6 +95,8 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-088 | **The unpublished history is rewritten to keep the owner's machine out of it, verified to differ by nothing else, and published as a fast-forward.** The deploy key having been moved to this project's repository with write access, the owner chose to **neutralise the machine-describing lines in the unpublished commits**, ordering a prior backup, the SHA references updated, the tag checked, the absence of any other modification verified and the ancestry re-checked. **My count of five lines was wrong: there were SEVEN** — two more carried the local user name, one with the host name — found by a sweep made before rewriting; the owner was asked and chose **all seven**. **Backup first**: a bundle of every reference, verified, kept in the private tree with its SHA-256, and a local backup reference on the pre-rewrite tip `8939fab`. **The rewrite**: each commit rebuilt from its **raw object**, only `tree` and `parent` changing; **23 of the 36 commits keep their SHA**, 13 are rewritten from the first that carried such a line; **only `docs/DECISIONS.md` differs**. **An independent check on git's own diffs** accepts nothing but the seven listed whole-line replacements and three lines differing solely by a rewritten ancestor's SHA: **no other modification**, identical authors, dates and messages. Afterwards, **in every tree and every message of the range: no user name, no host name, no personal path, no configuration file or option name**; the data rule gives no finding; `git fsck` is clean. **The tag is untouched**: same tag object, same commit `1f5f9fe`. **Against the live remote**: `b9b490f` is an ancestor, 0 behind — **a fast-forward, no force**. **The old port's repository was never contacted** **Verified by the owner's independent review (F-089)**: branch `0849f2cffe30c7c277f6d5672485fcae49187dca`, tag object `2bcc843ecb2911002e87113c67cbf5faa488ae95` on `1f5f9fe810fd8d832ef96204840311d2192e43c0`, both CI runs of `0849f2c` succeeded. | **Recorded** (2026-12-12) |
 | F-089 | **The publication is validated by the owner, its remote SHAs are entered here, and the review's four last reserves are treated.** The owner: *"Je valide la publication F-088 et les SHA distants communiqués. La revue indépendante confirme l'avance rapide de 37 commits, la présence de l'étiquette et la réussite des deux exécutions CI du commit 0849f2c."* **The verified remote SHAs**: branch `lot-05b-linux-stabilisation` = `0849f2cffe30c7c277f6d5672485fcae49187dca`; tag `first-playable-match-linux-20261207` = object `2bcc843ecb2911002e87113c67cbf5faa488ae95` on commit `1f5f9fe810fd8d832ef96204840311d2192e43c0`. **R-37**: the documentation of `tools/summarise_present_log.py` said an interval belongs to a segment *"whose first falls in"* it, while the code, since F-075, requires **both** of its requests inside and prints the crossing interval apart; the documentation now says what the code does, says that the tool counts presentation **requests** and that its output's words *frames* and *fps* count requests — and **a test now holds the rule**, shown to fail against the old one. **R-38**: *"not patch 0011's"* said more than one 287-second control session supports; it now reads **the patch did not introduce these three defects**, its **influence** on them **not measured**, and **nothing established** about it for `BUG-004` to `BUG-008`. **R-39**: the SSH directory is **mounted from persistent storage** — established — and its **survival across a reboot is not yet verified**; the two are no longer written as one word. **R-40**: the roadmap carries the state after the publication. **No trial of the game, no SDK change, no generation; nothing merged** | **Recorded** (2026-12-12) |
 | F-090 | **LOT-05B is closed, and pull request nº 2 is merged.** The owner: *"La revue indépendante du commit bdd9319… est favorable. Les deux exécutions CI Linux, nº 67 et nº 68, sont terminées avec succès. Je valide définitivement R-37 à R-40. Je valide la clôture technique et fonctionnelle de LOT-05B, avec toutes ses limites documentées. J'autorise explicitement la fusion de la PR nº 2."* **Verified before the merge**: the remote head still `bdd93193745d4eb5217c00212b351f5c2d1ef602`; both CI runs of it still successful; the target still `lot-00-feasibility` at `5a098a7`, unprotected; the base an ancestor of the head, so the merge brings **64 commits** and its tree is the head's — **identical to the test merge GitHub had computed**. **One step this assistant could not take**: taking the pull request out of draft needs GitHub's API and a token, and it holds a deploy key only; the owner was asked, had it done on their side, and authorised the rest. **The merge**: a merge commit, **`16aa6a9e1f3b0d55b9ee18cbb024dfc6ab20b501`**, parents `5a098a7` then `bdd9319`, pushed to `lot-00-feasibility` **without force**. **Verified on the remote**: the branch at that SHA, **GitHub marks the pull request merged** with that same merge commit, the tag and the milestone untouched, **no backup reference published**, pull request nº 1 not acted upon. **`BUG-001` to `BUG-008` stay open and pass into LOT-05C's scope; `BUG-007` keeps its criticality.** LOT-05C and LOT-06 are **not started** | **Recorded** (2026-12-12) |
+| F-091 | **LOT-05C-A is opened: the post-merge CI is green after the one re-run, R-39 is verified, and the record of LOT-05B is corrected where it had gone stale.** Of the four runs of the `linux` workflow after the merge, nº 69, 70 and 72 succeeded at their first attempt; nº 71 (`baa9949`, `push`) failed at attempt 1 in `sdk-ten` with the defect of F-042 in isolation, and its **one** re-run by hand (attempt 2, on the owner's side, 2026-12-13) **succeeded** — no second re-run. **R-39 is validated by the owner**: after a restart of their machine on 2026-12-13 the SSH directory was still mounted from persistent storage and its witness files had survived unchanged. The summary of LOT-05B said pull request nº 2 was still a draft; **corrected without reopening the lot**. The LOT-05C-A study is the next entry | **Recorded** (2026-12-13) |
+| F-092 | **LOT-05C-A — the comparative study of the SDKs and of the other ports is submitted.** The dossier is `docs/LOT-05C-A_SDK_STUDY.md`; nothing is migrated, patched, generated, rebuilt or run, and **`BUG-001` to `BUG-008` all stay open** | **Submitted** (2026-12-13) for the owner's arbitrage; LOT-05C-B not started |
 
 ## F-001 — The reference project changes
 
@@ -1526,6 +1528,7 @@ and the eleven-patch SDK have both shown it. The owner is told of the count each
 | 2026-12-07 | CI, job `sdk-ten`, `pull_request` run | `022de50` | *OpenExisting write-only handle writes at the requested offset* | none was made: the occurrence was diagnosed first, and every later run of the job on the next commits passed |
 | 2026-12-08 | the owner's machine, the build of the eleven-patch SDK for operation 5 | `01d317b` | the same case: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, nothing else different | **one, by hand, with the owner's agreement, after the log was read: accepted** — the five expected failures and no other (F-048) |
 | 2026-12-08 | CI, job `checks` (the eleven-patch SDK), `push` run | `c007576`, a commit that changes one line of documentation | the same case again: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, the four named skips, 1 672 passed where 1 673 are expected. The `pull_request` run of the same commit passed the same job | **one, by hand, after the log was read: passed** — the failed job run again, once (arbitrage 13) |
+| 2026-12-12 | CI, job `sdk-ten` (the ten-patch SDK), `push` run nº 71, run id 49022489306, attempt 1 | `baa9949`, the commit that closes LOT-05B (F-090) | the same case: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, the four named skips, **1 667 passed where 1 668 are expected**. This time the case stopped at `filesystem_test.cpp:110`, `REQUIRE( reader != nullptr )`, where the earlier occurrences failed at lines 114–115; the log shows it started **5.5 ms before** another case of the same file, *OpenExisting kGenericAll grants both directions*, which passed. The `pull_request` run of the same commit, nº 72, passed the same job. Read on 2026-12-13 from the job's public log, independently of the owner's own reading (F-091) | **one, by hand, on the owner's side** — attempt 2 of run nº 71, started 2026-12-13 07:48 UTC, the failed job only: **passed** (`OK: 1677 tests, 1668 passed, 5 failed as expected, 4 skipped`; the ten-patch SDK's store path is the recorded one; the content-hash step succeeded). No second re-run was made (F-091) |
 
 ## F-043 — Arbitrage 10 is amended and closed: nothing is sent upstream
 
@@ -6300,3 +6303,86 @@ revalidation. To the owner: the reboot that will verify R-39, whenever it happen
 generation, no force-push.** The local backup reference was **not published**. **The old port's
 repository was not contacted.** Pull request nº 1 was **neither modified nor merged**. LOT-05C and
 LOT-06 are **not started** and are not begun in the session that closes this lot.
+
+
+---
+
+## F-091 — LOT-05C-A is opened: the post-merge CI, R-39, and the stale line of the LOT-05B summary
+
+**Date**: 2026-12-13. **Owner's mandate**: *"LOT-05C-A — Étude comparative des SDK et préparation de
+la correction des anomalies"*, with a blocking precondition — the remote and the post-merge CI
+verified first, and the lot suspended if the CI had failed — and three decisions of the same day to
+record on the lot's branch.
+
+### 1. The remote, read before anything else
+
+| reference | SHA, read from the remote on 2026-12-13 |
+|---|---|
+| `refs/heads/lot-00-feasibility` | **`baa9949ad5f832e4e3a01504707bf47a8c41f5dc`** — the reference of this lot, unchanged since F-090 |
+| `refs/heads/lot-05b-linux-stabilisation` | `bdd93193745d4eb5217c00212b351f5c2d1ef602`, kept |
+| `refs/heads/main` | `498d18ae09175d4991b24b633a9a5f2e0e1cc73e`, unchanged |
+| `refs/tags/first-playable-match-linux-20261207` | object `2bcc843ecb2911002e87113c67cbf5faa488ae95` on commit `1f5f9fe810fd8d832ef96204840311d2192e43c0`, **unchanged** |
+| `refs/tags/upstream-pin-498d18a` | on `498d18a`, unchanged |
+| pull request nº 1 | **open, draft**, `lot-00-feasibility` → `main`; not acted upon |
+| pull request nº 2 | **closed and merged** on 2026-12-12 at 20:27:04 UTC, merge commit `16aa6a9e1f3b0d55b9ee18cbb024dfc6ab20b501` |
+
+### 2. The CI after the merge — the definitive results of runs nº 69 to 72
+
+Read from GitHub's API. Each run of the `linux` workflow has two jobs, `checks` (19 steps) and
+`sdk-ten` (8 steps).
+
+| run | id | commit | event | result |
+|---|---|---|---|---|
+| **69** | 49022305904 | `16aa6a9` (the merge commit) | `push` | **success** at attempt 1 — both jobs |
+| **70** | 49022308305 | `16aa6a9` | `pull_request` | **success** at attempt 1 — both jobs |
+| **71** | 49022489306 | `baa9949` | `push` | **attempt 1 FAILED** (2026-12-12): `checks` succeeded, `sdk-ten` failed at *"The ten-patch SDK, the milestone's, builds from nothing"*. **Attempt 2 SUCCEEDED** (2026-12-13, 07:48:02 → 07:55:55 UTC): the failed job only was run again and passed all 8 steps; `checks` carried over from attempt 1 |
+| **72** | 49022495397 | `baa9949` | `pull_request` | **success** at attempt 1 — both jobs |
+
+**Run nº 71's failure, read from the public log of attempt 1** — the owner had read it on their
+side; it was read again here, independently, before anything was concluded:
+
+| | |
+|---|---|
+| ctest | `6 tests failed out of 1677` |
+| the checker | `REFUSED`: `1667 tests passed, expected 1668`; *unexpected: unit.OpenExisting write-only handle writes at the requested offset*, in the log and in the JUnit report alike |
+| the five expected failures | **all present** (#63, #124, #126, #158, #212), and the four named skips |
+| so | **the defect of F-042, in isolation**, by the definition of arbitrage 13 — one re-run by hand allowed, and one only |
+| what the re-run gave | attempt 2: `OK: 1677 tests, 1668 passed, 5 failed as expected, 4 skipped; the log and the JUnit report agree`, the store path the recorded ten-patch reference, the content-hash step successful |
+| **no second re-run** | none was made, and none was needed |
+
+The occurrence is entered in the table at the end of F-042. **Nothing about the SDK, its tests or
+its expected failures is changed by it** (arbitrage 13 stands).
+
+**The precondition of the mandate is therefore met**: the post-merge CI is green after the one
+re-run arbitrage 13 allows, and LOT-05C-A is opened.
+
+### 3. R-39 — verified, by the owner's observation after a restart
+
+**The owner's decision of 2026-12-13**: R-39 is **validated**. After the restart of their machine on
+2026-12-13, the SSH directory was **still mounted from persistent storage**, and the witness files
+had **survived unchanged** — the same sizes, the same dates, the same public-key fingerprint.
+
+| | |
+|---|---|
+| what F-089 kept apart | the mount from persistent storage (established then) and the survival across a reboot (not yet verified, no reboot having occurred) |
+| what is now established | **both**, the second by the owner's own check after the restart |
+| where it was observed | on the owner's machine, by the owner. **Nothing was read from that machine by this session**, which is cloud-only; the statement is the owner's and is recorded as theirs |
+
+The R-39 lines of `docs/LOT-05B_SUMMARY.md` carry a dated note pointing here; their text of
+2026-12-12 is left as written.
+
+### 4. The stale line of the LOT-05B summary, corrected without reopening the lot
+
+`docs/LOT-05B_SUMMARY.md` §4 still said of pull request nº 2: *"draft, not merged"*, and the last
+paragraph of §5 *"Until then the pull request stays a draft, nothing is merged"*. Both were true
+before F-090 and false after it. **Both are corrected** to what GitHub records — closed and merged
+by `16aa6a9…` — and nothing else of the summary is changed. **LOT-05B is not reopened**: no status,
+no reserve and no anomaly moves.
+
+### Governance
+
+**No trial of the game, no modification of the SDK or of its tests, no generation, no rebuild, no
+force-push, no merge.** The run was re-run by the owner, not by this session. The work branch of
+LOT-05C-A is `lot-05c-a-sdk-study`, made from `baa9949`; `lot-00-feasibility` is not written to.
+Pull request nº 1 is not touched. The old port's repository is not contacted. **`BUG-001` to
+`BUG-008` are open.**
