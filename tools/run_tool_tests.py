@@ -27,7 +27,9 @@ import sys
 from pathlib import Path
 
 EXPECTED = [
+    "test_check_candidate_a.py",
     "test_check_ctest.py",
+    "test_check_ctest_runs.py",
     "test_check_edition.py",
     "test_check_no_game_data.py",
     "test_check_sdk_variant.py",

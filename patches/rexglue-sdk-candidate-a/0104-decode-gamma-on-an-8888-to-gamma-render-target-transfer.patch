@@ -1,0 +1,30 @@
+Back-port of upstream ReXGlue 87bf97d2 (v0.14.0, #728, Rien G, BSD 3-Clause): decode gamma
+when an 8888 render target is transferred to a gamma one. One comparison per backend, Vulkan and
+Direct3D 12, at the paths of this SDK version (LOT-05C, arbitrage 3; lead for BUG-003).
+
+diff --git a/src/graphics/d3d12/render_target_cache.cpp b/src/graphics/d3d12/render_target_cache.cpp
+index dd321a5f..9b9f2435 100644
+--- a/src/graphics/d3d12/render_target_cache.cpp
++++ b/src/graphics/d3d12/render_target_cache.cpp
+@@ -3044,7 +3044,7 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
+             if (source_color_format != dest_color_format) {
+               // Color space conversion between k_8_8_8_8 and
+               // k_8_8_8_8_GAMMA.
+-              if (dest_color_format != xenos::ColorRenderTargetFormat::k_8_8_8_8) {
++              if (dest_color_format == xenos::ColorRenderTargetFormat::k_8_8_8_8) {
+                 for (uint32_t i = 0; i < 3; ++i) {
+                   DxbcShaderTranslator::PreSaturatedLinearToPWLGamma(a, 1, i, 1, i, 2, 0, 2, 1);
+                 }
+diff --git a/src/graphics/vulkan/render_target_cache.cpp b/src/graphics/vulkan/render_target_cache.cpp
+index 0298f062..266343b6 100644
+--- a/src/graphics/vulkan/render_target_cache.cpp
++++ b/src/graphics/vulkan/render_target_cache.cpp
+@@ -3508,7 +3508,7 @@ VkShaderModule VulkanRenderTargetCache::GetTransferShader(TransferShaderKey key)
+             if (source_color_format != dest_color_format) {
+               // Color space conversion between k_8_8_8_8 and
+               // k_8_8_8_8_GAMMA.
+-              if (dest_color_format != xenos::ColorRenderTargetFormat::k_8_8_8_8) {
++              if (dest_color_format == xenos::ColorRenderTargetFormat::k_8_8_8_8) {
+                 for (uint32_t i = 0; i < 3; ++i) {
+                   source_color[0][i] = LinearToPWLGamma(source_color[0][i], true);
+                 }

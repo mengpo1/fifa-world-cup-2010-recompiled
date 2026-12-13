@@ -19,6 +19,8 @@ SCRIPT = Path(__file__).resolve().parent / "check_sdk_variant.py"
 failures = []
 
 PATCHES = [f"{n:04d}-patch-{n}.patch" for n in range(1, 12)]   # eleven patches
+CANDIDATE = [f"{n:04d}-candidate-{n}.patch" for n in range(101, 107)]   # the A-candidate's six
+CANDIDATE_B = "upstream v0.14.0 54dc932a01b044847f022810a6abbb9d4f8ca4d4, no patch"
 
 
 def make_sdk(root, name, patch_set=None):
@@ -38,10 +40,18 @@ def world(root):
     for name in PATCHES:
         (patches / name).write_text("diff\n", encoding="utf-8")
     (patches / "README.md").write_text("not a patch\n", encoding="utf-8")
+    candidate = root / "candidate"
+    candidate.mkdir()
+    for name in CANDIDATE:
+        (candidate / name).write_text("diff\n", encoding="utf-8")
     sdks = {
         "nine": make_sdk(root, "aaaa-rexglue-sdk-0.10.1-nine"),
         "ten": make_sdk(root, "bbbb-rexglue-sdk-0.10.1"),
         "eleven": make_sdk(root, "cccc-rexglue-sdk-0.10.1-eleven", PATCHES),
+        "candidate-a-diag": make_sdk(root, "cccd-rexglue-sdk-0.10.1-candidate-a-diag",
+                                     PATCHES + CANDIDATE[:3]),
+        "candidate-a": make_sdk(root, "ccce-rexglue-sdk-0.10.1-candidate-a", PATCHES + CANDIDATE),
+        "candidate-b": make_sdk(root, "cccf-rexglue-sdk-0.14.0-candidate-b", [CANDIDATE_B]),
     }
     refs = root / "reference-sdk.json"
     refs.write_text(json.dumps({
@@ -69,19 +79,21 @@ def expect(name, code, out, want_code, needle=None):
 with tempfile.TemporaryDirectory() as d:
     root = Path(d).resolve()
     patches, sdks, refs = world(root)
-    common = ["--references", str(refs), "--patches", str(patches)]
+    common = ["--references", str(refs), "--patches", str(patches),
+              "--candidate-patches", str(root / "candidate")]
 
     def sdk_case(name, path, variant, want_code, needle=None):
         code, out = run(["--sdk", str(path), "--expect", variant, *common])
         expect(name, code, out, want_code, needle)
 
     # Each build is recognised as itself...
-    for variant in ("nine", "ten", "eleven"):
+    variants = ("nine", "ten", "eleven", "candidate-a-diag", "candidate-a", "candidate-b")
+    for variant in variants:
         sdk_case(f"the {variant}-patch SDK is recognised", sdks[variant], variant, 0,
                  needle=f"is the {variant}-patch SDK")
-    # ...and refused as either of the others.
-    for actual in ("nine", "ten", "eleven"):
-        for wanted in ("nine", "ten", "eleven"):
+    # ...and refused as any of the others.
+    for actual in variants:
+        for wanted in variants:
             if actual != wanted:
                 sdk_case(f"the {actual}-patch SDK offered as {wanted}", sdks[actual], wanted, 1,
                          needle=f"expected the {wanted}-patch SDK")
@@ -113,6 +125,29 @@ with tempfile.TemporaryDirectory() as d:
     sdk_case("an SDK whose patch set is in another order",
              make_sdk(root, "hhhh-sdk", list(reversed(PATCHES))), "eleven", 1,
              needle="different order")
+    # The B-candidate is the one line it writes, and nothing beside it.
+    sdk_case("a B-candidate record followed by a patch of this repository",
+             make_sdk(root, "nnnn-sdk", [CANDIDATE_B, PATCHES[0]]), "candidate-b", 1,
+             needle="is unknown")
+    sdk_case("a B-candidate record naming another release",
+             make_sdk(root, "oooo-sdk", [CANDIDATE_B.replace("0.14.0", "0.13.1")]), "candidate-b", 1,
+             needle="is unknown")
+    sdk_case("an SDK named 0.14.0-candidate-b that records no patch set",
+             make_sdk(root, "pppp-rexglue-sdk-0.14.0-candidate-b"), "candidate-b", 1,
+             needle="is unknown")
+    # A candidate is the eleven patches and then exactly its own, in order.
+    sdk_case("a candidate missing one of its back-ports",
+             make_sdk(root, "jjjj-sdk", PATCHES + CANDIDATE[:5]), "candidate-a", 1,
+             needle="is unknown")
+    sdk_case("a candidate whose diagnostics come before the eleven patches",
+             make_sdk(root, "kkkk-sdk", CANDIDATE[:3] + PATCHES), "candidate-a-diag", 1,
+             needle="is unknown")
+    sdk_case("a diagnostic candidate carrying one back-port",
+             make_sdk(root, "llll-sdk", PATCHES + CANDIDATE[:4]), "candidate-a-diag", 1,
+             needle="is unknown")
+    sdk_case("a candidate built on ten patches only",
+             make_sdk(root, "mmmm-sdk", PATCHES[:-1] + CANDIDATE), "candidate-a", 1,
+             needle="is unknown")
     # A reference path that grew a patch-set file is no longer the reference.
     sdk_case("a ten-patch name carrying an eleven-patch record",
              make_sdk(root, "iiii-rexglue-sdk-0.10.1", PATCHES), "ten", 1,

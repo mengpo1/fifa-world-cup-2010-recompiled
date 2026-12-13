@@ -1,0 +1,316 @@
+Report the context of a heap release refused because the address is not a region start
+(LOT-05C, arbitrage 2, BUG-008). The original line is unchanged; one line follows it with the
+address, the region it falls in, the guest thread and link register, and the host call chain.
+Adds three tests to the SDK suite. Written for this port.
+
+diff --git a/src/system/CMakeLists.txt b/src/system/CMakeLists.txt
+index 05979a39..7bcb81c8 100644
+--- a/src/system/CMakeLists.txt
++++ b/src/system/CMakeLists.txt
+@@ -5,6 +5,7 @@ set(REXSYSTEM_SOURCES
+     achievements.cpp
+     kernel_state.cpp
+     xmemory.cpp
++    heap_release_report.cpp
+     kernel_module.cpp
+     user_module.cpp
+     xthread.cpp
+diff --git a/src/system/heap_release_report.cpp b/src/system/heap_release_report.cpp
+new file mode 100644
+index 00000000..4c4dcf3c
+--- /dev/null
++++ b/src/system/heap_release_report.cpp
+@@ -0,0 +1,84 @@
++/**
++ * The context of a release the guest heap refuses (BUG-008 of the 2010 FIFA World Cup port,
++ * LOT-05C). See heap_release_report.h. Runs on the calling thread in ordinary context, never in a
++ * signal handler.
++ */
++
++#include "heap_release_report.h"
++
++#include <atomic>
++#include <cstring>
++
++#include <fmt/format.h>
++
++#include <rex/logging.h>
++
++#if !defined(_WIN32)
++#include <dlfcn.h>
++#include <execinfo.h>
++#endif
++
++namespace rex::memory::release_report {
++
++namespace {
++std::atomic<uint64_t> g_count{0};
++}  // namespace
++
++std::string Describe(const Failure& failure, uint64_t ordinal) {
++  const uint32_t region_end =
++      failure.region_start + failure.region_page_count * failure.page_size;
++  return fmt::format(
++      "[heap-release] refusal #{}: address {:08X} is not a region start. Heap {:08X}+{:08X} "
++      "(type {}, page size {:X}); its page belongs to the region {:08X}-{:08X} ({} pages, "
++      "offset {:X} into it), state {:X}, protect {:X}/{:X}. Thread {:08X}{}",
++      ordinal, failure.address, failure.heap_base, failure.heap_size, failure.heap_type,
++      failure.page_size, failure.region_start, region_end, failure.region_page_count,
++      failure.address - failure.region_start, failure.state, failure.allocation_protect,
++      failure.current_protect, failure.thread_id,
++      failure.has_guest ? fmt::format(", guest lr {:08X}", uint32_t(failure.guest_lr))
++                        : std::string(", no guest thread state"));
++}
++
++std::string DescribeHostCallers(int skip_frames) {
++#if !defined(_WIN32)
++  void* frames[24] = {};
++  const int count = backtrace(frames, 24);
++  std::string out;
++  for (int i = skip_frames; i < count; ++i) {
++    Dl_info info{};
++    const auto address = reinterpret_cast<uintptr_t>(frames[i]);
++    if (dladdr(frames[i], &info) && info.dli_fname && info.dli_fbase) {
++      const char* slash = std::strrchr(info.dli_fname, '/');
++      out += fmt::format(" {}+{:x}", slash ? slash + 1 : info.dli_fname,
++                         address - reinterpret_cast<uintptr_t>(info.dli_fbase));
++    } else {
++      out += fmt::format(" {:x}", address);
++    }
++  }
++  return out.empty() ? std::string(" (none)") : out;
++#else
++  (void)skip_frames;
++  return " (not collected on this platform)";
++#endif
++}
++
++void Prime() {
++#if !defined(_WIN32)
++  void* frames[2];
++  backtrace(frames, 2);
++#endif
++}
++
++void Report(const Failure& failure) {
++  const uint64_t ordinal = g_count.fetch_add(1, std::memory_order_relaxed) + 1;
++  if (ordinal <= kDetailedOccurrences) {
++    REXSYS_ERROR("{}; host callers:{}", Describe(failure, ordinal), DescribeHostCallers(2));
++  } else if (ordinal % kSummaryEvery == 0) {
++    REXSYS_ERROR("[heap-release] {} refusals so far; only the first {} are detailed", ordinal,
++                 kDetailedOccurrences);
++  }
++}
++
++uint64_t Count() { return g_count.load(std::memory_order_relaxed); }
++
++}  // namespace rex::memory::release_report
+diff --git a/src/system/heap_release_report.h b/src/system/heap_release_report.h
+new file mode 100644
+index 00000000..fc1ec0da
+--- /dev/null
++++ b/src/system/heap_release_report.h
+@@ -0,0 +1,59 @@
++/**
++ * The context of a release the guest heap refuses because the address is not a region start.
++ *
++ * Added by the 2010 FIFA World Cup port (LOT-05C, arbitrage 2 of the owner; anomaly BUG-008). The
++ * line "BaseHeap::Release failed because address is not a region start" says neither which
++ * address, nor which region, nor who asked. This adds one line after it with all three: the address
++ * and the heap, the page entry the heap holds for it (the start and size of the region it falls
++ * in, its state and protection), the guest thread and its link register, and the host call chain.
++ * The release is still refused exactly as before; the original line is unchanged, so anything that
++ * counts it counts the same.
++ *
++ * Private to the SDK's sources, not installed.
++ */
++
++#pragma once
++
++#include <cstdint>
++#include <string>
++
++namespace rex::memory::release_report {
++
++/** Occurrences logged in full; later ones are counted and summarised every kSummaryEvery. */
++inline constexpr uint64_t kDetailedOccurrences = 64;
++inline constexpr uint64_t kSummaryEvery = 1000;
++
++struct Failure {
++  uint32_t address = 0;
++  uint32_t heap_base = 0;
++  uint32_t heap_size = 0;
++  uint32_t page_size = 0;
++  uint32_t heap_type = 0;
++  /** The page entry of the page the address is in. */
++  uint32_t region_start = 0;
++  uint32_t region_page_count = 0;
++  uint32_t state = 0;
++  uint32_t allocation_protect = 0;
++  uint32_t current_protect = 0;
++  /** rex::thread::current_thread_id(): the guest thread handle on a guest thread. */
++  uint32_t thread_id = 0;
++  bool has_guest = false;
++  uint64_t guest_lr = 0;
++};
++
++/** One line describing `failure`, the `ordinal`-th refusal of the process. Pure. */
++std::string Describe(const Failure& failure, uint64_t ordinal);
++
++/** The host call chain of the caller, as "module+0xoffset" entries, the innermost first. */
++std::string DescribeHostCallers(int skip_frames);
++
++/** Loads what the call chain needs once, on an ordinary thread, so the first refusal does not. */
++void Prime();
++
++/** Counts the refusal and logs its context (in full for the first kDetailedOccurrences). */
++void Report(const Failure& failure);
++
++/** Refusals reported since the process started. */
++uint64_t Count();
++
++}  // namespace rex::memory::release_report
+diff --git a/src/system/xmemory.cpp b/src/system/xmemory.cpp
+index 1b3dc73d..1cded552 100644
+--- a/src/system/xmemory.cpp
++++ b/src/system/xmemory.cpp
+@@ -25,6 +25,10 @@
+ #include <rex/logging.h>
+ #include <rex/math.h>
+ #include <rex/stream.h>
++#include <rex/system/thread_state.h>
++
++#include "heap_release_report.h"
++
+ #include <rex/system/function_dispatcher.h>
+ #include <rex/system/mmio_handler.h>
+ #include <rex/system/xmemory.h>
+@@ -97,6 +101,9 @@ Memory::Memory() {
+   system_allocation_granularity_ = uint32_t(rex::memory::allocation_granularity());
+   assert_zero(active_memory_);
+   active_memory_ = this;
++  // Load what the BUG-008 report's host call chain needs now, not under the heap's locks
++  // (LOT-05C of the port).
++  release_report::Prime();
+ }
+ 
+ Memory::~Memory() {
+@@ -1593,6 +1600,25 @@ bool BaseHeap::Release(uint32_t base_address, uint32_t* out_region_size) {
+   auto base_page_entry = page_table_[base_page_number];
+   if (base_page_entry.base_address != base_page_number) {
+     REXSYS_ERROR("BaseHeap::Release failed because address is not a region start");
++    // The context of the refusal, on a line of its own (LOT-05C of the port, BUG-008). Nothing
++    // else changes: the release is refused as before.
++    release_report::Failure failure;
++    failure.address = base_address;
++    failure.heap_base = heap_base_;
++    failure.heap_size = heap_size_;
++    failure.page_size = page_size_;
++    failure.heap_type = static_cast<uint32_t>(heap_type_);
++    failure.region_start = heap_base_ + (uint32_t(base_page_entry.base_address) << page_size_shift_);
++    failure.region_page_count = base_page_entry.region_page_count;
++    failure.state = base_page_entry.state;
++    failure.allocation_protect = base_page_entry.allocation_protect;
++    failure.current_protect = base_page_entry.current_protect;
++    failure.thread_id = rex::thread::current_thread_id();
++    if (auto* thread_state = runtime::ThreadState::Get(); thread_state && thread_state->context()) {
++      failure.has_guest = true;
++      failure.guest_lr = thread_state->context()->lr;
++    }
++    release_report::Report(failure);
+     return false;
+   }
+ 
+diff --git a/tests/unit/CMakeLists.txt b/tests/unit/CMakeLists.txt
+index 25627577..50e46c80 100644
+--- a/tests/unit/CMakeLists.txt
++++ b/tests/unit/CMakeLists.txt
+@@ -3,6 +3,7 @@
+ add_executable(unit_tests
+     test_memory.cpp
+     memory/heap_allocation_test.cpp
++    memory/heap_release_report_test.cpp
+     kernel/object_table_test.cpp
+     core/cvar_test.cpp
+     core/fiber_test.cpp
+diff --git a/tests/unit/memory/heap_release_report_test.cpp b/tests/unit/memory/heap_release_report_test.cpp
+new file mode 100644
+index 00000000..ecc191db
+--- /dev/null
++++ b/tests/unit/memory/heap_release_report_test.cpp
+@@ -0,0 +1,75 @@
++/**
++ * @file        heap_release_report_test.cpp
++ * @brief       The context of a release the guest heap refuses (added by the 2010 FIFA World Cup
++ *              port, LOT-05C, BUG-008): the release is still refused, the region is untouched, and
++ *              the report names the address, the region it falls in and the callers.
++ * @license     BSD 3-Clause License
++ */
++
++#include <catch2/catch_test_macros.hpp>
++
++#include <string>
++
++#include <rex/system/xmemory.h>
++
++#include "system/heap_release_report.h"
++#include "test_memory.h"
++
++namespace rr = rex::memory::release_report;
++
++TEST_CASE("heap release report: a refusal is still a refusal, and it is counted",
++          "[memory][heap][release_report]") {
++  auto& memory = rex::testing::GetTestMemory();
++  auto* heap = const_cast<rex::memory::BaseHeap*>(memory.LookupHeap(0x10000000));
++  REQUIRE(heap != nullptr);
++  const uint32_t page = heap->page_size();
++  uint32_t address = 0;
++  REQUIRE(heap->Alloc(3 * page, page,
++                      rex::memory::kMemoryAllocationReserve | rex::memory::kMemoryAllocationCommit,
++                      rex::memory::kMemoryProtectRead | rex::memory::kMemoryProtectWrite, false,
++                      &address));
++  const uint64_t before = rr::Count();
++  CHECK_FALSE(heap->Release(address + page, nullptr));
++  CHECK(rr::Count() == before + 1);
++
++  rex::memory::HeapAllocationInfo info{};
++  REQUIRE(heap->QueryRegionInfo(address, &info));
++  CHECK((info.state & rex::memory::kMemoryAllocationCommit) != 0);
++  CHECK(info.allocation_size == 3 * page);
++
++  CHECK(heap->Release(address, nullptr));
++  CHECK(rr::Count() == before + 1);
++}
++
++TEST_CASE("heap release report: the description names the address, its region and the thread",
++          "[memory][heap][release_report]") {
++  rr::Failure failure;
++  failure.address = 0x40012000;
++  failure.heap_base = 0x40000000;
++  failure.heap_size = 0x3F000000;
++  failure.page_size = 0x1000;
++  failure.region_start = 0x40010000;
++  failure.region_page_count = 4;
++  failure.state = 3;
++  failure.thread_id = 0xF800002C;
++  failure.has_guest = true;
++  failure.guest_lr = 0x8245A1C4;
++  const std::string text = rr::Describe(failure, 7);
++  INFO(text);
++  CHECK(text.find("refusal #7: address 40012000 is not a region start") != std::string::npos);
++  CHECK(text.find("region 40010000-40014000 (4 pages, offset 2000 into it)") != std::string::npos);
++  CHECK(text.find("Thread F800002C, guest lr 8245A1C4") != std::string::npos);
++
++  failure.has_guest = false;
++  CHECK(rr::Describe(failure, 1).find("no guest thread state") != std::string::npos);
++}
++
++TEST_CASE("heap release report: the host call chain names modules, not folders",
++          "[memory][heap][release_report]") {
++  const std::string callers = rr::DescribeHostCallers(0);
++  INFO(callers);
++#if !defined(_WIN32)
++  CHECK(callers.find('+') != std::string::npos);
++  CHECK(callers.find('/') == std::string::npos);
++#endif
++}

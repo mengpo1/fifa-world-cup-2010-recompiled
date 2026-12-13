@@ -1,0 +1,40 @@
+Back-port of upstream ReXGlue 4c26323f (v0.11.0, Tom Clay, BSD 3-Clause): stop freeing guest
+APCs after they are delivered. Only the XThread::DeliverAPCs part of that commit; the APCs the SDK
+allocates itself (dummy kernel routine) are still freed, as upstream does (LOT-05C, arbitrage 3;
+lead for BUG-008).
+
+diff --git a/src/system/xthread.cpp b/src/system/xthread.cpp
+index 77bce256..cc37c049 100644
+--- a/src/system/xthread.cpp
++++ b/src/system/xthread.cpp
+@@ -730,7 +730,6 @@ void XThread::DeliverAPCs() {
+     PERF_counter_inc(kApcQueueDepth);
+     XAPC* apc = user_apc_queue.HeadObject(mem);
+     uint32_t apc_ptr = mem->HostToGuestVirtual(apc);
+-    bool needs_freeing = apc->kernel_routine != XAPC::kDummyKernelRoutine;
+ 
+     util::XeRemoveEntryList(&apc->list_entry, mem);
+     apc->enqueued = 0;
+@@ -753,8 +752,8 @@ void XThread::DeliverAPCs() {
+         REXSYS_ERROR("DeliverAPCs: kernel_routine {:08X} not found", uint32_t(apc->kernel_routine));
+       }
+     } else {
++      // An APC the SDK allocated itself (EnqueueApc): the SDK frees it.
+       mem->SystemHeapFree(apc_ptr);
+-      needs_freeing = false;
+     }
+ 
+     uint32_t normal_routine = memory::load_and_swap<uint32_t>(scratch_ptr + 0);
+@@ -775,9 +774,9 @@ void XThread::DeliverAPCs() {
+     REXSYS_DEBUG("Completed delivery of APC to {:08X} ({:08X}, {:08X}, {:08X})", normal_routine,
+                  normal_context, arg1, arg2);
+ 
+-    if (needs_freeing) {
+-      mem->SystemHeapFree(apc_ptr);
+-    }
++    // A KAPC with a kernel routine of its own belongs to the title, which allocated it (often
++    // inside one of its own structures) and may queue it again: it is not freed here. Back-port of
++    // upstream 4c26323f (v0.11.0) by the 2010 FIFA World Cup port, LOT-05C.
+ 
+     old_irql = kernel::xboxkrnl::xeKeKfAcquireSpinLock(ctx, &kthread->apc_lock);
+   }

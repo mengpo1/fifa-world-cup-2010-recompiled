@@ -1,0 +1,100 @@
+# The A-candidate of LOT-05C: the eleven-patch SDK plus this lot's own patches, built as a
+# separate derivation (docs/LOT-05C-B_IMPLEMENTATION.md, docs/DECISIONS.md F-094).
+#
+# It is an override of the eleven-patch derivation, never an edit of nix/rexglue-sdk.nix: the
+# store paths of the nine-, ten- and eleven-patch builds are derived from that file's strings,
+# the milestone's binaries name the ten-patch path, and the current Linux candidate was built
+# against the eleven-patch one. None of the three moves (tools/check_candidate_a.py evaluate,
+# run in CI, and tools/check_sdk_variant.py --evaluate for the two references).
+#
+# Two variants, so that each change stays attributable (arbitrage 3, narrow form):
+#
+#   withBackports = false   rexglue-sdk-candidate-a-diag   0101-0103: the three diagnostics only
+#   withBackports = true    rexglue-sdk-candidate-a        0101-0106: the diagnostics, then the
+#                                                          three back-ports 87bf97d2, 4c26323f and
+#                                                          48846eeb
+#
+# Every patch here touches src/ (outside src/codegen/) and tests/ only, never an installed header,
+# a code generation template or the code generator: the generated code of the game and the objects
+# compiled from it cannot differ (tools/check_candidate_a.py patches, run in CI).
+{
+  lib,
+  rexglue-sdk,
+  withBackports ? true,
+}:
+
+let
+  dir = ../patches/rexglue-sdk-candidate-a;
+  diagnostics = [
+    (dir + "/0101-report-the-first-unclaimed-fault-once-with-its-context.patch")
+    (dir + "/0102-report-the-context-of-a-refused-heap-release.patch")
+    (dir + "/0103-count-the-silence-the-audio-callback-splices-in.patch")
+  ];
+  backports = [
+    (dir + "/0104-decode-gamma-on-an-8888-to-gamma-render-target-transfer.patch")
+    (dir + "/0105-stop-freeing-title-owned-apcs-after-delivery.patch")
+    (dir + "/0106-remove-shared-memory-names-left-by-dead-processes.patch")
+  ];
+  added = diagnostics ++ lib.optionals withBackports backports;
+
+  # The tests the patches add to the SDK's own suite, required by name. Measured, not derived:
+  # docs/DECISIONS.md F-094 has the runs.
+  diagnosticTests = [
+    "unit.unclaimed fault: a maps line is parsed and its folder is dropped"
+    "unit.unclaimed fault: the report is formatted into a bounded buffer that never overflows"
+    "unit.unclaimed fault: threads that fault together record one report and every fault is counted"
+    "unit.unclaimed fault: the real handler reports the first unclaimed fault once, with its context"
+    "unit.heap release report: a refusal is still a refusal, and it is counted"
+    "unit.heap release report: the description names the address, its region and the thread"
+    "unit.heap release report: the host call chain names modules, not folders"
+    "unit.audio underrun counter: start-up silence and spliced silence are told apart"
+    "unit.audio underrun reporter: a line only when silence was spliced, at most every period"
+  ];
+  backportTests = [
+    "unit.stale file mappings: a new name puts the process id after the prefix"
+    "unit.stale file mappings: only the names of dead processes are removed"
+  ];
+  addedTests = diagnosticTests ++ lib.optionals withBackports backportTests;
+  addedCount = builtins.length addedTests;
+
+  # The eleven-patch figures, as nix/rexglue-sdk.nix writes them; the override replaces them and
+  # fails to evaluate if they are not found, rather than silently checking the old figures.
+  elevenFigures = "--total 1682 --passed 1673 --skipped 4";
+  elevenCounts = "--count ppc.=1462 --count unit.=220";
+  figures = "--total ${toString (1682 + addedCount)} --passed ${toString (1673 + addedCount)} --skipped 4";
+  counts = "--count ppc.=1462 --count unit.=${toString (220 + addedCount)}";
+
+  replaceOnce =
+    from: to: text:
+    assert lib.assertMsg (lib.hasInfix from text) "rexglue-sdk-candidate-a: '${from}' not found";
+    builtins.replaceStrings [ from ] [ to ] text;
+in
+rexglue-sdk.overrideAttrs (old: {
+  version = if withBackports then "0.10.1-candidate-a" else "0.10.1-candidate-a-diag";
+
+  patches = old.patches ++ added;
+
+  # What the patches must have done to the source, read from it before anything is compiled, and
+  # for the diagnostic variant what must still be as at the pin.
+  postPatch = old.postPatch + ''
+    python3 ${../tools/check_candidate_a.py} source --source . \
+      --expect ${if withBackports then "full" else "diagnostics"}
+  '';
+
+  # The signal half of 0101 is checked from its object files, after they are compiled: the only
+  # functions they may call are on the async-signal-safe list.
+  postBuild = (old.postBuild or "") + ''
+    python3 ${../tools/check_candidate_a.py} objects --build .
+  '';
+
+  checkPhase =
+    replaceOnce elevenCounts
+      "${counts} ${
+        lib.concatMapStringsSep " " (name: "--require-passed ${lib.escapeShellArg name}") addedTests
+      }"
+      (replaceOnce elevenFigures figures old.checkPhase);
+
+  postInstall = old.postInstall + ''
+    printf '%s\n' ${lib.escapeShellArgs (map baseNameOf added)} >> "$out/share/rexglue-sdk/patch-set.txt"
+  '';
+})

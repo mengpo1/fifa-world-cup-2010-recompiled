@@ -1,0 +1,275 @@
+Back-port of upstream ReXGlue 48846eeb (v0.11.0, Tom Clay, BSD 3-Clause): remove shared
+memory names left behind by dead processes. Declared in a private header instead of the public
+rex/memory/virtual_memory.h, because this version's matching public header is in the generated
+code's include closure. Windows keeps its old naming. Adds two tests (LOT-05C, arbitrage 10).
+
+diff --git a/src/core/CMakeLists.txt b/src/core/CMakeLists.txt
+index 1ddafd08..0b52dddc 100644
+--- a/src/core/CMakeLists.txt
++++ b/src/core/CMakeLists.txt
+@@ -12,6 +12,7 @@ add_library(rexcore OBJECT
+     filesystem.cpp
+     filesystem_wildcard.cpp
+     hash.cpp
++    stale_file_mappings.cpp
+     logging.cpp
+     memory.cpp
+     mutex.cpp
+diff --git a/src/core/stale_file_mappings.cpp b/src/core/stale_file_mappings.cpp
+new file mode 100644
+index 00000000..9eac5e0e
+--- /dev/null
++++ b/src/core/stale_file_mappings.cpp
+@@ -0,0 +1,62 @@
++/**
++ * Back-port of upstream ReXGlue 48846eeb (v0.11.0, BSD 3-Clause) by the 2010 FIFA World Cup port,
++ * LOT-05C. See stale_file_mappings.h.
++ */
++
++#include "stale_file_mappings.h"
++
++#include <charconv>
++#include <cerrno>
++#include <filesystem>
++#include <random>
++#include <system_error>
++
++#include <fmt/format.h>
++
++#include <rex/platform.h>
++
++#if REX_PLATFORM_WIN32
++#include <process.h>
++#else
++#include <signal.h>
++#include <sys/mman.h>
++#include <unistd.h>
++#endif
++
++namespace rex::memory {
++
++std::string CreateFileMappingName(std::string_view prefix) {
++  std::random_device random;
++#if REX_PLATFORM_WIN32
++  const int process_id = _getpid();
++#else
++  const int process_id = static_cast<int>(getpid());
++#endif
++  return fmt::format("{}{}_{:08x}{:08x}", prefix, process_id, random(), random());
++}
++
++void RemoveStaleFileMappings([[maybe_unused]] std::string_view prefix) {
++#if REX_PLATFORM_LINUX && !REX_PLATFORM_ANDROID
++  std::error_code error;
++  std::filesystem::directory_iterator it("/dev/shm", error);
++  for (; !error && it != std::filesystem::directory_iterator(); it.increment(error)) {
++    const std::string name = it->path().filename().string();
++    if (!name.starts_with(prefix)) {
++      continue;
++    }
++    const char* digits = name.data() + prefix.size();
++    const char* end = name.data() + name.size();
++    int process_id = 0;
++    const auto parsed = std::from_chars(digits, end, process_id);
++    if (parsed.ec != std::errc() || parsed.ptr == digits || parsed.ptr == end ||
++        *parsed.ptr != '_' || process_id <= 0) {
++      continue;
++    }
++    if (kill(process_id, 0) == -1 && errno == ESRCH) {
++      shm_unlink(("/" + name).c_str());
++    }
++  }
++#endif
++}
++
++}  // namespace rex::memory
+diff --git a/src/core/stale_file_mappings.h b/src/core/stale_file_mappings.h
+new file mode 100644
+index 00000000..c29cd50f
+--- /dev/null
++++ b/src/core/stale_file_mappings.h
+@@ -0,0 +1,35 @@
++/**
++ * Shared memory names left in /dev/shm by processes that died without closing their mapping.
++ *
++ * Back-port of upstream ReXGlue 48846eeb (v0.11.0, "fix(memory): remove shared memory names left
++ * behind by dead processes", BSD 3-Clause, the same licence as this SDK) by the 2010 FIFA World Cup
++ * port, LOT-05C (arbitrage 10 of the owner). Upstream declares these two functions in the public
++ * header rex/memory/virtual_memory.h; at this SDK version the matching header (rex/memory/utils.h)
++ * is one the generated code includes, so they are declared here, privately, instead: nothing the
++ * generated code sees changes.
++ *
++ * At this version the backing object of the guest address space is named
++ * "xenia_memory_<host ticks>" and is unlinked only when the Memory object is destroyed, so a process
++ * that ends any other way leaves it behind. With this back-port its name carries the process id,
++ * and at start-up the names of processes that no longer exist are removed. Names of the old form,
++ * which carry no process id, are never touched.
++ */
++
++#pragma once
++
++#include <string>
++#include <string_view>
++
++namespace rex::memory {
++
++/** "<prefix><decimal pid>_<16 hex digits>". */
++std::string CreateFileMappingName(std::string_view prefix);
++
++/**
++ * Removes /dev/shm/<prefix><pid>_<anything> for every pid that no longer exists (kill(pid, 0)
++ * fails with ESRCH). Names of running processes, of processes it may not signal (EPERM), and
++ * names of any other form are kept. Linux only; elsewhere it does nothing.
++ */
++void RemoveStaleFileMappings(std::string_view prefix);
++
++}  // namespace rex::memory
+diff --git a/src/system/xmemory.cpp b/src/system/xmemory.cpp
+index 1b3dc73d..e6ff6bad 100644
+--- a/src/system/xmemory.cpp
++++ b/src/system/xmemory.cpp
+@@ -19,6 +19,8 @@
+ 
+ #include <fmt/format.h>
+ 
++#include "../core/stale_file_mappings.h"
++
+ #include <rex/assert.h>
+ #include <rex/chrono/clock.h>
+ #include <rex/cvar.h>
+@@ -132,7 +134,14 @@ Memory::~Memory() {
+ }
+ 
+ bool Memory::Initialize() {
++#if REX_PLATFORM_WIN32
+   file_name_ = fmt::format("xenia_memory_{}", chrono::Clock::QueryHostTickCount());
++#else
++  // Back-port of upstream 48846eeb (LOT-05C of the port): the name carries the process id, and the
++  // names left behind by processes that no longer exist are removed first.
++  rex::memory::RemoveStaleFileMappings("xenia_memory_");
++  file_name_ = rex::memory::CreateFileMappingName("xenia_memory_");
++#endif
+ 
+   // Create main page file-backed mapping. This is all reserved but
+   // uncommitted (so it shouldn't expand page file).
+diff --git a/tests/unit/CMakeLists.txt b/tests/unit/CMakeLists.txt
+index 25627577..82d193f2 100644
+--- a/tests/unit/CMakeLists.txt
++++ b/tests/unit/CMakeLists.txt
+@@ -15,6 +15,7 @@ add_executable(unit_tests
+     ppc/stack_test.cpp
+     system/guest_path_test.cpp
+     system/achievement_manager_test.cpp
++    memory/stale_file_mappings_test.cpp
+     system/function_dispatcher_test.cpp
+     input/input_assignment_test.cpp
+     codegen/codegen_writer_test.cpp
+diff --git a/tests/unit/memory/stale_file_mappings_test.cpp b/tests/unit/memory/stale_file_mappings_test.cpp
+new file mode 100644
+index 00000000..393dfbed
+--- /dev/null
++++ b/tests/unit/memory/stale_file_mappings_test.cpp
+@@ -0,0 +1,103 @@
++/**
++ * @file        stale_file_mappings_test.cpp
++ * @brief       The names of shared memory objects left behind by dead processes. Adapted from the
++ *              test of upstream ReXGlue 48846eeb (BSD 3-Clause) by the 2010 FIFA World Cup port,
++ *              LOT-05C, with the cases this port needs: the old name form, which carries no process
++ *              id, is never touched.
++ * @license     BSD 3-Clause License
++ */
++
++#include <catch2/catch_test_macros.hpp>
++
++#include <random>
++#include <string>
++
++#include <fmt/format.h>
++
++#include <rex/memory/utils.h>
++#include <rex/platform.h>
++
++#include "core/stale_file_mappings.h"
++
++#if REX_PLATFORM_LINUX && !REX_PLATFORM_ANDROID
++#include <fcntl.h>
++#include <sys/mman.h>
++#include <sys/wait.h>
++#include <unistd.h>
++
++namespace {
++
++unsigned ReapedProcessID() {
++  const pid_t child = fork();
++  if (child == 0) {
++    _exit(0);
++  }
++  int status = 0;
++  waitpid(child, &status, 0);
++  return static_cast<unsigned>(child);
++}
++
++bool Exists(const std::string& name) {
++  const int fd = shm_open(("/" + name).c_str(), O_RDONLY, 0);
++  if (fd < 0) {
++    return false;
++  }
++  close(fd);
++  return true;
++}
++
++bool Create(const std::string& name) {
++  const int fd = shm_open(("/" + name).c_str(), O_RDWR | O_CREAT | O_EXCL, 0600);
++  if (fd < 0) {
++    return false;
++  }
++  close(fd);
++  return true;
++}
++
++void Remove(const std::string& name) { shm_unlink(("/" + name).c_str()); }
++
++}  // namespace
++
++TEST_CASE("stale file mappings: a new name puts the process id after the prefix",
++          "[memory][file_mapping]") {
++  const std::string name = rex::memory::CreateFileMappingName("rex_name_test_");
++  CHECK(name.starts_with(fmt::format("rex_name_test_{}_", static_cast<int>(getpid()))));
++  CHECK(name.size() == fmt::format("rex_name_test_{}_", static_cast<int>(getpid())).size() + 16);
++  CHECK(name != rex::memory::CreateFileMappingName("rex_name_test_"));
++}
++
++TEST_CASE("stale file mappings: only the names of dead processes are removed",
++          "[memory][file_mapping]") {
++  const std::string prefix =
++      fmt::format("rex_stale_test_{:08x}_", static_cast<unsigned>(std::random_device{}()));
++  const std::string dead = fmt::format("{}{}_dead", prefix, ReapedProcessID());
++  const std::string live = rex::memory::CreateFileMappingName(prefix);
++  const std::string other = fmt::format("rex_other_test_{}_x", ReapedProcessID());
++  // The form this SDK used until now: host ticks, no process id, no underscore after the digits.
++  const std::string old_form = fmt::format("{}{}", prefix, 123456789012ull);
++  // A process id too large to be one, and a process that exists but may not be ours (pid 1).
++  const std::string too_large = fmt::format("{}99999999999999999999_x", prefix);
++  const std::string init = fmt::format("{}1_x", prefix);
++  const std::string no_digits = fmt::format("{}_x", prefix);
++
++  for (const auto* name : {&dead, &live, &other, &old_form, &too_large, &init, &no_digits}) {
++    REQUIRE(Create(*name));
++  }
++
++  rex::memory::RemoveStaleFileMappings(prefix);
++
++  CHECK_FALSE(Exists(dead));
++  CHECK(Exists(live));
++  CHECK(Exists(other));
++  CHECK(Exists(old_form));
++  CHECK(Exists(too_large));
++  CHECK(Exists(init));
++  CHECK(Exists(no_digits));
++
++  for (const auto* name : {&dead, &live, &other, &old_form, &too_large, &init, &no_digits}) {
++    Remove(*name);
++  }
++}
++
++#endif

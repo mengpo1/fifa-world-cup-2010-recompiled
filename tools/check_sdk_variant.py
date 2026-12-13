@@ -8,6 +8,17 @@ There are three builds of the SDK and they must not be taken for one another:
            and the only one that milestone can be rebuilt with
   eleven   the pin and patches 0001-0011: the SDK the project builds with now
 
+and, from LOT-05C, two builds of the A-candidate on top of the eleven-patch one (F-094):
+
+  candidate-a-diag   eleven, then patches/rexglue-sdk-candidate-a/0101-0103: the diagnostics
+  candidate-a        eleven, then patches/rexglue-sdk-candidate-a/0101-0106: the diagnostics
+                     and the three back-ports
+
+and one build of the B-candidate, independent of all of them (F-095):
+
+  candidate-b        upstream v0.14.0 as released, with no patch: its record is the one line
+                     CANDIDATE_B_RECORD below, and it never lists a patch of this repository
+
 A store path does not say which one it is once it has gone through a `result` link or a shell
 variable, and the unsuffixed name "rexglue-sdk-0.10.1" belongs to the ten-patch build only.
 This script decides from evidence, never from the name:
@@ -15,7 +26,8 @@ This script decides from evidence, never from the name:
     check_sdk_variant.py --sdk "$SDK" --expect ten
 
   * an SDK that carries share/rexglue-sdk/patch-set.txt is what that file lists. It is the
-    current build only if the list is exactly patches/rexglue-sdk/*.patch of this repository.
+    current build only if the list is exactly patches/rexglue-sdk/*.patch of this repository,
+    and a candidate only if it is that list followed by exactly the candidate's own patches.
   * an SDK without that file is a reference build only if its real path is one of the two
     recorded in nix/reference-sdk.json.
   * anything else is unknown, and unknown is refused whatever was expected.
@@ -44,6 +56,12 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 REFERENCES = REPO / "nix" / "reference-sdk.json"
 PATCHES = REPO / "patches" / "rexglue-sdk"
+CANDIDATE_A_PATCHES = REPO / "patches" / "rexglue-sdk-candidate-a"
+# The first three candidate patches are the diagnostics; the diagnostic variant carries only them.
+CANDIDATE_A_DIAGNOSTICS = 3
+# What nix/rexglue-sdk-candidate-b.nix writes into its own patch-set.txt.
+CANDIDATE_B_RECORD = "upstream v0.14.0 54dc932a01b044847f022810a6abbb9d4f8ca4d4, no patch"
+VARIANTS = ("nine", "ten", "eleven", "candidate-a-diag", "candidate-a", "candidate-b")
 PATCH_SET = Path("share") / "rexglue-sdk" / "patch-set.txt"
 CMAKE_DIR = Path("lib") / "cmake" / "rexglue"
 
@@ -84,17 +102,32 @@ def repository_patches(patches_dir):
     return names
 
 
-def identify(root, refs, patches_dir):
-    """(variant, explanation). variant is 'nine', 'ten', 'eleven' or None for unknown."""
+def candidate_patches(candidate_dir):
+    """The A-candidate's patches in order, or [] when the folder has none."""
+    return sorted(p.name for p in Path(candidate_dir).glob("*.patch"))
+
+
+def identify(root, refs, patches_dir, candidate_dir=CANDIDATE_A_PATCHES):
+    """(variant, explanation). variant is one of VARIANTS, or None for unknown."""
     record = root / PATCH_SET
     if record.exists():
         try:
             listed = [line for line in record.read_text(encoding="utf-8").splitlines() if line]
         except (OSError, UnicodeDecodeError) as exc:
             raise CannotTell(f"{record} could not be read: {exc}") from exc
+        if listed == [CANDIDATE_B_RECORD]:
+            return "candidate-b", "it records upstream v0.14.0 with no patch, the B-candidate"
         wanted = repository_patches(patches_dir)
         if listed == wanted:
             return "eleven", f"its patch set is the {len(wanted)} patches of this repository"
+        candidate = candidate_patches(candidate_dir)
+        if candidate and len(candidate) > CANDIDATE_A_DIAGNOSTICS:
+            if listed == wanted + candidate[:CANDIDATE_A_DIAGNOSTICS]:
+                return "candidate-a-diag", (f"its patch set is the {len(wanted)} patches, then the "
+                                            f"A-candidate's {CANDIDATE_A_DIAGNOSTICS} diagnostics")
+            if listed == wanted + candidate:
+                return "candidate-a", (f"its patch set is the {len(wanted)} patches, then the "
+                                       f"A-candidate's {len(candidate)} patches")
         missing = [n for n in wanted if n not in listed]
         extra = [n for n in listed if n not in wanted]
         detail = []
@@ -115,7 +148,7 @@ def identify(root, refs, patches_dir):
 def check_sdk(args):
     refs, _ = load_references(args.references)
     root = sdk_root(args.sdk)
-    variant, why = identify(root, refs, args.patches)
+    variant, why = identify(root, refs, args.patches, args.candidate_patches)
     shown = variant or "unknown"
     if variant == args.expect:
         print(f"OK: {root} is the {shown}-patch SDK: {why}")
@@ -175,13 +208,14 @@ def main(argv):
     mode.add_argument("--sdk", metavar="PATH", help="a built SDK, a link to it, or its rexglue_DIR")
     mode.add_argument("--evaluate", action="store_true",
                       help="compare the flake's reference attributes with the recorded paths")
-    ap.add_argument("--expect", choices=("nine", "ten", "eleven"),
+    ap.add_argument("--expect", choices=VARIANTS,
                     help="with --sdk: the patch set the SDK must carry")
     ap.add_argument("--flake", default=str(REPO), help="with --evaluate: the flake (default: this repository)")
     ap.add_argument("--nix", help="with --evaluate: the nix executable (default: the one on the path)")
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--references", default=str(REFERENCES), help=argparse.SUPPRESS)
     ap.add_argument("--patches", default=str(PATCHES), help=argparse.SUPPRESS)
+    ap.add_argument("--candidate-patches", default=str(CANDIDATE_A_PATCHES), help=argparse.SUPPRESS)
     args = ap.parse_args(argv[1:])
     if args.sdk and not args.expect:
         ap.error("--sdk needs --expect: this script refuses, it does not merely describe")

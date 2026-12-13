@@ -12,6 +12,12 @@ of **LOT-05C** — the owner's insertion of 2026-12-10, before LOT-06 — with `
 criticality. **LOT-05C and LOT-06 are not started**, and each waits on the owner's go-ahead. Pull
 request nº 1, from `lot-00-feasibility` to `main`, is a **draft, untouched and not merged**.
 
+**Since 2026-12-13 (F-093 to F-095)**: LOT-05C-A's study was submitted (F-092) and **the owner
+validated its ten arbitrages**. **LOT-05C-B is under way**: an A-candidate SDK (the eleven patches,
+three diagnostics, three back-ports) and an independent B-candidate (ReXGlue v0.14.0) are built and
+tested as SDKs; the verifications and trials on the owner's machine are **prepared, not run**
+(`docs/LOT-05C-B_LOCAL_MANDATES.md`). **No anomaly is closed.** LOT-06 is not started.
+
 Every lot says what it depends on, what proves it done, and — for a closed one — what it left
 behind. Nothing after LOT-05B starts without the owner's go-ahead.
 
@@ -195,7 +201,20 @@ studies entered in LOT-05C below.
 modify the milestone, start anything on the owner's machine without the owner, publish anything
 private, post anything to the upstream developers, open a side project, or merge early.
 
-## LOT-05C — The graphics, sound and save anomalies  *(the owner's insertion of 2026-12-10, broadened 2026-12-11; all eight anomalies in its scope since LOT-05B's closure, F-090; nothing started)*
+## LOT-05C — The graphics, sound and save anomalies  *(the owner's insertion of 2026-12-10, broadened 2026-12-11; all eight anomalies in its scope since LOT-05B's closure, F-090; **LOT-05C-A submitted (F-092), its arbitrages validated (F-093), LOT-05C-B under way (F-094, F-095)**)*
+
+### State on 2026-12-13 — read this first; the entry below it is the record as it was written
+
+| | |
+|---|---|
+| **LOT-05C-A** | the comparative study, `docs/LOT-05C-A_SDK_STUDY.md`, draft pull request nº 3 (F-092) |
+| **the owner's arbitrages** | all ten validated (F-093): diagnostics and two back-ports on the pin, the first fault logged once with the loop kept, `48846eeb` back-ported, an independent v0.14.0 candidate, the settings and capture trials allowed, the generator's corrections deferred, the macOS SDK chosen after the comparison |
+| **LOT-05C-B, done in the cloud** | the **A-candidate** SDK (`patches/rexglue-sdk-candidate-a/`, two variants), built and tested in the cloud; the **B-candidate** SDK (v0.14.0), built and its suite run outside Nix, its sandbox build corrected and re-run; CI jobs added for all three; the three existing SDK builds unmoved; an independent review, favourable with reserves, all treated (`docs/LOT-05C-B_IMPLEMENTATION.md`) |
+| **LOT-05C-B, prepared for the owner's machine, not run** | M1 the generated-code reads (arbitrage 1); M2 the two graphics settings, **before** any correction; M3 captures; M4–M5 the A-candidate's two builds and sessions; M6 the `/dev/shm` validation; M7 a static read of `sub_82050908` |
+| **waiting on the owner** | the authorisation to **generate the guest code again**, which building any candidate of the port implies (`docs/LOT-05C-B_IMPLEMENTATION.md` §10), and four grouped questions |
+| **the anomalies** | **`BUG-001` to `BUG-008` all open** |
+| **superseded** | the sentence *"move the SDK from `bd833a2` or add a patch to it"* under *What it must not do* below: the owner's arbitrages 2, 3, 5 and 10 allow new SDK builds **beside** the pin for this lot. The pin, the eleven patches, the milestone and the current candidate are still not modified |
+
 
 **Depends on**: LOT-05B being closed. **Decided by the owner on 2026-12-10**: *"Je souhaite
 intercaler un LOT-05C consacré à la correction des anomalies graphiques et sonores, après LOT-05B et

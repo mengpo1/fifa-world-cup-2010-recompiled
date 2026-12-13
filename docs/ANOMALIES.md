@@ -27,6 +27,21 @@ BUG-007 conserve sa criticité."* **The closure of the lot closed none of them**
 above, where it still names LOT-05B or a condition, is to be read with that transfer. LOT-05C is
 **not started**.
 
+**Update of 2026-12-13 — LOT-05C-B (F-093 to F-095). ALL EIGHT STAY OPEN.** LOT-05C has started:
+its study was submitted (F-092) and the owner validated its arbitrages (F-093). What the lot adds is
+**instruments and hypotheses, built as SDKs and not yet run with the game**; nothing below is a
+finding about the game, and *"ne pas confondre la disparition d'un message d'erreur avec la
+résolution de sa cause"* — the owner — applies to every row:
+
+| | Added on 2026-12-13 | Status of the link | Tested by (`docs/LOT-05C-B_LOCAL_MANDATES.md`) |
+|---|---|---|---|
+| `BUG-001` | patch 0103 counts the silence spliced into playback | **hypothesis**: that the crackle is spliced silence | M4/M5, three sessions at least |
+| `BUG-002` | — | — | M3 (a capture) |
+| `BUG-003` | patch 0104 (`87bf97d2`); the settings `gamma_render_target_as_unorm16` and `render_target_path_vulkan` | **hypothesis**, for the **haze** only; the **blur** is judged apart | M2 **before** M5; M3 |
+| `BUG-004` to `BUG-006` | nothing | — | — |
+| `BUG-007` | patch 0101 records the first unclaimed fault with its host PC, module and file offset (from which the guest function is inferred offline), guest `lr`, registers and thread, once; the loop is unchanged | the PC is the discriminator; camillerobin's `sub_82050908` is a **lead**, not shown to be ours | M4/M5 (only a recurrence says anything), M1, M7 |
+| `BUG-008` | patch 0102 adds the region, thread, `lr` and host callers to each refusal; patch 0105 (`4c26323f`) | **hypothesis**: title-owned APCs freed with the system heap | M4 (0102 alone), then M5 (with 0105) |
+
 **`BUG-004` and `BUG-005` are kept distinct, and no causal link between them is established** — the
 owner, 2026-12-11. They touch the same area of the title, the save device, and that is not a reason
 to join them: one is an error line whose consequence nobody has seen, the other a loss the owner saw

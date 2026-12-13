@@ -28,6 +28,13 @@ in §2.
 | Backports | allowed one by one, as 0009 and 0010 were: a named upstream commit, a stated defect, its own check (F-003). A programme of them is a version change by another name and is not allowed |
 | Depends on | LOT-05B: patch 0011 confirmed with the game (Trial 0), and the Linux campaign's figures, which are what macOS will be compared with |
 
+**Note of 2026-12-13 (F-093, arbitrage 9)**: the owner decided that **the SDK for macOS is chosen
+after the A- and B-candidates of LOT-05C have been compared**. The row *"The SDK does not move"*
+above is therefore **no longer settled**: it stands as this file's original frame, and the choice
+between the pin (with the A-candidate's patches) and v0.14.0 is reopened, on the comparison's
+evidence. For macOS, the study noted that v0.14.0 carries upstream's own macOS work, which weighs for
+it (`docs/LOT-05C-A_SDK_STUDY.md` §13, row 9). Nothing of LOT-06 is started.
+
 ## 1. What the pin already has for macOS  *(read)*
 
 More than the first reading credited.

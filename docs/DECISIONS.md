@@ -97,6 +97,9 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-090 | **LOT-05B is closed, and pull request nº 2 is merged.** The owner: *"La revue indépendante du commit bdd9319… est favorable. Les deux exécutions CI Linux, nº 67 et nº 68, sont terminées avec succès. Je valide définitivement R-37 à R-40. Je valide la clôture technique et fonctionnelle de LOT-05B, avec toutes ses limites documentées. J'autorise explicitement la fusion de la PR nº 2."* **Verified before the merge**: the remote head still `bdd93193745d4eb5217c00212b351f5c2d1ef602`; both CI runs of it still successful; the target still `lot-00-feasibility` at `5a098a7`, unprotected; the base an ancestor of the head, so the merge brings **64 commits** and its tree is the head's — **identical to the test merge GitHub had computed**. **One step this assistant could not take**: taking the pull request out of draft needs GitHub's API and a token, and it holds a deploy key only; the owner was asked, had it done on their side, and authorised the rest. **The merge**: a merge commit, **`16aa6a9e1f3b0d55b9ee18cbb024dfc6ab20b501`**, parents `5a098a7` then `bdd9319`, pushed to `lot-00-feasibility` **without force**. **Verified on the remote**: the branch at that SHA, **GitHub marks the pull request merged** with that same merge commit, the tag and the milestone untouched, **no backup reference published**, pull request nº 1 not acted upon. **`BUG-001` to `BUG-008` stay open and pass into LOT-05C's scope; `BUG-007` keeps its criticality.** LOT-05C and LOT-06 are **not started** | **Recorded** (2026-12-12) |
 | F-091 | **LOT-05C-A is opened: the post-merge CI is green after the one re-run, R-39 is verified, and the record of LOT-05B is corrected where it had gone stale.** Of the four runs of the `linux` workflow after the merge, nº 69, 70 and 72 succeeded at their first attempt; nº 71 (`baa9949`, `push`) failed at attempt 1 in `sdk-ten` with the defect of F-042 in isolation, and its **one** re-run by hand (attempt 2, on the owner's side, 2026-12-13) **succeeded** — no second re-run. **R-39 is validated by the owner**: after a restart of their machine on 2026-12-13 the SSH directory was still mounted from persistent storage and its witness files had survived unchanged. The summary of LOT-05B said pull request nº 2 was still a draft; **corrected without reopening the lot**. The LOT-05C-A study is the next entry | **Recorded** (2026-12-13) |
 | F-092 | **LOT-05C-A — the comparative study of the SDKs and of the other ports is submitted.** The dossier is `docs/LOT-05C-A_SDK_STUDY.md`; nothing is migrated, patched, generated, rebuilt or run, and **`BUG-001` to `BUG-008` all stay open** | **Submitted** (2026-12-13) for the owner's arbitrage; LOT-05C-B not started |
+| F-093 | **The owner validates LOT-05C-A's ten arbitrages and orders LOT-05C on.** 1 A (the generated code and the global lock read on the owner's machine); 2 the three diagnostics, as independent tested patches; 3 A (back-ports of `87bf97d2` and `4c26323f`); 4 the first violation's context logged once, the existing thresholds kept; 5 an independent B-candidate on v0.14.0; 6 the graphics-setting trials; 7 captures for `BUG-002` and `BUG-003`; 8 the generator's corrections deferred; 9 the macOS SDK chosen after the comparison; 10 the back-port of `48846eeb` with its own validation. **All anomalies stay open** | **Accepted** (2026-12-13) by the owner |
+| F-094 | **The A-candidate**: the eleven-patch SDK plus three diagnostics (0101–0103) and three back-ports (0104–0106), two flake attributes, nothing of the generated code or of the three existing SDK builds moved. Built and tested in the cloud before the review's corrections: **1 693 tests, 1 684 passed, the five known failures, 4 skipped**, the eleven new tests passed by name; the signal-handler code checked against an allow-list on its compiled objects. The diagnostic variant's figures are derived, not yet measured | **Built** (2026-12-13), the corrected build re-run; reviewed, favourable with reserves, all treated; not run with the game; the local mandates M4–M6 are prepared |
+| F-095 | **The B-candidate**: upstream v0.14.0 as released, its own flake input and derivation, no patch, its own test figures, measured in the Nix sandbox. Its first sandbox build was refused by its own checks (skips that depend on the user; an install test defeated by absolute install folders), both corrected; the second is pending. The port on it is **not** built: that needs a regeneration of the guest code, which is the owner's to authorise | **SDK in progress** (2026-12-13); the port waits on the owner |
 
 ## F-001 — The reference project changes
 
@@ -6412,3 +6415,68 @@ review** of the dossier was favourable with reserves; its eighteen findings are 
 §16). Read-only on every external source. LOT-05C-B, the rest of LOT-05C and LOT-06 are **not started**
 and wait on the owner's arbitrage. Pull request nº 1 is not touched; the old port's repository is
 not contacted.
+
+## F-093 — The owner validates the ten arbitrages of LOT-05C-A, and LOT-05C goes on
+
+**Date**: 2026-12-13. **The owner's mandate**: *"LOT-05C — Validation des arbitrages et poursuite du
+travail"*.
+
+| | The owner's decision | Where it is carried out |
+|---|---|---|
+| 1 | **A** — verification of the generated code and of the global lock (the name of the `*_pch.h`, the definition of `REX_ENTER_GLOBAL_LOCK`, the two counts, in the candidate's and the milestone's trees) | `docs/LOT-05C-B_LOCAL_MANDATES.md` M1 |
+| 2 | the three diagnostics, *"sous forme de correctifs indépendants et testés"* | patches 0101–0103 (F-094) |
+| 3 | **A** — targeted back-ports of `87bf97d2` and `4c26323f` | patches 0104, 0105 (F-094) |
+| 4 | *"Journalisation unique du contexte de la première violation, avec maintien des seuils d'interruption existants"* | 0101: recorded once, the loop unchanged |
+| 5 | an independent B-candidate on ReXGlue **v0.14.0** | F-095 |
+| 6 | the comparative trials of the graphics settings | M2 |
+| 7 | graphics captures for `BUG-002` and `BUG-003` | M3 |
+| 8 | the code generator's corrections **deferred** | nothing of the generator is touched; `tools/check_candidate_a.py patches` refuses a patch that would |
+| 9 | the macOS SDK chosen **after** comparing the candidates | `docs/LOT-06_MACOS_PREPARATION.md` §0 |
+| 10 | the back-port of `48846eeb`, *"avec validation spécifique"* | patch 0106 (F-094); M6 |
+
+**The owner's complementary instructions**, each answered in `docs/LOT-05C-B_IMPLEMENTATION.md`: record
+the arbitrages and update the roadmap; **keep every anomaly open**; verify the safety of the
+diagnostic in the POSIX signal handler (re-entrancy, allocation, locking) — §4.2; verify that it
+identifies the **faulting context**, not only the address read — §4.3; study **camillerobin's port
+first**, our edition, and **not reproduce its start-up wait blindly** — §7; **distinguish the grey
+haze from the blur**, and **test the settings before the corresponding SDK corrections** — M2;
+**preserve the current Linux candidate and the milestone entirely**; keep **A and B independent**;
+*"ne pas confondre la disparition d'un message d'erreur avec la résolution de sa cause"*.
+**Autonomy**: the authorised operations are chained without a stop at each step; local verifications
+and trials are **prepared as mandates, never run from the cloud**; questions are grouped.
+
+**One conflict, signalled** (the standing instructions' last paragraph): the roadmap's LOT-05C
+entry, written before the study, excluded *"move the SDK from `bd833a2` or add a patch to it"*.
+Arbitrages 2, 3, 5 and 10 supersede it for this lot. Nothing moves the pin or the eleven patches:
+both candidates are **new** builds beside them.
+
+## F-094 — The A-candidate: three diagnostics and three back-ports on the eleven-patch SDK
+
+**Date**: 2026-12-13. **Authority**: F-093, arbitrages 2, 3, 4, 8 and 10.
+
+| | |
+|---|---|
+| **what** | `patches/rexglue-sdk-candidate-a/0101`–`0106`, applied after the eleven; `nix/rexglue-sdk-candidate-a.nix`, an **override** of the eleven-patch derivation; flake attributes `rexglue-sdk-candidate-a-diag` (0101–0103) and `rexglue-sdk-candidate-a` (0101–0106) |
+| **the rule that keeps it comparable** | every patch touches `src/` (not `src/codegen/`) and `tests/` only: no installed header — the generated code includes 64 of them through its precompiled header — no template, no generator. So the generated code and its objects are those of the current candidate; only the SDK's runtime libraries differ. Checked on the patches in CI; **confirmed on the owner's machine only by M4** |
+| **measured** | built with Nix in this lot's cloud environment **before the independent review's corrections** (they changed patch 0101 and a checker, so the store path; the corrected build is re-run, `docs/LOT-05C-B_IMPLEMENTATION.md` §12): source check passed; object check passed (4, 16 and 2 undefined symbols, none refused); **1 693 tests, 1 684 passed, 5 failed as expected, 4 skipped; the log and the JUnit report agree; 16 required tests passed** (the eleven new, 0011's five). The diagnostic variant was **not** built here: its figures (1 691 / 1 682) are derived, and CI measures them first |
+| **unchanged** | `rexglue-sdk-nine`, `-ten` and `rexglue-sdk` (eleven) evaluate to their recorded paths (`tools/check_sdk_variant.py --evaluate`, `tools/check_candidate_a.py evaluate`) |
+| **signal safety** | no allocation, no lock, no logger, no guest memory read in the handler; only `open`/`read`/`close`/`write`/`syscall` and two TLS reads; a CAS once-flag; `errno` preserved. Checked on the compiled objects at every build, and exercised by a real SIGSEGV in a forked child. The pin's own handler path was already not async-signal-safe (the access-violation callback takes the global lock and may log): **recorded, not introduced, not changed** |
+| **what it does not do** | it was **not run with the game**; it fixes nothing that has been shown; **`BUG-001` to `BUG-008` stay open**. Windows and macOS were not built |
+
+**Hypotheses attached, each tested by a mandate**: 0104 and `BUG-003`'s haze (M2 then M5); 0105 and
+`BUG-008`'s line (M4 then M5); 0103's counter and `BUG-001` (M4, three sessions); 0101 and the PC of
+`BUG-007`'s first violation (only if it recurs).
+
+## F-095 — The B-candidate: ReXGlue v0.14.0, as released
+
+**Date**: 2026-12-13. **Authority**: F-093, arbitrage 5.
+
+| | |
+|---|---|
+| **what** | flake input `rexglue-src-v0140` at `54dc932a01b044847f022810a6abbb9d4f8ca4d4` with submodules — `flake.lock` gains that node, its other nodes are unchanged; `nix/rexglue-sdk-candidate-b.nix`, a file of its own with **no patch**; attribute `rexglue-sdk-candidate-b`, version `0.14.0-candidate-b` |
+| **F-008 redone** | the release still ships its VMX128 binutils as generic Linux binaries; they are made runnable as at the pin |
+| **F-009 redone** | the pin's five known failures do not occur; **no expected failure** |
+| **two changes of the release, handled** | the test programs left the default target (built by `rexglue_tests`); the PPC instruction tests are off by default (`REXGLUE_BUILD_PPC_TESTS=ON` here) |
+| **measured** | outside Nix, as root: 4 522 tests, 4 508 passed, 0 failed, 14 skipped. In the Nix sandbox, as the build user: 4 508 passed, **1 failed** (`install_sdk_times`), 13 skipped — **refused by the derivation's own check**. Two causes, both shown by the run: two skips depend on the user (the figures are now the sandbox's, 13 named skips), and the nixpkgs CMake hook's absolute install folders defeat the install test's `--prefix` (relative folders are now passed). **A second sandbox build is pending**; the install test is not, and will not be, declared an expected failure (`docs/LOT-05C-B_IMPLEMENTATION.md` §6.2) |
+| **not done** | the port on v0.14.0 — `pc/src` re-targeted, 0006/0008/0007/0011 rewritten — and **the regeneration** it ends in, which needs the owner's explicit authorisation (`docs/LOT-05C-B_IMPLEMENTATION.md` §10) |
+| **its own risk** | `REX_ENTER_GLOBAL_LOCK` is not a mutex at v0.14.0: B serialises reservation sequences differently, so it is compared with A, never substituted for it |

@@ -1,0 +1,1146 @@
+Report the first unclaimed fault of the process once, with its context (LOT-05C, arbitrages 2 and 4).
+Diagnostic only: the fault is still returned from unchanged, so the behaviour and the existing
+interruption thresholds stay as they are. Async-signal-safe in the handler; logged once from the
+GPU vsync thread. Adds four tests to the SDK suite. Written for this port.
+
+diff --git a/src/core/CMakeLists.txt b/src/core/CMakeLists.txt
+index 1ddafd08..586a0697 100644
+--- a/src/core/CMakeLists.txt
++++ b/src/core/CMakeLists.txt
+@@ -19,6 +19,8 @@ add_library(rexcore OBJECT
+     string_buffer.cpp
+     threading.cpp
+     timer_queue.cpp
++    unclaimed_fault_log.cpp
++    unclaimed_fault_state.cpp
+     utf8.cpp
+     vec128.cpp
+ )
+@@ -73,6 +75,7 @@ elseif(UNIX)
+         socket_posix.cpp
+         system_posix.cpp
+         threading_posix.cpp
++        unclaimed_fault_posix.cpp
+     )
+ endif()
+ 
+diff --git a/src/core/exception_handler_posix.cpp b/src/core/exception_handler_posix.cpp
+index 8b1c76a3..95033d8b 100644
+--- a/src/core/exception_handler_posix.cpp
++++ b/src/core/exception_handler_posix.cpp
+@@ -31,6 +31,8 @@
+ 
+ #include <ucontext.h>
+ 
++#include "unclaimed_fault_report.h"
++
+ namespace rex::arch {
+ 
+ bool signal_handlers_installed_ = false;
+@@ -417,6 +419,37 @@ static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
+       return;
+     }
+   }
++
++  // No handler claimed the fault. Returning re-executes the instruction, as before. The first such
++  // fault of the process is recorded with its context and written to standard error, once
++  // (src/core/unclaimed_fault_report.h, async-signal-safe); every later one is only counted.
++  if (ex.code() == Exception::Code::kAccessViolation ||
++      ex.code() == Exception::Code::kIllegalInstruction) {
++    using rex::arch::unclaimed_fault::Access;
++    Access access = Access::kUnknown;
++    if (ex.code() == Exception::Code::kAccessViolation) {
++      switch (ex.access_violation_operation()) {
++        case Exception::AccessViolationOperation::kRead:
++          access = Access::kRead;
++          break;
++        case Exception::AccessViolationOperation::kWrite:
++          access = Access::kWrite;
++          break;
++        default:
++          break;
++      }
++    }
++#if REX_ARCH_AMD64
++    const uint64_t host_sp = thread_context.rsp;
++#elif REX_ARCH_ARM64
++    const uint64_t host_sp = thread_context.sp;
++#else
++    const uint64_t host_sp = 0;
++#endif
++    rex::arch::unclaimed_fault::OnUnclaimedFault(
++        signal_number, access, ex.pc(),
++        ex.code() == Exception::Code::kAccessViolation ? ex.fault_address() : 0, host_sp);
++  }
+ }
+ 
+ void ExceptionHandler::Install(Handler fn, void* data) {
+diff --git a/src/core/unclaimed_fault_log.cpp b/src/core/unclaimed_fault_log.cpp
+new file mode 100644
+index 00000000..84ae4ca6
+--- /dev/null
++++ b/src/core/unclaimed_fault_log.cpp
+@@ -0,0 +1,59 @@
++/**
++ * The first unclaimed fault, logged once from an ordinary thread.
++ *
++ * Added by the 2010 FIFA World Cup port (LOT-05C). Never called from a signal handler: the logger
++ * allocates and takes locks. The signal half (unclaimed_fault_posix.cpp) records the report and
++ * writes it to standard error; this writes the same lines to the log, once, so the instruments
++ * that read the game's log see it, with the guest thread's name, which the signal half cannot
++ * look up safely.
++ */
++
++#include "unclaimed_fault_report.h"
++
++#include <atomic>
++#include <cstring>
++#include <string_view>
++
++#include <rex/logging.h>
++
++namespace rex::arch::unclaimed_fault {
++
++namespace {
++std::atomic<ThreadDescriber> g_describer{nullptr};
++}  // namespace
++
++void SetThreadDescriber(ThreadDescriber describer) {
++  g_describer.store(describer, std::memory_order_release);
++}
++
++bool LogPendingReport() {
++  const Report* report = RecordedReport();
++  if (!report || !MarkLogged()) {
++    return false;
++  }
++  static char text[kReportTextMax];
++  const size_t length = FormatReport(*report, text, sizeof(text));
++  std::string_view rest(text, length);
++  while (!rest.empty()) {
++    const size_t end = rest.find('\n');
++    const std::string_view line = rest.substr(0, end);
++    if (!line.empty()) {
++      REXSYS_ERROR("{}", line);
++    }
++    if (end == std::string_view::npos) {
++      break;
++    }
++    rest.remove_prefix(end + 1);
++  }
++  char name[96] = {};
++  if (ThreadDescriber describer = g_describer.load(std::memory_order_acquire)) {
++    describer(report->thread_id, name, sizeof(name));
++  }
++  REXSYS_ERROR(
++      "[unclaimed-fault] thread {:08X} is named '{}'; {} unclaimed fault(s) so far. The handler "
++      "still returns unchanged: this report is written once and changes nothing else",
++      report->thread_id, name[0] ? name : "(unknown)", UnclaimedFaultCount());
++  return true;
++}
++
++}  // namespace rex::arch::unclaimed_fault
+diff --git a/src/core/unclaimed_fault_posix.cpp b/src/core/unclaimed_fault_posix.cpp
+new file mode 100644
+index 00000000..a2c2cb30
+--- /dev/null
++++ b/src/core/unclaimed_fault_posix.cpp
+@@ -0,0 +1,157 @@
++/**
++ * The first unclaimed fault, gathered inside the POSIX signal handler.
++ *
++ * Added by the 2010 FIFA World Cup port (LOT-05C). Runs in signal context. Async-signal-safe by
++ * construction, and checked from the object file's undefined symbols by the port's build:
++ *
++ *  - no lock is taken and nothing is allocated: the report lives on the handler's stack and in
++ *    static storage that only the winner of BeginFirst() writes;
++ *  - the only library calls are open, read, close, write and syscall(SYS_gettid), all on the
++ *    POSIX list of async-signal-safe functions, plus memcpy/memset;
++ *  - guest memory is never read, so a bad guest pointer cannot fault inside the handler. The host
++ *    memory read is the faulting thread's own stack above its stack pointer and the guest thread's
++ *    context object, both alive while the thread runs;
++ *  - errno is saved and restored;
++ *  - after the first fault, a call costs one atomic increment and one failed compare-and-swap.
++ *
++ * Re-entrance: SIGSEGV and SIGILL are blocked while their handler runs (no SA_NODEFER), so the
++ * same thread cannot re-enter for the same signal; two threads faulting together race on the
++ * compare-and-swap and only one fills the report. A fault *inside* this code would be fatal to the
++ * process (the kernel delivers a blocked synchronous signal with its default action), which is why
++ * nothing here dereferences an address that is not known to be mapped.
++ */
++
++#include "unclaimed_fault_report.h"
++
++#if !defined(_WIN32)
++
++#include <cerrno>
++#include <cstring>
++
++#include <fcntl.h>
++#include <sys/syscall.h>
++#include <unistd.h>
++
++#include <rex/thread.h>
++
++namespace rex::arch::unclaimed_fault {
++
++namespace {
++
++char g_text[kReportTextMax];
++
++// Finds the mapping holding `address` by streaming /proc/self/maps through two fixed buffers.
++bool FindMapping(uint64_t address, MapsLine* found) {
++#if defined(__linux__)
++  const int fd = open("/proc/self/maps", O_RDONLY | O_CLOEXEC);
++  if (fd < 0) {
++    return false;
++  }
++  static char chunk[4096];
++  static char line[512];
++  size_t line_length = 0;
++  bool result = false;
++  for (;;) {
++    const ssize_t count = read(fd, chunk, sizeof(chunk));
++    if (count <= 0) {
++      break;
++    }
++    for (ssize_t i = 0; i < count && !result; ++i) {
++      const char c = chunk[i];
++      if (c != '\n') {
++        if (line_length + 1 < sizeof(line)) {
++          line[line_length++] = c;
++        }  // a longer line keeps its prefix: the addresses are at its start
++        continue;
++      }
++      MapsLine parsed;
++      if (ParseMapsLine(line, line_length, &parsed) && address >= parsed.start &&
++          address < parsed.end) {
++        *found = parsed;
++        result = true;
++      }
++      line_length = 0;
++    }
++    if (result) {
++      break;
++    }
++  }
++  close(fd);
++  return result;
++#else
++  (void)address;
++  (void)found;
++  return false;
++#endif
++}
++
++void WriteAll(int fd, const char* data, size_t length) {
++  while (length) {
++    const ssize_t written = write(fd, data, length);
++    if (written < 0) {
++      if (errno == EINTR) {
++        continue;
++      }
++      return;
++    }
++    data += written;
++    length -= size_t(written);
++  }
++}
++
++}  // namespace
++
++void OnUnclaimedFault(int signal_number, Access access, uint64_t host_pc,
++                      uint64_t host_fault_address, uint64_t host_sp) {
++  const int saved_errno = errno;
++  CountFault();
++  if (!BeginFirst()) {
++    errno = saved_errno;
++    return;
++  }
++
++  Report report;
++  report.signal_number = signal_number;
++  report.access = access;
++  report.host_pc = host_pc;
++  report.host_fault_address = host_fault_address;
++  report.host_sp = host_sp;
++#if defined(__linux__)
++  report.host_tid = uint64_t(syscall(SYS_gettid));
++#endif
++  report.thread_id = rex::thread::current_thread_id();
++
++  // The stack words are copied only from the mapping that holds the stack pointer, and never past
++  // its end: a copy that ran off the top of a thread's stack would fault here, where SIGSEGV is
++  // blocked, and end the process. Where the mapping cannot be read (not Linux), nothing is copied.
++  MapsLine stack_mapping;
++  if (host_sp && FindMapping(host_sp, &stack_mapping)) {
++    const uint64_t available = (stack_mapping.end - host_sp) / sizeof(uint64_t);
++    const size_t words = available < kStackWords ? size_t(available) : kStackWords;
++    std::memcpy(report.stack, reinterpret_cast<const void*>(host_sp), words * sizeof(uint64_t));
++    report.stack_count = words;
++  }
++
++  MapsLine mapping;
++  if (FindMapping(host_pc, &mapping)) {
++    report.module_found = true;
++    report.module_start = mapping.start;
++    report.module_end = mapping.end;
++    report.module_file_offset = host_pc - mapping.start + mapping.file_offset;
++    std::memcpy(report.module_name, mapping.name, sizeof(report.module_name));
++  }
++
++  if (GuestSnapshotProvider provider = CurrentGuestSnapshotProvider()) {
++    report.guest.valid = provider(&report.guest);
++  }
++
++  CommitFirst(report);
++
++  const size_t length = FormatReport(report, g_text, sizeof(g_text));
++  WriteAll(STDERR_FILENO, g_text, length);
++  errno = saved_errno;
++}
++
++}  // namespace rex::arch::unclaimed_fault
++
++#endif  // !_WIN32
+diff --git a/src/core/unclaimed_fault_report.h b/src/core/unclaimed_fault_report.h
+new file mode 100644
+index 00000000..73add8f3
+--- /dev/null
++++ b/src/core/unclaimed_fault_report.h
+@@ -0,0 +1,141 @@
++/**
++ * The first unclaimed fault, recorded once in the signal handler and logged once afterwards.
++ *
++ * Added by the 2010 FIFA World Cup port (LOT-05C, arbitrages 2 and 4 of the owner). At this SDK
++ * version a fault that no handler claims is returned from, so the faulting instruction runs again
++ * and faults again, for as long as the process lives. The log line that existed until now gives
++ * the fault *address* of every repeat and nothing else. This adds, for the **first** unclaimed
++ * fault of the process only, what identifies the code that faulted: the host program counter and
++ * the module it is in, the host stack words above the stack pointer, the guest thread, and the
++ * guest registers as the generated code last stored them. It does not change what happens to the
++ * fault: the handler still returns unchanged, and nothing stops or slows the process.
++ *
++ * Two halves, kept in separate translation units so the signal half can be checked mechanically:
++ *
++ *  - the signal half (`unclaimed_fault_state.cpp`, `unclaimed_fault_posix.cpp`) runs inside the
++ *    SIGSEGV/SIGILL handler. It takes no lock, allocates nothing, calls no logger, never reads
++ *    guest memory, and calls only async-signal-safe functions of the C library (open, read, close,
++ *    write, syscall(SYS_gettid)). The first caller wins a compare-and-swap; every other call only
++ *    increments a counter. errno is preserved.
++ *  - the log half (`unclaimed_fault_log.cpp`) runs on an ordinary thread, never in a handler: it
++ *    writes the recorded report through the logger, once.
++ *
++ * This header is private to the SDK's sources and is not installed: nothing the generated code
++ * includes changes.
++ */
++
++#pragma once
++
++#include <atomic>
++#include <cstddef>
++#include <cstdint>
++
++namespace rex::arch::unclaimed_fault {
++
++/** How many 64-bit words above the host stack pointer are copied. */
++inline constexpr size_t kStackWords = 16;
++/** Longest module file name kept (the base name only, never a folder). */
++inline constexpr size_t kModuleNameMax = 64;
++/** Room for the formatted report, all lines included. */
++inline constexpr size_t kReportTextMax = 2048;
++
++enum class Access : uint8_t { kRead, kWrite, kUnknown };
++
++/** The guest side of the faulting thread, as far as it can be read without touching guest memory. */
++struct GuestSnapshot {
++  bool valid = false;
++  /** ThreadState's own id for the thread. */
++  uint32_t thread_state_id = 0;
++  /** The link register: the guest return address of the last call made in the guest. */
++  uint64_t lr = 0;
++  uint64_t ctr = 0;
++  /** r0 to r31 as stored in the context; values the host compiler held in registers may be stale. */
++  uint64_t gpr[32] = {};
++};
++
++/** Fills `out` for the calling thread. Called in signal context: it must be async-signal-safe. */
++using GuestSnapshotProvider = bool (*)(GuestSnapshot* out);
++
++/** Writes a short description of a thread id (its name) into `out`. Called on an ordinary thread. */
++using ThreadDescriber = void (*)(uint32_t thread_id, char* out, size_t capacity);
++
++struct Report {
++  int signal_number = 0;
++  Access access = Access::kUnknown;
++  uint64_t host_pc = 0;
++  uint64_t host_fault_address = 0;
++  uint64_t host_sp = 0;
++  /** The kernel's id of the host thread. */
++  uint64_t host_tid = 0;
++  /** rex::thread::current_thread_id(): the guest thread handle on a guest thread. */
++  uint32_t thread_id = 0;
++  uint64_t stack[kStackWords] = {};
++  size_t stack_count = 0;
++  /** The mapping that holds host_pc, from /proc/self/maps. */
++  bool module_found = false;
++  uint64_t module_start = 0;
++  uint64_t module_end = 0;
++  /** host_pc - module_start + the mapping's file offset: an offset in the module's file. */
++  uint64_t module_file_offset = 0;
++  char module_name[kModuleNameMax] = {};
++  GuestSnapshot guest;
++};
++
++/** One line of /proc/self/maps, parsed. Pure: used by the signal half and by the tests. */
++struct MapsLine {
++  uint64_t start = 0;
++  uint64_t end = 0;
++  uint64_t file_offset = 0;
++  /** Base name of the mapped file, empty for an anonymous mapping. */
++  char name[kModuleNameMax] = {};
++};
++
++/** Parses `start-end perms offset dev inode [path]`. Async-signal-safe. */
++bool ParseMapsLine(const char* line, size_t length, MapsLine* out);
++
++/**
++ * Formats `report` as the lines of the report, each starting with "[unclaimed-fault] ", into
++ * `out` (always NUL-terminated when capacity > 0). Returns the length written. Async-signal-safe.
++ */
++size_t FormatReport(const Report& report, char* out, size_t capacity);
++
++/** Signal half: counts one unclaimed fault. */
++void CountFault();
++/** Signal half: true for the one caller that may fill the first report; then call CommitFirst. */
++bool BeginFirst();
++/** Signal half: stores the first report and publishes it. Only after BeginFirst returned true. */
++void CommitFirst(const Report& report);
++/** CountFault, then BeginFirst and CommitFirst. Returns true for the first. */
++bool Record(const Report& report);
++
++/**
++ * Signal half, POSIX: everything the handler does for an unclaimed fault. Gathers the report,
++ * records it if it is the first and writes it to standard error. Async-signal-safe.
++ */
++void OnUnclaimedFault(int signal_number, Access access, uint64_t host_pc,
++                      uint64_t host_fault_address, uint64_t host_sp);
++
++/** Log half: moves the recorded report to "logged". True for the one caller that does it. */
++bool MarkLogged();
++
++/** Every unclaimed fault seen since the process started, the first included. */
++uint64_t UnclaimedFaultCount();
++
++/** The recorded report, or nullptr when none is recorded yet. */
++const Report* RecordedReport();
++
++/** Set on an ordinary thread, before any fault matters. A null provider records no guest side. */
++void SetGuestSnapshotProvider(GuestSnapshotProvider provider);
++GuestSnapshotProvider CurrentGuestSnapshotProvider();
++void SetThreadDescriber(ThreadDescriber describer);
++
++/**
++ * Log half: if a report was recorded and not yet logged, writes it through the logger and returns
++ * true. Every later call returns false. Never call it from a signal handler.
++ */
++bool LogPendingReport();
++
++/** Tests only: forget the recorded report and the count. Not thread-safe. */
++void ResetForTesting();
++
++}  // namespace rex::arch::unclaimed_fault
+diff --git a/src/core/unclaimed_fault_state.cpp b/src/core/unclaimed_fault_state.cpp
+new file mode 100644
+index 00000000..399dfec3
+--- /dev/null
++++ b/src/core/unclaimed_fault_state.cpp
+@@ -0,0 +1,294 @@
++/**
++ * The first unclaimed fault: its storage, the count, and the formatting of the report.
++ *
++ * Added by the 2010 FIFA World Cup port (LOT-05C). Everything in this file is called from the
++ * signal handler and must stay async-signal-safe: no lock, no allocation, no logger, no library
++ * call other than memcpy/memset. The build of the port checks it from the object file's undefined
++ * symbols (`tools/check_candidate_a.py objects` in the port's repository).
++ */
++
++#include "unclaimed_fault_report.h"
++
++#include <csignal>
++#include <cstring>
++
++namespace rex::arch::unclaimed_fault {
++
++static_assert(std::atomic<uint32_t>::is_always_lock_free);
++static_assert(std::atomic<uint64_t>::is_always_lock_free);
++static_assert(std::atomic<GuestSnapshotProvider>::is_always_lock_free);
++
++namespace {
++
++// 0: nothing recorded. 1: the first fault is being copied. 2: recorded. 3: recorded and logged.
++std::atomic<uint32_t> g_state{0};
++std::atomic<uint64_t> g_count{0};
++std::atomic<GuestSnapshotProvider> g_provider{nullptr};
++Report g_report;
++
++class Writer {
++ public:
++  Writer(char* out, size_t capacity) : out_(out), capacity_(capacity) {
++    if (capacity_) {
++      out_[0] = '\0';
++    }
++  }
++  void Char(char c) {
++    if (capacity_ && length_ + 1 < capacity_) {
++      out_[length_++] = c;
++      out_[length_] = '\0';
++    }
++  }
++  void Text(const char* text) {
++    for (; *text; ++text) {
++      Char(*text);
++    }
++  }
++  void Hex(uint64_t value, int digits) {
++    static const char kDigits[] = "0123456789abcdef";
++    Text("0x");
++    char buffer[16];
++    int count = 0;
++    do {
++      buffer[count++] = kDigits[value & 0xF];
++      value >>= 4;
++    } while (value && count < 16);
++    for (int i = count; i < digits; ++i) {
++      Char('0');
++    }
++    while (count) {
++      Char(buffer[--count]);
++    }
++  }
++  void Decimal(uint64_t value) {
++    char buffer[20];
++    int count = 0;
++    do {
++      buffer[count++] = char('0' + value % 10);
++      value /= 10;
++    } while (value && count < 20);
++    while (count) {
++      Char(buffer[--count]);
++    }
++  }
++  size_t length() const { return length_; }
++
++ private:
++  char* out_;
++  size_t capacity_;
++  size_t length_ = 0;
++};
++
++bool ParseHex(const char*& p, const char* end, uint64_t* out) {
++  uint64_t value = 0;
++  const char* begin = p;
++  while (p < end) {
++    const char c = *p;
++    uint64_t digit;
++    if (c >= '0' && c <= '9') {
++      digit = uint64_t(c - '0');
++    } else if (c >= 'a' && c <= 'f') {
++      digit = uint64_t(c - 'a' + 10);
++    } else if (c >= 'A' && c <= 'F') {
++      digit = uint64_t(c - 'A' + 10);
++    } else {
++      break;
++    }
++    value = (value << 4) | digit;
++    ++p;
++  }
++  *out = value;
++  return p != begin && p - begin <= 16;
++}
++
++void SkipField(const char*& p, const char* end) {
++  while (p < end && *p != ' ') {
++    ++p;
++  }
++  while (p < end && *p == ' ') {
++    ++p;
++  }
++}
++
++const char* SignalName(int signal_number) {
++  switch (signal_number) {
++    case SIGSEGV:
++      return "SIGSEGV";
++    case SIGILL:
++      return "SIGILL";
++#if defined(SIGBUS)
++    case SIGBUS:
++      return "SIGBUS";
++#endif
++    default:
++      return "signal";
++  }
++}
++
++const char* AccessName(Access access) {
++  switch (access) {
++    case Access::kRead:
++      return "read";
++    case Access::kWrite:
++      return "write";
++    default:
++      return "unknown access";
++  }
++}
++
++}  // namespace
++
++bool ParseMapsLine(const char* line, size_t length, MapsLine* out) {
++  const char* p = line;
++  const char* end = line + length;
++  MapsLine parsed;
++  if (!ParseHex(p, end, &parsed.start) || p >= end || *p != '-') {
++    return false;
++  }
++  ++p;
++  if (!ParseHex(p, end, &parsed.end) || p >= end || *p != ' ') {
++    return false;
++  }
++  ++p;
++  SkipField(p, end);  // permissions
++  if (!ParseHex(p, end, &parsed.file_offset)) {
++    return false;
++  }
++  SkipField(p, end);  // the rest of the offset field
++  SkipField(p, end);  // device
++  SkipField(p, end);  // inode
++  // The path, if any: keep its base name only, never a folder.
++  const char* name = p;
++  const char* name_end = end;
++  while (name_end > name && (name_end[-1] == '\n' || name_end[-1] == ' ')) {
++    --name_end;
++  }
++  for (const char* q = name; q < name_end; ++q) {
++    if (*q == '/') {
++      name = q + 1;
++    }
++  }
++  size_t count = size_t(name_end - name);
++  if (count >= kModuleNameMax) {
++    count = kModuleNameMax - 1;
++  }
++  std::memcpy(parsed.name, name, count);
++  parsed.name[count] = '\0';
++  *out = parsed;
++  return parsed.end > parsed.start;
++}
++
++size_t FormatReport(const Report& report, char* out, size_t capacity) {
++  Writer w(out, capacity);
++  w.Text("[unclaimed-fault] first unclaimed fault of the process: ");
++  w.Text(SignalName(report.signal_number));
++  w.Text(" ");
++  w.Text(AccessName(report.access));
++  w.Text(" of host ");
++  w.Hex(report.host_fault_address, 16);
++  w.Text(" at host pc ");
++  w.Hex(report.host_pc, 16);
++  if (report.module_found) {
++    w.Text(" = ");
++    w.Text(report.module_name[0] ? report.module_name : "[anonymous]");
++    w.Text(" file offset ");
++    w.Hex(report.module_file_offset, 8);
++    w.Text(" (mapping ");
++    w.Hex(report.module_start, 16);
++    w.Text("-");
++    w.Hex(report.module_end, 16);
++    w.Text(")");
++  } else {
++    w.Text(" (no mapping found)");
++  }
++  w.Text("; host sp ");
++  w.Hex(report.host_sp, 16);
++  w.Text("; host tid ");
++  w.Decimal(report.host_tid);
++  w.Text("; thread ");
++  w.Hex(report.thread_id, 8);
++  w.Text("\n");
++
++  w.Text("[unclaimed-fault] guest registers as last stored: ");
++  if (!report.guest.valid) {
++    w.Text("none (no guest thread state on this thread)\n");
++  } else {
++    w.Text("thread state ");
++    w.Hex(report.guest.thread_state_id, 8);
++    w.Text(" lr ");
++    w.Hex(report.guest.lr, 8);
++    w.Text(" ctr ");
++    w.Hex(report.guest.ctr, 8);
++    for (int i = 0; i < 32; ++i) {
++      w.Text(" r");
++      w.Decimal(uint64_t(i));
++      w.Text("=");
++      w.Hex(report.guest.gpr[i], 8);
++    }
++    w.Text("\n");
++  }
++
++  w.Text("[unclaimed-fault] host stack above sp:");
++  for (size_t i = 0; i < report.stack_count && i < kStackWords; ++i) {
++    const uint64_t word = report.stack[i];
++    w.Text(" ");
++    if (report.module_found && word >= report.module_start && word < report.module_end) {
++      w.Text("module+");
++      w.Hex(word - report.module_start + (report.module_file_offset -
++                                           (report.host_pc - report.module_start)),
++            8);
++    } else {
++      w.Hex(word, 16);
++    }
++  }
++  w.Text("\n");
++  return w.length();
++}
++
++void CountFault() { g_count.fetch_add(1, std::memory_order_relaxed); }
++
++bool BeginFirst() {
++  uint32_t expected = 0;
++  return g_state.compare_exchange_strong(expected, 1, std::memory_order_acq_rel);
++}
++
++void CommitFirst(const Report& report) {
++  g_report = report;
++  g_state.store(2, std::memory_order_release);
++}
++
++bool Record(const Report& report) {
++  CountFault();
++  if (!BeginFirst()) {
++    return false;
++  }
++  CommitFirst(report);
++  return true;
++}
++
++uint64_t UnclaimedFaultCount() { return g_count.load(std::memory_order_relaxed); }
++
++const Report* RecordedReport() {
++  return g_state.load(std::memory_order_acquire) >= 2 ? &g_report : nullptr;
++}
++
++bool MarkLogged() {
++  uint32_t expected = 2;
++  return g_state.compare_exchange_strong(expected, 3, std::memory_order_acq_rel);
++}
++
++void SetGuestSnapshotProvider(GuestSnapshotProvider provider) {
++  g_provider.store(provider, std::memory_order_release);
++}
++
++GuestSnapshotProvider CurrentGuestSnapshotProvider() {
++  return g_provider.load(std::memory_order_acquire);
++}
++
++void ResetForTesting() {
++  g_state.store(0, std::memory_order_relaxed);
++  g_count.store(0, std::memory_order_relaxed);
++  g_report = Report{};
++}
++
++}  // namespace rex::arch::unclaimed_fault
+diff --git a/src/graphics/graphics_system.cpp b/src/graphics/graphics_system.cpp
+index 45b18cc8..53a8067a 100644
+--- a/src/graphics/graphics_system.cpp
++++ b/src/graphics/graphics_system.cpp
+@@ -9,6 +9,7 @@
+  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
+  */
+ 
++#include "../core/unclaimed_fault_report.h"
+ #include <rex/graphics/graphics_system.h>
+ 
+ #include <algorithm>
+@@ -187,6 +188,10 @@ X_STATUS GraphicsSystem::SetupGuestGpu(runtime::FunctionDispatcher* function_dis
+             MarkVblank();
+             last_frame_time += interval_ticks;
+           }
++          // The report of the first unclaimed fault, if the signal handler recorded one, goes to
++          // the log from here: an ordinary thread that runs for the whole session (LOT-05C of the
++          // port). One atomic load per pass, and one report per process.
++          rex::arch::unclaimed_fault::LogPendingReport();
+           uint64_t deadline = last_frame_time + interval_ticks;
+           current_time = chrono::Clock::QueryGuestTickCount();
+           int64_t remaining_us =
+diff --git a/src/system/CMakeLists.txt b/src/system/CMakeLists.txt
+index 05979a39..4264d71c 100644
+--- a/src/system/CMakeLists.txt
++++ b/src/system/CMakeLists.txt
+@@ -45,6 +45,7 @@ set(REXSYSTEM_SOURCES
+     gpu_plugin_loader.cpp
+     thread.cpp
+     thread_state.cpp
++    guest_fault_snapshot.cpp
+     xex_module.cpp
+ )
+ 
+diff --git a/src/system/guest_fault_snapshot.cpp b/src/system/guest_fault_snapshot.cpp
+new file mode 100644
+index 00000000..431f760a
+--- /dev/null
++++ b/src/system/guest_fault_snapshot.cpp
+@@ -0,0 +1,43 @@
++/**
++ * The guest side of the first unclaimed fault: the guest thread's registers, as the generated code
++ * last stored them in its context.
++ *
++ * Added by the 2010 FIFA World Cup port (LOT-05C). Called from the signal handler, through
++ * rex::arch::unclaimed_fault::SetGuestSnapshotProvider. Async-signal-safe: it reads the calling
++ * thread's own ThreadState pointer (a thread-local of this library, set before the thread runs any
++ * guest code) and copies fields of the PPCContext it owns. It never reads guest memory, takes no
++ * lock and calls nothing that allocates. The port's build checks its undefined symbols.
++ */
++
++#include "../core/unclaimed_fault_report.h"
++
++#include <rex/system/thread_state.h>
++
++namespace rex::runtime {
++
++bool SnapshotGuestThreadForFaultReport(rex::arch::unclaimed_fault::GuestSnapshot* out) {
++  ThreadState* thread_state = ThreadState::Get();
++  if (!thread_state) {
++    return false;
++  }
++  const PPCContext* context = thread_state->context();
++  if (!context) {
++    return false;
++  }
++  out->thread_state_id = thread_state->thread_id();
++  out->lr = context->lr;
++  out->ctr = context->ctr.u64;
++  const PPCRegister* registers[32] = {
++      &context->r0,  &context->r1,  &context->r2,  &context->r3,  &context->r4,  &context->r5,
++      &context->r6,  &context->r7,  &context->r8,  &context->r9,  &context->r10, &context->r11,
++      &context->r12, &context->r13, &context->r14, &context->r15, &context->r16, &context->r17,
++      &context->r18, &context->r19, &context->r20, &context->r21, &context->r22, &context->r23,
++      &context->r24, &context->r25, &context->r26, &context->r27, &context->r28, &context->r29,
++      &context->r30, &context->r31};
++  for (int i = 0; i < 32; ++i) {
++    out->gpr[i] = registers[i]->u64;
++  }
++  return true;
++}
++
++}  // namespace rex::runtime
+diff --git a/src/system/xmemory.cpp b/src/system/xmemory.cpp
+index 1b3dc73d..30925744 100644
+--- a/src/system/xmemory.cpp
++++ b/src/system/xmemory.cpp
+@@ -32,6 +32,39 @@
+ 
+ // TODO(benvanik): move xbox.h out
+ #include <rex/system/xtypes.h>
++#include <rex/system/kernel_state.h>
++#include <rex/system/xthread.h>
++
++#include "../core/unclaimed_fault_report.h"
++
++namespace rex::runtime {
++bool SnapshotGuestThreadForFaultReport(rex::arch::unclaimed_fault::GuestSnapshot* out);
++}  // namespace rex::runtime
++
++namespace {
++
++// The name of a guest thread, for the report of the first unclaimed fault. Called on an ordinary
++// thread (rex::arch::unclaimed_fault::LogPendingReport), never in the signal handler.
++void DescribeGuestThreadForFaultReport(uint32_t thread_id, char* out, size_t capacity) {
++  if (!capacity) {
++    return;
++  }
++  out[0] = '\0';
++  auto* state = rex::system::kernel_state();
++  if (!state) {
++    return;
++  }
++  auto thread = state->object_table()->LookupObject<rex::system::XThread>(thread_id);
++  if (!thread) {
++    return;
++  }
++  const std::string& name = thread->name();
++  const size_t count = std::min(name.size(), capacity - 1);
++  std::memcpy(out, name.data(), count);
++  out[count] = '\0';
++}
++
++}  // namespace
+ 
+ REXCVAR_DEFINE_BOOL(protect_zero, true, "Memory", "Protect the zero page from reads and writes")
+     .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
+@@ -233,6 +266,11 @@ bool Memory::Initialize() {
+   }
+   REXSYS_DEBUG("Installed MMIO handler for physical address translation");
+ 
++  // The first unclaimed fault is reported once, with its context (LOT-05C of the port; see
++  // src/core/unclaimed_fault_report.h). What happens to the fault itself does not change.
++  rex::arch::unclaimed_fault::SetGuestSnapshotProvider(&runtime::SnapshotGuestThreadForFaultReport);
++  rex::arch::unclaimed_fault::SetThreadDescriber(&DescribeGuestThreadForFaultReport);
++
+   // ?
+   uint32_t unk_phys_alloc;
+   heaps_.vA0000000.Alloc(0x340000, 64 * 1024, memory::kMemoryAllocationReserve,
+diff --git a/tests/unit/CMakeLists.txt b/tests/unit/CMakeLists.txt
+index 25627577..bc2eb345 100644
+--- a/tests/unit/CMakeLists.txt
++++ b/tests/unit/CMakeLists.txt
+@@ -11,6 +11,7 @@ add_executable(unit_tests
+     core/hash_test.cpp
+     core/stream_test.cpp
+     core/chrono_test.cpp
++    core/unclaimed_fault_report_test.cpp
+     ppc/import_function_test.cpp
+     ppc/stack_test.cpp
+     system/guest_path_test.cpp
+diff --git a/tests/unit/core/unclaimed_fault_report_test.cpp b/tests/unit/core/unclaimed_fault_report_test.cpp
+new file mode 100644
+index 00000000..f09f6e7a
+--- /dev/null
++++ b/tests/unit/core/unclaimed_fault_report_test.cpp
+@@ -0,0 +1,236 @@
++/**
++ * @file        unclaimed_fault_report_test.cpp
++ * @brief       The report of the first unclaimed fault (added by the 2010 FIFA World Cup port,
++ *              LOT-05C): recorded once, from the real signal handler, with its context; formatted
++ *              into a bounded buffer; logged once.
++ * @license     BSD 3-Clause License
++ */
++
++#include <catch2/catch_test_macros.hpp>
++
++#include <atomic>
++#include <cstring>
++#include <string>
++#include <thread>
++#include <vector>
++
++#include <rex/exception_handler.h>
++
++#include "core/unclaimed_fault_report.h"
++
++#if !defined(_WIN32)
++#include <fcntl.h>
++#include <signal.h>
++#include <sys/mman.h>
++#include <sys/wait.h>
++#include <unistd.h>
++#endif
++
++namespace uf = rex::arch::unclaimed_fault;
++
++namespace {
++
++bool Contains(const std::string& text, const char* needle) {
++  return text.find(needle) != std::string::npos;
++}
++
++}  // namespace
++
++TEST_CASE("unclaimed fault: a maps line is parsed and its folder is dropped",
++          "[core][unclaimed_fault]") {
++  uf::MapsLine line;
++  const char* text = "7f12a0000000-7f12a0021000 r-xp 00003000 fd:01 1234567   /some/folder/libgame.so\n";
++  REQUIRE(uf::ParseMapsLine(text, std::strlen(text), &line));
++  CHECK(line.start == 0x7f12a0000000ull);
++  CHECK(line.end == 0x7f12a0021000ull);
++  CHECK(line.file_offset == 0x3000);
++  CHECK(std::string(line.name) == "libgame.so");
++
++  const char* anonymous = "7ffd1000-7ffd2000 rw-p 00000000 00:00 0 \n";
++  REQUIRE(uf::ParseMapsLine(anonymous, std::strlen(anonymous), &line));
++  CHECK(std::string(line.name).empty());
++
++  const char* broken = "not a maps line";
++  CHECK_FALSE(uf::ParseMapsLine(broken, std::strlen(broken), &line));
++}
++
++TEST_CASE("unclaimed fault: the report is formatted into a bounded buffer that never overflows",
++          "[core][unclaimed_fault]") {
++  uf::Report report;
++  report.signal_number = SIGSEGV;
++  report.access = uf::Access::kRead;
++  report.host_fault_address = 0x0000100000000004ull;
++  report.host_pc = 0x00007f0000001234ull;
++  report.module_found = true;
++  report.module_start = 0x00007f0000001000ull;
++  report.module_end = 0x00007f0000002000ull;
++  report.module_file_offset = 0x5234;
++  std::strcpy(report.module_name, "libgame.so");
++  report.thread_id = 0xF800002C;
++  report.guest.valid = true;
++  report.guest.lr = 0x82050940;
++  report.guest.gpr[3] = 4;
++  report.stack[0] = 0x00007f0000001800ull;  // inside the module
++  report.stack[1] = 0x1122334455667788ull;
++  report.stack_count = 2;
++
++  char full[uf::kReportTextMax];
++  const size_t length = uf::FormatReport(report, full, sizeof(full));
++  const std::string text(full, length);
++  CHECK(length == std::strlen(full));
++  CHECK(Contains(text, "[unclaimed-fault] first unclaimed fault of the process: SIGSEGV read of host "
++                       "0x0000100000000004 at host pc 0x00007f0000001234 = libgame.so file offset "
++                       "0x00005234"));
++  CHECK(Contains(text, "thread 0xf800002c"));
++  CHECK(Contains(text, " lr 0x82050940"));
++  CHECK(Contains(text, " r3=0x00000004"));
++  CHECK(Contains(text, "host stack above sp: module+0x00005800 0x1122334455667788"));
++
++  for (size_t capacity = 0; capacity < 64; ++capacity) {
++    char small[80];
++    std::memset(small, 'Z', sizeof(small));
++    const size_t written = uf::FormatReport(report, small, capacity);
++    if (capacity) {
++      CHECK(written == capacity - 1);
++      CHECK(small[written] == '\0');
++    }
++    for (size_t i = capacity; i < sizeof(small); ++i) {
++      if (small[i] != 'Z') {
++        FAIL("byte " << i << " written past a capacity of " << capacity);
++      }
++    }
++  }
++}
++
++TEST_CASE("unclaimed fault: threads that fault together record one report and every fault is counted",
++          "[core][unclaimed_fault]") {
++  uf::ResetForTesting();
++  std::atomic<int> winners{0};
++  std::vector<std::thread> threads;
++  for (int t = 0; t < 8; ++t) {
++    threads.emplace_back([&winners, t] {
++      for (int i = 0; i < 1000; ++i) {
++        uf::Report report;
++        report.thread_id = uint32_t(t);
++        if (uf::Record(report)) {
++          winners.fetch_add(1);
++        }
++      }
++    });
++  }
++  for (auto& thread : threads) {
++    thread.join();
++  }
++  CHECK(winners.load() == 1);
++  CHECK(uf::UnclaimedFaultCount() == 8000);
++  REQUIRE(uf::RecordedReport() != nullptr);
++  uf::ResetForTesting();
++  CHECK(uf::RecordedReport() == nullptr);
++  CHECK_FALSE(uf::LogPendingReport());
++}
++
++#if !defined(_WIN32)
++
++namespace {
++
++std::atomic<int> g_handler_calls{0};
++void* g_page = nullptr;
++
++bool LeaveFirstFaultUnclaimed(rex::arch::Exception* ex, void*) {
++  if (ex->code() != rex::arch::Exception::Code::kAccessViolation ||
++      ex->fault_address() != reinterpret_cast<uint64_t>(g_page)) {
++    return false;
++  }
++  // The first time, nobody claims it: the report is made and the instruction runs again. The
++  // second time, the page is made readable and the fault is claimed, so the test can go on.
++  if (g_handler_calls.fetch_add(1) == 0) {
++    return false;
++  }
++  mprotect(g_page, 4096, PROT_READ | PROT_WRITE);
++  return true;
++}
++
++bool FakeGuest(uf::GuestSnapshot* out) {
++  out->thread_state_id = 0x1234;
++  out->lr = 0x82050940;
++  out->gpr[1] = 0x7006FB00;
++  out->gpr[3] = 4;
++  return true;
++}
++
++void FakeName(uint32_t, char* out, size_t capacity) {
++  std::strncpy(out, "test thread", capacity - 1);
++}
++
++// Runs in a child process. Returns 0 when everything holds, a distinct code otherwise.
++int FaultOnceInChild() {
++  alarm(20);
++  uf::ResetForTesting();
++  uf::SetGuestSnapshotProvider(&FakeGuest);
++  uf::SetThreadDescriber(&FakeName);
++  int pipe_fds[2];
++  if (pipe(pipe_fds) != 0) return 2;
++  fcntl(pipe_fds[0], F_SETFL, O_NONBLOCK);
++  dup2(pipe_fds[1], STDERR_FILENO);
++
++  g_page = mmap(nullptr, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++  if (g_page == MAP_FAILED) return 3;
++  rex::arch::ExceptionHandler::Install(&LeaveFirstFaultUnclaimed, nullptr);
++  const int saved_errno_marker = 4242;
++  errno = saved_errno_marker;
++  const uint8_t value = *static_cast<volatile uint8_t*>(g_page);
++  const int errno_after = errno;
++  rex::arch::ExceptionHandler::Uninstall(&LeaveFirstFaultUnclaimed, nullptr);
++  if (value != 0) return 4;
++  if (g_handler_calls.load() != 2) return 5;
++  if (errno_after != saved_errno_marker) return 6;
++
++  const uf::Report* report = uf::RecordedReport();
++  if (!report) return 7;
++  if (uf::UnclaimedFaultCount() != 1) return 8;  // the second fault was claimed, not counted
++  if (report->host_fault_address != reinterpret_cast<uint64_t>(g_page)) return 9;
++  if (report->access != uf::Access::kRead) return 10;
++  if (report->signal_number != SIGSEGV) return 11;
++  if (report->host_pc == 0 || report->host_sp == 0) return 12;
++#if defined(__linux__)
++  // The thread id and /proc/self/maps are Linux's: elsewhere the report has neither.
++  if (report->host_tid == 0) return 12;
++  if (!report->module_found) return 13;
++  if (report->host_pc < report->module_start || report->host_pc >= report->module_end) return 14;
++  if (std::string(report->module_name) != "unit_tests") return 15;
++  if (report->stack_count == 0 || report->stack_count > uf::kStackWords) return 22;
++#endif
++  if (!report->guest.valid || report->guest.lr != 0x82050940 || report->guest.gpr[3] != 4) return 16;
++
++  char written[uf::kReportTextMax + 1] = {};
++  const ssize_t count = read(pipe_fds[0], written, uf::kReportTextMax);
++  if (count <= 0) return 17;
++  const std::string text(written, size_t(count));
++  if (!Contains(text, "[unclaimed-fault] first unclaimed fault of the process: SIGSEGV read")) return 18;
++  if (!Contains(text, " lr 0x82050940")) return 19;
++  // Written once: nothing else is waiting in the pipe.
++  char more[64];
++  if (read(pipe_fds[0], more, sizeof(more)) > 0) return 23;
++
++  if (!uf::LogPendingReport()) return 20;
++  if (uf::LogPendingReport()) return 21;  // once only
++  return 0;
++}
++
++}  // namespace
++
++TEST_CASE("unclaimed fault: the real handler reports the first unclaimed fault once, with its context",
++          "[core][unclaimed_fault]") {
++  const pid_t child = fork();
++  REQUIRE(child >= 0);
++  if (child == 0) {
++    _exit(FaultOnceInChild());
++  }
++  int status = 0;
++  REQUIRE(waitpid(child, &status, 0) == child);
++  INFO("child status " << status);
++  REQUIRE(WIFEXITED(status));
++  CHECK(WEXITSTATUS(status) == 0);
++}
++
++#endif
