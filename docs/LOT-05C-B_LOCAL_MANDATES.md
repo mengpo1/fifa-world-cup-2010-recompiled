@@ -118,8 +118,9 @@ unchanged.**
 
 ## M4 — The diagnostic variant of the A-candidate
 
-**Authorisation needed, not yet given**: building the port against another SDK **runs the code
-generator again** — the build's own rule re-runs it and writes its bookkeeping
+**Authorisation given by the owner on 2026-12-13 (F-096), for the A-candidate only, on the condition
+of step 4 below**; each launch of the game still needs the owner's word. Building the port against
+another SDK **runs the code generator again** — the build's own rule re-runs it and writes its bookkeeping
 (`docs/DECISIONS.md` F-046/F-047, `codegen.build.stamp`, `codegen.d`). That is a **generation of
 guest code**, which the standing instructions reserve to the owner's explicit authorisation. The
 A-candidate's patches change nothing the generator reads or writes (`tools/check_candidate_a.py

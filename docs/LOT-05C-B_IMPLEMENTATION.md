@@ -19,10 +19,10 @@ shows any anomaly fixed. A build that passes its tests is not a functional valid
 | **what it leaves unchanged** | the nine-, ten- and eleven-patch SDKs keep their store paths (checked). The patches touch only the SDK's runtime sources and tests — no installed header, template or code generator — so **the game's generated code cannot differ** from the current candidate's (checked on the patches; to be confirmed on the owner's machine, M4) |
 | **signal safety** | the part of 0101 that runs in the SIGSEGV handler allocates nothing, takes no lock, calls no logger, reads no guest memory and calls only async-signal-safe functions — **checked on the compiled objects** at every build, and exercised by a test that takes a real SIGSEGV in a child process (§4) |
 | **what the first-fault report identifies** | not only the address read: the **host PC** with its module and file offset — from which the generated function, and so the **guest function**, is **inferred offline** when the PC is in the game's code — the guest `lr`, `ctr`, all 32 GPRs, up to 16 words of host stack, and the guest thread with its name (§4.3) |
-| **B-candidate** | upstream **v0.14.0** as released, its own flake input and derivation, **independent** of the pin and of the A-candidate. Built and its whole suite run here outside Nix; its **first sandbox build was refused by its own checks** and taught two corrections; the second is **pending** (§6.2). What the port needs on top of it ends in a **regeneration**, which is **not done** and needs the owner's authorisation |
+| **B-candidate** | upstream **v0.14.0** as released, its own flake input and derivation, **independent** of the pin and of the A-candidate. Built and tested here: its **first sandbox build was refused by its own checks** and taught two corrections; the **second passed** — 4 522 tests, 4 509 passed, 0 failed, 13 skipped (§6.2). What the port needs on top of it ends in a **regeneration**, which is **not done** and needs the owner's authorisation |
 | **camillerobin's port** (our edition) | read first, as asked. Its start-up wait in `sub_82050908` is **not copied** (§7): it is the closest public lead to `BUG-007`'s first violation, and only a PC from our own build can say whether it is ours |
 | **local mandates** | M1 (arbitrage 1, read-only greps), M2 (the two graphics settings, before any correction), M3 (captures), M4–M5 (the two A-candidate builds and their sessions), M6 (the `/dev/shm` validation), M7 (a static read of `sub_82050908`) |
-| **for the owner** | §10: **one authorisation** the work cannot go on without (building a candidate re-runs the code generator), and four questions grouped |
+| **for the owner** | §10: the regeneration question, **answered** — A-candidate only (F-096) — and three questions grouped |
 
 ---
 
@@ -34,7 +34,7 @@ shows any anomaly fixed. A build that passes its tests is not a functional valid
 | **2** | the three diagnostics, as independent, tested patches | 0101, 0102, 0103 — each applies alone, each has its tests | **done**, built and tested in the cloud |
 | **3** | **A** — targeted back-ports of `87bf97d2` and `4c26323f` | 0104, 0105 | **done**, built and tested |
 | **4** | log the first violation's context once; keep the existing thresholds | 0101 records once, counts every one, and **the handler still returns and the instruction is re-executed**: behaviour unchanged | **done** |
-| **5** | an independent B-candidate on v0.14.0 | `rexglue-sdk-candidate-b`, its own input | **SDK built and its suite run**; the sandbox build is **pending** a second run (§6.2); the port on it is **not** built (§6.3) |
+| **5** | an independent B-candidate on v0.14.0 | `rexglue-sdk-candidate-b`, its own input | **SDK built and tested in the sandbox** (§6.2); the port on it is **not** built (§6.3) |
 | **6** | the comparative trials of the graphics settings | prepared as one session per setting, before any correction | **M2, prepared, not run** |
 | **7** | captures for `BUG-002` and `BUG-003` | prepared; a capture is game data and stays on the machine | **M3, prepared, not run** |
 | **8** | defer the code generator's corrections | nothing of the generator is touched, and a check refuses any patch that would | **applied** |
@@ -228,7 +228,7 @@ the figures below have **no** expected failure.
 |---|---|---|---|---|---|---|
 | 1 | outside Nix, this environment, **as root** | 4 522 | 4 508 | 0 | 14 | the suite's own figures, used to write the first expectation |
 | 2 | **Nix sandbox**, build user `nixbld` — as in CI | 4 522 | 4 508 | **1** (`install_sdk_times`) | 13 | **refused by the derivation's own checks** — as it should have been |
-| 3 | Nix sandbox, after the two corrections below | — | — | — | — | **pending at the time of writing**; CI is the other measurement |
+| 3 | Nix sandbox, after the two corrections below | 4 522 | **4 509** | 0 | 13 | **accepted**: *"OK: 4522 tests, 4509 passed, 0 failed as expected, 13 skipped, 1 name(s) shared as declared"*, the 13 skips the named ones, every family counted; `check_sdk_variant.py --expect candidate-b` accepts the result, `/nix/store/sbya74qxhll6dsvgj1x9gd5iz46dy4lp-rexglue-sdk-0.14.0-candidate-b`. CI is the second measurement |
 
 **What run 2 showed, and what was done about it:**
 
@@ -243,7 +243,7 @@ the figures below have **no** expected failure.
   `-DCMAKE_INSTALL_INCLUDEDIR=/nix/store/…-rexglue-sdk-0.14.0-candidate-b/include`), which a
   `--prefix` cannot move, so only `lib/` (already relative here, as for the pin) reached the test's
   folder. **Cause identified from the log, correction made** — the derivation now passes relative
-  folders — **and not yet confirmed**: run 3 confirms it or not. The test is **not** listed as an
+  folders — **and confirmed by run 3**, where the test passes. The test is **not** listed as an
   expected failure, and will not be to make a run pass.
 
 Two further properties of the suite, handled: **no** expected failure (F-009 redone: the pin's five
@@ -363,11 +363,12 @@ names a shared test by its ctest number so that `check_test_verdicts.py` can sti
 
 ## 10. For the owner — one authorisation, and grouped questions
 
-**The authorisation the work stops on.** Building any candidate of the port on a new SDK **re-runs
-the code generator** (the build's own rule). For the A-candidate the generated code is expected to be
-identical and M4 checks it; for the B-candidate it is new code. **May the guest code be generated
-again**, (a) for the A-candidate's two builds, in new private trees, with the identity check of M4
-as the condition of going on; (b) for the B-candidate, once its port is written?
+**The authorisation the work stopped on — answered.** Building any candidate of the port on a new
+SDK **re-runs the code generator** (the build's own rule). Asked whether the guest code may be
+generated again, **the owner chose, on 2026-12-13, "Candidat A seulement"** (F-096): regeneration is
+authorised for the A-candidate's two builds, in new private trees, **on the condition that M4's
+identity check finds the generated code identical**; **not** for the B-candidate, whose port is
+therefore not written for now.
 
 **Questions, none blocking what is done:**
 
@@ -375,8 +376,8 @@ as the condition of going on; (b) for the B-candidate, once its port is written?
    word as in LOT-05B?
 2. **The EDRAM wrap** (§7.3): record it as a later lead for the blur, or prepare it now as a
    setting on the A-candidate (a new patch, so an extension of arbitrage 3)?
-3. **The B-candidate's port** (§6.3): begin rewriting 0006/0008/0007/0011 and re-targeting `pc/src`
-   for v0.14.0 now, untestable until a generation is authorised, or wait for M4/M5's results?
+3. **The B-candidate's port** (§6.3): by the owner's answer above, it waits; reopened when the owner
+   decides, presumably on M4/M5's results.
 4. **Windows**: 0104's D3D12 half joins 0010's and 0011's in the list of what has never been
    compiled. Keep it on that list until the Windows check after LOT-06?
 
@@ -405,7 +406,7 @@ blocking finding; three major and nine minor.** Each is treated:
 | | Finding | Treatment |
 |---|---|---|
 | 1 | major — the B-candidate's skips were measured as root and would not hold in the sandbox | **confirmed** by run 2 (§6.2); figures re-measured in the sandbox; both recorded |
-| 2 | major — the documents called builds *done* that were not (B, `-diag`, "in CI") | corrected everywhere: B pending, `-diag` built by CI only, nothing said of CI before it ran |
+| 2 | major — the documents called builds *done* that were not (B, `-diag`, "in CI") | corrected everywhere: B built only once its sandbox run passed, `-diag` measured by CI first, nothing said of CI before it ran |
 | 3 | major — §4.2 described the real-signal test beyond what it checks | the test was **extended** (module name `unit_tests`, stack words, nothing more on stderr, Linux-only fields guarded) and §4.2 now says exactly what it checks, and what it does not |
 | 4 | minor — the report does not record the guest function; `lr` is not always the caller; stack words outside the PC's module cannot be symbolised later | §4.3 and the anomaly register reworded as inferences and limits. Resolving each stack word with `dladdr` when the report is logged is **not done**: recorded as a possible improvement |
 | 5 | minor — `SIGBUS` does not exist on Windows, in a file every platform compiles | guarded with `#if defined(SIGBUS)` |
