@@ -7,7 +7,9 @@ Apple Silicon, sans commencer son implémentation."*
 la stabilisation Linux."* And, the same day (F-044): *"Après la clôture de LOT-05B, la priorité
 absolue devient LOT-06 : le portage natif sous macOS Apple Silicon."* It is what comes next, it is
 still not started, and nothing peripheral is to be opened before it. The Windows CI validation of
-arbitrage 9 comes **after** this lot and before LOT-07, not here.
+arbitrage 9 comes **after** this lot and before LOT-07, not here. The validation of the
+A-candidate's back-port 0104 on **Direct3D 12** goes with that Windows validation (the owner,
+2026-12-13, F-097); on macOS only its Vulkan half can apply, as on Linux.
 
 **Nothing in this document has been built, run or changed.** There is no Apple machine in the
 environment it was written from. Every statement about macOS below is a **reading of the pinned
@@ -27,6 +29,13 @@ in §2.
 | **The SDK does not move** | the mandate rules out a major version change. macOS is attempted on the pin, with the same eleven patches. If the pin cannot do it, that is the lot's finding — §5 |
 | Backports | allowed one by one, as 0009 and 0010 were: a named upstream commit, a stated defect, its own check (F-003). A programme of them is a version change by another name and is not allowed |
 | Depends on | LOT-05B: patch 0011 confirmed with the game (Trial 0), and the Linux campaign's figures, which are what macOS will be compared with |
+
+**Note of 2026-12-13 (F-093, arbitrage 9)**: the owner decided that **the SDK for macOS is chosen
+after the A- and B-candidates of LOT-05C have been compared**. The row *"The SDK does not move"*
+above is therefore **no longer settled**: it stands as this file's original frame, and the choice
+between the pin (with the A-candidate's patches) and v0.14.0 is reopened, on the comparison's
+evidence. For macOS, the study noted that v0.14.0 carries upstream's own macOS work, which weighs for
+it (`docs/LOT-05C-A_SDK_STUDY.md` §13, row 9). Nothing of LOT-06 is started.
 
 ## 1. What the pin already has for macOS  *(read)*
 

@@ -16,10 +16,22 @@
       url = "git+https://github.com/rexglue/rexglue-sdk?rev=bd833a2ab69d305f99ddf57418fc38ffec8af93d&submodules=1&shallow=1";
       flake = false;
     };
+    # LOT-05C's B-candidate (arbitrage 5, docs/DECISIONS.md F-095): the commit the tag v0.14.0
+    # names. Its own input, so the pin's input and every store path derived from it stay as they
+    # are.
+    rexglue-src-v0140 = {
+      url = "git+https://github.com/rexglue/rexglue-sdk?rev=54dc932a01b044847f022810a6abbb9d4f8ca4d4&submodules=1&shallow=1";
+      flake = false;
+    };
   };
 
   outputs =
-    { self, nixpkgs, rexglue-src }:
+    {
+      self,
+      nixpkgs,
+      rexglue-src,
+      rexglue-src-v0140,
+    }:
     let
       systems = [ "x86_64-linux" ];
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
@@ -45,6 +57,32 @@
           src = rexglue-src;
           withVertexFetchFix = false;
           withNamedModuleLoad = false;
+        };
+        # LOT-05C's A-candidate (nix/rexglue-sdk-candidate-a.nix): the eleven-patch SDK plus the
+        # lot's diagnostics, and plus its three back-ports. Overrides, so none of the three builds
+        # above moves; neither is the default, and nothing of the port uses them until the owner
+        # builds a candidate with one on their machine.
+        rexglue-sdk-candidate-a-diag = pkgs.callPackage ./nix/rexglue-sdk-candidate-a.nix {
+          rexglue-sdk = self.packages.${pkgs.system}.rexglue-sdk;
+          withBackports = false;
+        };
+        rexglue-sdk-candidate-a = pkgs.callPackage ./nix/rexglue-sdk-candidate-a.nix {
+          rexglue-sdk = self.packages.${pkgs.system}.rexglue-sdk;
+          withBackports = true;
+        };
+        # Outside the A-candidate: its full variant plus the experimental patch 0201 (F-097). Its
+        # setting defaults to the SDK's behaviour; it is built and tested, and nothing of the port
+        # is built against it without the owner's authorisation.
+        rexglue-sdk-experimental-edram = pkgs.callPackage ./nix/rexglue-sdk-candidate-a.nix {
+          rexglue-sdk = self.packages.${pkgs.system}.rexglue-sdk;
+          withBackports = true;
+          withExperimentalEdram = true;
+        };
+        # LOT-05C's B-candidate (nix/rexglue-sdk-candidate-b.nix): upstream v0.14.0 as released,
+        # independent of the pin and of the A-candidate. Not the default, and nothing of the port
+        # is built against it: re-targeting the port to it ends in a regeneration (stage C6).
+        rexglue-sdk-candidate-b = pkgs.callPackage ./nix/rexglue-sdk-candidate-b.nix {
+          src = rexglue-src-v0140;
         };
         default = self.packages.${pkgs.system}.rexglue-sdk;
       });

@@ -1,0 +1,351 @@
+Count the silence the SDL audio callback splices in when no frame is queued (LOT-05C,
+arbitrage 2, BUG-001). Nothing played changes. A line every 5 s at most, only when silence was
+spliced after the start, and one line of totals at shutdown. Adds two tests. Written for this port.
+
+diff --git a/src/audio/CMakeLists.txt b/src/audio/CMakeLists.txt
+index d55f16ab..d29b9790 100644
+--- a/src/audio/CMakeLists.txt
++++ b/src/audio/CMakeLists.txt
+@@ -14,6 +14,7 @@ add_library(rexaudio OBJECT
+     # SDL backend
+     sdl/sdl_audio_system.cpp
+     sdl/sdl_audio_driver.cpp
++    sdl/underrun_counter.cpp
+ )
+ add_library(rex::audio ALIAS rexaudio)
+ 
+diff --git a/src/audio/audio_system.cpp b/src/audio/audio_system.cpp
+index 7a711a88..7e780ada 100644
+--- a/src/audio/audio_system.cpp
++++ b/src/audio/audio_system.cpp
+@@ -9,6 +9,7 @@
+  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
+  */
+ 
++#include "sdl/underrun_counter.h"
+ #include <rex/assert.h>
+ #include <rex/audio/audio_driver.h>
+ #include <rex/audio/audio_system.h>
+@@ -102,7 +103,13 @@ void AudioSystem::WorkerThreadMain() {
+ 
+   // Main run loop.
+   uint32_t diag_pump_count = 0;
++  // LOT-05C of the port (BUG-001): silence spliced in by the SDL callback, logged from here.
++  sdl::UnderrunReporter underrun_reporter;
+   while (worker_running_) {
++    if (auto line = underrun_reporter.Poll(sdl::GlobalUnderrunCounter().Read(),
++                                           std::chrono::steady_clock::now())) {
++      REXAPU_WARN("{}", *line);
++    }
+     // These handles signify the number of submitted samples. Once we reach
+     // 64 samples, we wait until our audio backend releases a semaphore
+     // (signaling a sample has finished playing)
+@@ -190,6 +197,8 @@ void AudioSystem::Shutdown() {
+   if (!worker_running_) {
+     return;
+   }
++  // LOT-05C of the port (BUG-001): the session's totals of spliced silence, always one line.
++  REXAPU_WARN("{}", sdl::UnderrunReporter::Totals(sdl::GlobalUnderrunCounter().Read()));
+ 
+   // Shut down XMA decoder first - its worker can stall in FFmpeg
+   if (xma_decoder_) {
+diff --git a/src/audio/sdl/sdl_audio_driver.cpp b/src/audio/sdl/sdl_audio_driver.cpp
+index 20a2cd84..bea7086e 100644
+--- a/src/audio/sdl/sdl_audio_driver.cpp
++++ b/src/audio/sdl/sdl_audio_driver.cpp
+@@ -24,6 +24,8 @@
+ #include <rex/perf/counter.h>
+ #include <SDL3/SDL.h>
+ 
++#include "underrun_counter.h"
++
+ REXCVAR_DEFINE_BOOL(audio_mute, false, "Audio", "Mute audio output");
+ 
+ namespace rex::audio::sdl {
+@@ -178,6 +180,9 @@ void SDLAudioDriver::SDLCallback(void* userdata, SDL_AudioStream* stream, int ad
+   const StereoFold fold = GetStereoFold();
+   const SurroundMix mix = GetSurroundMix();
+   const float gain = GetOutputGain();
++  // LOT-05C of the port (BUG-001): what this callback played and spliced, counted once at the end.
++  uint32_t frames_this_callback = 0;
++  uint32_t silent_this_callback = 0;
+   while (additional_amount > 0) {
+     static uint32_t sdl_callback_count = 0;
+     std::unique_lock<std::mutex> guard(driver->frames_mutex_);
+@@ -191,6 +196,7 @@ void SDLAudioDriver::SDLCallback(void* userdata, SDL_AudioStream* stream, int ad
+         REXAPU_ERROR("SDL_PutAudioStreamData() failed while filling silence: {}", SDL_GetError());
+         break;
+       }
++      ++silent_this_callback;
+       additional_amount -= len;
+     } else {
+       auto buffer = driver->frames_queued_.front();
+@@ -221,9 +227,11 @@ void SDLAudioDriver::SDLCallback(void* userdata, SDL_AudioStream* stream, int ad
+ 
+       auto ret = driver->semaphore_->Release(1, nullptr);
+       assert_true(ret);
++      ++frames_this_callback;
+       additional_amount -= len;
+     }
+   }
++  GlobalUnderrunCounter().OnCallback(frames_this_callback, silent_this_callback);
+   SDL_stack_free(data);
+ }
+ 
+diff --git a/src/audio/sdl/underrun_counter.cpp b/src/audio/sdl/underrun_counter.cpp
+new file mode 100644
+index 00000000..71d66ef1
+--- /dev/null
++++ b/src/audio/sdl/underrun_counter.cpp
+@@ -0,0 +1,91 @@
++/**
++ * The count of spliced silence (BUG-001 of the 2010 FIFA World Cup port, LOT-05C). See
++ * underrun_counter.h.
++ */
++
++#include "underrun_counter.h"
++
++#include <fmt/format.h>
++
++namespace rex::audio::sdl {
++
++void UnderrunCounter::OnCallback(uint32_t frames, uint32_t silent_chunks) {
++  callbacks_.fetch_add(1, std::memory_order_relaxed);
++  const uint64_t played_before = frames_played_.fetch_add(frames, std::memory_order_relaxed);
++  if (!silent_chunks) {
++    return;
++  }
++  silent_chunks_.fetch_add(silent_chunks, std::memory_order_relaxed);
++  if (played_before + frames > 0) {
++    silent_chunks_after_start_.fetch_add(silent_chunks, std::memory_order_relaxed);
++  }
++  if (frames) {
++    split_callbacks_.fetch_add(1, std::memory_order_relaxed);
++  }
++}
++
++UnderrunSnapshot UnderrunCounter::Read() const {
++  UnderrunSnapshot snapshot;
++  snapshot.callbacks = callbacks_.load(std::memory_order_relaxed);
++  snapshot.frames_played = frames_played_.load(std::memory_order_relaxed);
++  snapshot.silent_chunks = silent_chunks_.load(std::memory_order_relaxed);
++  snapshot.silent_chunks_after_start = silent_chunks_after_start_.load(std::memory_order_relaxed);
++  snapshot.split_callbacks = split_callbacks_.load(std::memory_order_relaxed);
++  return snapshot;
++}
++
++void UnderrunCounter::Reset() {
++  callbacks_ = 0;
++  frames_played_ = 0;
++  silent_chunks_ = 0;
++  silent_chunks_after_start_ = 0;
++  split_callbacks_ = 0;
++}
++
++UnderrunCounter& GlobalUnderrunCounter() {
++  static UnderrunCounter counter;
++  return counter;
++}
++
++std::optional<std::string> UnderrunReporter::Poll(const UnderrunSnapshot& now,
++                                                  std::chrono::steady_clock::time_point time) {
++  if (!started_) {
++    started_ = true;
++    last_time_ = time;
++    last_ = now;
++    return std::nullopt;
++  }
++  if (time - last_time_ < kReportPeriod) {
++    return std::nullopt;
++  }
++  const uint64_t silent = now.silent_chunks_after_start - last_.silent_chunks_after_start;
++  if (!silent) {
++    // Nothing to say: move the window without logging, so a quiet session logs nothing.
++    last_time_ = time;
++    last_ = now;
++    return std::nullopt;
++  }
++  const double seconds = std::chrono::duration<double>(time - last_time_).count();
++  const double silence_ms = double(silent) * kChunkSamples * 1000.0 / kSampleRate;
++  std::string line = fmt::format(
++      "[audio-underrun] last {:.1f} s: {} silent chunk(s) spliced in after the start ({:.1f} ms "
++      "of silence), {} frame(s) played, {} callback(s), {} of them split; totals: {} silent "
++      "after the start, {} played",
++      seconds, silent, silence_ms, now.frames_played - last_.frames_played,
++      now.callbacks - last_.callbacks, now.split_callbacks - last_.split_callbacks,
++      now.silent_chunks_after_start, now.frames_played);
++  last_time_ = time;
++  last_ = now;
++  return line;
++}
++
++std::string UnderrunReporter::Totals(const UnderrunSnapshot& now) {
++  return fmt::format(
++      "[audio-underrun] session totals: {} callback(s), {} frame(s) played, {} silent chunk(s) of "
++      "which {} after the start ({:.1f} ms), {} split callback(s)",
++      now.callbacks, now.frames_played, now.silent_chunks, now.silent_chunks_after_start,
++      double(now.silent_chunks_after_start) * kChunkSamples * 1000.0 / kSampleRate,
++      now.split_callbacks);
++}
++
++}  // namespace rex::audio::sdl
+diff --git a/src/audio/sdl/underrun_counter.h b/src/audio/sdl/underrun_counter.h
+new file mode 100644
+index 00000000..5abf27bb
+--- /dev/null
++++ b/src/audio/sdl/underrun_counter.h
+@@ -0,0 +1,79 @@
++/**
++ * A count of the silence the SDL audio callback splices in when no frame is queued.
++ *
++ * Added by the 2010 FIFA World Cup port (LOT-05C, arbitrage 2 of the owner; anomaly BUG-001, the
++ * crackle in the 3D scenes). At this SDK version the callback writes a silent chunk whenever the
++ * device asks for more than the title has queued, and nothing counts it: an underrun cannot be told
++ * from a decoding defect. This counts, without changing what is played:
++ *
++ *  - every callback, every frame played and every silent chunk written;
++ *  - the silent chunks written after the first frame was played (start-up silence is expected);
++ *  - the callbacks that played at least one frame and then had to fill with silence: the device
++ *    asked for more than was queued at that moment ("split" callbacks).
++ *
++ * The callback only increments relaxed atomics. The log line is written by the audio worker
++ * thread (AudioSystem::WorkerThreadMain), at most once every kReportPeriod and only when silence
++ * was added after the start, plus one line of totals at shutdown.
++ *
++ * Private to the SDK's sources, not installed.
++ */
++
++#pragma once
++
++#include <atomic>
++#include <chrono>
++#include <cstdint>
++#include <optional>
++#include <string>
++
++namespace rex::audio::sdl {
++
++struct UnderrunSnapshot {
++  uint64_t callbacks = 0;
++  uint64_t frames_played = 0;
++  uint64_t silent_chunks = 0;
++  uint64_t silent_chunks_after_start = 0;
++  uint64_t split_callbacks = 0;
++};
++
++class UnderrunCounter {
++ public:
++  /** One callback's outcome: how many frames it played and how many silent chunks it wrote. */
++  void OnCallback(uint32_t frames, uint32_t silent_chunks);
++  UnderrunSnapshot Read() const;
++  void Reset();
++
++ private:
++  std::atomic<uint64_t> callbacks_{0};
++  std::atomic<uint64_t> frames_played_{0};
++  std::atomic<uint64_t> silent_chunks_{0};
++  std::atomic<uint64_t> silent_chunks_after_start_{0};
++  std::atomic<uint64_t> split_callbacks_{0};
++};
++
++/** The counter the SDL driver of this process updates. */
++UnderrunCounter& GlobalUnderrunCounter();
++
++class UnderrunReporter {
++ public:
++  static constexpr std::chrono::milliseconds kReportPeriod{5000};
++  /** Samples per channel in one chunk (one guest audio frame). */
++  static constexpr uint32_t kChunkSamples = 256;
++  static constexpr uint32_t kSampleRate = 48000;
++
++  /**
++   * Returns the line to log if kReportPeriod has passed since the last report and silence was
++   * spliced in after the start meanwhile; otherwise nothing. Pure apart from its own state.
++   */
++  std::optional<std::string> Poll(const UnderrunSnapshot& now,
++                                  std::chrono::steady_clock::time_point time);
++  /** The line of totals, for the end of the session. */
++  static std::string Totals(const UnderrunSnapshot& now);
++
++ private:
++  bool started_ = false;
++  std::chrono::steady_clock::time_point last_time_{};
++  UnderrunSnapshot last_{};
++};
++
++}  // namespace rex::audio::sdl
+diff --git a/tests/unit/CMakeLists.txt b/tests/unit/CMakeLists.txt
+index 25627577..fdff0b96 100644
+--- a/tests/unit/CMakeLists.txt
++++ b/tests/unit/CMakeLists.txt
+@@ -6,6 +6,7 @@ add_executable(unit_tests
+     kernel/object_table_test.cpp
+     core/cvar_test.cpp
+     core/fiber_test.cpp
++    core/audio_underrun_counter_test.cpp
+     core/filesystem_test.cpp
+     core/vfs_overwrite_test.cpp
+     core/hash_test.cpp
+diff --git a/tests/unit/core/audio_underrun_counter_test.cpp b/tests/unit/core/audio_underrun_counter_test.cpp
+new file mode 100644
+index 00000000..0b479c37
+--- /dev/null
++++ b/tests/unit/core/audio_underrun_counter_test.cpp
+@@ -0,0 +1,57 @@
++/**
++ * @file        audio_underrun_counter_test.cpp
++ * @brief       The count of silence spliced in by the SDL audio callback (added by the 2010 FIFA
++ *              World Cup port, LOT-05C, BUG-001): what is counted, and when a line is logged.
++ * @license     BSD 3-Clause License
++ */
++
++#include <catch2/catch_test_macros.hpp>
++
++#include <chrono>
++#include <string>
++
++#include "audio/sdl/underrun_counter.h"
++
++using rex::audio::sdl::UnderrunCounter;
++using rex::audio::sdl::UnderrunReporter;
++using namespace std::chrono_literals;
++
++TEST_CASE("audio underrun counter: start-up silence and spliced silence are told apart",
++          "[audio][underrun]") {
++  UnderrunCounter counter;
++  counter.OnCallback(0, 3);  // before the first frame: start-up silence
++  counter.OnCallback(2, 0);  // two frames, nothing spliced
++  counter.OnCallback(1, 2);  // one frame then two silent chunks: a split callback
++  counter.OnCallback(0, 1);  // nothing queued at all
++  const auto snapshot = counter.Read();
++  CHECK(snapshot.callbacks == 4);
++  CHECK(snapshot.frames_played == 3);
++  CHECK(snapshot.silent_chunks == 6);
++  CHECK(snapshot.silent_chunks_after_start == 3);
++  CHECK(snapshot.split_callbacks == 1);
++}
++
++TEST_CASE("audio underrun reporter: a line only when silence was spliced, at most every period",
++          "[audio][underrun]") {
++  UnderrunCounter counter;
++  UnderrunReporter reporter;
++  const auto t0 = std::chrono::steady_clock::time_point{} + 100s;
++  CHECK_FALSE(reporter.Poll(counter.Read(), t0));  // the first poll only starts the window
++
++  counter.OnCallback(10, 0);
++  CHECK_FALSE(reporter.Poll(counter.Read(), t0 + 6s));  // quiet: nothing logged
++
++  counter.OnCallback(1, 4);
++  CHECK_FALSE(reporter.Poll(counter.Read(), t0 + 7s));  // within the period
++  const auto line = reporter.Poll(counter.Read(), t0 + 11s);
++  REQUIRE(line);
++  INFO(*line);
++  CHECK(line->find("4 silent chunk(s) spliced in after the start (21.3 ms of silence)") !=
++        std::string::npos);
++  CHECK(line->find("1 of them split") != std::string::npos);
++  CHECK_FALSE(reporter.Poll(counter.Read(), t0 + 17s));  // nothing new
++
++  const std::string totals = UnderrunReporter::Totals(counter.Read());
++  CHECK(totals.find("11 frame(s) played, 4 silent chunk(s) of which 4 after the start") !=
++        std::string::npos);
++}
