@@ -95,7 +95,7 @@ reconstructed for the older sessions, which keep the gaps they had.
 | **complete reproducibility of the milestone** | **not established**: the verdict is `DIVERGENCE`, and validating the rebuild *tool* is not validating the *reproducibility* (F-086) |
 | **`BUG-008`'s nature, cause and criticality** | **not investigated**, by the owner's instruction; deferred to LOT-05C |
 | **whether patch 0011 influences any anomaly** | **not measured** (R-38). The control shows three defects appear without it; it compares neither intensity nor frequency, and it was never a test of `BUG-004` to `BUG-008`. The generated code being identical on both builds bounds an effect to the SDK's runtime — a bound, not an exclusion |
-| **the SSH directory's survival across a reboot** | **not yet verified** (R-39). It is mounted from persistent storage, which is established; no reboot has occurred since, so the verification itself has not happened |
+| **the SSH directory's survival across a reboot** | *Verified since, by the owner after a restart on 2026-12-13 — R-39 validated (F-091); the text below is that of 2026-12-12.* **not yet verified** (R-39). It is mounted from persistent storage, which is established; no reboot has occurred since, so the verification itself has not happened |
 | **`BUG-007`'s cause** | **unknown.** The repeat mechanism is established; the cause of the first violation is not. E1 and the five starts of E1-bis reproduced nothing, and the owner **closed that campaign as inconclusive** and refused a further one (F-082, F-083). H0 to H9 are **all open** |
 | **Trial 5 — sound and commentary** | its unfavourable result of Trial 1 **stands**; its revalidation waits for LOT-05C (F-064) |
 | **the exhaustive validation of the keyboard commands** | **not done**, and it cannot be read from a log: an unbound key writes nothing. Reserved by the owner (F-085) |
@@ -140,7 +140,7 @@ Their evidence is in `docs/ANOMALIES.md`. **Closing an entry is the owner's act,
 | external communication | **none.** Three public upstream pages were **read**, on the owner's explicit clarification that passive consultation is not communication (F-081) |
 | system configuration | **nothing of NixOS, no sysctl, no privilege** was changed; the profiler was used from the store by absolute path |
 | LOT-05C, LOT-06 | **not started.** Two studies are **entered** in LOT-05C's roadmap and not begun: the SDK strategy comparison and the keyboard/gamepad coexistence check |
-| pull request nº 2 | **draft, not merged** |
+| pull request nº 2 | **closed and merged** into `lot-00-feasibility` on 2026-12-12 by the merge commit `16aa6a9e1f3b0d55b9ee18cbb024dfc6ab20b501` (F-090). *This cell said "draft, not merged" until 2026-12-13, which had been true only before the merge; corrected without reopening the lot (F-091)* |
 | **publication** | **done on 2026-12-12 as a fast-forward, without force** (F-088), after the unpublished history was rewritten to keep the owner's machine out of it. *What follows in this cell is the state before it, kept as written:* **prepared, not done.** The remote branch is known to point to `b9b490f`, which **is an ancestor of `HEAD`**, so the publication is a **fast-forward**; the unpublished commits were each checked against the repository's own data rule, tree by tree, with **no finding**; `git fsck --full --strict` reports nothing but unreferenced blobs. **It waits on SSH access being persistent and on the owner's decisions of §5.** *(An earlier version of this row said the persistent `.ssh` directory did not exist. That was a misreading of an empty listing: it exists and is empty, and the bind mount over it was active and then stopped by hand — see F-086.)* |
 
 ---
@@ -163,7 +163,7 @@ summary validated in its substance.
 
 | | |
 |---|---|
-| SSH access | **restored.** Two things are kept apart (R-39): its directory is **mounted from persistent storage** — established, the same inode being seen from both sides — and its **survival across a reboot, which is NOT yet verified**, no reboot having occurred since. GitHub's host keys equal its published fingerprints; the key is registered on **this** project's repository |
+| SSH access | *R-39 validated by the owner on 2026-12-13, after a restart (F-091); the text below is that of 2026-12-12.* **restored.** Two things are kept apart (R-39): its directory is **mounted from persistent storage** — established, the same inode being seen from both sides — and its **survival across a reboot, which is NOT yet verified**, no reboot having occurred since. GitHub's host keys equal its published fingerprints; the key is registered on **this** project's repository |
 | the machine-describing lines | **kept out of the published history**: the unpublished commits were rewritten after a verified backup — **seven** lines, not the five first counted — and an independent check found **no other modification** |
 | the ancestry, against the live remote | `b9b490f` an ancestor of the rewritten tip, **0 behind**: a **fast-forward** |
 | the tag | `first-playable-match-linux-20261207` unchanged, on `1f5f9fe` |
@@ -177,5 +177,6 @@ further fast-forward.
 **And the last two, on 2026-12-12** (F-090): the owner's **final validation**, and the **merge** of
 pull request nº 2 into `lot-00-feasibility` by a merge commit, `16aa6a9e1f3b0d55b9ee18cbb024dfc6ab20b501`,
 verified on the remote. **Nothing of LOT-05B remains to be done.** What it hands on is §3: eight
-anomalies, all open, in LOT-05C's scope. Until then the pull request stays a draft, **nothing is merged**, and LOT-05C and
-LOT-06 stay not started.
+anomalies, all open, in LOT-05C's scope. The pull request is **merged** (F-090) — *a sentence here said it stayed a draft, which had been
+true only before the merge; corrected on 2026-12-13 (F-091)* — and LOT-05C and LOT-06 were not
+started by this lot.
