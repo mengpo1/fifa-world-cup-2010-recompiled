@@ -25,8 +25,9 @@
 #                                  against it without the owner's authorisation.
 #
 # Every patch here touches src/ (outside src/codegen/) and tests/ only, never an installed header,
-# a code generation template or the code generator: the generated code of the game and the objects
-# compiled from it cannot differ (tools/check_candidate_a.py patches, run in CI).
+# a code generation template or the code generator: the generated text of the game cannot change
+# (tools/check_candidate_a.py patches, run in CI). Whether the objects compiled from it are the
+# same is checked on the owner's machine (docs/LOT-05C-B_LOCAL_MANDATES.md, M4 step 5).
 {
   lib,
   rexglue-sdk,
@@ -61,6 +62,7 @@ let
   diagnosticTests = [
     "unit.unclaimed fault: a maps line is parsed and its folder is dropped"
     "unit.unclaimed fault: stack words are copied only from a readable mapping, never past its end"
+    "unit.unclaimed fault: the handler copies no stack word from an unreadable page, and stops at a readable mapping's end"
     "unit.unclaimed fault: the report is formatted into a bounded buffer that never overflows"
     "unit.unclaimed fault: threads that fault together record one report and every fault is counted"
     "unit.unclaimed fault: the real handler reports the first unclaimed fault once, with its context"
@@ -75,6 +77,7 @@ let
     "unit.stale file mappings: only the names of dead processes are removed"
     "unit.stale file mappings: only the exact form of a name is recognised"
     "unit.stale file mappings: live and unknown processes keep their names, and a refused removal stops nothing"
+    "unit.stale file mappings: only ESRCH from kill makes a process dead"
   ];
   experimentalTests = [
     "unit.edram wrap: with wrapping the last render target may reach the first one's base"

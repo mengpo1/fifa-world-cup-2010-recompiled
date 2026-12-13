@@ -105,6 +105,12 @@ with tempfile.TemporaryDirectory() as d:
     expect("an offset is converted through a load segment, never a PT_PHDR", code, out, 0,
            "(PT_LOAD 1, R  )")
 
+    overlap = fake_elf(root / "overlap", [(1, 5, 0x0, 0x400000, 0x2000),
+                                          (1, 4, 0x1000, 0x600000, 0x2000)])
+    code, out = run(["--elf", str(overlap), "0x1800"])
+    expect("an offset in two overlapping segments is refused as ambiguous", code, out, 1,
+           "ambiguous")
+
     fixed = fake_elf(root / "fixed", [(1, 5, 0, 0x400000, 0x2000)])
     code, out = run(["--elf", str(fixed), "0x1234"])
     expect("a fixed-address executable adds its base", code, out, 0, "-> 0x0000000000401234")
@@ -124,6 +130,11 @@ with tempfile.TemporaryDirectory() as d:
            "0x00380000 -> 0x00000000003a2000")
     expect("each answer comes with its symboliser command", code, out, 0,
            f"llvm-symbolizer --obj={elf} 0x55234")
+    spaced = root / "spaced.txt"
+    spaced.write_text(REPORT.replace("= game file offset", "= my game file offset"),
+                      encoding="utf-8")
+    code, out = run(["--elf", str(elf), "--report", str(spaced)])
+    expect("a module name with a space is read whole", code, out, 0, "(host pc in my game)")
     quiet = root / "quiet.txt"
     quiet.write_text("no fault today\n", encoding="utf-8")
     code, out = run(["--elf", str(elf), "--report", str(quiet)])

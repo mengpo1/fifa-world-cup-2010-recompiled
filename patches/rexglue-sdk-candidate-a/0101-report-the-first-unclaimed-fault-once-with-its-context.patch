@@ -2,7 +2,7 @@ Report the first unclaimed fault of the process once, with its context (LOT-05C,
 Diagnostic only: the fault is still returned from unchanged, so the behaviour and the existing
 interruption thresholds stay as they are. Async-signal-safe in the handler; logged once from the
 GPU vsync thread. Stack words are copied only from a readable mapping that holds the stack
-pointer, and never past its end; otherwise none are copied (reserve R-41). Adds five tests to the
+pointer, and never past its end; otherwise none are copied (reserve R-41). Adds six tests to the
 SDK suite. Written for this port.
 
 diff --git a/src/core/CMakeLists.txt b/src/core/CMakeLists.txt
@@ -309,10 +309,10 @@ index 00000000..c4a45397
 +#endif  // !_WIN32
 diff --git a/src/core/unclaimed_fault_report.h b/src/core/unclaimed_fault_report.h
 new file mode 100644
-index 00000000..f9ce61d0
+index 00000000..09be73cd
 --- /dev/null
 +++ b/src/core/unclaimed_fault_report.h
-@@ -0,0 +1,150 @@
+@@ -0,0 +1,157 @@
 +/**
 + * The first unclaimed fault, recorded once in the signal handler and logged once afterwards.
 + *
@@ -414,6 +414,13 @@ index 00000000..f9ce61d0
 + * How many words of the stack may be copied from `sp`: none unless `sp` lies in `mapping`, the
 + * mapping is readable and `sp` is word-aligned; never past the mapping's end; at most kStackWords.
 + * In doubt, none. Pure and async-signal-safe.
++ *
++ * Limits (reserve R-41): /proc/self/maps is read, then the words are copied; another thread that
++ * unmaps or protects that range in between would make the copy fault, and with SIGSEGV blocked in
++ * the handler that ends the process. On a thread's own stack, above its stack pointer, nothing
++ * does that in this SDK. A readable file-backed mapping could still raise SIGBUS past the file's
++ * end; a stack is anonymous. Guard regions installed with MADV_GUARD_INSTALL are not listed in
++ * maps, but lie below the stack pointer, where nothing is read.
 + */
 +size_t StackWordsToCopy(const MapsLine& mapping, uint64_t sp);
 +
@@ -927,10 +934,10 @@ index 25627577..bc2eb345 100644
      system/guest_path_test.cpp
 diff --git a/tests/unit/core/unclaimed_fault_report_test.cpp b/tests/unit/core/unclaimed_fault_report_test.cpp
 new file mode 100644
-index 00000000..ffc9bdf1
+index 00000000..4b294305
 --- /dev/null
 +++ b/tests/unit/core/unclaimed_fault_report_test.cpp
-@@ -0,0 +1,266 @@
+@@ -0,0 +1,320 @@
 +/**
 + * @file        unclaimed_fault_report_test.cpp
 + * @brief       The report of the first unclaimed fault (added by the 2010 FIFA World Cup port,
@@ -1195,5 +1202,59 @@ index 00000000..ffc9bdf1
 +  REQUIRE(WIFEXITED(status));
 +  CHECK(WEXITSTATUS(status) == 0);
 +}
++
++#if defined(__linux__)
++
++TEST_CASE("unclaimed fault: the handler copies no stack word from an unreadable page, and stops at "
++          "a readable mapping's end",
++          "[core][unclaimed_fault]") {
++  const size_t page = size_t(sysconf(_SC_PAGESIZE));
++  // Three pages, the outer two inaccessible, so that the middle one is a mapping of its own.
++  auto* area = static_cast<uint8_t*>(
++      mmap(nullptr, 3 * page, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0));
++  REQUIRE(area != MAP_FAILED);
++  uint8_t* middle = area + page;
++
++  // The handler writes its report to stderr: send that to /dev/null for the test.
++  const int saved_stderr = dup(STDERR_FILENO);
++  const int devnull = open("/dev/null", O_WRONLY);
++  REQUIRE(saved_stderr >= 0);
++  REQUIRE(devnull >= 0);
++  dup2(devnull, STDERR_FILENO);
++
++  // Unreadable: nothing is copied, and nothing faults.
++  uf::ResetForTesting();
++  uf::OnUnclaimedFault(SIGSEGV, uf::Access::kRead, 0, 0, uint64_t(middle) + 64);
++  const uf::Report* unreadable = uf::RecordedReport();
++  const size_t unreadable_count = unreadable ? unreadable->stack_count : size_t(-1);
++
++  // Readable, with three words left before the mapping's end: exactly those three.
++  REQUIRE(mprotect(middle, page, PROT_READ | PROT_WRITE) == 0);
++  const uint64_t words[3] = {0x1111, 0x2222, 0x3333};
++  std::memcpy(middle + page - sizeof(words), words, sizeof(words));
++  uf::ResetForTesting();
++  uf::OnUnclaimedFault(SIGSEGV, uf::Access::kRead, 0, 0, uint64_t(middle) + page - sizeof(words));
++  const uf::Report* readable = uf::RecordedReport();
++  uf::Report copy;
++  if (readable) {
++    copy = *readable;
++  }
++
++  dup2(saved_stderr, STDERR_FILENO);
++  close(saved_stderr);
++  close(devnull);
++  uf::ResetForTesting();
++  munmap(area, 3 * page);
++
++  REQUIRE(unreadable != nullptr);
++  CHECK(unreadable_count == 0);
++  REQUIRE(readable != nullptr);
++  CHECK(copy.stack_count == 3);
++  CHECK(copy.stack[0] == 0x1111);
++  CHECK(copy.stack[1] == 0x2222);
++  CHECK(copy.stack[2] == 0x3333);
++}
++
++#endif  // __linux__
 +
 +#endif

@@ -5,7 +5,7 @@ code's include closure. Windows keeps its old naming. Narrower than upstream (re
 the exact form <prefix><pid>_<16 lowercase hex digits> is recognised, a name is removed only when
 its process is known to be dead (kill gives ESRCH; any other answer keeps it), and a refused
 removal stops nothing. PID namespaces and PID reuse limit what "dead" means: see the header.
-Adds four tests (LOT-05C, arbitrage 10).
+Adds five tests (LOT-05C, arbitrage 10).
 
 diff --git a/src/core/CMakeLists.txt b/src/core/CMakeLists.txt
 index 1ddafd08..0b52dddc 100644
@@ -21,10 +21,10 @@ index 1ddafd08..0b52dddc 100644
      mutex.cpp
 diff --git a/src/core/stale_file_mappings.cpp b/src/core/stale_file_mappings.cpp
 new file mode 100644
-index 00000000..e7ed0d3a
+index 00000000..a44f9bd6
 --- /dev/null
 +++ b/src/core/stale_file_mappings.cpp
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,118 @@
 +/**
 + * Back-port of upstream ReXGlue 48846eeb (v0.11.0, BSD 3-Clause) by the 2010 FIFA World Cup port,
 + * LOT-05C. See stale_file_mappings.h.
@@ -121,15 +121,20 @@ index 00000000..e7ed0d3a
 +  return removed;
 +}
 +
++ProcessState ClassifyKill(int result, int error) {
++  if (result == 0) {
++    return ProcessState::kAlive;
++  }
++  return error == ESRCH ? ProcessState::kDead : ProcessState::kUnknown;
++}
++
 +void RemoveStaleFileMappings([[maybe_unused]] std::string_view prefix) {
 +#if REX_PLATFORM_LINUX && !REX_PLATFORM_ANDROID
 +  RemoveStaleFileMappingsIn(
 +      "/dev/shm", prefix,
 +      [](int process_id) {
-+        if (kill(process_id, 0) == 0) {
-+          return ProcessState::kAlive;
-+        }
-+        return errno == ESRCH ? ProcessState::kDead : ProcessState::kUnknown;
++        const int result = kill(process_id, 0);
++        return ClassifyKill(result, result == 0 ? 0 : errno);
 +      },
 +      [](const std::filesystem::path&, const std::string& name) {
 +        return shm_unlink(("/" + name).c_str()) == 0 ? 0 : errno;
@@ -140,10 +145,10 @@ index 00000000..e7ed0d3a
 +}  // namespace rex::memory
 diff --git a/src/core/stale_file_mappings.h b/src/core/stale_file_mappings.h
 new file mode 100644
-index 00000000..4ada7138
+index 00000000..adadeb51
 --- /dev/null
 +++ b/src/core/stale_file_mappings.h
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,70 @@
 +/**
 + * Shared memory names left in /dev/shm by processes that died without closing their mapping.
 + *
@@ -185,6 +190,12 @@ index 00000000..4ada7138
 +/** What can be said of a process id. Only kDead lets a name be removed. */
 +enum class ProcessState { kAlive, kDead, kUnknown };
 +using ProcessProbe = ProcessState (*)(int process_id);
++
++/**
++ * What kill(pid, 0) said, as a ProcessState: a result of 0 is alive; -1 with ESRCH is dead; -1 with
++ * anything else (EPERM: a process of another user; EINVAL) is unknown, so the name is kept.
++ */
++ProcessState ClassifyKill(int result, int error);
 +/** Removes one name; returns 0, or the errno of the failure. */
 +using NameRemover = int (*)(const std::filesystem::path& folder, const std::string& name);
 +
@@ -250,10 +261,10 @@ index 25627577..82d193f2 100644
      codegen/codegen_writer_test.cpp
 diff --git a/tests/unit/memory/stale_file_mappings_test.cpp b/tests/unit/memory/stale_file_mappings_test.cpp
 new file mode 100644
-index 00000000..69cb4d04
+index 00000000..88039175
 --- /dev/null
 +++ b/tests/unit/memory/stale_file_mappings_test.cpp
-@@ -0,0 +1,199 @@
+@@ -0,0 +1,218 @@
 +/**
 + * @file        stale_file_mappings_test.cpp
 + * @brief       The names of shared memory objects left behind by dead processes. Adapted from the
@@ -382,9 +393,14 @@ index 00000000..69cb4d04
 +  }
 +}
 +
-+int RemoveOrRefuse(const std::filesystem::path& folder, const std::string& name) {
-+  if (name.find("_300_") != std::string::npos) {
-+    return EACCES;  // a name this user may not remove
++// Refuses the first name it is asked to remove, whichever it is (the order of a directory listing
++// is unspecified), as a name of another user would be refused, and removes the others. So when two
++// names are removed, at least two removals were attempted after a refusal.
++std::string g_refused;
++int RefuseFirst(const std::filesystem::path& folder, const std::string& name) {
++  if (g_refused.empty()) {
++    g_refused = name;
++    return EACCES;
 +  }
 +  std::error_code error;
 +  return std::filesystem::remove(folder / name, error) ? 0 : ENOENT;
@@ -431,25 +447,39 @@ index 00000000..69cb4d04
 +  const std::string hex = "_0123456789abcdef";
 +  const std::string live = p + "100" + hex;
 +  const std::string unknown = p + "200" + hex;
-+  const std::string refused = p + "300" + hex;
-+  const std::string dead_a = p + "400" + hex;
-+  const std::string dead_b = p + "500" + hex;
++  const std::string dead_a = p + "300" + hex;
++  const std::string dead_b = p + "400" + hex;
++  const std::string dead_c = p + "500" + hex;
 +  const std::string malformed = p + "600_dead";
-+  for (const auto* name : {&live, &unknown, &refused, &dead_a, &dead_b, &malformed}) {
++  for (const auto* name : {&live, &unknown, &dead_a, &dead_b, &dead_c, &malformed}) {
 +    std::ofstream(folder / *name).put('x');
 +  }
 +
-+  const size_t removed = rex::memory::RemoveStaleFileMappingsIn(folder, p, &Probe, &RemoveOrRefuse);
++  g_refused.clear();
++  const size_t removed = rex::memory::RemoveStaleFileMappingsIn(folder, p, &Probe, &RefuseFirst);
 +
++  // Only dead names were offered for removal; the first was refused, the two others removed.
 +  CHECK(removed == 2);
 +  CHECK(std::filesystem::exists(folder / live));
 +  CHECK(std::filesystem::exists(folder / unknown));
-+  CHECK(std::filesystem::exists(folder / refused));
-+  CHECK_FALSE(std::filesystem::exists(folder / dead_a));
-+  CHECK_FALSE(std::filesystem::exists(folder / dead_b));
 +  CHECK(std::filesystem::exists(folder / malformed));
++  REQUIRE((g_refused == dead_a || g_refused == dead_b || g_refused == dead_c));
++  for (const auto* name : {&dead_a, &dead_b, &dead_c}) {
++    INFO(*name);
++    CHECK(std::filesystem::exists(folder / *name) == (*name == g_refused));
++  }
 +
 +  // A folder that does not exist is not an error.
-+  CHECK(rex::memory::RemoveStaleFileMappingsIn(folder / "absent", p, &Probe, &RemoveOrRefuse) == 0);
++  CHECK(rex::memory::RemoveStaleFileMappingsIn(folder / "absent", p, &Probe, &RefuseFirst) == 0);
 +  std::filesystem::remove_all(folder);
++}
++
++TEST_CASE("stale file mappings: only ESRCH from kill makes a process dead",
++          "[memory][file_mapping]") {
++  using rex::memory::ClassifyKill;
++  using rex::memory::ProcessState;
++  CHECK(ClassifyKill(0, 0) == ProcessState::kAlive);
++  CHECK(ClassifyKill(-1, ESRCH) == ProcessState::kDead);
++  CHECK(ClassifyKill(-1, EPERM) == ProcessState::kUnknown);  // a process of another user
++  CHECK(ClassifyKill(-1, EINVAL) == ProcessState::kUnknown);
 +}

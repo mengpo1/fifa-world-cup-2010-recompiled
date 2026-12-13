@@ -440,3 +440,189 @@ of F-042):
 
 In each, the source and object checks passed and `check_sdk_variant.py` recognised the variant. The
 same store paths in both places: the derivations are what was built.
+
+---
+
+## 13. After the review: the owner's decisions and reserves R-41 to R-46 (F-097)
+
+**Date**: 2026-12-13, evening. The owner, after the independent review (*"favorable avec
+réserves"*) and their own check of CI runs 79 to 84 and of the SDK figures, decided four things and
+set six reserves (`docs/DECISIONS.md` F-097). Everything below was done **in the cloud**; nothing
+was run with the game, nothing is merged, the milestone and the current Linux candidate are not
+touched, and **`BUG-001` to `BUG-008` stay open**. Where this section differs from §3 and §12, it
+supersedes them.
+
+### 13.1 The decisions
+
+| Decision | Where it is carried |
+|---|---|
+| M1, M7, M2, M3 authorised, **in that order**, on the owner's machine | the head of `docs/LOT-05C-B_LOCAL_MANDATES.md`. Run by the owner, not from here |
+| the experimental EDRAM patch, separate, off by default, outside the A-candidate, neither launched nor turned on | §13.2 |
+| 0104's D3D12 validation deferred to the Windows validation after LOT-06 | M5's table; `docs/LOT-06_MACOS_PREPARATION.md` |
+| regeneration still for the A-candidate's **two variants only**; B excluded | F-096 unchanged; the experimental build is **not** a third variant (§13.2) |
+
+### 13.2 The experimental patch 0201
+
+`patches/rexglue-sdk-experimental/0201-let-the-last-render-target-stop-at-the-end-of-edram.patch`
+adds an init-only GPU setting, `edram_wrap_render_targets` (camillerobin's name for theirs, BSD
+3-Clause, credited in the new header `edram_wrap.h`). **The correction is inactive by default**:
+the setting's default, `true`, keeps the SDK's behaviour — the last render target's EDRAM range may
+wrap round to the first one's base — and only `false` stops it at the end of EDRAM. The call site in
+`render_target/cache.cpp` now calls a pure function, `LastRenderTargetEndTiles(base, wrap)`, which
+for `true` returns exactly the former expression (`kEdramTileCount + base`, all `uint32_t`) — read
+by the reviewer as well — and for `false` what camillerobin's branch returns. It is shared by both
+GPU backends.
+
+| | |
+|---|---|
+| **outside the A-candidate** | its own folder and numbering (02NN; `check_candidate_a.py patches` ties each folder to its numbering); the A-candidate's builds run `check_candidate_a.py source` **without** `--experimental-edram`, which refuses a source that carries it |
+| **its own build** | `rexglue-sdk-experimental-edram`: the eleven patches, the A-candidate's six, then 0201. Its source check requires the setting with `true` as default; its test run requires the A-candidate's tests and 0201's own by name; `check_sdk_variant.py --expect experimental-edram` recognises it by its patch set |
+| **not done** | no launch, the setting is not turned off, and the port is not built against it: the regeneration authorised for the A-candidate's two variants does not extend to it |
+| **what it bears on** | `BUG-003` only as a **weak lead**: camillerobin's symptom is a **black** screen (half-time, replays, training ground), not haze or blur |
+
+### 13.3 R-41 — the stack words of 0101
+
+0101 now records whether the `/proc/self/maps` line holding the stack pointer is readable (`r` in
+its permissions), and copies only as many words as that mapping holds above the stack pointer, at
+most 16, **none** when the mapping is not found, not readable, or the pointer is not 8-aligned
+(`StackWordsToCopy`, pure arithmetic in the signal half: no allocation, no lock; the object check
+still passes, 4, 18 and 2 undefined symbols, none refused). Tests: the pure function on readable,
+`---p`, `-w-p` and unparsed lines with boundary and alignment cases; and, after the review, **the
+handler's own path**, `OnUnclaimedFault` on a real `PROT_NONE` page (nothing copied, nothing
+faults) and on a readable page three words from its end (exactly those three). The limits that
+remain (a mapping changed by another thread between the read of maps and the copy; SIGBUS on a
+file-backed mapping; guard regions absent from maps, but below the stack pointer) are written in
+the header.
+
+### 13.4 R-43 — 0106 narrowed
+
+Only the exact form `xenia_memory_<pid>_<16 lowercase hex digits>` is recognised (decimal pid
+greater than zero, no sign, no leading zero, at most ten digits; nothing after the sixteen digits).
+A name is removed only when `kill(pid, 0)` says `ESRCH`; success or any other error (`EPERM`, a
+process of another user; `EINVAL`) keeps it. A refused removal is skipped and the others go on.
+Tests: fifteen malformed forms; the reading of `kill`'s answer (`ClassifyKill`: 0, `ESRCH`, `EPERM`,
+`EINVAL`); live, unknown and dead names with an injected probe and a remover that **refuses the
+first name it is asked to remove, whichever it is**, so that the two removals that follow prove the
+loop goes on whatever the listing order (a review finding). The real `kill` and `shm_unlink` are
+exercised only on this process's own name. The PID-namespace and PID-reuse limits are in the header
+and in M6.
+
+### 13.5 R-45 and R-44 — generated sources, compiled code, and the files set aside
+
+**Identical generated text is not identical compiled code.** The objects also depend on the
+compiler, its flags and definitions, and on every header the sources include — the SDK's installed
+headers among them. The former wording (*"the objects … cannot differ"*) is withdrawn in §1, §3.3,
+the patch README, the derivation's comments and `check_candidate_a.py`. M4 gains a step 5:
+
+* **the SDK's installed interface** — compared here on the SDKs as built (below), and to be
+  compared by the owner on the SDKs actually used;
+* **the compilation conditions** — the same compiler, and the same command lines for the generated
+  sources (`compile_commands.json`, each tree's folder replaced);
+* **the objects** — `tools/compare_object_code.py`, new, compares the port's objects pair by pair:
+  every section's bytes, every relocation by place, type, symbol and target, and the symbol table;
+  debug information, `.comment` and file symbols set aside. The review found that `__FILE__` (in
+  the SDK's logging and assert macros, which the generated code uses) and inline SDK functions put
+  the build folder and the SDK's store path into the objects' strings, which would have made two
+  identical builds *different* and stopped M4 for nothing. The tool therefore compares string
+  sections as lists of strings, reads the two folders given with `--path` as equal **in strings
+  only**, and compares a relocation or symbol that points at a string by the string it points at.
+  Its tests build real objects in two folders against a header in two folders, with `__FILE__` in
+  both: different in strings only without `--path`, identical with it; and different again for a
+  changed header value, a definition, an optimisation level, a constant, a changed string, a path
+  in a data section, and an object on one side only.
+
+**R-44**: M4 step 4 now names the three files `tools/compare_generated_trees.py` sets aside —
+`codegen.stamp`, `codegen.build.stamp` and `codegen.d` — instead of "two".
+
+**The installed trees, compared in the cloud** (the SDKs as Nix built them here): see §13.7.
+
+### 13.6 R-42 — from a file offset to a symbol, and stderr
+
+0101 reports the PC, and each stack word in the same mapping, as an **ELF file offset**: what a
+signal handler can compute from `/proc/self/maps`. llvm-symbolizer and addr2line take the address
+the linker gave, which differs by the `p_vaddr − p_offset` of the `PT_LOAD` segment holding the
+offset. M4's former instruction (pass the offset to `llvm-symbolizer`) was **wrong** wherever the
+two differ, and is replaced:
+
+* `tools/fault_offset_to_address.py` reads the program headers itself (ELF32/ELF64, either byte
+  order), converts offsets given on the command line or read from a saved `[unclaimed-fault]`
+  report (the PC and every `module+` word), refuses an offset in no segment or in two overlapping
+  ones, and prints the symboliser command for each;
+* `tools/test_fault_offset_to_address.py` checks it on hand-built headers, and **end to end**: a
+  small C program computes the file offset of one of its own functions exactly as 0101 does and
+  prints it in the report's format; converted, **addr2line** names the function (and
+  **llvm-symbolizer**, where installed — it was here), for a position-independent build and for a
+  fixed-address one, where the offset and the address differ by `0x400000` and the raw offset names
+  nothing. This runs in CI with every tool test.
+
+**stderr**: 0101 writes its report to stderr from the handler at the moment of the fault, and to
+the log later, from the vsync thread. `diag007.sh` lives on the owner's machine and **could not be
+read from here**, so whether it keeps stderr is **not verified**: M4 now opens with that check, for
+the owner, with a dummy that writes an `[unclaimed-fault]` line to stderr only and must find it in
+the kept file after the watch has stopped it. A session does not start until it holds.
+
+### 13.7 The builds, the checks, CI and R-46
+
+**Built in this lot's cloud environment with Nix, after the review's corrections** (each build's
+source check, object check and test-run checks passed; `check_sdk_variant.py` recognises each by
+its patch set and refuses it as any other; `check_candidate_a.py evaluate` and
+`check_sdk_variant.py --evaluate` find the nine-, ten- and eleven-patch SDKs at their recorded
+paths):
+
+| Build | Store path | Test run | Required by name |
+|---|---|---|---|
+| `rexglue-sdk-candidate-a-diag` | `/nix/store/1qd1na95lw02i035w38fmq08cy4lnkvz-rexglue-sdk-0.10.1-candidate-a-diag` | 1 693 tests, 1 684 passed, 5 failed as expected, 4 skipped | 16 (the 11 diagnostic tests and the eleven-patch SDK's 5) |
+| `rexglue-sdk-candidate-a` | `/nix/store/8bsjj9irdrh4zlndr9497f5c55x7yaai-rexglue-sdk-0.10.1-candidate-a` | 1 698 tests, 1 689 passed, 5 failed as expected, 4 skipped | 21 (the 16 tests the six patches add, and the 5) |
+| `rexglue-sdk-experimental-edram` | `/nix/store/09898jivypay2brdqlgi1gy70av8cb4p-rexglue-sdk-0.10.1-experimental-edram` | 1 699 tests, 1 690 passed, 5 failed as expected, 4 skipped | 22 (the 21 and 0201's) |
+| `rexglue-sdk` (eleven patches, for the comparison below) | `/nix/store/wdj0wmbh3l62fyc9zcnpin99b95q31p0-rexglue-sdk-0.10.1-eleven` — the recorded path | its own checks, unchanged | — |
+
+The tests the A-candidate adds: **0101 six**, 0102 three, 0103 two, **0106 five** (0104 and 0105
+none). The five failures are the eleven-patch SDK's known ones; the object check reads 4, 18 and 2
+undefined symbols, none refused.
+
+**The installed trees, compared with the eleven-patch SDK** (R-45), each A variant and the
+experimental build alike:
+
+| Part of the SDK | Result | What it means |
+|---|---|---|
+| `include/` (1 169 files) | **identical**, byte for byte | the headers the generated code includes, through the precompiled header, are the same |
+| `lib/cmake/rexglue/` (5 files) | **identical** once each SDK's own store path is read as the same | the same targets, include folders, definitions and link interface are exported |
+| `lib/` static libraries (17) | **identical** | — |
+| `libTracyClient.so`, `bin/rexglue` (the code generator) | differ only outside their code: `.text` and `.rodata` identical; `.dynstr` differs (each SDK's own store path in its run path) | the generator that re-runs in M4 is the same program |
+| `librexruntime.so`, `librexgpu-xenos.so` | **differ** | where the patches are: the runtime the mandates measure |
+| `share/rexglue-sdk/` | differ | the patch-set record and the expected verdicts, by design |
+
+**What this establishes, and what it does not**: the SDK side of the compilation inputs of the
+generated code is the same in the cloud builds. It does not show that the owner's two port trees
+were compiled under the same conditions, nor that their objects are the same: that is M4 step 5,
+on the owner's machine, and `DIFFERENT` there stops M4 whatever this table says.
+
+**Tool tests**: sixteen, all passing (`tools/run_tool_tests.py`), two of them new
+(`test_fault_offset_to_address.py`, `test_compare_object_code.py`), with the bubblewrap of the
+pinned nixpkgs for `test_rebuild_milestone.py`, as in CI. `tools/check_no_game_data.py` passes.
+
+**CI**: the job `checks` gains the experimental patch's scope check; the matrix of `candidate-a`
+gains `experimental-edram`. The results of the run on the last commit, and the rewriting of PR nº
+4's description with them (**R-46**), are recorded in the PR itself.
+
+### 13.8 The independent review of this round
+
+A separate agent, with no part in writing it, reviewed the change before publication. **Verdict:
+favourable with reserves; nothing blocking; one major finding and eleven minor.** It confirmed that
+the seven patches apply alone and in sequence and reproduce the SDK branches exactly, that the
+protected files are untouched, and that 0201 with `true` is the former expression.
+
+| | Finding | Treatment |
+|---|---|---|
+| 1 | major — `compare_object_code.py` would call identical builds in two folders *different*: `__FILE__` and inline SDK headers put the folders and the SDK path in the strings | string sections compared as strings, `--path LEFT=RIGHT` read as equal in strings only, relocations and symbols into strings compared by string; tests with `__FILE__` in source and header, in two folders; a hint when only strings differ; M4 step 5 gives the two `--path` |
+| 2 | minor — "both symbolisers" was not enforced where llvm-symbolizer is absent | reworded: addr2line always, llvm-symbolizer where installed |
+| 3 | minor — the refusal test could pass if the refused name came last | the remover refuses the first name asked, whichever it is |
+| 4 | minor — the real `kill` answer was never read by a test | `ClassifyKill` extracted and tested on 0, `ESRCH`, `EPERM`, `EINVAL`; M6 says what is injected |
+| 5 | minor — the stack bound was tested on the pure function only | a test drives `OnUnclaimedFault` on a `PROT_NONE` page and near a readable page's end; residual limits in the header |
+| 6 | minor — "objects cannot differ" survived in three places | corrected in `check_candidate_a.py`, the derivation's comment and the experimental README |
+| 7 | minor — references to §13 before it existed; stale counts | this section; §3.1 counts annotated |
+| 8 | minor — the roadmap still said three questions remained | corrected |
+| 9 | minor — R-42's stderr part listed as treated | said to be prepared, the check being the owner's |
+| 10 | minor — the patch-name check accepted either numbering in either folder | each folder takes its own; tests added |
+| 11 | minor — overlapping segments and module names with spaces | ambiguous offsets refused; names read whole; tests added |
+| 12 | minor — M4 step 5 left the object folder as a placeholder | `--under CMakeFiles/fifawc10.dir`, the port's executable |

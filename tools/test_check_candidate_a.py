@@ -168,6 +168,20 @@ with tempfile.TemporaryDirectory() as d:
     write(misnamed / "0012-x.patch", patch_touching("src/core/x.cpp"))
     code, out = run(["patches", "--dir", str(misnamed)])
     expect("a patch not numbered 01NN is refused", code, out, 1, "not named 01NN")
+    experimental_in_a = root / "a-folder" / "rexglue-sdk-candidate-a"
+    write(experimental_in_a / "0201-x.patch", patch_touching("src/core/x.cpp"))
+    code, out = run(["patches", "--dir", str(experimental_in_a)])
+    expect("an experimental 02NN patch in the A-candidate's folder is refused", code, out, 1,
+           "not named 01NN")
+    a_in_experimental = root / "e-folder" / "rexglue-sdk-experimental"
+    write(a_in_experimental / "0107-x.patch", patch_touching("src/core/x.cpp"))
+    code, out = run(["patches", "--dir", str(a_in_experimental)])
+    expect("a 01NN patch in the experimental folder is refused", code, out, 1, "not named 02NN")
+    write(a_in_experimental.parent / "ok" / "rexglue-sdk-experimental" / "0201-x.patch",
+          patch_touching("src/core/x.cpp"))
+    code, out = run(["patches", "--dir",
+                     str(a_in_experimental.parent / "ok" / "rexglue-sdk-experimental")])
+    expect("a 02NN patch in the experimental folder is accepted", code, out, 0, "touch only src/")
 
     empty = root / "empty"
     empty.mkdir()

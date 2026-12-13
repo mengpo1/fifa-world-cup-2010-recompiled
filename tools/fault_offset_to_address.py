@@ -29,8 +29,9 @@ offset is converted only through a segment the file has bytes for (p_offset <= o
 p_offset + p_filesz). The tool reads the ELF header and program headers itself (ELF32 and
 ELF64, either byte order); it needs nothing installed, and runs no symboliser.
 
-Exit 0 when every offset was converted, 1 when one lies in no PT_LOAD segment of the file (or a
-report names no offset), 2 when the file is not a readable ELF file.
+Exit 0 when every offset was converted, 1 when one lies in no PT_LOAD segment of the file, or in
+two overlapping ones that give different addresses (or a report names no offset), 2 when the file
+is not a readable ELF file.
 """
 
 import argparse
@@ -42,8 +43,8 @@ from pathlib import Path
 PT_LOAD = 1
 PF_X, PF_W, PF_R = 1, 2, 4
 
-PC_OFFSET = re.compile(r"\[unclaimed-fault\] first unclaimed fault.* = (\S+) file offset "
-                       r"0x([0-9A-Fa-f]+)")
+PC_OFFSET = re.compile(r"\[unclaimed-fault\] first unclaimed fault.* at host pc 0x[0-9A-Fa-f]+ = "
+                       r"(.+?) file offset 0x([0-9A-Fa-f]+)")
 STACK_WORD = re.compile(r"module\+0x([0-9A-Fa-f]+)")
 
 
@@ -93,12 +94,12 @@ def flags_text(flags):
 
 
 def to_address(segments, offset):
-    """(address, segment) for a file offset, or None when no segment has bytes there."""
-    for segment in segments:
-        _, p_offset, p_vaddr, p_filesz, _ = segment
-        if p_offset <= offset < p_offset + p_filesz:
-            return offset - p_offset + p_vaddr, segment
-    return None
+    """[(address, segment)] for a file offset: one when the file is well formed, none when no
+    segment has bytes there, several when segments overlap in the file (then it is ambiguous)."""
+    return [(offset - p_offset + p_vaddr, segment)
+            for segment in segments
+            for _, p_offset, p_vaddr, p_filesz, _ in [segment]
+            if p_offset <= offset < p_offset + p_filesz]
 
 
 def offsets_from_report(text):
@@ -145,18 +146,24 @@ def main(argv):
         except ValueError as exc:
             ap.error(f"not a hexadecimal offset: {exc}")
 
-    missing = 0
+    missing = ambiguous = 0
     for label, offset in wanted:
-        hit = to_address(segments, offset)
-        if hit is None:
+        hits = to_address(segments, offset)
+        if not hits:
             missing += 1
             print(f"0x{offset:08x} -> none: in no PT_LOAD segment of {args.elf} ({label})")
             continue
-        address, (index, _, _, _, flags) = hit
+        if len({address for address, _ in hits}) > 1:
+            ambiguous += 1
+            print(f"0x{offset:08x} -> ambiguous: in {len(hits)} overlapping PT_LOAD segments, at "
+                  f"{', '.join(f'0x{a:x}' for a, _ in hits)} ({label})")
+            continue
+        address, (index, _, _, _, flags) = hits[0]
         print(f"0x{offset:08x} -> 0x{address:016x}  (PT_LOAD {index}, {flags_text(flags)})  "
               f"llvm-symbolizer --obj={args.elf} 0x{address:x}   ({label})")
-    if missing:
-        print(f"REFUSED: {missing} offset(s) in no segment: is this the file the process mapped?")
+    if missing or ambiguous:
+        print(f"REFUSED: {missing} offset(s) in no segment, {ambiguous} ambiguous: is this the "
+              "file the process mapped?")
         return 1
     return 0
 

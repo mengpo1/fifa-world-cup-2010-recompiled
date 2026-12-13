@@ -12,8 +12,11 @@ then three back-ports), built by nix/rexglue-sdk-candidate-a.nix. Four checks, o
 
   Every file a patch touches is under src/ (but not src/codegen/) or tests/. So no installed
   header, no code generation template and nothing of the code generator changes, and the game's
-  generated code -- and the objects compiled from it -- cannot differ from the current
-  candidate's. A patch that touches anything else is refused.
+  generated text cannot change. (Whether the objects compiled from it are the same also depends
+  on the compiler, its flags and the installed headers as built: the owner's machine checks that,
+  docs/LOT-05C-B_LOCAL_MANDATES.md M4 step 5.) A patch that touches anything else is refused.
+  The A-candidate's patches are numbered 01NN, the experimental ones 02NN: each folder accepts
+  only its own numbering.
 
     check_candidate_a.py source --source DIR --expect diagnostics|full [--experimental-edram]
 
@@ -119,12 +122,14 @@ def touched_files(patch_text):
 def check_patches(args):
     folder = Path(args.dir)
     patches = sorted(folder.glob("*.patch"))
+    series = "02" if folder.resolve().name == "rexglue-sdk-experimental" else "01"
     if not patches:
         raise CannotTell(f"no *.patch in {folder}")
     problems = []
     for patch in patches:
-        if not re.match(r"^0[12]\d\d-[a-z0-9-]+\.patch$", patch.name):
-            problems.append(f"{patch.name}: not named 01NN-<words>.patch (02NN- if experimental)")
+        if not re.match(rf"^{series}\d\d-[a-z0-9-]+\.patch$", patch.name):
+            problems.append(f"{patch.name}: not named {series}NN-<words>.patch, the numbering of "
+                            f"{folder.name}")
         files = touched_files(patch.read_text(encoding="utf-8"))
         if not files:
             problems.append(f"{patch.name}: touches no file")

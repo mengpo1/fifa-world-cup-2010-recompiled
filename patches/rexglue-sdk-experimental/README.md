@@ -29,7 +29,8 @@ backends share (Vulkan on Linux and macOS through MoltenVK, D3D12 on Windows).
 - The A-candidate's own builds refuse a source carrying 0201 (the same check without
   `--experimental-edram`).
 - `tools/check_candidate_a.py patches --dir patches/rexglue-sdk-experimental`: it touches only
-  `src/` (outside `src/codegen/`) and `tests/`, so the generated code of the game cannot differ.
+  `src/` (outside `src/codegen/`) and `tests/`, so the generated text of the game cannot change
+  (whether compiled objects are the same is checked on the owner's machine, M4 step 5).
 - `tools/check_sdk_variant.py --expect experimental-edram` recognises the build by its patch set.
 
 The regeneration the owner authorised for the A-candidate's two variants does not extend to this

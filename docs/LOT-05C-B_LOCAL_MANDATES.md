@@ -170,14 +170,23 @@ assumed.
      build runs in, recorded for both trees), and the same command lines for the generated
      sources: compare the two `compile_commands.json` with each tree's own folder replaced by a
      placeholder — only the SDK's store path may differ;
-   - **the compiled code itself**: the objects of the generated code, pair by pair:
+   - **the compiled code itself**: the objects of the port's executable (`fifawc10`, whose
+     objects CMake puts under `CMakeFiles/fifawc10.dir/` of the build folder: the generated code
+     and the port's own sources, all of which are the same in both trees), pair by pair. The two
+     builds sit in different folders and use different SDK store paths, and `__FILE__` (in the
+     SDK's logging and assert macros, which the generated code uses) and inline SDK functions put
+     those paths into the objects' strings; give both pairs so they are read as the same:
      ```bash
-     python3 tools/compare_object_code.py "$PRIV/build" "$NEW/build" --under <generated target's object folder>
+     python3 tools/compare_object_code.py "$PRIV/fifawc10-ours/build" "$NEW/fifawc10-ours/build" \
+       --under CMakeFiles/fifawc10.dir \
+       --path "$PRIV=$NEW" --path "$SDK11=$SDKA"
      ```
-     `IDENTICAL` (code, data, relocations and symbols the same, debug information aside) is what
-     lets a session on this candidate be compared with one on the current candidate. `DIFFERENT`
-     **stops the mandate** as step 4 does; the differing sections it names are the answer to
-     send.
+     `IDENTICAL` (code, data, relocations and symbols the same, debug information aside, those
+     two paths read as equal in strings and nowhere else) is what lets a session on this candidate
+     be compared with one on the current candidate. `DIFFERENT` **stops the mandate** as step 4
+     does; the sections it names are the answer to send (string sections are named by string
+     number and length, never by their text). If it adds that every pair differs *in its strings
+     only*, a path was probably not given: check the two `--path` values before concluding.
    Only the runtime library — the SDK's own objects — is expected to differ, and that is the
    variable the mandate measures.
 6. `ldd -r` on both binaries, as §5 there: no undefined symbol.
@@ -234,8 +243,9 @@ then run the command it prints (or `addr2line -f -C -e <module> 0x<address>`). T
 function, and the generated function's name carries its guest address (`sub_XXXXXXXX`). The guest
 `lr` is a guest address directly. Send the two names, not the code. The conversion is checked in
 CI by `tools/test_fault_offset_to_address.py`: a program computes its own function's file offset
-exactly as 0101 does, and both symbolisers must name that function through the conversion — on a
-fixed-address build, where the raw offset names nothing.
+exactly as 0101 does, and addr2line must name that function through the conversion (llvm-symbolizer
+too, where it is installed — it was in the cloud environment of this lot) — on a fixed-address
+build, where the raw offset names nothing.
 
 ---
 
@@ -272,7 +282,9 @@ without 0106 — the milestone and the current candidate included.
 most ten digits, greater than zero, and nothing after the sixteen digits — and only when
 `kill(<pid>, 0)` answers `ESRCH` (no such process). A live process, or any other answer
 (`EPERM` for another user's process included), keeps the name. A removal the system refuses is
-skipped and the others go on. Each case is a test of the SDK suite.
+skipped and the others go on. The SDK suite tests the name forms, the reading of `kill`'s answer
+(0, `ESRCH`, `EPERM`, `EINVAL`), and the selection and the refusals with an injected probe and
+remover; the real `kill` and `shm_unlink` are exercised only on this process's own name.
 
 **Limits**: the process id is read in the **PID namespace** of the process doing the removal: a
 name made by a process in another namespace (a container, a sandbox) names an id that means
