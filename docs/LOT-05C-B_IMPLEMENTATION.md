@@ -420,6 +420,17 @@ blocking finding; three major and nine minor.** Each is treated:
 
 **After the corrections**: the six patches still apply alone and in sequence; the eleven candidate
 tests pass (outside Nix, on the corrected tree); the object check passes (4, 17 and 2 undefined
-symbols, none refused); the fourteen tool tests pass. **The corrected A-candidate's Nix build is to
-be re-run** — its store path changed with patch 0101 and with `tools/check_candidate_a.py` — and is
-reported with the CI's results.
+symbols, none refused); the fourteen tool tests pass.
+
+**The corrected builds, measured twice — in this lot's cloud environment and in CI** (run 49133488084
+and its pull-request twin, commit `5d78360`, every job successful at its first attempt, no occurrence
+of F-042):
+
+| Build | Store path | Test run |
+|---|---|---|
+| `rexglue-sdk-candidate-a` | `/nix/store/ffsfyk7rrsb605rl21vipphhnf20wxz5-rexglue-sdk-0.10.1-candidate-a` | 1 693 tests, 1 684 passed, 5 failed as expected, 4 skipped; 16 required tests passed |
+| `rexglue-sdk-candidate-a-diag` | `/nix/store/02knrhp6b2xkbni8z1pjr1xm48bgj9xi-rexglue-sdk-0.10.1-candidate-a-diag` | 1 691 tests, 1 682 passed, 5 failed as expected, 4 skipped; 14 required tests passed — **now measured**, no longer derived |
+| `rexglue-sdk-candidate-b` | `/nix/store/sbya74qxhll6dsvgj1x9gd5iz46dy4lp-rexglue-sdk-0.14.0-candidate-b` | 4 522 tests, 4 509 passed, 0 failed, 13 skipped |
+
+In each, the source and object checks passed and `check_sdk_variant.py` recognised the variant. The
+same store paths in both places: the derivations are what was built.
