@@ -6386,3 +6386,26 @@ force-push, no merge.** The run was re-run by the owner, not by this session. Th
 LOT-05C-A is `lot-05c-a-sdk-study`, made from `baa9949`; `lot-00-feasibility` is not written to.
 Pull request nº 1 is not touched. The old port's repository is not contacted. **`BUG-001` to
 `BUG-008` are open.**
+
+
+---
+
+## F-092 — LOT-05C-A: the comparative study of the SDKs and of the other ports, submitted
+
+**Date**: 2026-12-13. **Owner's mandate**: LOT-05C-A, phase A only (F-091).
+
+The dossier is **`docs/LOT-05C-A_SDK_STUDY.md`**, with its annexes in `docs/lot-05c-a/`. Its
+summary is its own §1; this entry records what it decides and what it does not.
+
+| | |
+|---|---|
+| **what it establishes** | upstream is at **v0.14.0** (2026-12-09), not v0.13.1, and `development` is 61 commits beyond; `bd833a2` **is** the commit tagged v0.10.1; none of the eleven patches applies to any later release, even with paths rewritten; nine have upstream equivalents from v0.13.1, **0008 has none and 0006's guest-side limiter has none**; upstream forwards and reports an unclaimed fault with its PC since v0.11.0; several defects fixed upstream are present at the pin on the mechanisms the anomalies point at |
+| **what it proposes, for the owner's arbitrage** | strategy **D in two stages**: a runtime-only candidate on the pin (diagnostic patches first, then targeted back-ports, the generated code left identical), then an independent **v0.14.0** candidate compared under the same protocol; ten arbitrages in its §13 |
+| **a contradiction in our own record** | `docs/BUG-007_DIAGNOSIS.md` §3ter quotes generated code whose `REX_ENTER_GLOBAL_LOCK` and type spelling belong to a v0.11.0-or-later generator, while the pinned template defines a real mutex (dossier §6). **Recorded, not resolved**: the check needs the owner's machine. H3 and H6 are not re-ranked meanwhile |
+| **what it does not do** | no migration, no new SDK patch, no application change, no generation, no rebuild, no launch, no access to the owner's machine, no contact with any upstream. **`BUG-001` to `BUG-008` all stay open**; every link from an upstream change or another port to an anomaly is a **hypothesis** |
+
+### Governance
+
+Read-only on every external source. LOT-05C-B, the rest of LOT-05C and LOT-06 are **not started**
+and wait on the owner's arbitrage. Pull request nº 1 is not touched; the old port's repository is
+not contacted.
