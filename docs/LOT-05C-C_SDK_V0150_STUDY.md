@@ -450,18 +450,20 @@ quoted faithfully. No anomaly closed, no merge, no migration recorded.
 
 | | Reserve | Treated |
 |---|---|---|
-| **R-57** | "remain open" left in the present tense beside F-102 | past tense, pointing to F-102 (`DECISIONS.md` addendum; part 1 §6) |
-| **R-58** | "eight occurrences in five sessions" for `BUG-008` was a derived sum mixing scopes the owner asked to keep apart | the sum is removed; **3 new on 2026-12-14** (M2-R, M2-G) and **5 historical** (22 sessions up to 2026-12-12) kept as separate lines, each with its scope (`ANOMALIES.md`; part 1 §7.1) |
-| **R-59** | 629/734 and "5 outside" written as *belonging* to the old tree; the owner only said their provenance is to be corrected | reworded: provenance to be corrected (the owner); the old tree is a reading here, not stated (`BUG-007_DIAGNOSIS.md`; part 1 §7.2) |
-| **R-60** | the hypothesis rows H3, H5, H6 and the R-30 row still presented the old tree as ours | a provenance pointer to F-102/Q-2 added in each row, the original text left visible; H5's analysed scope now old **and** current tree; H3's and H6's ranks from Q-4 noted |
-| **R-61** | `BUG-003a`/`BUG-003b` missing from the register's summary table and the roadmap | rows added under `BUG-003`; roadmap's state line updated |
-| **R-62** | the F-042 study's scope elided by "[…]" | quoted in full in F-102; pointers to F-102 in the F-042 row and in arbitrage 13's row |
-| **R-63** | "M8" undefined in LOT-05C, confusable with LOT-06's M8 | recorded as **MISSING, to be asked** (F-102 C-5 row; §13) — not guessed |
-| **R-64** | part 1 said M3-C/M3-C2 were recorded only in LOT-05C-D, while §7.5 records them; M3-C2 lacked the candidate-identity reserve; the `BUG-002` row lacked the figures | §6 row reworded; M3-C2 row carries the reserve; the `BUG-002` row carries the M3-C figures and the reserve |
-| R-65 (remark) | decisions not carried to F-099's row and part 1 §2.4 | F-099's row: "decided by F-102"; §2.4 points to the postponement |
-| R-66 (remark) | F-100 and F-101 skipped silently | a note under F-102: they are LOT-05C-D's |
-| R-67 (remark) | the F-042 row cited F-099 for the fifth occurrence | it cites the occurrence table at the end of F-042 |
-| R-68 (remark) | part 1's "D-1 to D-3" collided with LOT-05C-D's D-1 to D-4 | renamed "part-1 D-1 to D-3" with the distinction stated |
-| R-69 (remark) | confirm `candidate-20261208-1715` is a label, not a private folder name | it is the owner's own label for the local candidate, quoted from the owner's message; kept |
+| **R-81** | "remain open" left in the present tense beside F-102 | past tense, pointing to F-102 (`DECISIONS.md` addendum; part 1 §6) |
+| **R-82** | "eight occurrences in five sessions" for `BUG-008` was a derived sum mixing scopes the owner asked to keep apart | the sum is removed; **3 new on 2026-12-14** (M2-R, M2-G) and **5 historical** (22 sessions up to 2026-12-12) kept as separate lines, each with its scope (`ANOMALIES.md`; part 1 §7.1) |
+| **R-83** | 629/734 and "5 outside" written as *belonging* to the old tree; the owner only said their provenance is to be corrected | reworded: provenance to be corrected (the owner); the old tree is a reading here, not stated (`BUG-007_DIAGNOSIS.md`; part 1 §7.2) |
+| **R-84** | the hypothesis rows H3, H5, H6 and the R-30 row still presented the old tree as ours | a provenance pointer to F-102/Q-2 added in each row, the original text left visible; H5's analysed scope now old **and** current tree; H3's and H6's ranks from Q-4 noted |
+| **R-85** | `BUG-003a`/`BUG-003b` missing from the register's summary table and the roadmap | rows added under `BUG-003`; roadmap's state line updated |
+| **R-86** | the F-042 study's scope elided by "[…]" | quoted in full in F-102; pointers to F-102 in the F-042 row and in arbitrage 13's row |
+| **R-87** | "M8" undefined in LOT-05C, confusable with LOT-06's M8 | recorded as **MISSING, to be asked** (F-102 C-5 row; §13) — not guessed |
+| **R-88** | part 1 said M3-C/M3-C2 were recorded only in LOT-05C-D, while §7.5 records them; M3-C2 lacked the candidate-identity reserve; the `BUG-002` row lacked the figures | §6 row reworded; M3-C2 row carries the reserve; the `BUG-002` row carries the M3-C figures and the reserve |
+| R-89 (remark) | decisions not carried to F-099's row and part 1 §2.4 | F-099's row: "decided by F-102"; §2.4 points to the postponement |
+| R-90 (remark) | F-100 and F-101 skipped silently | a note under F-102: they are LOT-05C-D's |
+| R-91 (remark) | the F-042 row cited F-099 for the fifth occurrence | it cites the occurrence table at the end of F-042 |
+| R-92 (remark) | part 1's "D-1 to D-3" collided with LOT-05C-D's D-1 to D-4 | renamed "part-1 D-1 to D-3" with the distinction stated |
+| R-93 (remark) | confirm `candidate-20261208-1715` is a label, not a private folder name | it is the owner's own label for the local candidate, quoted from the owner's message; kept |
 
-No merge is implied by this review.
+Numbered R-81 to R-93: R-57 to R-80 are LOT-05C-D's (its two reviews,
+`docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md` §15). The commit that treated these reserves (6f5b0ab)
+names them by their earlier numbers R-57 to R-69. No merge is implied by this review.
