@@ -827,3 +827,17 @@ register is the weight of the leads, not a status (`docs/LOT-05C-D_FLOAT24_ODEPT
 | `BUG-002` | the same mechanism (M3-B-R); M3-C's report **does not mention the confetti** — missing information, asked for by M3-D. **Open** |
 | `BUG-003` and 0104 | 0104 (gamma) is **not shown to bear** on the captured scenes: no gamma target there (M3-B-R), no visual difference in M2. Its link to `BUG-003` is lowered, not refuted. 0104 stays in A |
 | `BUG-001` | unaffected: 0107 is GPU only, and M3-C2 reports the crackle persists. **Open** |
+
+### LOT-05C-D, 2026-12-21 evening — the owner's answers (F-101); no status changes
+
+Reported measurements are the owner's, **not verified in the cloud**; cloud verifications are
+readings of the SDK's source and of the translation (`docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md` §12).
+M3-C and M3-C2 ran on `candidate-20261208-1715`, whose identity with the A-candidate is **not
+established**.
+
+| Anomaly | Reading |
+|---|---|
+| `BUG-003a` excessive haze (owner's subdivision of `BUG-003`) | REPORTED gone with the setting (M3-C, C2); mechanism ESTABLISHED in the source; causation HYPOTHESIS until M3-D. **Open** |
+| `BUG-003b` general blur and depth of field (owner's subdivision) | the same, judged apart from `BUG-003a`. **Open** |
+| `BUG-002` confetti | **REPORTED (M3-C, corrected by the owner)**: eight confetti draws; confetti maximum depth 0.5; depth buffer 0.987–0.995 in R, at most 0.4995 with the setting; the depth test can now reject fragments; **the number actually rejected was not measured**; visual result satisfactory. That the values fit the doubling mechanism is a **HYPOTHESIS**. M3-D measures the rejected fraction. Stays **distinct** from `BUG-003`. **Open** |
+| 0104 | kept in the A-candidate (owner); its link to `BUG-003a`/`b` lowered, not refuted |

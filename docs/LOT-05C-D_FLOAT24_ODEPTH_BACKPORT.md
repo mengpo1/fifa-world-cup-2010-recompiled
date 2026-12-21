@@ -37,6 +37,8 @@
 | the pin | `bd833a2ab69d305f99ddf57418fc38ffec8af93d` (v0.10.1); the A-candidate = pin + 11 + `0101–0106` |
 | A-candidate | `rexglue-sdk-candidate-a`, **`/nix/store/8bsjj9irdrh4zlndr9497f5c55x7yaai-rexglue-sdk-0.10.1-candidate-a`** — the path LOT-05C-C recorded, **unchanged** and now recorded in `nix/candidate-sdk.json` (`candidate_a`) |
 | **A+0107** | `rexglue-sdk-candidate-a-depth`, `nix/rexglue-sdk-candidate-a-depth.nix`, patch `patches/rexglue-sdk-candidate-a-depth/0107-halve-shader-written-float24-depth-on-vulkan.patch` — **this lot** |
+| **local mandate M3-D** | `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` — authorised (F-101), **not run** |
+| decisions | F-100 (this lot), **F-101** (the owner's arbitrages D-1 to D-4, 2026-12-21 evening) |
 
 ---
 
@@ -79,9 +81,10 @@
    assumes the halved convention (`remap_from_0_to_0_5 = true`), so an unhalved oDepth comes back
    **doubled**. This closes LOT-05C-C's reserve R-52 at the level of the source. Whether the title's
    frames go through it is the owner's measurement (§9).
-10. **The local protocol M3-D** (§10) compares four configurations on M3-B-R's scenes — A, A with the
-    setting, A+0107, A+0107 with the setting — and says what each outcome would mean. It needs the
-    owner's authorisation (§13, D-1).
+10. **The local protocol M3-D** compares four configurations on M3-B-R's scenes — A, A with the
+    setting, A+0107, A+0107 with the setting. **Authorised by the owner on 2026-12-21 (F-101)**,
+    without regeneration; the executable mandate is `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` (§10).
+    **Not run.**
 
 ---
 
@@ -335,68 +338,30 @@ REPORTED).
 
 ## 10. Local protocol M3-D — the setting and the back-port, compared
 
-**Not run. Needs the owner's authorisation (§13, D-1).** Same rules as every local mandate
-(`docs/LOT-05C-B_LOCAL_MANDATES.md`, *Rules common to all of them*): one variable per session; the
-configuration on the command line, never in the settings file; haze and blur judged separately; the
-milestone, the current candidate's binaries, generated code, saves and **existing shader cache are
-never touched**; captures are game data and stay on the owner's machine; only descriptions and the
-figures the owner chooses leave it.
+**Authorised by the owner on 2026-12-21 (F-101, D-1)**: the four configurations R, S, P and PS,
+**without regeneration**. The executable mandate — commands, the value of the setting imposed in
+every session, fingerprints, separate experimental caches, warm-up, the depth produced, stored and
+read back, haze, blur and confetti measured apart, the rejected confetti fragments, the cost of 0107
+against the setting, the reception grid — is **`docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md`**, which
+supersedes the protocol first written here. **Not run**; it runs on the owner's machine.
 
-### 10.1 The four configurations
+| | R | S | P | PS |
+|---|---|---|---|---|
+| folder | the port built against A | the same | that folder, **`librexgpu-xenos.so` replaced by A+0107's** | the same as P |
+| setting | **off**, stated | **on**, stated | **off**, stated | **on**, stated |
 
-| | SDK | `--depth_float24_convert_in_pixel_shader` | Expected, if the oDepth halving is the operative mechanism |
-|---|---|---|---|
-| **R** | A | off | as M3-B-R: depth read back **×2**, haze, blur |
-| **S** | A | **on** | as M3-C/C2: factor gone, haze and blur gone |
-| **P** | **A+0107** | off | **as S** |
-| **PS** | **A+0107** | **on** | **identical to S** (no double conversion: the SPIR-V is byte-identical, §7.2) |
+**Corrected (erratum to the first version of this section, 2026-12-21 evening).** The first version
+proposed, as its preferred way, to *build* the port against A+0107 "with the same generated tree (no
+regeneration)". That was wrong: building the port against another SDK **re-runs the code generator**
+(the build's own rule, `docs/LOT-05C-B_LOCAL_MANDATES.md` M4), which is a regeneration — excluded for
+M3-D by D-1 and D-4. The way kept is the one the first version listed second, and it needs no build:
+the plugin is loaded from the executable's folder (`src/system/gpu_plugin_loader.cpp:57–63`), and §6
+shows A and A+0107 differ in that file alone, so A's folder with that one file replaced **is** an
+A+0107 port. M3-D therefore requires a port **already built against A** (M4/M5, under F-096's own
+condition); if none exists, M3-D cannot run as authorised (arbitrage D-5, §13).
 
-R may reuse M3-B-R's captures if the build and scenes are the same; S may reuse M3-C's if the owner
-states on which build M3-C ran (that is not in the report — missing information, §12).
-
-### 10.2 Building A+0107's game folder — no regeneration
-
-The generated code does not change (§4, §6), and the runtime the game links is the same code (§6).
-Two ways, the first preferred:
-
-1. **Build the port against A+0107** with the **same generated tree** as the A build (no
-   regeneration: F-096's condition holds), in a **new** folder; then compare its objects with the A
-   build's (`tools/compare_object_code.py --path`, as in M4 step 5). **Expected**: identical objects;
-   the only differing file in the folder is the staged `librexgpu-xenos.so`.
-2. *Or* copy the A build's folder and replace only the staged `librexgpu-xenos.so` by A+0107's. Faster,
-   but it skips the object comparison; acceptable only once (1) has shown the identity on one build.
-
-`tools/check_sdk_variant.py --sdk "$SDK" --expect candidate-a-depth` before building; `--expect
-candidate-a` for R and S.
-
-### 10.3 Each session
-
-1. a **new, empty** `--cache_root` folder for that configuration (never the existing cache);
-2. the same scenes as M3-B-R: the coaches (haze), the corners, the spectators, a replay, the
-   **pre-match confetti**;
-3. RenderDoc, as validated by M3-A: per scene, the pass that writes the title's depth with `oDepth`,
-   and the passes M3-B-R found reading it (the distance fog, the four-level combine); read the depth
-   value **as written** and **as read back** — the factor;
-4. the owner's eye: haze, blur and confetti **judged separately**, per scene; then a few minutes of
-   play without RenderDoc (as M3-C2) for regressions;
-5. the frame figures over the same segment (`tools/summarise_present_log.py`, or the perf log):
-   **S converts all float24 depth in the pixel shader**, which turns off early depth testing for
-   those draws (`spirv_translator.h:536–551`: early fragment tests only in `kEarlyHint`, and a shader writing `gl_FragDepth` has none), so S may cost more than P — a reason to prefer 0107 if
-   it is enough;
-6. the audio crackle is **not** a criterion here (`BUG-001`, independent; M3-C2 reports it persists).
-
-### 10.4 Reading the outcome
-
-| Outcome | Reading |
-|---|---|
-| **P ≈ S** on factor, haze, blur (and confetti) | the oDepth halving is the operative mechanism; 0107 does the work without the setting's global conversion. Then the question of folding 0107 into A (D-2) |
-| P removes the factor but **not** haze or blur, S removes all | the remainder comes from what the setting does **beyond** oDepth — float24 quantisation of rasterised depth. 0107 is necessary, not sufficient; the setting (or a narrower fix) stays the lead |
-| **P changes nothing** | the depth the title rewrites does not reach 0107's branch (e.g. not written through `oDepth`, or another path); contradicts the current reading — stop and look again |
-| **PS ≠ S** | a double conversion in practice, contradicting §7 — **stop**, report |
-| any freeze, `BUG-007` storm or anything unexpected | stop, as every mandate |
-
-What comes back: per configuration, the factor read in RenderDoc, the owner's judgement per scene
-and per symptom, the frame figures; which build M3-C ran on; no capture, no path, no file of the game.
+The launcher now passes the setting **by default** (owner, D-3): every session states it, twice and
+in agreement (`DEPTH_CONVERT` and the explicit flag), and the capture shows which value was in force.
 
 ---
 
@@ -412,27 +377,52 @@ and per symptom, the frame figures; which build M3-C ran on; no capture, no path
 
 ## 12. The conclusions on 0104, `BUG-002` and `BUG-003`, updated
 
-**No anomaly is closed. No status changes.** What moves is the weight of the leads.
+**No anomaly is closed. No status changes.** What moves is the weight of the leads. Updated on
+2026-12-21 evening with the owner's answers (F-101): `BUG-003` keeps its entry and gains two
+subdivisions followed and validated independently — **`BUG-003a`, excessive haze**, and **`BUG-003b`,
+general blur and depth of field** (the owner's Q-3, LOT-05C-C); `BUG-002` stays distinct; M3-C's
+confetti measurements are now reported.
+
+**What is reported, what is verified.** The classes below keep the two apart: **REPORTED** is the
+owner's local measurement (M3-B-R, M3-C, M3-C2), **not verified in the cloud**; **ESTABLISHED** is
+read in the SDK's source or measured in the cloud on the translation. **M3-C and M3-C2 ran on the
+local candidate `candidate-20261208-1715`**, "already used for the earlier graphics trials" (owner,
+2026-12-21); its identity with the A-candidate is **not established** and is not presumed (step 1.3
+of the M3-D mandate checks it).
 
 | | Before (LOT-05C-B/-C) | Now | Class |
 |---|---|---|---|
-| **0104** (`87bf97d2`, gamma on an 8888 → gamma transfer) | the lead for `BUG-003` (arbitrage 3) | **not shown to bear on `BUG-003` in the captured scenes**: M3-B-R found **no gamma render target** there, M2-R/M2-G saw no visual difference, and M3-C makes haze and blur go **with a depth setting alone**. 0104 stays in A: it is upstream's own fix of a real inversion, harmless where no gamma target is used. Its link to `BUG-003` is **lowered**, not refuted (other scenes may use a gamma target). Its D3D12 validation stays deferred | REPORTED results; reading = HYPOTHESIS |
-| **`BUG-003`** haze and blur | M3-B-R: both passes read a depth read back doubled (REPORTED); the mechanism half-established (store side) | **both halves of the mechanism are now in the source** (§9); M3-C/C2: haze and blur **gone** with the setting (REPORTED). The depth lead is **the prime lead**; 0107 is its code-level form, untested in the game. Whether haze and blur are one defect is still the owner's to say | mechanism ESTABLISHED in source; effect REPORTED; causation HYPOTHESIS until M3-D |
-| **`BUG-002`** confetti in front of everything | M3-B-R: the confetti's depth test cannot reject, the buffer holding the rewritten depth undivided (REPORTED, explanation a hypothesis) | the same mechanism as `BUG-003`; **M3-C's report does not mention the confetti** — missing information. M3-D asks for it explicitly | HYPOTHESIS; **missing** |
+| **0104** (`87bf97d2`, gamma on an 8888 → gamma transfer) | the lead for `BUG-003` (arbitrage 3) | **kept in the A-candidate** (owner, 2026-12-21). **Not shown to bear on `BUG-003a`/`BUG-003b` in the captured scenes**: M3-B-R found **no gamma render target** there, M2-R/M2-G saw no visual difference, and M3-C makes haze and blur go **with a depth setting alone**. Its link is **lowered**, not refuted (other scenes may use a gamma target). Its D3D12 validation stays deferred to the Windows validation after LOT-06 | REPORTED results; reading = HYPOTHESIS |
+| **`BUG-003a`** excessive haze | M3-B-R: the distance-fog pass reads a depth read back doubled (REPORTED) | **mechanism in the source** (§9: stored unhalved, read back as halved, hence ×2); M3-C/C2: the excessive veil **gone** with the setting (REPORTED). The depth lead is **the prime lead**; 0107 is its code-level form, untested in the game | mechanism ESTABLISHED in source; effect REPORTED; causation HYPOTHESIS until M3-D |
+| **`BUG-003b`** general blur and depth of field | M3-B-R: the four-level combine reads the same doubled depth (REPORTED; 9 captures with blur) | the same mechanism (§9); M3-C/C2: the general blur **gone** with the setting (REPORTED). Followed and judged **apart from `BUG-003a`** (M3-D §4.3) | as `BUG-003a` |
+| **`BUG-002`** confetti in front of everything | M3-B-R: eight confetti draws before the match; their depth test cannot reject, the buffer holding the rewritten depth undivided (REPORTED, explanation a hypothesis) | **M3-C (REPORTED, corrected by the owner on 2026-12-21)**: the eight draws identified; the confetti's maximum depth **0.5**; the depth buffer **0.987 to 0.995 in R**, **at most 0.4995 with the setting**; **the depth test can now reject fragments**; **how many are actually rejected was not measured**; the visual result judged **satisfactory**. *Reading (HYPOTHESIS, not verified)*: in R the buffer stands above every confetti depth, so a `LESS`-type test always passes; with the setting the buffer falls into the confetti's range, so some can fail. **Consistent with** the doubling mechanism, not a demonstration of it. M3-D measures the rejected fraction (§4.4 of the mandate) | measurements REPORTED; mechanism HYPOTHESIS; rejected count **MISSING** |
 | `BUG-001` audio | — | **unaffected**: 0107 is GPU only; M3-C2 reports the crackle persists | REPORTED |
 
 ---
 
-## 13. Residual arbitrages for the owner
+## 13. Arbitrages — decided, and the one still open
+
+**Decided by the owner on 2026-12-21 (F-101):**
+
+| | Decision |
+|---|---|
+| **D-1** | **(a)** — M3-D authorised in full, the four configurations R, S, P and PS, **without regeneration of the guest code** |
+| **D-2** | **(a)** — if the results concur, **A+0107 stays a separate variant**; the original A-candidate stays reproducible until the macOS and Windows validations |
+| **D-3** | **(a), with a reserve** — the setting stays **off** in the permanent configuration of the candidates. The owner's local launcher now passes it **by default, provisionally**, with `DEPTH_CONVERT=0` for comparative trials: M3-D must therefore impose the expected value explicitly in each of the four sessions and not depend on the launcher's default (done: mandate §3.3 and §4.1) |
+| **D-4** | **(a)** — **no extension of F-096**, no regeneration for M3-D |
+| LOT-05C-C's **C-3** | **(c)** — the setting first (M3-C, M3-C2, done, favourable), then 0107; M3-D as D-1 to D-4 say (owner, 2026-12-21) |
+
+Also decided the same evening: M3-B-G abandoned for the scenes studied; M2-F postponed without a
+date; 0104 kept in the A-candidate. The rest of C-1 to C-5 and Q-1 to Q-5 is LOT-05C-C's.
+
+**Still open — D-5**, raised while writing the mandate (§10, erratum): M3-D needs a port **already
+built against the A-candidate SDK**, because building one re-runs the code generator. That build is
+M4/M5's, authorised by F-096 under its own condition (the generated code identical); M3-D does not
+make it.
 
 | | Question | Options | Recommendation |
 |---|---|---|---|
-| **D-1** | Authorise M3-D (§10): building the port against A+0107 from the **existing** generated tree (no regeneration) and the four sessions R, S, P, PS? | (a) **yes**, all four; (b) P and PS only, R and S taken from M3-B-R/M3-C; (c) not now | **(a)**, or (b) if the owner confirms M3-B-R and M3-C ran on the A build |
-| **D-2** | If P ≈ S: fold 0107 into the A-candidate? | (a) **keep A+0107 a separate variant until the Windows/macOS steps**, use it as the working build; (b) add 0107 to A's own list (A's store path and figures change; A's sessions so far stay comparable only through §6's identity); (c) wait for upstream to release `aee7113c` | **(a)** — attributable, and A stays reproducible |
-| **D-3** | The setting `depth_float24_convert_in_pixel_shader`: keep it off by default meanwhile? | (a) **off**, as now — no configuration change; (b) turn it on in the candidate's configuration now | **(a)** until M3-D has measured P |
-| **D-4** | Regeneration authorisation (F-096) for A+0107? | (a) **not needed** for M3-D (no regeneration); (b) extend it to A+0107 explicitly | **(a)** — say so if the owner reads F-096 otherwise |
-
-Still open from before and unchanged: C-1 to C-5, Q-1 to Q-5, M3-B-G, M2-F.
+| **D-5** | If no port built against A exists on the owner's machine when M3-D starts: | (a) **run M5's (or M4's) build first, under F-096 as already authorised** — it is that mandate's regeneration, not M3-D's — then M3-D on it; (b) wait, M3-D not run until M4/M5 are; (c) a new variant *eleven + 0107* swapped into the current candidate's folder (a new SDK attribute, not authorised; R and S would then be measured on the eleven-patch build, not on A) | **(a)** if the owner reads F-096 that way; otherwise **(b)**. (c) is not recommended: it changes the authorised configurations |
 
 ---
 
@@ -440,11 +430,17 @@ Still open from before and unchanged: C-1 to C-5, Q-1 to Q-5, M3-B-G, M2-F.
 
 * **Not verifiable here**: any effect on a GPU; the game; MoltenVK; Windows. The tests check the
   **translation**, not rendering.
-* The A-candidate's **A run in the cloud is one run**; the known race of F-042 did not occur.
+* The A-candidate's **A run in the cloud is one run**; the known race of F-042 did not occur in it.
 * The test program compiles the translator's sources into itself rather than linking the shipped
   plugin (which hides its symbols): it tests the same source, compiled in the same build with the same
   flags, not the plugin binary itself. §6 compares the plugin binary only by its size.
-* M3-B-R, M3-C and M3-C2 are **reported**, not verified; on which build M3-C ran is not stated.
+* M3-B-R, M3-C and M3-C2 are **reported**, not verified. M3-C and M3-C2 ran on
+  `candidate-20261208-1715` (owner); whether that is an A build is **not known** — its name's date (2026-12-08) precedes the
+  A-candidate's patches (2026-12-13), which suggests the eleven-patch build of F-048, but that is not
+  presumed.
+* The mandate's RenderDoc steps (the Depth Test overlay counts, the Python API names) and the driver
+  cache variables are **not run or read in the cloud**; the launcher was not read (it is not in the
+  repository).
 * The driver's own shader cache is outside the SDK and was not read (§8).
 * `development` has moved since `aee7113c`; whether later upstream commits changed this hunk was not
   re-read (the hunk at `173734e0` was read by LOT-05C-C: present, `spirv_translator_rb.cpp:1360–1374`).

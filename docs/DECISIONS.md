@@ -104,6 +104,8 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-097 | **The owner's decisions and reserves after the independent review of LOT-05C-B** (favourable with reserves; CI runs 79 to 84 and the SDK figures verified by the owner): M1, M7, M2, M3 authorised in that order on the owner's machine; an **experimental** EDRAM patch after camillerobin, separate, off by default, outside the A-candidate, neither launched nor turned on; D3D12 validation of 0104 deferred to the Windows validation after LOT-06; regeneration still for the A-candidate's two variants only, B excluded. Reserves **R-41 to R-46** treated (§ below) | **Decided** (2026-12-13) by the owner; reserves treated in the cloud (R-42's stderr check is the owner's, before M4), PR nº 4 not merged |
 | F-098 | **LOT-05C-C opened, and the local results of 2026-12-14 consolidated as the owner reported them** (`docs/LOT-05C-C_LOCAL_RESULTS_20261214.md`). M1: recursive mutex confirmed; R-30/R-31: provenance (the old port) to be corrected; H6 lowered, open; H3 open; M7: `sub_82050908` a priority hypothesis for `BUG-007`; M2-R/G: no visible difference, gamma's effect undetermined; `BUG-001` reproduced during G; `BUG-007` not reproduced; `BUG-008` *"trois occurrences cumulées"* (not reconciled); M3-A: RenderDoc capture and replay validated; M3-B-R: the depth the title rewrites is read back **doubled** in all 15 captures, the haze and the blur born in passes that read it, the confetti's depth test unable to reject (all **reported**, causation **hypothetical**). **Nothing verified in the cloud but the SDK source** (§5 of that document); **no anomaly closed** | **Recorded** (2026-12-21) |
 | F-099 | **LOT-05C-C — the C-candidate (ReXGlue v0.15.0) built and studied** (`docs/LOT-05C-C_SDK_V0150_STUDY.md`): a new flake input and derivation, no patch, figures measured in the sandbox; the seventeen patches matched against v0.15.0 (none applies; seven historical and three A patches integrated upstream, 0006/0007/0008 still needed, 0101/0102 still needed as diagnostics, 0103 largely covered); 0201 still meaningful, weight lowered; the oDepth halving upstream added after v0.15.0 (`aee7113c`, development only) found missing from every candidate. **No migration, no regeneration, no merge, no existing PR changed**; five arbitrages put to the owner | **Submitted** (2026-12-21) |
+| F-100 | **LOT-05C-D — patch 0107, the float24 oDepth halving of upstream `aee7113c` (#794), back-ported alone** (`docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`): the variant A+0107 (`rexglue-sdk-candidate-a-depth`) beside the unchanged A-candidate; A rebuilt (1 698 / 1 689 / 5 / 4), A+0107 `r9jhp92k…` (1 703 / 1 694 / 5 / 4); the installed trees identical but for the GPU module; no shader cache to invalidate | **Done in the cloud** (2026-12-21); independent review favourable with reserves, R-57 to R-64 treated; CI green on `1c4aef6`. Nothing run in the game |
+| F-101 | **The owner decides LOT-05C-D's arbitrages**: D-1 (a) M3-D authorised, R, S, P and PS, without regeneration; D-2 (a) A+0107 kept a separate variant, A reproducible until the macOS and Windows validations; D-3 (a) with a reserve — the setting off in the candidates' configuration, the local launcher passing it by default for now, so M3-D imposes the value in each session; D-4 (a) no extension of F-096. M3-C/M3-C2 ran on `candidate-20261208-1715`, identity with A not presumed; `BUG-002`'s confetti measurements reported; LOT-05C-C's C-3 (c) | **Decided** (2026-12-21) by the owner. The executable mandate `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` written, **not run**; a correction of the dossier's first protocol (building the port re-runs the generator) and one new question, **D-5** |
 
 ## F-001 — The reference project changes
 
@@ -6627,3 +6629,40 @@ regeneration needed), D-2 (folding 0107 into A after M3-D), D-3 (the setting sta
 D-4 (F-096 and A+0107).
 
 **Review**: independent, favourable with reserves; R-57 to R-64 treated (the dossier §15).
+
+## F-101 — LOT-05C-D: the owner's arbitrages D-1 to D-4, and the mandate M3-D
+
+**Date**: 2026-12-21, evening. **The owner's message** *"LOT-05C-D — Arbitrages et compléments"*:
+
+| | The owner's decision, as given |
+|---|---|
+| D-1 | **(a)** — the full protocol M3-D, the four configurations R, S, P and PS, **without regeneration of the guest code** |
+| D-2 | **(a)** — keep A+0107 a separate variant if the results concur; keep the original A-candidate reproducible until the macOS and Windows validations |
+| D-3 | **(a) with a reserve** — the setting stays off in the permanent configuration of the candidates. The local launcher now passes `--depth_float24_convert_in_pixel_shader` **by default, provisionally**, with `DEPTH_CONVERT=0` for comparative trials; M3-D must impose the expected value in each of its four sessions, without depending on the launcher's default |
+| D-4 | **(a)** — no extension of F-096; no regeneration for M3-D |
+| M3-C | M3-C and M3-C2 ran on the local candidate `candidate-20261208-1715`, already used for the earlier graphics trials; its identity with LOT-05C-B's A-candidate is to be verified locally and **not presumed**; the earlier measurements are not substitutes for the four sessions without that proof |
+| `BUG-002` (correction) | M3-C's report does mention the confetti: eight draws; confetti maximum depth 0.5; depth buffer 0.987–0.995 in R, at most 0.4995 in C; the depth test can now reject fragments; the number actually rejected **not measured**; the visual result judged satisfactory. **REPORTED**, not verified in the cloud |
+| also | M3-B-G abandoned for the scenes studied; M2-F postponed without a date; 0104 kept in the A-candidate; no merge, no anomaly closed, no local launch from the cloud, no private data published. In the owner's LOT-05C-C answers the same evening: C-3 **(c)**, the setting then 0107, M3-D as D-1 to D-4 say; `BUG-003` kept as the main entry with **`BUG-003a`** (excessive haze) and **`BUG-003b`** (general blur and depth of field), followed and validated independently, `BUG-002` distinct |
+
+**Done, in the cloud**: the executable local mandate `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` — the
+SDKs identified by store path and checker, the fingerprints of the binaries (kept locally), the
+identity of `candidate-20261208-1715` examined without presuming it, the launcher read once, the
+setting stated twice and in agreement in every session and **checked in the capture**, one new
+experimental SDK cache and driver cache per configuration with the existing ones untouched, a warm-up
+run then a measured run, the depth produced, stored and read back at fixed pixels, haze, blur and
+confetti measured apart, the rejected confetti fragments counted where possible, the cost of 0107
+against the setting, and the reception grid. The dossier's §10, §12, §13 and §14 updated.
+
+**Corrected**: the dossier's first protocol preferred *building* the port against A+0107 "without
+regeneration"; building the port against another SDK **re-runs the code generator**, so that way is
+excluded by D-1/D-4. The mandate uses the other way, which builds nothing: the GPU plugin is loaded
+from the executable's folder, and A and A+0107 differ in that file alone (F-100), so A's folder with
+it replaced **is** an A+0107 port.
+
+**Open — D-5**: M3-D therefore needs a port already built against A (M4/M5, under F-096's own
+condition). If none exists, the owner chooses between building it first under F-096 as already
+authorised, or waiting (recommended in that order); a new *eleven + 0107* variant is not recommended.
+
+**Not done, by the decisions**: no merge, no regeneration, no launch, no anomaly closed, no private
+data.
+

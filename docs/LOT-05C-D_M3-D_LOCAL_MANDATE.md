@@ -1,0 +1,340 @@
+# LOT-05C-D — Local mandate M3-D: the setting and patch 0107, compared on one build
+
+**Prepared 2026-12-21, in the cloud. NOT run.** It runs on the **owner's machine**, by the owner;
+nothing here is run from the cloud. **Authorised by the owner on 2026-12-21 (F-101, D-1)**: the four
+configurations R, S, P and PS, **without regeneration of the guest code** (D-4: F-096 is not
+extended, no regeneration for M3-D). Each launch of the game still rests on the owner's word at the
+time. The dossier is `docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`; this document supersedes its §10.
+
+The rules common to every local mandate apply (`docs/LOT-05C-B_LOCAL_MANDATES.md`, *Rules common to
+all of them*): the milestone, the current candidate's binaries and generated code, the saves and the
+**existing shader caches are never touched**; the configuration is given on the **command line of one
+session**, never in `userdata/fifawc10.toml`; one variable per comparison; haze, blur and confetti
+are judged **separately**; captures, logs and binaries are game data and **stay on the owner's
+machine**; a freeze, a `BUG-007` storm or anything unexpected **stops** the session.
+
+Throughout: `$REPO` is a checkout of this branch, `$PORTA` the folder the port **built against the
+A-candidate SDK** runs from (where `librexgpu-xenos.so` sits beside `fifawc10`), `$PORTAD` its copy
+for A+0107 (step 2), `$C1715` the folder of the local candidate `candidate-20261208-1715`, `$EXP` a
+**new** folder for this mandate's experimental caches, logs and notes. None of these paths is to be
+sent.
+
+---
+
+## 0. What changed since the dossier's §10, and why
+
+| | |
+|---|---|
+| **The setting's value is imposed in every session** (owner, D-3) | the local launcher now passes `--depth_float24_convert_in_pixel_shader` **by default**, and `DEPTH_CONVERT=0` turns it off. No session of M3-D may rely on that default: each states the value twice, in agreement (§3), and the value actually in force is **checked in the capture** (§4.1) |
+| **No build of the port, hence no regeneration** (D-1, D-4) | the dossier's §10.2 proposed, as its first way, to *build* the port against A+0107. That was wrong as written: building the port against another SDK **re-runs the code generator** (the build's own rule; `docs/LOT-05C-B_LOCAL_MANDATES.md`, M4). M3-D therefore builds **nothing**: A+0107's folder is A's folder with **one file replaced** (step 2), which the cloud has shown to be exact (§1) |
+| **M3-B-R and M3-C are not substitutes** (owner) | M3-C and M3-C2 ran on `candidate-20261208-1715`; its identity with the A-candidate is **not established** and is not presumed. R and S are therefore **run**, not taken from earlier sessions, unless step 1.3 proves the identity — and even then the four sessions are run, for comparable warm-up and the same scenes |
+
+## 1. Why A+0107 is A's folder with one file replaced — ESTABLISHED in the cloud
+
+* The GPU plugin is loaded **from the executable's own folder**, by file name, at run time
+  (`src/system/gpu_plugin_loader.cpp:57–63` at the pin): `GetExecutableFolder() /
+  "librexgpu-xenos.so"`.
+* The cloud compared the installed A and A+0107 SDKs file by file (`tools/check_depth_fix.py
+  installed`, in CI on every push): **everything is identical except `lib/librexgpu-xenos.so`** and
+  the build's own records; the three other ELF files differ only in the loader's RUNPATH bookkeeping,
+  with **identical code and data**. The generated code, the headers and the generator are the same.
+* So a port built against A, with its staged `librexgpu-xenos.so` replaced by A+0107's, runs exactly
+  the code a port built against A+0107 would run. **No compilation, no generator.**
+
+Consequence: M3-D needs **a port already built against the A-candidate SDK** (`$PORTA`). Building one
+is M5's (or M4's) business, under F-096's own condition (the generated code identical,
+`tools/compare_generated_trees.py`); **it is not part of M3-D**. If no such build exists on the
+owner's machine, M3-D cannot run as authorised: **stop at step 1.2** and see arbitrage **D-5**
+(`docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md` §13).
+
+## 2. The four configurations
+
+| | Folder | Plugin | `--depth_float24_convert_in_pixel_shader` | `DEPTH_CONVERT` | Expected if the oDepth halving is the operative mechanism |
+|---|---|---|---|---|---|
+| **R** | `$PORTA` | A's | **off**: `--no-depth_float24_convert_in_pixel_shader` | `0` | as M3-B-R: depth read back ×2, haze, blur, confetti in front |
+| **S** | `$PORTA` | A's | **on**: `--depth_float24_convert_in_pixel_shader` | `1` | as M3-C/C2: factor gone, haze and blur gone, confetti can be rejected |
+| **P** | `$PORTAD` | **A+0107's** | **off** | `0` | **as S** for the factor, haze, blur and confetti |
+| **PS** | `$PORTAD` | A+0107's | **on** | `1` | **identical to S** (no double conversion: in conversion mode 0107's branch is not reached, §7 of the dossier) |
+
+R ↔ P differ by the plugin alone; R ↔ S and P ↔ PS by the setting alone; S ↔ PS by the plugin alone.
+
+---
+
+## Step 1 — Identify everything before any launch (no launch, no build of the port)
+
+### 1.1 The SDKs, built locally from this branch
+
+```bash
+cd "$REPO" && git rev-parse HEAD            # record it
+SDKA=$(nix build .#rexglue-sdk-candidate-a --no-link --print-out-paths | tail -1)
+SDKAD=$(nix build .#rexglue-sdk-candidate-a-depth --no-link --print-out-paths | tail -1)
+python3 tools/check_sdk_variant.py --sdk "$SDKA"  --expect candidate-a
+python3 tools/check_sdk_variant.py --sdk "$SDKAD" --expect candidate-a-depth
+python3 tools/check_depth_fix.py installed --base "$SDKA" --variant "$SDKAD"
+echo "$SDKA"; echo "$SDKAD"
+sha256sum "$SDKA/lib/librexgpu-xenos.so" "$SDKAD/lib/librexgpu-xenos.so"
+```
+
+**Expected**: both `check_sdk_variant` lines `OK`; `check_depth_fix installed` `OK`; the store paths
+those the cloud and CI built — `/nix/store/8bsjj9irdrh4zlndr9497f5c55x7yaai-rexglue-sdk-0.10.1-candidate-a`
+(recorded in `nix/candidate-sdk.json`) and
+`/nix/store/r9jhp92kgr75pd1iyfjwj8ds796gc0x6-rexglue-sdk-0.10.1-candidate-a-depth`. A different path
+means a different input (flake lock, patches, checker): **stop**. These paths and the two plugin
+hashes are derived from public sources and may be sent.
+
+### 1.2 The A port — fingerprints
+
+```bash
+cd "$PORTA" && find . -maxdepth 1 -type f \( -name fifawc10 -o -name '*.so' \) -exec sha256sum {} + \
+  | sort -k2 > "$EXP/porta.sha256"
+readelf -d "$PORTA/fifawc10" | grep -E 'RUNPATH|RPATH'
+sha256sum "$PORTA/librexgpu-xenos.so"
+```
+
+**Expected**: the executable's RUNPATH names `$SDKA` (the `8bsjj9ir…` path) and **no other SDK**; the
+staged `librexgpu-xenos.so` has **the same hash as `$SDKA/lib/librexgpu-xenos.so`**. Record also how
+`$PORTA` was made (M4/M5, its `compare_generated_trees.py` verdict, its `compare_object_code.py`
+verdict). **If `$PORTA` does not exist or either check fails: stop — M3-D is not run (D-5).**
+
+The hashes of `fifawc10` and of the game module identify private binaries: they are **recorded
+locally** in `$EXP/porta.sha256`; what is sent is the verdicts (*same / different*), and the hashes
+only if the owner chooses.
+
+### 1.3 `candidate-20261208-1715` — what it is, without presuming
+
+```bash
+cd "$C1715" && find . -maxdepth 1 -type f \( -name fifawc10 -o -name '*.so' \) -exec sha256sum {} + \
+  | sort -k2 > "$EXP/c1715.sha256"
+readelf -d "$C1715/fifawc10" | grep -E 'RUNPATH|RPATH'
+diff "$EXP/c1715.sha256" "$EXP/porta.sha256" && echo "same binaries as the A port"
+```
+
+Read the store path its RUNPATH names against the recorded ones: **ten**
+`l8k5skhg…-rexglue-sdk-0.10.1`, **eleven** `wdj0wmbh…-rexglue-sdk-0.10.1-eleven`, **A**
+`8bsjj9ir…-candidate-a`, **A-diag** `…-candidate-a-diag`, **A+0107** `r9jhp92k…-candidate-a-depth`.
+
+| Finding | Reading |
+|---|---|
+| RUNPATH names **A** and the binaries equal `$PORTA`'s | identical with the A port: M3-C ran on A. Recorded; R and S are still run (§0) |
+| RUNPATH names **eleven** | it is (very probably) the current Linux candidate of F-048, built on 2026-12-08 against the eleven-patch SDK — **not A**. M3-C then measured the setting on the eleven-patch build: still evidence for the mechanism (0101–0106 touch neither the oDepth store nor the read-back), but **not** a measurement on A |
+| anything else | recorded as found; no conclusion drawn |
+
+*Observation from the cloud, not a proof*: the date in the name, 2026-12-08, is five days before the
+A-candidate's patches existed (2026-12-13, F-093/F-094); if it is the build's date, the candidate
+cannot be an A build.
+
+### 1.4 The launcher, read once
+
+The local launcher (the one that now passes the setting by default) is not in this repository; the
+cloud could not read it. Read it and write down, in `$EXP/notes.txt`:
+
+1. how `DEPTH_CONVERT` maps to the flag (which values turn it off; what an unset variable does);
+2. where the launcher puts the arguments it is given, relative to its own flag (before or after);
+3. which folder it starts the game from, and whether that can be `$PORTA` and `$PORTAD`;
+4. that stderr is kept in a file of the run folder (reserve R-42, as in M4).
+
+**Why both forms are given in §3 and must agree**: the setting is registered late, by the GPU
+plugin, so the SDK keeps every unrecognised `--name`, `--name=value` and `--no-name` of the command
+line and applies the **last one seen** when the plugin registers it (`src/core/cvar.cpp:616–633` and
+`:240–256` at the pin); the command line outranks the environment variable
+`REX_DEPTH_FLOAT24_CONVERT_IN_PIXEL_SHADER`, which outranks the configuration file. With
+`DEPTH_CONVERT` and the explicit flag in agreement, the order the launcher uses does not matter. If
+the launcher cannot start `$PORTA`/`$PORTAD` or does not forward arguments, start `./fifawc10`
+directly from the folder with the arguments the launcher would have given, under the same
+surveillance.
+
+### 1.5 The caches that must not move
+
+```bash
+ls -la <the existing shader cache folder>  > "$EXP/cache-before.txt"   # SDK cache (.xsh, .xpso)
+ls -la <the driver's cache folder>         >> "$EXP/cache-before.txt"  # Mesa: ~/.cache/mesa_shader_cache; NVIDIA: ~/.cache/nvidia/GLCache
+cp -a "$PORTA/userdata/fifawc10.toml" "$EXP/fifawc10.toml.before"     # if the file exists there
+```
+
+Repeated at the end (§6) and compared: **unchanged**, or the mandate reports where and why.
+
+## Step 2 — Make `$PORTAD`: A's folder, one file replaced
+
+```bash
+cp -a "$PORTA" "$PORTAD"                                  # a real copy; fifawc10 must not be a link
+install -m 0755 "$SDKAD/lib/librexgpu-xenos.so" "$PORTAD/librexgpu-xenos.so"
+diff -rq "$PORTA" "$PORTAD"                               # expected: only librexgpu-xenos.so differs
+cmp "$SDKAD/lib/librexgpu-xenos.so" "$PORTAD/librexgpu-xenos.so" && echo "A+0107 plugin staged"
+```
+
+`fifawc10` must be a regular file in `$PORTAD`: the plugin is looked up beside the **resolved**
+executable, so a link back to `$PORTA` would load A's plugin. If the folder holds or links the game
+data, the copy stays on the same machine; nothing leaves.
+
+## Step 3 — The sessions
+
+### 3.1 The experimental caches — one per configuration, never the existing one
+
+```bash
+mkdir -p "$EXP"/cache/{R,S,P,PS} "$EXP"/drv/{R,S,P,PS} "$EXP"/log
+```
+
+* SDK cache: `--cache_root="$EXP/cache/<cfg>"` (`src/system/runtime.cpp:34`).
+* Driver cache, so that the existing one is neither used nor written, and each configuration warms
+  its own: Mesa `MESA_SHADER_CACHE_DIR="$EXP/drv/<cfg>"`; NVIDIA `__GL_SHADER_DISK_CACHE_PATH="$EXP/drv/<cfg>"`
+  (driver behaviour — not read in the cloud; check which applies with `vulkaninfo --summary`, kept
+  locally).
+
+### 3.2 Two runs per configuration, the same scenes
+
+Order: **R, S, P, PS**. For each configuration:
+
+| Run | RenderDoc | Cache state | What it is for |
+|---|---|---|---|
+| **W** (warm-up and captures) | **yes**, as validated by M3-A | empty at start, filled by this run | the captures of §4; it also warms the configuration's own caches |
+| **M** (measure) | **no** | the **same** folders, now warm | frame figures (§5), the owner's judgement, a few minutes of play (as M3-C2) |
+
+The same scenes in both runs and in all four configurations, in the same order, as M3-B-R: the
+coaches (haze), the corners, the spectators, a replay, **the pre-match confetti**. The same segment
+for the frame figures, timed by the same marks.
+
+### 3.3 The command lines
+
+The only differences between configurations are the folder, `DEPTH_CONVERT`, the flag and the
+cache folders. The log level is the same in all eight runs, on the command line.
+
+```bash
+# R  (P: replace $PORTA by $PORTAD and R by P)
+env -u REX_DEPTH_FLOAT24_CONVERT_IN_PIXEL_SHADER -u REX_RENDER_TARGET_PATH_VULKAN \
+    DEPTH_CONVERT=0 MESA_SHADER_CACHE_DIR="$EXP/drv/R" \
+    <launcher, starting $PORTA> --no-depth_float24_convert_in_pixel_shader \
+    --cache_root="$EXP/cache/R" --log_level=debug   2> "$EXP/log/R-W.stderr"
+
+# S  (PS: replace $PORTA by $PORTAD and S by PS)
+env -u REX_DEPTH_FLOAT24_CONVERT_IN_PIXEL_SHADER -u REX_RENDER_TARGET_PATH_VULKAN \
+    DEPTH_CONVERT=1 MESA_SHADER_CACHE_DIR="$EXP/drv/S" \
+    <launcher, starting $PORTA> --depth_float24_convert_in_pixel_shader \
+    --cache_root="$EXP/cache/S" --log_level=debug   2> "$EXP/log/S-W.stderr"
+```
+
+`DEPTH_CONVERT=1` stands for "whatever value the launcher reads as on" (step 1.4). Before each run:
+`grep -n 'depth_float24\|render_target_path' <the folder>/userdata/fifawc10.toml` prints nothing
+(the configuration file sets neither). `render_target_path_vulkan` is left at its default (host
+render targets): 0107 acts only there; on the `fsi` path the conversion is forced on and 0107's
+branch is never reached (dossier §7).
+
+## Step 4 — In the captures (run W)
+
+### 4.1 First, the value actually in force — per configuration, from the capture itself
+
+| Check, in RenderDoc's SPIR-V disassembly | R | S | P | PS |
+|---|---|---|---|---|
+| a float24 draw whose guest pixel shader does **not** write `oDepth`: does its fragment shader write `BuiltIn FragDepth`? | no | **yes** (the conversion writes it) | no | **yes** |
+| the title's `oDepth` draw: before the store to `FragDepth`, an `OpFMul … 0.5` selected by `OpSelect` on the float24 flag? | no | no (conversion code instead) | **yes** | no — **identical to S** |
+| the draws have a depth attachment (host render targets, not `fsi`) | yes | yes | yes | yes |
+
+Any cell different from this table: the configuration is **not** what it claims; **stop** that
+configuration and report the cell. (Optional cross-check: the console overlay, if this port opens it,
+prints a variable's current value when its name is typed alone — `src/ui/overlay/console_overlay.cpp:209–216`.
+Never *set* it there: the render-target cache reads it once at start.)
+
+### 4.2 The depth — produced, stored, read back
+
+Per scene, at **two fixed pixels** chosen in R and reused in every configuration (one in the haze
+area, one under the confetti), and the same frame as near as the replay allows:
+
+| Value | Where in RenderDoc | Unit | Expected R | Expected S, P, PS |
+|---|---|---|---|---|
+| **produced** `d` | Pixel History at the `oDepth` pass: the fragment shader's depth output | guest, 0–1 | `d` | `d` |
+| **stored** `h` | the depth attachment after that pass | host | `≈ d` (unhalved) | `≈ d/2` (S/PS: float24-quantised) |
+| **read back** `r` | the value the distance-fog and four-level-combine passes sample at that pixel (the passes M3-B-R found) | guest | `≈ 2d` (clamped below 2) | `≈ d` |
+| ratio `r/d` | | | **≈ 2** | **≈ 1** |
+
+### 4.3 Haze, blur and confetti — measured separately
+
+* **Haze**: in the distance-fog pass, the fog factor at the haze pixel (or the output's
+  luminance there), per configuration.
+* **Blur**: in the four-level combine, the weight (or the level) selected at the haze pixel, per
+  configuration.
+* **Confetti** (`BUG-002`): the **eight** confetti draws M3-C identified; for each, the confetti's
+  maximum depth and the depth buffer's range under them just before the draw (M3-C reported, for
+  comparison: confetti maximum 0.5; buffer 0.987–0.995 in R, at most 0.4995 in C).
+
+### 4.4 The confetti fragments actually rejected — if possible
+
+For each of the eight draws, in each configuration:
+
+1. RenderDoc's **Depth Test overlay** on the draw: green where the depth test passed, red where it
+   failed. With M3-A's automated analysis (owner-validated), save the overlay texture of each event
+   and count green and red pixels — in RenderDoc's Python API, a `TextureDisplay` with
+   `overlay = DebugOverlay.Depth`, then the output's `GetDebugOverlayTexID()` saved with
+   `SaveTexture` (**API names to be checked against the owner's RenderDoc version; not run in the
+   cloud**). Rejected fraction = red / (red + green).
+2. If the counts cannot be scripted: **Pixel History** on a fixed grid (for instance 5 × 4 points
+   over the confetti's area), counting the fragments marked *depth test failed* — an estimate, said
+   so.
+3. Optionally the performance counter **Samples Passed** per confetti event, which counts passed
+   samples only.
+
+**Expected**: R — none rejected (the buffer holds the unhalved depth); S, P, PS — some rejected
+where the buffer is nearer than the confetti. Not a target: whatever is found is recorded.
+
+## Step 5 — The cost: 0107 against the global setting (run M, warm)
+
+1. **Presentation requests** over the same segment, from each M run's debug log:
+   ```bash
+   python3 tools/summarise_present_log.py "$EXP/log/<cfg>-M.log" --segment match=<from>..<to>
+   ```
+   These are *requests*, not images (the tool's own note); with vsync they may all sit at the cap —
+   then this measure cannot separate the configurations, which is itself a result.
+2. **GPU time**, from run W's captures: RenderDoc's Performance Counter Viewer, counter *GPU
+   Duration*, on the same frame of each scene — the whole frame, the `oDepth` pass, the eight confetti
+   draws. Replay timings, comparable between configurations on the same machine only.
+3. **Reading**: P − R is 0107's cost (one multiply and one select per `oDepth` fragment, expected
+   negligible); S − R is the setting's (a conversion in **every** float24 draw, and no early depth
+   test for them, `spirv_translator.h:536–551`); PS − S should be zero.
+
+## Step 6 — Afterwards
+
+```bash
+ls -la <the existing shader cache folder>  > "$EXP/cache-after.txt"
+ls -la <the driver's cache folder>         >> "$EXP/cache-after.txt"
+diff "$EXP/cache-before.txt" "$EXP/cache-after.txt" && echo "existing caches untouched"
+cmp "$EXP/fifawc10.toml.before" "$PORTA/userdata/fifawc10.toml" && echo "configuration file unchanged"
+sha256sum -c <(sed "s#  \./#  $PORTA/#" "$EXP/porta.sha256") | grep -v ': OK$' ; echo "A port unchanged if nothing above"
+```
+
+`$PORTAD` and `$EXP` are kept until the owner decides; they are private and never sent.
+
+---
+
+## 7. The reception grid — what comes back
+
+One row per configuration; no capture, no binary, no path, no file of the game. Values the owner
+chooses to send; anything not measured is written **not measured**.
+
+| | R | S | P | PS |
+|---|---|---|---|---|
+| SDK identity (1.1) — `check_sdk_variant` verdict, store path prefix | | | | |
+| plugin hash equals the SDK's (1.2 / step 2) | | | | |
+| setting actually in force (4.1) — the three cells | | | | |
+| ratio `r/d`, haze pixel / confetti pixel, per scene (4.2) | | | | |
+| haze: fog factor (4.3), and the owner's eye: present / reduced / absent, per scene | | | | |
+| blur: combine weight (4.3), and the owner's eye, per scene | | | | |
+| confetti: max depth vs buffer range (4.3); rejected fraction per draw (4.4, method stated) | | | | |
+| requests/s, median and 5th percentile over the segment (5.1) | | | | |
+| GPU duration: frame / `oDepth` pass / confetti draws (5.2) | | | | |
+| a few minutes of play: any regression seen (M run) | | | | |
+| freeze, `BUG-007` storm, anything unexpected | | | | |
+
+And once: the identity found for `candidate-20261208-1715` (1.3); the `$PORTA` provenance (1.2);
+the caches and configuration file unchanged (step 6); the launcher's behaviour (1.4); the order and
+dates of the runs.
+
+### 7.1 Reading it
+
+| Outcome | Reading |
+|---|---|
+| **P ≈ S** on ratio, haze, blur and confetti | the `oDepth` halving is the operative mechanism; 0107 does the work without the setting's global conversion. D-2 already decided: A+0107 stays a separate variant |
+| P fixes the ratio but **not** haze or blur; S fixes all | the rest comes from what the setting does beyond `oDepth` (float24 quantisation of rasterised depth): 0107 necessary, not sufficient |
+| **P changes nothing** | the rewritten depth does not reach 0107's branch: contradicts the current reading — stop, look again |
+| **PS ≠ S** (4.1 second row, 4.2, or the eye) | a double conversion in practice, against §7 of the dossier — **stop**, report |
+| S or PS slower than P by a margin the owner judges material | a reason, beyond correctness, to prefer 0107 over the setting |
+
+**None of these outcomes closes an anomaly.** `BUG-002` and `BUG-003` stay open until the owner
+decides otherwise; *"the symptom is gone"* is never *"the cause is fixed"*.
