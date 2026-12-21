@@ -170,4 +170,6 @@ document is complete on its own.
 | **Q-3** | `BUG-003`: keep haze and blur in one entry, or split them now that M3-B-R places them in two passes? |
 | **Q-4** | H3 and H6: the ranks to record (H6 lowered to what; H3 against H1 and H2)? |
 | **Q-5** | The details of M7 and M2 listed as MISSING in §1, if the owner wishes them recorded |
-| **D-1 to D-3** | the three decisions M3-B-R leaves open (§2.4): M3-B-G, the `depth_float24_convert_in_pixel_shader` session, M2-F |
+| **D-1 to D-3** | the three decisions M3-B-R leaves open (§2.4) — **settled by the owner on 2026-12-21 (LOT-05C-D message)**: **M3-B-G abandoned** for the scenes studied; **M2-F postponed** without a date; the `depth_float24_convert_in_pixel_shader` session **was run locally** as M3-C and M3-C2 — reported, not verified in the cloud — on the local candidate dated `candidate-20261208-1715`, whose identity with LOT-05C-B's A-candidate is **not established** and must not be presumed (the owner's words). Its results belong to LOT-05C-D and are recorded there, not here |
+
+**After this lot (owner, 2026-12-21, reported):** 0104 stays in the A-candidate. Q-1 to Q-5 remain open.

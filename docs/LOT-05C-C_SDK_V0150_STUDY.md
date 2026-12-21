@@ -252,7 +252,15 @@ both stay on the pin.
 | Run | Where, as whom | Tests | Passed | Failed | Skipped | Verdict |
 |---|---|---|---|---|---|---|
 | 1 | **Nix sandbox**, unprivileged build user, with the **B-candidate's figures** standing in (4 522 / 4 509 / 13) | **4 904** | **4 890** | **0** | **14** | ctest exit 0; **refused by the derivation's own check** — *"REFUSED: 6 anomaly(ies)"*: the totals, the passes and the skip count differ from the expectation. The check works on this release; the run gave the figures |
-| 2 | Nix sandbox, with the figures of run 1 written into `nix/rexglue-sdk-candidate-c-figures.nix` — the committed tree | **4 904** | **4 890** | **0** | **14** | **accepted**: ctest exit 0; *"OK: 4904 tests, 4890 passed, 0 failed as expected, 14 skipped, 1 name(s) shared as declared; the log and the JUnit report hold the same tests with the same verdicts"*; *"OK: 4904 verdicts; … the 14 skipped test(s) are the ones named; 3121 'unit.*', 1756 'ppc.*', 14 'init audit *', …"*. `tools/check_sdk_variant.py --expect candidate-c` accepts `/nix/store/9nniddc2pdjaq3dl0xfva5rhxgwmnhzq-rexglue-sdk-0.15.0-candidate-c`. **CI is the second measurement**: the `candidate-c` job had not run when this was written |
+| 2 | Nix sandbox, with the figures of run 1 written into `nix/rexglue-sdk-candidate-c-figures.nix` — the committed tree | **4 904** | **4 890** | **0** | **14** | **accepted**: ctest exit 0; *"OK: 4904 tests, 4890 passed, 0 failed as expected, 14 skipped, 1 name(s) shared as declared; the log and the JUnit report hold the same tests with the same verdicts"*; *"OK: 4904 verdicts; … the 14 skipped test(s) are the ones named; 3121 'unit.*', 1756 'ppc.*', 14 'init audit *', …"*. `tools/check_sdk_variant.py --expect candidate-c` accepts `/nix/store/9nniddc2pdjaq3dl0xfva5rhxgwmnhzq-rexglue-sdk-0.15.0-candidate-c`. **CI is the second measurement** (below) |
+
+**In CI, on `a55400b`** (runs nº 87, `push`, and nº 88, `pull_request`): the `candidate-c` job
+passed in both, with the same two OK lines and **the same store path**,
+`/nix/store/9nniddc2pdjaq3dl0xfva5rhxgwmnhzq-rexglue-sdk-0.15.0-candidate-c`, recognised by
+`check_sdk_variant.py`. Every other job of run nº 87 passed at its first attempt. In run nº 88,
+`candidate-a (candidate-a-diag)` failed once with F-042's race alone (*OpenExisting write-only
+handle writes at the requested offset*, the five expected failures present); by arbitrage 13 it
+was re-run **once**, after its log was read, and passed; the occurrence is recorded in F-042.
 
 **Read from run 1's log** (ESTABLISHED): every test belongs to one of the B-candidate's eight
 families — `unit.` **3 121** (v0.14.0: 2 740), `ppc.` **1 756** (unchanged), `init audit ` **14**
@@ -374,6 +382,12 @@ and repeated in the report to the owner.
 | **C-3** | The depth lead: how to test it first? | (a) the **setting** `--depth_float24_convert_in_pixel_shader` on the current candidate (M3-B-R's D-2), no rebuild; (b) a **back-port** of `aee7113c`'s oDepth halving as A patch 0107, runtime-only, built and tested in the cloud, then a session; (c) both, (a) first | **(c)** — (a) needs no code; (b) is the fix upstream chose, on the build every measurement shares |
 | **C-4** | 0201: keep the experimental build? | (a) keep, untried; (b) retire it | **(a)**, lower priority (§7.1) |
 | **C-5** | 0103 on a future C: keep our counter or use upstream's? | decide at migration | defer |
+
+**State on 2026-12-21, evening.** The owner's LOT-05C-D message settles part of C-3 outside this
+lot: option (a) was run locally (M3-C, M3-C2 — reported, on a local candidate whose identity with
+the A-candidate is not established), and the back-port 0107 is taken up by LOT-05C-D under its own
+arbitrages. **C-1 to C-5, as worded here, remain open**, and so do Q-1 to Q-5. M3-B-G is abandoned
+for the scenes studied; M2-F is postponed; 0104 stays in the A-candidate.
 
 ---
 
