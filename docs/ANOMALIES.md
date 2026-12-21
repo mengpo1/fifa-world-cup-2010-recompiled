@@ -15,6 +15,8 @@ named at all.
 | **BUG-001** | audio crackle during the 3D scenes | open; present without patch 0011, so **not introduced by it**; the patch's influence on it was **not measured** (R-38) | LOT-05C |
 | **BUG-002** | particles drawn in the wrong order | open; present without patch 0011, so **not introduced by it**; the patch's influence on it was **not measured** (R-38) | LOT-05C |
 | **BUG-003** | grey haze and abnormal blur | open; present without patch 0011, so **not introduced by it**; the patch's influence on it was **not measured** (R-38) | LOT-05C |
+| **BUG-003a** | excessive haze — a subdivision of `BUG-003` (F-102) | open; tracked and validated on its own | LOT-05C |
+| **BUG-003b** | generalised blur and depth of field — a subdivision of `BUG-003` (F-102) | open; tracked and validated on its own | LOT-05C |
 | **BUG-004** | the `rmcsave:` error | open; Trial 2 is complete and **no consequence of it has been observed**. Qualifying it is the owner's | LOT-05B qualified it, LOT-05C corrects it if it needs correcting |
 | **BUG-005** | settings changed in session are not persisted | open, **established on both sides** — in the game and on disk | LOT-05C |
 | **BUG-006** | the keyboard does not respond | **open — requalified by the owner on 2026-12-12 as a DEFAULT-CONFIGURATION DEFECT, *"dans le périmètre effectivement testé"*.** Kept open **until its definitive correction is validated**. The reserve on the **exhaustive command validation stands**, and LOT-05C is to verify **keyboard/gamepad coexistence** | LOT-05C |
@@ -855,11 +857,13 @@ et validation indépendants. Conserver BUG-002 distincte."*
 | **`BUG-003`** | grey haze and abnormal blur — the principal anomaly | **open** | — |
 | **`BUG-003a`** | **excessive haze** | **open**, tracked and validated on its own | born at the output of a distance-fog pass reading the doubled depth (M3-B-R) |
 | **`BUG-003b`** | **generalised blur and depth of field** | **open**, tracked and validated on its own | born at the output of the pass combining four reduced levels and the doubled depth (M3-B-R) |
-| `BUG-002` | confetti | **open**, kept distinct | M3-C: the depth test can now reject fragments; the number rejected not measured; visual result judged satisfactory (REPORTED). **Not closed** |
+| `BUG-002` | confetti | **open**, kept distinct | M3-C, with `--depth_float24_convert_in_pixel_shader` (REPORTED): **8 draws**, maximum depth **0.5**; depth buffer **0.987–0.995 in R**, **at most 0.4995 in C**, so the depth test can now reject fragments; the **number rejected was not measured**; visual result judged satisfactory. Run on the local candidate `candidate-20261208-1715`, whose **identity with the A-candidate is not established**. **Not closed** |
 
 **`BUG-008`: three additional occurrences** on 2026-12-14, REPORTED — **M2-R, one, at 14:52:27**;
-**M2-G, two**, their times to be recovered locally. With the five occurrences in three sessions
-recorded above, **eight occurrences in five sessions**; the historical count is kept apart. **Open.**
+**M2-G, two**, their times to be recovered locally — scope: M2-R and M2-G only; nothing is stated for
+the other sessions of 2026-12-14. **Kept apart**, as the owner asks (*"Ne pas confondre avec le
+cumul historique"*): the **5 historical** occurrences in three sessions recorded above (scope: the 22
+sessions kept up to 2026-12-12). No combined total is recorded. **Open.**
 
 **`BUG-007`**: the hypotheses' ranks are the owner's — H0 the preferred reading of the address; H1
 and H2 high, same rank; H3 medium, open; H4 low, open; H5 rejected within the scope analysed; H6

@@ -104,7 +104,7 @@ them in §6 with the others, without being decided here:
 2. **a session with `--depth_float24_convert_in_pixel_shader`** — the direct trial of the depth
    lead, which the owner had deferred until after G, F and M3; the account recommends bringing it
    forward, with RenderDoc, under the two reserves of §2.1.
-3. **M2-F** — still waiting on the owner's agreement.
+3. **M2-F** — still waiting on the owner's agreement (since **postponed without a date**, §6, F-102).
 
 ---
 
@@ -170,9 +170,9 @@ document is complete on its own.
 | **Q-3** | `BUG-003`: keep haze and blur in one entry, or split them now that M3-B-R places them in two passes? |
 | **Q-4** | H3 and H6: the ranks to record (H6 lowered to what; H3 against H1 and H2)? |
 | **Q-5** | The details of M7 and M2 listed as MISSING in §1, if the owner wishes them recorded |
-| **D-1 to D-3** | the three decisions M3-B-R leaves open (§2.4) — **settled by the owner on 2026-12-21 (LOT-05C-D message)**: **M3-B-G abandoned** for the scenes studied; **M2-F postponed** without a date; the `depth_float24_convert_in_pixel_shader` session **was run locally** as M3-C and M3-C2 — reported, not verified in the cloud — on the local candidate dated `candidate-20261208-1715`, whose identity with LOT-05C-B's A-candidate is **not established** and must not be presumed (the owner's words). Its results belong to LOT-05C-D and are recorded there, not here |
+| **part-1 D-1 to D-3** (not LOT-05C-D's arbitrages D-1 to D-4) | the three decisions M3-B-R leaves open (§2.4) — **settled by the owner on 2026-12-21 (LOT-05C-D message)**: **M3-B-G abandoned** for the scenes studied; **M2-F postponed** without a date; the `depth_float24_convert_in_pixel_shader` session **was run locally** as M3-C and M3-C2 — reported, not verified in the cloud — on the local candidate dated `candidate-20261208-1715`, whose identity with LOT-05C-B's A-candidate is **not established** and must not be presumed (the owner's words). Its results are recorded in §7.5, as Q-5 asks; their continuation (M3-D, 0107) is LOT-05C-D's |
 
-**After this lot (owner, 2026-12-21, reported):** 0104 stays in the A-candidate. Q-1 to Q-5 remain open.
+**After this lot (owner, 2026-12-21, reported):** 0104 stays in the A-candidate. Q-1 to Q-5 were still open at that point; they are answered in §7 (F-102).
 
 ---
 
@@ -190,7 +190,7 @@ in the cloud**.
 |---|---|
 | REPORTED | **three additional** occurrences on 2026-12-14: **one in M2-R at 14:52:27**, **two in M2-G** |
 | MISSING | the two M2-G timestamps (to be recovered locally); the time zone of 14:52:27 is not stated |
-| the count | they come **on top of** the five occurrences in three sessions of `docs/ANOMALIES.md`; that register now reads **eight occurrences in five sessions** (three + two new ones), the historical figure kept apart |
+| the count | **3 new on 2026-12-14** (scope: M2-R and M2-G only; nothing is stated for the other sessions of that day, M1, M3-A, M3-B-R) and, kept apart, the **5 historical** occurrences in three sessions of `docs/ANOMALIES.md` (scope: the 22 sessions kept up to 2026-12-12). No sum is the owner's: *"Ne pas confondre avec le cumul historique"* |
 
 ### 7.2 Q-2 — the provenance of R-30 and R-31
 
@@ -204,13 +204,14 @@ in the cloud**.
 * **R-30 reproduced on the current candidate**: **zero** occurrences of the five markers searched.
 * **R-31 on the current candidate**: **132 / 132** reservation loads preceded by the lock in
   `default`, **481 / 481** in `fifadllzf`.
-* The provenance of the figures **629 / 734** and of **"5 outside"** is **to be corrected** — they
-  belong to the old tree.
+* The provenance of the figures **629 / 734** and of **"5 outside"** is **to be corrected** (the
+  owner). That they come from the old tree is a reading here, **not stated** by the owner.
 * The provenance of **627 / 732** is **to be verified separately**; they are **not replaced without
   proof**.
 
 All REPORTED. So, by the owner's report, R-30's conclusion holds on the current tree, and R-31's
-*"not a lock, and it excludes nothing"* described the old tree, not ours.
+*"not a lock, and it excludes nothing"* described the old tree's MSR-bit lock, not the current
+tree's recursive mutex.
 
 ### 7.3 Q-3 — `BUG-003` subdivided
 
@@ -244,6 +245,6 @@ cloud, hypothèses et informations manquantes."* What the project has received, 
 | **M3-A** | RenderDoc capture and replay validated; texture extraction and automated analysis possible | — | — | version, capture mode |
 | **M3-B-R** | §2 | §5: the Vulkan path does not halve shader-written float24 depth; D3D12 does; upstream `aee7113c` adds it after v0.15.0 | the doubling as the cause; the read-back step (§5) | §2.3. **M3-B-G abandoned for the scenes studied** |
 | **M3-C** | run with `--depth_float24_convert_in_pixel_shader` on the local candidate `candidate-20261208-1715`; **favourable results**; confetti: **8 draws**, their maximum depth **0.5**; the depth buffer **0.987–0.995 in R** and **at most 0.4995 in C**, so **the depth test can now reject fragments**; the visual result judged **satisfactory** | — | that the setting acts through the depth path M3-B-R named (consistent, not shown) | **the number of fragments actually rejected was not measured**; the candidate's **identity with the A-candidate is not established** and must not be presumed |
-| **M3-C2** | run; **favourable results** | — | — | its details |
+| **M3-C2** | visual validation without RenderDoc; **favourable results**, no regression perceived (audio crackle persists, `BUG-001`) | — | — | its details; the candidate's **identity with the A-candidate is not established** — M3-C2 also ran on `candidate-20261208-1715` |
 
 Their continuation (M3-D, the back-port 0107) belongs to LOT-05C-D and is recorded there.
