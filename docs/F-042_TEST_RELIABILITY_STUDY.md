@@ -21,7 +21,7 @@ raw figures are in `docs/f042/`.
 | 2 | In CI, **4 of 225** test runs of the pinned suite failed this way (1.8 %; 95 % interval 0.5–4.5 %). In all four, the log shows two of the five cases running at once. The fifth recorded occurrence was on the owner's machine | established |
 | 3 | It is intermittent because **Catch2 draws the test order at random at each build**. 56 of the 225 runs (25 %) put two of the five cases side by side; the rest could not fail | established |
 | 4 | **Any of the five cases can fail**, not only the write-only one, and both cases of a pair can fail together | established, in the cloud only |
-| 5 | **A second group has the same defect**: the two `VFS overwrite …` cases share `rexglue_vfs_overwrite_0`. They overlapped in 7 of the 225 CI runs and have not failed there; run side by side here, they fail. **Such a failure would not qualify for the re-run of arbitrage 13** | established |
+| 5 | **A second group has the same defect**: the two `VFS overwrite …` cases share `rexglue_vfs_overwrite_0`. They overlapped in 7 of the 225 CI runs and have not failed there; run side by side here, they fail now and then (21 of 1 100 pairs). **Such a failure would not qualify for the re-run of arbitrage 13** | established |
 | 6 | A private temporary folder per test process removes both races, with every assertion unchanged | established, §4 |
 | 7 | Every correction moves the store path of the build it is applied to. `nix build --cores 1` does not: it prevents the race with the derivation unchanged, at the price of a slow build | established, §5 |
 
@@ -181,7 +181,16 @@ would add one line to `share/rexglue-sdk/patch-set.txt`.
 and that value is a build setting, not an input of the derivation. `nix build … --cores 1` therefore
 keeps the store path and runs one test at a time. It also compiles on one core:
 
-(measurement running)
+| The eleven-patch SDK, in this container | 4 cores | `--cores 1` |
+|---|---|---|
+| Store path | `wdj0wmbh…` | the same |
+| Tests running at once, from the log | up to 4 | **1** |
+| Test run | accepted, the same figures | accepted, the same figures |
+| Installed bytes | — | the same: `nix build --rebuild` compared them and accepted |
+| Time of the whole build | 13 min 34 s | 25 min 30 s |
+
+Both times are high: other measurements ran beside each build. The test run itself took 27 s one at
+a time, against about 7 s on four cores: nearly all the cost is compilation.
 
 It applies to every existing build, the ten- and eleven-patch ones included.
 
@@ -204,12 +213,13 @@ stay as F-044 fixed them.
 | C | T in the A-candidate line now | five builds in seven corrected at once | moves the recorded A path (`8bsjj9ir…`) and A+0107's just before M3-D, against D-2 |
 | D | wait for v0.15.0 (C-1) | nothing to maintain | no date |
 
-B can be decided now and cost nothing now. If the migration comes before A is moved, B becomes D.
+B can be decided now at no immediate cost. If the migration comes before A is moved, B becomes D.
 
 **E-2 — the re-run.** Keep one manual re-run, and on the owner's machine make it with
-`--cores 1`, so that it cannot meet the race again. **Recommended.** It changes one word of F-044, which
+`--cores 1`, so that it cannot meet the race again. **Recommended.** It departs from F-044, which
 asks for *the same build command again*. In CI the re-run repeats the
-job as written; using `--cores 1` there would be a workflow change and about 25 minutes per build.
+job as written; using `--cores 1` there would be a workflow change and would lengthen every build, by a factor not
+measured on a runner.
 
 **E-3 — what counts as F-042.** Today: exactly one unexpected failure, an `OpenExisting …` case.
 Two failures with the same cause fall outside: a `VFS overwrite …` case, and two cases of one pair
@@ -249,7 +259,7 @@ results; it read the tests for other shared names and checked T's assertions. It
 | | Reserve | Treated |
 |---|---|---|
 | **R-94** | options B and C amend arbitrage 13, and E-1 did not say so | said at the head of §6 |
-| **R-95** | "25 minutes" for `--cores 1` had no source | replaced by the measurement of §5 |
+| **R-95** | "25 minutes" for `--cores 1` had no source | the figure is withdrawn for CI; the container's measurement is in §5 |
 | **R-96** | the CI range was given as nº 1 to 94; two rows are from nº 96 | corrected; the counts were right |
 | **R-97** | F-042's row of 2026-12-12 gives the wrong lines for nº 45 | noted in §2 and, dated, in F-042 |
 | **R-98** | E-3 dropped conditions of F-044, and E-2 changes its wording | both said |
