@@ -387,7 +387,8 @@ and repeated in the report to the owner.
 for migration; **B is kept as the comparative reference**. **C-2 (a)**: A is kept for M4 and M5.
 **C-3 (c)**: the setting, then the back-port 0107 — M3-C and M3-C2 were run with favourable results
 (reported), and M3-D follows LOT-05C-D's arbitrages. **C-4 (a)**: 0201 kept, off, low priority.
-**C-5 deferred** to the migration, taking account of the M8 diagnostic's results. Q-1 to Q-5 are
+**C-5 deferred** to the migration, taking account of the M8 diagnostic's results ("M8" is not
+defined among LOT-05C's mandates M1–M7 and is not LOT-06's M8: MISSING, to be asked). Q-1 to Q-5 are
 answered in `docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` §7.
 
 **Earlier the same evening.** The owner's LOT-05C-D message settles part of C-3 outside this
@@ -435,3 +436,32 @@ next commit:
 | **R-56** | the GPU wave spans three calendar days of commit dates | "over three days of commit dates" |
 
 The review of this lot's **final** state is the owner's to have redone, as for every lot.
+
+### 15.1 Final counter-review, 2026-12-21 evening (the owner's instruction after F-102)
+
+An independent counter-review of `8fbd2f1..00cb090`, read-only. **Verdict: favourable with reserves,
+no blocking finding.** Checked and held: no protected file changed (`nix/rexglue-sdk.nix`,
+`nix/rexglue-sdk-candidate-b.nix`, `tools/check_ctest.py`, `tools/check_test_verdicts.py`,
+`tools/check_vertex_fetch_sync.py`); `tools/test_check_sdk_variant.py` OK; no private path, user or
+host name in added lines; the upstream spot-checks (`50afe3e7` +3/−1, `app_test.cpp:306–313`,
+`pch_h.inja` still the msr bit in v0.15.0, `aee7113c` dated 2026-12-18); the expected 1 684 passed
+tests of the fifth F-042 occurrence; the owner's words C-1 to C-5, Q-3, Q-4 and the restrictions
+quoted faithfully. No anomaly closed, no merge, no migration recorded.
+
+| | Reserve | Treated |
+|---|---|---|
+| **R-57** | "remain open" left in the present tense beside F-102 | past tense, pointing to F-102 (`DECISIONS.md` addendum; part 1 §6) |
+| **R-58** | "eight occurrences in five sessions" for `BUG-008` was a derived sum mixing scopes the owner asked to keep apart | the sum is removed; **3 new on 2026-12-14** (M2-R, M2-G) and **5 historical** (22 sessions up to 2026-12-12) kept as separate lines, each with its scope (`ANOMALIES.md`; part 1 §7.1) |
+| **R-59** | 629/734 and "5 outside" written as *belonging* to the old tree; the owner only said their provenance is to be corrected | reworded: provenance to be corrected (the owner); the old tree is a reading here, not stated (`BUG-007_DIAGNOSIS.md`; part 1 §7.2) |
+| **R-60** | the hypothesis rows H3, H5, H6 and the R-30 row still presented the old tree as ours | a provenance pointer to F-102/Q-2 added in each row, the original text left visible; H5's analysed scope now old **and** current tree; H3's and H6's ranks from Q-4 noted |
+| **R-61** | `BUG-003a`/`BUG-003b` missing from the register's summary table and the roadmap | rows added under `BUG-003`; roadmap's state line updated |
+| **R-62** | the F-042 study's scope elided by "[…]" | quoted in full in F-102; pointers to F-102 in the F-042 row and in arbitrage 13's row |
+| **R-63** | "M8" undefined in LOT-05C, confusable with LOT-06's M8 | recorded as **MISSING, to be asked** (F-102 C-5 row; §13) — not guessed |
+| **R-64** | part 1 said M3-C/M3-C2 were recorded only in LOT-05C-D, while §7.5 records them; M3-C2 lacked the candidate-identity reserve; the `BUG-002` row lacked the figures | §6 row reworded; M3-C2 row carries the reserve; the `BUG-002` row carries the M3-C figures and the reserve |
+| R-65 (remark) | decisions not carried to F-099's row and part 1 §2.4 | F-099's row: "decided by F-102"; §2.4 points to the postponement |
+| R-66 (remark) | F-100 and F-101 skipped silently | a note under F-102: they are LOT-05C-D's |
+| R-67 (remark) | the F-042 row cited F-099 for the fifth occurrence | it cites the occurrence table at the end of F-042 |
+| R-68 (remark) | part 1's "D-1 to D-3" collided with LOT-05C-D's D-1 to D-4 | renamed "part-1 D-1 to D-3" with the distinction stated |
+| R-69 (remark) | confirm `candidate-20261208-1715` is a label, not a private folder name | it is the owner's own label for the local candidate, quoted from the owner's message; kept |
+
+No merge is implied by this review.
