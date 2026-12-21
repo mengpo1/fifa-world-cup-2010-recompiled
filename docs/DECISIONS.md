@@ -6702,7 +6702,7 @@ limitée au candidat A et aux conditions initiales de F-096."*
 |---|---|
 | before any build, check locally whether a port already built against A exists (M3-D §1.2) | mandate step 1.2 |
 | a conforming one exists: reuse it | mandate step 1.2 |
-| otherwise, the build needed, as M5 or M4, in a new isolated folder, the current candidate kept whole | mandate step 1.2b; `docs/LOT-05C-B_LOCAL_MANDATES.md` M4, M5 |
+| otherwise, the build needed, as M5 or M4, in a new isolated folder, the current candidate kept whole | mandate step 1.2b; `docs/LOT-05C-B_LOCAL_MANDATES.md` M4, M5. **For M3-D only M5's build conforms**: M4 links the diagnostic variant (0101–0103), and A+0107's plugin is built on the full A-candidate, so step 1.2 refuses an M4 folder |
 | the generated trees and the object code compared as planned | step 1.2b, 4 and 5 (`compare_generated_trees.py`, `compare_object_code.py`) |
 | any unexpected difference: stop, and a diagnosis before going on | step 1.2b |
 | M3-D itself without regeneration; no extension of F-096 to A+0107, B or C; no substitution in the current candidate | mandate header and §1 |

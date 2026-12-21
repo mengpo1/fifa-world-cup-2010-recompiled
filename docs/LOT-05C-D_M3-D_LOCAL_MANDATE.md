@@ -52,7 +52,7 @@ sent.
 Consequence: M3-D needs **a port already built against the A-candidate SDK** (`$PORTA`). Building one
 is M5's (or M4's) business, under F-096's own condition (the generated code identical,
 `tools/compare_generated_trees.py`); **it is not part of M3-D**. If no such build exists on the
-owner's machine, it is built **as M5 (or M4)** under F-096, which the owner confirmed on
+owner's machine, it is built **as M5** under F-096, which the owner confirmed on
 2026-12-21 still applies to those builds despite F-102's general ban on new regeneration (D-5,
 F-104): step 1.2b. That build is M5's or M4's, **not M3-D's**; it is the only exception, limited to
 the A-candidate and to F-096's initial conditions — **no** extension to A+0107, B or C, and **no**
@@ -115,11 +115,14 @@ staged `librexgpu-xenos.so` has **the same hash as `$SDKA/lib/librexgpu-xenos.so
 verdict). **If a conforming `$PORTA` exists, reuse it** and go to step 1.3. **If none exists**, go to
 step 1.2b. **If one exists but a check fails**: stop and report — do not build over it.
 
-### 1.2b Only if no conforming A port exists — build it as M5 (or M4), under F-096 (D-5, F-104)
+### 1.2b Only if no conforming A port exists — build it as M5, under F-096 (D-5, F-104)
 
-This step is **M5's build** (or M4's, with `rexglue-sdk-candidate-a-diag` and `--expect
-candidate-a-diag`), exactly as `docs/LOT-05C-B_LOCAL_MANDATES.md` M4 steps 1 to 6 describe it, with
-`$SDKA` from step 1.1. It is the **only** regeneration in this procedure, and it is F-096's:
+This step is **M5's build** (the full A-candidate, `rexglue-sdk-candidate-a`), exactly as
+`docs/LOT-05C-B_LOCAL_MANDATES.md` M4 steps 1 to 6 describe it, with `$SDKA` from step 1.1. **An M4
+build does not conform for M3-D**: it is linked against `rexglue-sdk-candidate-a-diag` (0101–0103
+only), while A+0107 is the full A-candidate plus 0107, so swapping A+0107's plugin into an M4 folder
+would mix two patch sets; step 1.2 refuses it (its RUNPATH does not name `$SDKA`). M4 may still be
+built for its own purpose under F-096, but it is not `$PORTA`. It is the **only** regeneration in this procedure, and it is F-096's:
 
 1. a **new, isolated** private tree, beside and never in place of the current candidate's; its
    `generated/` **copied** from the current candidate's tree; the current candidate, its folder, its
