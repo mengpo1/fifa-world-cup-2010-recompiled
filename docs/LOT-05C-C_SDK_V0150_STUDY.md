@@ -252,7 +252,15 @@ both stay on the pin.
 | Run | Where, as whom | Tests | Passed | Failed | Skipped | Verdict |
 |---|---|---|---|---|---|---|
 | 1 | **Nix sandbox**, unprivileged build user, with the **B-candidate's figures** standing in (4 522 / 4 509 / 13) | **4 904** | **4 890** | **0** | **14** | ctest exit 0; **refused by the derivation's own check** — *"REFUSED: 6 anomaly(ies)"*: the totals, the passes and the skip count differ from the expectation. The check works on this release; the run gave the figures |
-| 2 | Nix sandbox, with the figures of run 1 written into `nix/rexglue-sdk-candidate-c-figures.nix` — the committed tree | **4 904** | **4 890** | **0** | **14** | **accepted**: ctest exit 0; *"OK: 4904 tests, 4890 passed, 0 failed as expected, 14 skipped, 1 name(s) shared as declared; the log and the JUnit report hold the same tests with the same verdicts"*; *"OK: 4904 verdicts; … the 14 skipped test(s) are the ones named; 3121 'unit.*', 1756 'ppc.*', 14 'init audit *', …"*. `tools/check_sdk_variant.py --expect candidate-c` accepts `/nix/store/9nniddc2pdjaq3dl0xfva5rhxgwmnhzq-rexglue-sdk-0.15.0-candidate-c`. **CI is the second measurement**: the `candidate-c` job had not run when this was written |
+| 2 | Nix sandbox, with the figures of run 1 written into `nix/rexglue-sdk-candidate-c-figures.nix` — the committed tree | **4 904** | **4 890** | **0** | **14** | **accepted**: ctest exit 0; *"OK: 4904 tests, 4890 passed, 0 failed as expected, 14 skipped, 1 name(s) shared as declared; the log and the JUnit report hold the same tests with the same verdicts"*; *"OK: 4904 verdicts; … the 14 skipped test(s) are the ones named; 3121 'unit.*', 1756 'ppc.*', 14 'init audit *', …"*. `tools/check_sdk_variant.py --expect candidate-c` accepts `/nix/store/9nniddc2pdjaq3dl0xfva5rhxgwmnhzq-rexglue-sdk-0.15.0-candidate-c`. **CI is the second measurement** (below) |
+
+**In CI, on `a55400b`** (runs nº 87, `push`, and nº 88, `pull_request`): the `candidate-c` job
+passed in both, with the same two OK lines and **the same store path**,
+`/nix/store/9nniddc2pdjaq3dl0xfva5rhxgwmnhzq-rexglue-sdk-0.15.0-candidate-c`, recognised by
+`check_sdk_variant.py`. Every other job of run nº 87 passed at its first attempt. In run nº 88,
+`candidate-a (candidate-a-diag)` failed once with F-042's race alone (*OpenExisting write-only
+handle writes at the requested offset*, the five expected failures present); by arbitrage 13 it
+was re-run **once**, after its log was read, and passed; the occurrence is recorded in F-042.
 
 **Read from run 1's log** (ESTABLISHED): every test belongs to one of the B-candidate's eight
 families — `unit.` **3 121** (v0.14.0: 2 740), `ppc.` **1 756** (unchanged), `init audit ` **14**
