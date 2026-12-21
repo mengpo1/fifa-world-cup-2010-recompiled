@@ -107,6 +107,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-100 | **LOT-05C-D — patch 0107, the float24 oDepth halving of upstream `aee7113c` (#794), back-ported alone** (`docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`): the variant A+0107 (`rexglue-sdk-candidate-a-depth`) beside the unchanged A-candidate; A rebuilt (1 698 / 1 689 / 5 / 4), A+0107 `r9jhp92k…` (1 703 / 1 694 / 5 / 4); the installed trees identical but for the GPU module; no shader cache to invalidate | **Done in the cloud** (2026-12-21); independent review favourable with reserves, R-57 to R-64 treated; CI green on `1c4aef6`. Nothing run in the game |
 | F-101 | **The owner decides LOT-05C-D's arbitrages**: D-1 (a) M3-D authorised, R, S, P and PS, without regeneration; D-2 (a) A+0107 kept a separate variant, A reproducible until the macOS and Windows validations; D-3 (a) with a reserve — the setting off in the candidates' configuration, the local launcher passing it by default for now, so M3-D imposes the value in each session; D-4 (a) no extension of F-096. M3-C/M3-C2 ran on `candidate-20261208-1715`, identity with A not presumed; `BUG-002`'s confetti measurements reported; LOT-05C-C's C-3 (c) | **Decided** (2026-12-21) by the owner. The executable mandate `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` written, **not run**; a correction of the dossier's first protocol (building the port re-runs the generator) and one new question, **D-5** |
 | F-102 | **The owner's arbitrages and answers on LOT-05C-C.** C-1 (a): v0.15.0 the reference for migration, B kept as comparative reference; C-2 (a): A kept for M4/M5; C-3 (c): the setting, then 0107 — M3-C/M3-C2 favourable (reported), M3-D under LOT-05C-D; C-4 (a): 0201 kept, off, low priority; C-5 deferred to the migration, with M8's results. Q-1: three more `BUG-008` occurrences on 2026-12-14; Q-2: old tree `wc2010_pch.h` (364 files, MSR bit), current `fifawc10_pch.h` (348, recursive mutex), R-30 reproduced, R-31 132/132 and 481/481, 629/734 and "5 outside" to be re-attributed, 627/732 to be verified; Q-3: `BUG-003a`/`BUG-003b`; Q-4: H0–H6 ranked; Q-5: every available result recorded. M3-B-G abandoned; M2-F postponed. **F-042**: an independent reliability study in a separate lot; the rule of arbitrage 13 kept meanwhile | **Decided** (2026-12-21) by the owner |
+| F-104 | **D-5 decided: (a) with conditions.** The owner confirms explicitly that F-096 still applies to the M4/M5 builds despite F-102's general ban on new regeneration — strictly for the A-candidate and under F-096's initial conditions. A port already built against A is looked for first (M3-D step 1.2) and reused if conforming; otherwise built as M5/M4 in a new isolated folder, the current candidate kept whole, generated trees and object code compared, any unexpected difference stopping the procedure for a diagnosis. M3-D itself without regeneration; no extension to A+0107, B or C; no substitution in the current candidate | **Decided** (2026-12-21) by the owner. Recorded in `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` (step 1.2b), the dossier §13 and `docs/LOT-05C-B_LOCAL_MANDATES.md` (M4, M5). F-103 is the F-042 study's |
 
 ## F-001 — The reference project changes
 
@@ -6689,4 +6690,23 @@ data.
 | **F-042 / arbitrage 13** | *"une étude indépendante de fiabilisation du test intermittent, dans un lot distinct […] Reproduire la concurrence, étudier l'isolation des fichiers temporaires, préserver les assertions, tester les exécutions répétées et parallèles, mesurer les conséquences sur les dérivations Nix. Aucune modification de la liste des échecs attendus. Aucune relance automatique. Aucune modification des candidats existants sans arbitrage complémentaire. Maintenir provisoirement la règle actuelle d'une relance manuelle après identification formelle de F-042 isolée."* | the study is a **separate lot**, not this one; the rule of one manual re-run after a formally identified isolated F-042 **stays in force** meanwhile |
 
 **Still forbidden**: merge, effective migration, new regeneration, closing an anomaly.
+
+## F-104 — LOT-05C-D: D-5 decided — F-096 confirmed for the A port's build, under conditions
+
+**Date**: 2026-12-21, evening. **The owner**: *"D-5 : A — Validé avec conditions. Je confirme
+explicitement que l'autorisation F-096 reste applicable aux constructions M4/M5 malgré
+l'interdiction générale de nouvelle régénération formulée dans F-102. Cette exception est strictement
+limitée au candidat A et aux conditions initiales de F-096."*
+
+| Condition, as given | Where it is carried |
+|---|---|
+| before any build, check locally whether a port already built against A exists (M3-D §1.2) | mandate step 1.2 |
+| a conforming one exists: reuse it | mandate step 1.2 |
+| otherwise, the build needed, as M5 or M4, in a new isolated folder, the current candidate kept whole | mandate step 1.2b; `docs/LOT-05C-B_LOCAL_MANDATES.md` M4, M5 |
+| the generated trees and the object code compared as planned | step 1.2b, 4 and 5 (`compare_generated_trees.py`, `compare_object_code.py`) |
+| any unexpected difference: stop, and a diagnosis before going on | step 1.2b |
+| M3-D itself without regeneration; no extension of F-096 to A+0107, B or C; no substitution in the current candidate | mandate header and §1 |
+| no merge at this stage | unchanged |
+
+Numbering: F-103 is reserved by the F-042 reliability study (its own branch); this entry takes F-104.
 

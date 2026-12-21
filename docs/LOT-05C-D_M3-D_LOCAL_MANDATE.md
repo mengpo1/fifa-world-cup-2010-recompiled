@@ -5,6 +5,9 @@ nothing here is run from the cloud. **Authorised by the owner on 2026-12-21 (F-1
 configurations R, S, P and PS, **without regeneration of the guest code** (D-4: F-096 is not
 extended, no regeneration for M3-D). Each launch of the game still rests on the owner's word at the
 time. The dossier is `docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`; this document supersedes its §10.
+**D-5, decided on 2026-12-21 (F-104)**: if no conforming port built against A exists, its build is
+authorised **as M5 or M4, under F-096 and its initial conditions only** — step 1.2b below; M3-D itself
+stays without regeneration.
 
 The rules common to every local mandate apply (`docs/LOT-05C-B_LOCAL_MANDATES.md`, *Rules common to
 all of them*): the milestone, the current candidate's binaries and generated code, the saves and the
@@ -49,8 +52,11 @@ sent.
 Consequence: M3-D needs **a port already built against the A-candidate SDK** (`$PORTA`). Building one
 is M5's (or M4's) business, under F-096's own condition (the generated code identical,
 `tools/compare_generated_trees.py`); **it is not part of M3-D**. If no such build exists on the
-owner's machine, M3-D cannot run as authorised: **stop at step 1.2** and see arbitrage **D-5**
-(`docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md` §13).
+owner's machine, it is built **as M5 (or M4)** under F-096, which the owner confirmed on
+2026-12-21 still applies to those builds despite F-102's general ban on new regeneration (D-5,
+F-104): step 1.2b. That build is M5's or M4's, **not M3-D's**; it is the only exception, limited to
+the A-candidate and to F-096's initial conditions — **no** extension to A+0107, B or C, and **no**
+substitution of any file in the current candidate.
 
 ## 2. The four configurations
 
@@ -106,7 +112,32 @@ sha256sum "$PORTA/librexgpu-xenos.so"
 **Expected**: the executable's RUNPATH names `$SDKA` (the `8bsjj9ir…` path) and **no other SDK**; the
 staged `librexgpu-xenos.so` has **the same hash as `$SDKA/lib/librexgpu-xenos.so`**. Record also how
 `$PORTA` was made (M4/M5, its `compare_generated_trees.py` verdict, its `compare_object_code.py`
-verdict). **If `$PORTA` does not exist or either check fails: stop — M3-D is not run (D-5).**
+verdict). **If a conforming `$PORTA` exists, reuse it** and go to step 1.3. **If none exists**, go to
+step 1.2b. **If one exists but a check fails**: stop and report — do not build over it.
+
+### 1.2b Only if no conforming A port exists — build it as M5 (or M4), under F-096 (D-5, F-104)
+
+This step is **M5's build** (or M4's, with `rexglue-sdk-candidate-a-diag` and `--expect
+candidate-a-diag`), exactly as `docs/LOT-05C-B_LOCAL_MANDATES.md` M4 steps 1 to 6 describe it, with
+`$SDKA` from step 1.1. It is the **only** regeneration in this procedure, and it is F-096's:
+
+1. a **new, isolated** private tree, beside and never in place of the current candidate's; its
+   `generated/` **copied** from the current candidate's tree; the current candidate, its folder, its
+   binaries, its generated code and its SDK link are **not touched** (`$EXP/current-before.sha256`:
+   the same `find … sha256sum` as step 1.2 over the current candidate's run folder, compared after);
+2. `python3 tools/check_sdk_variant.py --sdk "$SDKA" --expect candidate-a` before configuring;
+3. configure and build against `$SDKA` (`-Drexglue_DIR=$SDKA/lib/cmake/rexglue`);
+4. **`tools/compare_generated_trees.py`** between the current candidate's `generated/` and the new
+   tree's: **`IDENTICAL`** required (the three bookkeeping files set aside by name excepted);
+5. **`tools/compare_object_code.py`** on the objects of `fifawc10`, with both `--path` pairs (the two
+   trees, and the eleven-patch SDK against `$SDKA`), plus the installed headers and the compile
+   commands, as M4 step 5: **`IDENTICAL`** required;
+6. `ldd -r` on both binaries: no undefined symbol.
+
+**Any unexpected difference at 4, 5 or 6 stops the procedure**: no session, no M3-D; the owner is
+given a diagnosis (which files or sections differ, by name and size, never their content) before
+anything continues. When all pass, the new tree's run folder is `$PORTA`; go back to step 1.2 and
+record its fingerprints.
 
 The hashes of `fifawc10` and of the game module identify private binaries: they are **recorded
 locally** in `$EXP/porta.sha256`; what is sent is the verdicts (*same / different*), and the hashes

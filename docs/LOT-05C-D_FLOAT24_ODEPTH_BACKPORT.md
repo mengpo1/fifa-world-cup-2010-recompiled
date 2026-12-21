@@ -360,7 +360,7 @@ shows A and A+0107 differ **in code and data** in that file alone (ESTABLISHED);
 with that one file replaced runs as an A+0107 port is **inferred** from the source and the dynamic
 loader (the plugin reuses the `librexruntime.so` already loaded from A, identical in code), and checked
 at run time by the mandate's step 3.4. M3-D therefore requires a port **already built against A** (M4/M5, under F-096's own
-condition); if none exists, M3-D cannot run as authorised (arbitrage D-5, §13).
+condition); if none exists, it is built as M5/M4 under F-096 (D-5, F-104, mandate step 1.2b).
 
 The launcher now passes the setting **by default** (owner, D-3): every session states it, twice and
 in agreement (`DEPTH_CONVERT` and the explicit flag), and the capture shows which value was in force.
@@ -402,7 +402,7 @@ of the M3-D mandate checks it).
 
 ---
 
-## 13. Arbitrages — decided, and the one still open
+## 13. Arbitrages — all decided
 
 **Decided by the owner on 2026-12-21 (F-101):**
 
@@ -417,16 +417,21 @@ of the M3-D mandate checks it).
 Also decided the same evening: M3-B-G abandoned for the scenes studied; M2-F postponed without a
 date; 0104 kept in the A-candidate. The rest of C-1 to C-5 and Q-1 to Q-5 is LOT-05C-C's.
 
-**Still open — D-5**, raised while writing the mandate (§10, erratum): M3-D needs a port **already
-built against the A-candidate SDK**, because building one re-runs the code generator. That build is
-M4/M5's, authorised by F-096 under its own condition (the generated code identical); M3-D does not
-make it. **But** the owner's LOT-05C-C answers of the same evening (F-102) list *"Aucune nouvelle
-régénération"* among what stays forbidden, and D-4 excludes regeneration for M3-D: whether F-096's
-M4/M5 authorisation survives F-102 is the owner's to say, and is not presumed here.
+**D-5, raised while writing the mandate (§10, erratum), decided by the owner on 2026-12-21 (F-104)**:
+M3-D needs a port **already built against the A-candidate SDK**, because building one re-runs the code
+generator. The owner chose **(a), with conditions**: F-096 is explicitly confirmed to still apply to
+the M4/M5 builds despite F-102's general ban on new regeneration, **strictly limited to the
+A-candidate and to F-096's initial conditions**. Before any build, the existence of a port already
+built against A is checked locally (mandate step 1.2); a conforming one is **reused**; otherwise the
+build is made as M5 or M4, in a **new isolated folder**, the current candidate kept whole, with the
+generated trees and the object code compared as planned, and **any unexpected difference stops the
+procedure** for a diagnosis (mandate step 1.2b). M3-D itself stays without regeneration; no extension
+of F-096 to A+0107, B or C; no substitution in the current candidate.
 
-| | Question | Options | Recommendation |
-|---|---|---|---|
-| **D-5** | If no port built against A exists on the owner's machine when M3-D starts: | (a) **run M5's (or M4's) build first, under F-096 as already authorised** — it is that mandate's regeneration, not M3-D's — then M3-D on it; (b) wait, M3-D not run until M4/M5 are; (c) a new variant *eleven + 0107* swapped into the current candidate's folder (a new SDK attribute, not authorised; R and S would then be measured on the eleven-patch build, not on A) | **(b)** for now: (a) needs the owner's **explicit confirmation** that F-096's M4/M5 authorisation still stands after F-102's *"Aucune nouvelle régénération"*; with that confirmation, (a). (c) is not recommended: it changes the authorised configurations |
+---|---|---|---|
+| **D-5** | If no port built against A exists on the owner's machine when M3-D starts: | (a) **run M5's (or M4's) build first, under F-096 as already authorised** — it is that mandate's regeneration, not M3-D's — then M3-D on it; (b) wait, M3-D not run until M4/M5 are; (c) a new variant *eleven + 0107* swapped into the current candidate's folder (a new SDK attribute, not authorised; R and S would then be measured on the eleven-patch build, not on A) | *Recommended at the time:* **(b)** for now: (a) needs the owner's **explicit confirmation** that F-096's M4/M5 authorisation still stands after F-102's *"Aucune nouvelle régénération"*; with that confirmation, (a). (c) is not recommended: it changes the authorised configurations |
+
+**Decided (F-104): (a), with the owner's conditions above.**
 
 ---
 
