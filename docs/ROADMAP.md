@@ -232,7 +232,7 @@ private, post anything to the upstream developers, open a side project, or merge
 |---|---|
 | **M1, M7, M2-R, M2-G, M3-A, M3-B-R** | **run by the owner on 2026-12-14** and **reported** on 2026-12-21 — recorded, not verified in the cloud: `docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` |
 | **LOT-05C-C, done in the cloud** | the **C-candidate** SDK (v0.15.0) built and tested in the Nix sandbox (4 904 / 4 890 / 0 / 14), a CI job added; the seventeen patches matched against it; A, B and C compared: `docs/LOT-05C-C_SDK_V0150_STUDY.md`. Its own draft pull request; PR nº 3 and nº 4 untouched |
-| **the owner's decisions (F-102)** | v0.15.0 the reference for migration, B kept for comparison; A kept for M4/M5; the depth lead via the setting then 0107 (LOT-05C-D); 0201 kept, off; C-5 deferred. `BUG-003` subdivided into `BUG-003a` (haze) and `BUG-003b` (blur, depth of field). M3-B-G abandoned; M2-F postponed. A reliability study of F-042 in a separate lot |
+| **the owner's decisions (F-102)** | v0.15.0 the reference for migration, B kept for comparison; A kept for M4/M5; the depth lead via the setting then 0107 (LOT-05C-D); 0201 kept, off; C-5 deferred, with the results of AUDIO-01 (`BUG-001`'s audio diagnostic, the owner's former "M8"; prepared locally, not run). `BUG-003` subdivided into `BUG-003a` (haze) and `BUG-003b` (blur, depth of field). M3-B-G abandoned; M2-F postponed. A reliability study of F-042 in a separate lot |
 | **not done, by the mandate** | no migration of the reference SDK, no regeneration, no launch, no merge |
 | **the anomalies** | **`BUG-001` to `BUG-008` all open**, `BUG-003` with its two subdivisions `BUG-003a` (haze) and `BUG-003b` (blur, depth of field), both open (F-102) |
 
