@@ -129,7 +129,8 @@ thirty-one. Such a build is refused by the test-run check and produces no SDK at
 put different bytes behind a store path: every hash above comes from a complete, accepted run. The
 remedy is to build again — **once, by hand**, after the log has shown that it is this defect and
 nothing else: the owner's rule (arbitrage 13, F-044). Nothing builds again by itself, the five
-expected failures are not extended to cover it, and no patch is added for it.
+expected failures are not extended to cover it, and no patch is added for it. How often it happens,
+why, and what each correction would do to the store paths: `docs/F-042_TEST_RELIABILITY_STUDY.md`.
 
 **Which SDK a path is** is never read from its name. `python3 tools/check_sdk_variant.py --sdk PATH
 --expect ten` decides from evidence, and `--evaluate` checks that the flake still evaluates to the

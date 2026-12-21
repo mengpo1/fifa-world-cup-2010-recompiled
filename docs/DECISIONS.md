@@ -107,6 +107,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-100 | **LOT-05C-D — patch 0107, the float24 oDepth halving of upstream `aee7113c` (#794), back-ported alone** (`docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`): the variant A+0107 (`rexglue-sdk-candidate-a-depth`) beside the unchanged A-candidate; A rebuilt (1 698 / 1 689 / 5 / 4), A+0107 `r9jhp92k…` (1 703 / 1 694 / 5 / 4); the installed trees identical but for the GPU module; no shader cache to invalidate | **Done in the cloud** (2026-12-21); independent review favourable with reserves, R-57 to R-64 treated; CI green on `1c4aef6`. Nothing run in the game |
 | F-101 | **The owner decides LOT-05C-D's arbitrages**: D-1 (a) M3-D authorised, R, S, P and PS, without regeneration; D-2 (a) A+0107 kept a separate variant, A reproducible until the macOS and Windows validations; D-3 (a) with a reserve — the setting off in the candidates' configuration, the local launcher passing it by default for now, so M3-D imposes the value in each session; D-4 (a) no extension of F-096. M3-C/M3-C2 ran on `candidate-20261208-1715`, identity with A not presumed; `BUG-002`'s confetti measurements reported; LOT-05C-C's C-3 (c) | **Decided** (2026-12-21) by the owner. The executable mandate `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` written, **not run**; a correction of the dossier's first protocol (building the port re-runs the generator) and one new question, **D-5** |
 | F-102 | **The owner's arbitrages and answers on LOT-05C-C.** C-1 (a): v0.15.0 the reference for migration, B kept as comparative reference; C-2 (a): A kept for M4/M5; C-3 (c): the setting, then 0107 — M3-C/M3-C2 favourable (reported), M3-D under LOT-05C-D; C-4 (a): 0201 kept, off, low priority; C-5 deferred to the migration, with M8's results. Q-1: three more `BUG-008` occurrences on 2026-12-14; Q-2: old tree `wc2010_pch.h` (364 files, MSR bit), current `fifawc10_pch.h` (348, recursive mutex), R-30 reproduced, R-31 132/132 and 481/481, 629/734 and "5 outside" to be re-attributed, 627/732 to be verified; Q-3: `BUG-003a`/`BUG-003b`; Q-4: H0–H6 ranked; Q-5: every available result recorded. M3-B-G abandoned; M2-F postponed. **F-042**: an independent reliability study in a separate lot; the rule of arbitrage 13 kept meanwhile | **Decided** (2026-12-21) by the owner |
+| F-103 | **F-042 studied, in a lot of its own** (`docs/F-042_TEST_RELIABILITY_STUDY.md`): the race reproduced and its interleaving traced; 4 of 225 CI test runs of the pinned suite failed by it, every one with two of the cases running at once; the test order is drawn at random at each build; a second group, `VFS overwrite …`, has the same defect. Four corrections tried in scratch trees; every one moves a store path, `--cores 1` does not. **Nothing is changed**: no test, patch, candidate, workflow or expected failure. Arbitrages E-1 to E-3 are the owner's | **Submitted** (2026-12-21) |
 
 ## F-001 — The reference project changes
 
@@ -1540,6 +1541,11 @@ and the eleven-patch SDK have both shown it. The owner is told of the count each
 | 2026-12-08 | CI, job `checks` (the eleven-patch SDK), `push` run | `c007576`, a commit that changes one line of documentation | the same case again: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, the four named skips, 1 672 passed where 1 673 are expected. The `pull_request` run of the same commit passed the same job | **one, by hand, after the log was read: passed** — the failed job run again, once (arbitrage 13) |
 | 2026-12-12 | CI, job `sdk-ten` (the ten-patch SDK), `push` run nº 71, run id 49022489306, attempt 1 | `baa9949`, the commit that closes LOT-05B (F-090) | the same case: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, the four named skips, **1 667 passed where 1 668 are expected**. This time the case stopped at `filesystem_test.cpp:110`, `REQUIRE( reader != nullptr )`, where the earlier occurrences failed at lines 114–115; the log shows it started **about 5.6 ms before** another case of the same file, *OpenExisting kGenericAll grants both directions*, which passed. The `pull_request` run of the same commit, nº 72, passed the same job. Read on 2026-12-13 from the job's public log, independently of the owner's own reading (F-091) | **one, by hand, on the owner's side** — attempt 2 of run nº 71, started 2026-12-13 07:48 UTC, the failed job only: **passed** (`OK: 1677 tests, 1668 passed, 5 failed as expected, 4 skipped`; the ten-patch SDK's store path is the recorded one; the content-hash step succeeded). No second re-run was made (F-091) |
 | 2026-12-21 | CI, job `candidate-a (candidate-a-diag)` (the A-candidate's diagnostic build), `pull_request` run nº 88, run id 50815064400, attempt 1 | `a55400b`, LOT-05C-C (F-099), which changes neither the A-candidate's derivation nor its patches | the same case: *OpenExisting write-only handle writes at the requested offset* (`bytes_read == 0`, expected 7) — one unexpected failure, the five expected ones all present, nothing else different (1 683 passed against 1 684); the same job passed at its first attempt in the `push` run nº 87 on the same commit. **The first occurrence on an A-candidate build** | **one** re-run of the failed job, by arbitrage 13, after the log was read: attempt 2 **passed**, and every job of run nº 88 is green |
+
+*2026-12-21: the reliability study the owner asked for is `docs/F-042_TEST_RELIABILITY_STUDY.md`
+(F-103). It counts 4 failures in 225 CI test runs, traces the interleaving this entry could only
+infer, and finds a second pair of cases with the same defect, which the rule of F-044 does not
+cover. The rule is unchanged until the owner decides.*
 
 ## F-043 — Arbitrage 10 is amended and closed: nothing is sent upstream
 
@@ -6685,3 +6691,22 @@ data.
 
 **Still forbidden**: merge, effective migration, new regeneration, closing an anomaly.
 
+## F-103 — F-042 studied in a lot of its own; nothing is changed
+
+**Date**: 2026-12-21. **The owner's mandate** (F-102, arbitrage 13): *"une étude indépendante de
+fiabilisation du test intermittent, dans un lot distinct. Reproduire la concurrence, étudier
+l'isolation des fichiers temporaires, préserver les assertions, tester les exécutions répétées et
+parallèles, mesurer les conséquences sur les dérivations Nix. Aucune modification de la liste des
+échecs attendus. Aucune relance automatique. Aucune modification des candidats existants sans
+arbitrage complémentaire."*
+
+The study is `docs/F-042_TEST_RELIABILITY_STUDY.md`; its scripts, figures and option patches are in
+`docs/f042/`, and nothing in the build uses them.
+
+**Put to the owner**: E-1, which correction and when (recommended: a unique folder per test case, for
+the A-candidate line only, held until that line is next moved on purpose); E-2, the manual re-run on
+the owner's machine made with `--cores 1`; E-3, what counts as F-042, so that the `VFS overwrite …`
+pair is covered and an overlap in the log is required.
+
+**Not done, by the mandate**: no test, patch, candidate, workflow or expected failure is changed; no
+automatic retry; no merge; no regeneration; no anomaly closed. The rule of F-044 stays in force.

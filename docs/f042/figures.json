@@ -1,0 +1,666 @@
+{
+ "suite": {
+  "base-j4": {
+   "label": "base-j4",
+   "runs": 400,
+   "jobs": "4",
+   "refused": 2,
+   "overlap": 87,
+   "overlap_vfs": 14,
+   "unexpected": {
+    "unit.OpenExisting write-only handle writes at the requested offset": 1,
+    "unit.OpenExisting read+write handle retains read access": 1
+   },
+   "tests": [
+    220
+   ],
+   "known": [
+    5
+   ],
+   "median_seconds": 0.65
+  },
+  "base-j16": {
+   "label": "base-j16",
+   "runs": 150,
+   "jobs": "16",
+   "refused": 2,
+   "overlap": 108,
+   "overlap_vfs": 11,
+   "unexpected": {
+    "unit.OpenExisting write-only handle writes at the requested offset": 2,
+    "unit.OpenExisting failed read reports zero bytes": 1
+   },
+   "tests": [
+    220
+   ],
+   "known": [
+    5
+   ],
+   "median_seconds": 0.65
+  },
+  "T-j4": {
+   "label": "T-j4",
+   "runs": 150,
+   "jobs": "4",
+   "refused": 0,
+   "overlap": 36,
+   "overlap_vfs": 5,
+   "unexpected": {},
+   "tests": [
+    220
+   ],
+   "known": [
+    5
+   ],
+   "median_seconds": 0.87
+  },
+  "T-j16": {
+   "label": "T-j16",
+   "runs": 150,
+   "jobs": "16",
+   "refused": 0,
+   "overlap": 105,
+   "overlap_vfs": 15,
+   "unexpected": {},
+   "tests": [
+    220
+   ],
+   "known": [
+    5
+   ],
+   "median_seconds": 1.45
+  },
+  "L-j4": {
+   "label": "L-j4",
+   "runs": 150,
+   "jobs": "4",
+   "refused": 0,
+   "overlap": 0,
+   "overlap_vfs": 0,
+   "unexpected": {},
+   "tests": [
+    220
+   ],
+   "known": [
+    5
+   ],
+   "median_seconds": 1.66
+  },
+  "L-j16": {
+   "label": "L-j16",
+   "runs": 150,
+   "jobs": "16",
+   "refused": 0,
+   "overlap": 0,
+   "overlap_vfs": 0,
+   "unexpected": {},
+   "tests": [
+    220
+   ],
+   "known": [
+    5
+   ],
+   "median_seconds": 1.32
+  },
+  "W-j4": {
+   "label": "W-j4",
+   "runs": 150,
+   "jobs": "4",
+   "refused": 0,
+   "overlap": 26,
+   "overlap_vfs": 3,
+   "unexpected": {},
+   "tests": [
+    220
+   ],
+   "known": [
+    5
+   ],
+   "median_seconds": 2.68
+  },
+  "W-j16": {
+   "label": "W-j16",
+   "runs": 150,
+   "jobs": "16",
+   "refused": 0,
+   "overlap": 107,
+   "overlap_vfs": 16,
+   "unexpected": {},
+   "tests": [
+    220
+   ],
+   "known": [
+    5
+   ],
+   "median_seconds": 1.12
+  }
+ },
+ "pairs": {
+  "base_open": {
+   "OpenExisting write-only handle writes at the requested offset | OpenExisting read-only handle reads": {
+    "run": 110,
+    "pairs_failed": 6,
+    "first_failed": 6,
+    "second_failed": 0,
+    "lines": {
+     "first:100": 1,
+     "first:110": 4,
+     "first:114,115": 1
+    }
+   },
+   "OpenExisting write-only handle writes at the requested offset | OpenExisting read+write handle retains read access": {
+    "run": 110,
+    "pairs_failed": 6,
+    "first_failed": 6,
+    "second_failed": 0,
+    "lines": {
+     "first:115": 1,
+     "first:110": 4,
+     "first:114,115": 1
+    }
+   },
+   "OpenExisting write-only handle writes at the requested offset | OpenExisting kGenericAll grants both directions": {
+    "run": 110,
+    "pairs_failed": 7,
+    "first_failed": 6,
+    "second_failed": 2,
+    "lines": {
+     "first:100": 1,
+     "second:83": 2,
+     "first:110": 2,
+     "first:114,115": 1,
+     "first:115": 2
+    }
+   },
+   "OpenExisting write-only handle writes at the requested offset | OpenExisting failed read reports zero bytes": {
+    "run": 110,
+    "pairs_failed": 3,
+    "first_failed": 3,
+    "second_failed": 0,
+    "lines": {
+     "first:115": 1,
+     "first:110": 2
+    }
+   },
+   "OpenExisting read-only handle reads | OpenExisting write-only handle writes at the requested offset": {
+    "run": 110,
+    "pairs_failed": 2,
+    "first_failed": 0,
+    "second_failed": 2,
+    "lines": {
+     "second:100": 1,
+     "second:115": 1
+    }
+   },
+   "OpenExisting read-only handle reads | OpenExisting read+write handle retains read access": {
+    "run": 110,
+    "pairs_failed": 1,
+    "first_failed": 1,
+    "second_failed": 0,
+    "lines": {
+     "first:56": 1
+    }
+   },
+   "OpenExisting read-only handle reads | OpenExisting kGenericAll grants both directions": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read-only handle reads | OpenExisting failed read reports zero bytes": {
+    "run": 110,
+    "pairs_failed": 1,
+    "first_failed": 1,
+    "second_failed": 1,
+    "lines": {
+     "first:55,56": 1,
+     "second:121": 1
+    }
+   },
+   "OpenExisting read+write handle retains read access | OpenExisting write-only handle writes at the requested offset": {
+    "run": 110,
+    "pairs_failed": 2,
+    "first_failed": 0,
+    "second_failed": 2,
+    "lines": {
+     "second:115": 2
+    }
+   },
+   "OpenExisting read+write handle retains read access | OpenExisting read-only handle reads": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read+write handle retains read access | OpenExisting kGenericAll grants both directions": {
+    "run": 110,
+    "pairs_failed": 2,
+    "first_failed": 0,
+    "second_failed": 2,
+    "lines": {
+     "second:83": 2
+    }
+   },
+   "OpenExisting read+write handle retains read access | OpenExisting failed read reports zero bytes": {
+    "run": 110,
+    "pairs_failed": 1,
+    "first_failed": 1,
+    "second_failed": 1,
+    "lines": {
+     "first:69": 1,
+     "second:121": 1
+    }
+   },
+   "OpenExisting kGenericAll grants both directions | OpenExisting write-only handle writes at the requested offset": {
+    "run": 110,
+    "pairs_failed": 5,
+    "first_failed": 0,
+    "second_failed": 5,
+    "lines": {
+     "second:110": 4,
+     "second:114,115": 1
+    }
+   },
+   "OpenExisting kGenericAll grants both directions | OpenExisting read-only handle reads": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting kGenericAll grants both directions | OpenExisting read+write handle retains read access": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting kGenericAll grants both directions | OpenExisting failed read reports zero bytes": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting failed read reports zero bytes | OpenExisting write-only handle writes at the requested offset": {
+    "run": 110,
+    "pairs_failed": 4,
+    "first_failed": 0,
+    "second_failed": 4,
+    "lines": {
+     "second:110": 3,
+     "second:115": 1
+    }
+   },
+   "OpenExisting failed read reports zero bytes | OpenExisting read-only handle reads": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting failed read reports zero bytes | OpenExisting read+write handle retains read access": {
+    "run": 110,
+    "pairs_failed": 1,
+    "first_failed": 1,
+    "second_failed": 1,
+    "lines": {
+     "first:121": 1,
+     "second:69": 1
+    }
+   },
+   "OpenExisting failed read reports zero bytes | OpenExisting kGenericAll grants both directions": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   }
+  },
+  "base_vfs": {
+   "VFS overwrite truncates in place instead of deleting | VFS overwrite of a file held open by a reader keeps the file": {
+    "run": 550,
+    "pairs_failed": 12,
+    "first_failed": 9,
+    "second_failed": 3,
+    "lines": {
+     "second:112": 2,
+     "first:75": 4,
+     "first:101,102": 3,
+     "first:82": 1,
+     "first:102": 1,
+     "second:117": 1
+    }
+   },
+   "VFS overwrite of a file held open by a reader keeps the file | VFS overwrite truncates in place instead of deleting": {
+    "run": 550,
+    "pairs_failed": 9,
+    "first_failed": 3,
+    "second_failed": 7,
+    "lines": {
+     "first:112": 3,
+     "second:82": 3,
+     "second:101,102": 4
+    }
+   }
+  },
+  "T_open": {
+   "OpenExisting write-only handle writes at the requested offset | OpenExisting read-only handle reads": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting write-only handle writes at the requested offset | OpenExisting read+write handle retains read access": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting write-only handle writes at the requested offset | OpenExisting kGenericAll grants both directions": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting write-only handle writes at the requested offset | OpenExisting failed read reports zero bytes": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read-only handle reads | OpenExisting write-only handle writes at the requested offset": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read-only handle reads | OpenExisting read+write handle retains read access": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read-only handle reads | OpenExisting kGenericAll grants both directions": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read-only handle reads | OpenExisting failed read reports zero bytes": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read+write handle retains read access | OpenExisting write-only handle writes at the requested offset": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read+write handle retains read access | OpenExisting read-only handle reads": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read+write handle retains read access | OpenExisting kGenericAll grants both directions": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read+write handle retains read access | OpenExisting failed read reports zero bytes": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting kGenericAll grants both directions | OpenExisting write-only handle writes at the requested offset": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting kGenericAll grants both directions | OpenExisting read-only handle reads": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting kGenericAll grants both directions | OpenExisting read+write handle retains read access": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting kGenericAll grants both directions | OpenExisting failed read reports zero bytes": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting failed read reports zero bytes | OpenExisting write-only handle writes at the requested offset": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting failed read reports zero bytes | OpenExisting read-only handle reads": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting failed read reports zero bytes | OpenExisting read+write handle retains read access": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting failed read reports zero bytes | OpenExisting kGenericAll grants both directions": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   }
+  },
+  "T_vfs": {
+   "VFS overwrite truncates in place instead of deleting | VFS overwrite of a file held open by a reader keeps the file": {
+    "run": 550,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "VFS overwrite of a file held open by a reader keeps the file | VFS overwrite truncates in place instead of deleting": {
+    "run": 550,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   }
+  },
+  "W_open": {
+   "OpenExisting write-only handle writes at the requested offset | OpenExisting read-only handle reads": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting write-only handle writes at the requested offset | OpenExisting read+write handle retains read access": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting write-only handle writes at the requested offset | OpenExisting kGenericAll grants both directions": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting write-only handle writes at the requested offset | OpenExisting failed read reports zero bytes": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read-only handle reads | OpenExisting write-only handle writes at the requested offset": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read-only handle reads | OpenExisting read+write handle retains read access": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read-only handle reads | OpenExisting kGenericAll grants both directions": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read-only handle reads | OpenExisting failed read reports zero bytes": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read+write handle retains read access | OpenExisting write-only handle writes at the requested offset": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read+write handle retains read access | OpenExisting read-only handle reads": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read+write handle retains read access | OpenExisting kGenericAll grants both directions": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting read+write handle retains read access | OpenExisting failed read reports zero bytes": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting kGenericAll grants both directions | OpenExisting write-only handle writes at the requested offset": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting kGenericAll grants both directions | OpenExisting read-only handle reads": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting kGenericAll grants both directions | OpenExisting read+write handle retains read access": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting kGenericAll grants both directions | OpenExisting failed read reports zero bytes": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting failed read reports zero bytes | OpenExisting write-only handle writes at the requested offset": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting failed read reports zero bytes | OpenExisting read-only handle reads": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting failed read reports zero bytes | OpenExisting read+write handle retains read access": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "OpenExisting failed read reports zero bytes | OpenExisting kGenericAll grants both directions": {
+    "run": 110,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   }
+  },
+  "W_vfs": {
+   "VFS overwrite truncates in place instead of deleting | VFS overwrite of a file held open by a reader keeps the file": {
+    "run": 550,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   },
+   "VFS overwrite of a file held open by a reader keeps the file | VFS overwrite truncates in place instead of deleting": {
+    "run": 550,
+    "pairs_failed": 0,
+    "first_failed": 0,
+    "second_failed": 0,
+    "lines": {}
+   }
+  }
+ }
+}
