@@ -214,7 +214,7 @@ private, post anything to the upstream developers, open a side project, or merge
 |---|---|
 | **decided** | D-1 M3-D authorised (R, S, P, PS), without regeneration; D-2 A+0107 separate, A reproducible until macOS and Windows; D-3 the setting off in the candidates, imposed explicitly in every M3-D session (the local launcher now defaults to on); D-4 no extension of F-096. M3-B-G abandoned; M2-F postponed; 0104 kept in A |
 | **prepared for the owner's machine, not run** | **M3-D**, executable: `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md`. It builds nothing: A+0107's folder is A's with the GPU plugin replaced |
-| **waiting on the owner** | **D-5**: M3-D needs a port already built against A (M4/M5 under F-096); if none exists, build it first or wait |
+| **waiting on the owner** | **D-5**: M3-D needs a port already built against A (M4/M5 under F-096); if none exists, wait (recommended), or build it under F-096 once the owner confirms that authorisation survives F-102's ban on new regeneration |
 | **the anomalies** | **all open**; `BUG-003` followed as `BUG-003a` (haze) and `BUG-003b` (blur, depth of field) |
 
 ### State on 2026-12-21, later — LOT-05C-D (F-100)

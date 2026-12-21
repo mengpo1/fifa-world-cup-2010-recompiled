@@ -6657,12 +6657,14 @@ against the setting, and the reception grid. The dossier's §10, §12, §13 and 
 **Corrected**: the dossier's first protocol preferred *building* the port against A+0107 "without
 regeneration"; building the port against another SDK **re-runs the code generator**, so that way is
 excluded by D-1/D-4. The mandate uses the other way, which builds nothing: the GPU plugin is loaded
-from the executable's folder, and A and A+0107 differ in that file alone (F-100), so A's folder with
-it replaced **is** an A+0107 port.
+from the executable's folder, and A and A+0107 differ in code and data in that file alone (F-100), so
+A's folder with it replaced runs as an A+0107 port — an inference from the source and the loader,
+checked at run time by the mandate (step 3.4).
 
 **Open — D-5**: M3-D therefore needs a port already built against A (M4/M5, under F-096's own
-condition). If none exists, the owner chooses between building it first under F-096 as already
-authorised, or waiting (recommended in that order); a new *eleven + 0107* variant is not recommended.
+condition). If none exists: wait (recommended for now), or build it first under F-096 — which needs
+the owner's explicit confirmation that F-096's M4/M5 authorisation survives F-102's *"Aucune nouvelle
+régénération"*. A new *eleven + 0107* variant is not recommended.
 
 **Not done, by the decisions**: no merge, no regeneration, no launch, no anomaly closed, no private
 data.
