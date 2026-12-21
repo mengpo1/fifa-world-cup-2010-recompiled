@@ -251,6 +251,14 @@ build, where the raw offset names nothing.
 
 ## M5 — The full A-candidate: diagnostics and the three back-ports
 
+**F-104 (2026-12-21)**: the owner confirmed that F-096 still applies to the M4/M5 builds despite
+F-102's general ban on new regeneration, strictly for the A-candidate and under F-096's initial
+conditions. A conforming port already built against A is reused (for M3-D, only an M5 build
+conforms: an M4 build links the diagnostic variant); M3-D's step 1.2b
+(`docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md`) carries the build when none exists: new isolated tree, the
+current candidate untouched, `compare_generated_trees.py` and `compare_object_code.py` both
+`IDENTICAL`, any unexpected difference stopping the procedure for a diagnosis.
+
 As M4, with `rexglue-sdk-candidate-a` and `--expect candidate-a`, in a **third** tree. The same
 authorisation question. Then the same scenes as M2's session R, judged the same way, **and compared
 with M2's sessions**:

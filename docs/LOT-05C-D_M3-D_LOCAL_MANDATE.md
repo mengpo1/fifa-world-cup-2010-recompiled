@@ -5,6 +5,9 @@ nothing here is run from the cloud. **Authorised by the owner on 2026-12-21 (F-1
 configurations R, S, P and PS, **without regeneration of the guest code** (D-4: F-096 is not
 extended, no regeneration for M3-D). Each launch of the game still rests on the owner's word at the
 time. The dossier is `docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`; this document supersedes its §10.
+**D-5, decided on 2026-12-21 (F-104)**: if no conforming port built against A exists, its build is
+authorised **as M5 or M4, under F-096 and its initial conditions only** — step 1.2b below; M3-D itself
+stays without regeneration.
 
 The rules common to every local mandate apply (`docs/LOT-05C-B_LOCAL_MANDATES.md`, *Rules common to
 all of them*): the milestone, the current candidate's binaries and generated code, the saves and the
@@ -26,10 +29,10 @@ sent.
 | | |
 |---|---|
 | **The setting's value is imposed in every session** (owner, D-3) | the local launcher now passes `--depth_float24_convert_in_pixel_shader` **by default**, and `DEPTH_CONVERT=0` turns it off. No session of M3-D may rely on that default: each states the value twice, in agreement (§3), and the value actually in force is **checked in the capture** (§4.1) |
-| **No build of the port, hence no regeneration** (D-1, D-4) | the dossier's §10.2 proposed, as its first way, to *build* the port against A+0107. That was wrong as written: building the port against another SDK **re-runs the code generator** (the build's own rule; `docs/LOT-05C-B_LOCAL_MANDATES.md`, M4). M3-D therefore builds **nothing**: A+0107's folder is A's folder with **one file replaced** (step 2), which the cloud has shown to be exact (§1) |
+| **No build of the port, hence no regeneration** (D-1, D-4) | the dossier's §10.2 proposed, as its first way, to *build* the port against A+0107. That was wrong as written: building the port against another SDK **re-runs the code generator** (the build's own rule; `docs/LOT-05C-B_LOCAL_MANDATES.md`, M4). M3-D therefore builds **nothing**: A+0107's folder is A's folder with **one file replaced** (step 2), on the grounds of §1 |
 | **M3-B-R and M3-C are not substitutes** (owner) | M3-C and M3-C2 ran on `candidate-20261208-1715`; its identity with the A-candidate is **not established** and is not presumed. R and S are therefore **run**, not taken from earlier sessions, unless step 1.3 proves the identity — and even then the four sessions are run, for comparable warm-up and the same scenes |
 
-## 1. Why A+0107 is A's folder with one file replaced — ESTABLISHED in the cloud
+## 1. Why A+0107 is A's folder with one file replaced — what is established, what is inferred
 
 * The GPU plugin is loaded **from the executable's own folder**, by file name, at run time
   (`src/system/gpu_plugin_loader.cpp:57–63` at the pin): `GetExecutableFolder() /
@@ -38,14 +41,22 @@ sent.
   installed`, in CI on every push): **everything is identical except `lib/librexgpu-xenos.so`** and
   the build's own records; the three other ELF files differ only in the loader's RUNPATH bookkeeping,
   with **identical code and data**. The generated code, the headers and the generator are the same.
-* So a port built against A, with its staged `librexgpu-xenos.so` replaced by A+0107's, runs exactly
-  the code a port built against A+0107 would run. **No compilation, no generator.**
+  So A and A+0107 differ **in code and data** in that one file alone. ESTABLISHED in the cloud.
+* *Inferred from the source and the dynamic loader, not tested*: A+0107's plugin names
+  `librexruntime.so` as `NEEDED` with a RUNPATH pointing into `$SDKAD`; in a process started from
+  `$PORTA`'s executable, `librexruntime.so` is already loaded from `$SDKA`, and the loader reuses it by
+  soname. The two copies have identical code and data, so a port built against A, with its staged
+  `librexgpu-xenos.so` replaced by A+0107's, runs the same code a port built against A+0107 would
+  run. **No compilation, no generator.** Checked at run time by step 3.4.
 
 Consequence: M3-D needs **a port already built against the A-candidate SDK** (`$PORTA`). Building one
 is M5's (or M4's) business, under F-096's own condition (the generated code identical,
 `tools/compare_generated_trees.py`); **it is not part of M3-D**. If no such build exists on the
-owner's machine, M3-D cannot run as authorised: **stop at step 1.2** and see arbitrage **D-5**
-(`docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md` §13).
+owner's machine, it is built **as M5** under F-096, which the owner confirmed on
+2026-12-21 still applies to those builds despite F-102's general ban on new regeneration (D-5,
+F-104): step 1.2b. That build is M5's or M4's, **not M3-D's**; it is the only exception, limited to
+the A-candidate and to F-096's initial conditions — **no** extension to A+0107, B or C, and **no**
+substitution of any file in the current candidate.
 
 ## 2. The four configurations
 
@@ -65,9 +76,11 @@ R ↔ P differ by the plugin alone; R ↔ S and P ↔ PS by the setting alone; S
 ### 1.1 The SDKs, built locally from this branch
 
 ```bash
+mkdir "$EXP"                                # must not exist yet
 cd "$REPO" && git rev-parse HEAD            # record it
-SDKA=$(nix build .#rexglue-sdk-candidate-a --no-link --print-out-paths | tail -1)
-SDKAD=$(nix build .#rexglue-sdk-candidate-a-depth --no-link --print-out-paths | tail -1)
+# the out-links keep both SDKs from garbage collection while $PORTA and $PORTAD use them
+SDKA=$(nix build .#rexglue-sdk-candidate-a --out-link "$EXP/sdk-a" --print-out-paths | tail -1)
+SDKAD=$(nix build .#rexglue-sdk-candidate-a-depth --out-link "$EXP/sdk-a-depth" --print-out-paths | tail -1)
 python3 tools/check_sdk_variant.py --sdk "$SDKA"  --expect candidate-a
 python3 tools/check_sdk_variant.py --sdk "$SDKAD" --expect candidate-a-depth
 python3 tools/check_depth_fix.py installed --base "$SDKA" --variant "$SDKAD"
@@ -80,7 +93,12 @@ those the cloud and CI built — `/nix/store/8bsjj9irdrh4zlndr9497f5c55x7yaai-re
 (recorded in `nix/candidate-sdk.json`) and
 `/nix/store/r9jhp92kgr75pd1iyfjwj8ds796gc0x6-rexglue-sdk-0.10.1-candidate-a-depth`. A different path
 means a different input (flake lock, patches, checker): **stop**. These paths and the two plugin
-hashes are derived from public sources and may be sent.
+hashes are derived from public sources and may be sent. For reference, the plugins measured in the
+cloud (the lot's own builds) at those same store paths hash to
+`28163f8ff82d7ae995b93f0ac5b196fa0edcfdfa31549aa96f0e4c611cb7dbf6` (A) and
+`47f512be0fcd9b65f2b386c8b8abfd0daa21b8ec7f3fa9e0005244e1e72717b0` (A+0107); a
+different hash at the same path points to a build that is not bit-reproducible, **not** a reason to
+stop — the plugin that counts is the one built locally and staged in step 2.
 
 ### 1.2 The A port — fingerprints
 
@@ -94,7 +112,35 @@ sha256sum "$PORTA/librexgpu-xenos.so"
 **Expected**: the executable's RUNPATH names `$SDKA` (the `8bsjj9ir…` path) and **no other SDK**; the
 staged `librexgpu-xenos.so` has **the same hash as `$SDKA/lib/librexgpu-xenos.so`**. Record also how
 `$PORTA` was made (M4/M5, its `compare_generated_trees.py` verdict, its `compare_object_code.py`
-verdict). **If `$PORTA` does not exist or either check fails: stop — M3-D is not run (D-5).**
+verdict). **If a conforming `$PORTA` exists, reuse it** and go to step 1.3. **If none exists**, go to
+step 1.2b. **If one exists but a check fails**: stop and report — do not build over it.
+
+### 1.2b Only if no conforming A port exists — build it as M5, under F-096 (D-5, F-104)
+
+This step is **M5's build** (the full A-candidate, `rexglue-sdk-candidate-a`), exactly as
+`docs/LOT-05C-B_LOCAL_MANDATES.md` M4 steps 1 to 6 describe it, with `$SDKA` from step 1.1. **An M4
+build does not conform for M3-D**: it is linked against `rexglue-sdk-candidate-a-diag` (0101–0103
+only), while A+0107 is the full A-candidate plus 0107, so swapping A+0107's plugin into an M4 folder
+would mix two patch sets; step 1.2 refuses it (its RUNPATH does not name `$SDKA`). M4 may still be
+built for its own purpose under F-096, but it is not `$PORTA`. It is the **only** regeneration in this procedure, and it is F-096's:
+
+1. a **new, isolated** private tree, beside and never in place of the current candidate's; its
+   `generated/` **copied** from the current candidate's tree; the current candidate, its folder, its
+   binaries, its generated code and its SDK link are **not touched** (`$EXP/current-before.sha256`:
+   the same `find … sha256sum` as step 1.2 over the current candidate's run folder, compared after);
+2. `python3 tools/check_sdk_variant.py --sdk "$SDKA" --expect candidate-a` before configuring;
+3. configure and build against `$SDKA` (`-Drexglue_DIR=$SDKA/lib/cmake/rexglue`);
+4. **`tools/compare_generated_trees.py`** between the current candidate's `generated/` and the new
+   tree's: **`IDENTICAL`** required (the three bookkeeping files set aside by name excepted);
+5. **`tools/compare_object_code.py`** on the objects of `fifawc10`, with both `--path` pairs (the two
+   trees, and the eleven-patch SDK against `$SDKA`), plus the installed headers and the compile
+   commands, as M4 step 5: **`IDENTICAL`** required;
+6. `ldd -r` on both binaries: no undefined symbol.
+
+**Any unexpected difference at 4, 5 or 6 stops the procedure**: no session, no M3-D; the owner is
+given a diagnosis (which files or sections differ, by name and size, never their content) before
+anything continues. When all pass, the new tree's run folder is `$PORTA`; go back to step 1.2 and
+record its fingerprints.
 
 The hashes of `fifawc10` and of the game module identify private binaries: they are **recorded
 locally** in `$EXP/porta.sha256`; what is sent is the verdicts (*same / different*), and the hashes
@@ -146,17 +192,22 @@ surveillance.
 ### 1.5 The caches that must not move
 
 ```bash
-ls -la <the existing shader cache folder>  > "$EXP/cache-before.txt"   # SDK cache (.xsh, .xpso)
-ls -la <the driver's cache folder>         >> "$EXP/cache-before.txt"  # Mesa: ~/.cache/mesa_shader_cache; NVIDIA: ~/.cache/nvidia/GLCache
-cp -a "$PORTA/userdata/fifawc10.toml" "$EXP/fifawc10.toml.before"     # if the file exists there
+# SDK cache (.xsh, .xpso), then the driver's (Mesa: ~/.cache/mesa_shader_cache; NVIDIA: ~/.cache/nvidia/GLCache)
+for d in <the existing shader cache folder> <the driver's cache folder>; do
+  (cd "$d" && find . -type f -printf '%P %s %T@\n' | sort); done > "$EXP/cache-before.txt"
+# the user data (saves, configuration) of the A port
+(cd "$PORTA/userdata" && find . -type f -exec sha256sum {} + | sort -k2) > "$EXP/userdata-before.sha256"
 ```
 
-Repeated at the end (§6) and compared: **unchanged**, or the mandate reports where and why.
+Repeated at the end (§6) and compared: **unchanged**, or the mandate reports where and why. To keep
+the saves out of reach, each run is given its own copy of the user data (§3.1, `--user_data_root`,
+`src/system/runtime.cpp:32`).
 
 ## Step 2 — Make `$PORTAD`: A's folder, one file replaced
 
 ```bash
-cp -a "$PORTA" "$PORTAD"                                  # a real copy; fifawc10 must not be a link
+cp -a "$PORTA" "$PORTAD"                                  # a real copy
+test ! -L "$PORTAD/fifawc10" && echo "fifawc10 is a regular file"   # if not: stop, copy it with cp -L
 install -m 0755 "$SDKAD/lib/librexgpu-xenos.so" "$PORTAD/librexgpu-xenos.so"
 diff -rq "$PORTA" "$PORTAD"                               # expected: only librexgpu-xenos.so differs
 cmp "$SDKAD/lib/librexgpu-xenos.so" "$PORTAD/librexgpu-xenos.so" && echo "A+0107 plugin staged"
@@ -172,9 +223,13 @@ data, the copy stays on the same machine; nothing leaves.
 
 ```bash
 mkdir -p "$EXP"/cache/{R,S,P,PS} "$EXP"/drv/{R,S,P,PS} "$EXP"/log
+for c in R S P PS; do cp -a "$PORTA/userdata" "$EXP/user-$c"; done   # the user data, one copy each
 ```
 
 * SDK cache: `--cache_root="$EXP/cache/<cfg>"` (`src/system/runtime.cpp:34`).
+* User data: `--user_data_root="$EXP/user-<cfg>"` (`src/system/runtime.cpp:32`), so that no run
+  writes the A port's saves or configuration. If the port does not honour it (the folder stays
+  untouched while `$PORTA/userdata` changes, §6), report it.
 * Driver cache, so that the existing one is neither used nor written, and each configuration warms
   its own: Mesa `MESA_SHADER_CACHE_DIR="$EXP/drv/<cfg>"`; NVIDIA `__GL_SHADER_DISK_CACHE_PATH="$EXP/drv/<cfg>"`
   (driver behaviour — not read in the cloud; check which applies with `vulkaninfo --summary`, kept
@@ -189,6 +244,10 @@ Order: **R, S, P, PS**. For each configuration:
 | **W** (warm-up and captures) | **yes**, as validated by M3-A | empty at start, filled by this run | the captures of §4; it also warms the configuration's own caches |
 | **M** (measure) | **no** | the **same** folders, now warm | frame figures (§5), the owner's judgement, a few minutes of play (as M3-C2) |
 
+The W run warms each configuration's caches under RenderDoc; if the owner wants a strictly
+comparable warm state for M, a first run without RenderDoc may be added and discarded, the same in
+all four configurations.
+
 The same scenes in both runs and in all four configurations, in the same order, as M3-B-R: the
 coaches (haze), the corners, the spectators, a replay, **the pre-match confetti**. The same segment
 for the frame figures, timed by the same marks.
@@ -196,27 +255,51 @@ for the frame figures, timed by the same marks.
 ### 3.3 The command lines
 
 The only differences between configurations are the folder, `DEPTH_CONVERT`, the flag and the
-cache folders. The log level is the same in all eight runs, on the command line.
+cache, user-data and log names. The log level is the same in all eight runs, on the command line.
+The game's log is a file of its own (`--log_file`, `src/core/logging.cpp:43`), kept apart from
+stderr (reserve R-42).
 
 ```bash
 # R  (P: replace $PORTA by $PORTAD and R by P)
 env -u REX_DEPTH_FLOAT24_CONVERT_IN_PIXEL_SHADER -u REX_RENDER_TARGET_PATH_VULKAN \
     DEPTH_CONVERT=0 MESA_SHADER_CACHE_DIR="$EXP/drv/R" \
     <launcher, starting $PORTA> --no-depth_float24_convert_in_pixel_shader \
-    --cache_root="$EXP/cache/R" --log_level=debug   2> "$EXP/log/R-W.stderr"
+    --cache_root="$EXP/cache/R" --user_data_root="$EXP/user-R" \
+    --log_level=debug --log_file="$EXP/log/R-W.log"   2> "$EXP/log/R-W.stderr"
 
 # S  (PS: replace $PORTA by $PORTAD and S by PS)
 env -u REX_DEPTH_FLOAT24_CONVERT_IN_PIXEL_SHADER -u REX_RENDER_TARGET_PATH_VULKAN \
     DEPTH_CONVERT=1 MESA_SHADER_CACHE_DIR="$EXP/drv/S" \
     <launcher, starting $PORTA> --depth_float24_convert_in_pixel_shader \
-    --cache_root="$EXP/cache/S" --log_level=debug   2> "$EXP/log/S-W.stderr"
+    --cache_root="$EXP/cache/S" --user_data_root="$EXP/user-S" \
+    --log_level=debug --log_file="$EXP/log/S-W.log"   2> "$EXP/log/S-W.stderr"
 ```
+
+Run **M** is the same line, without RenderDoc, with `W` replaced by `M` in the two file names
+(`--log_file="$EXP/log/<cfg>-M.log"`, `2> "$EXP/log/<cfg>-M.stderr"`); the cache and user-data
+folders are the **same** as in W.
 
 `DEPTH_CONVERT=1` stands for "whatever value the launcher reads as on" (step 1.4). Before each run:
 `grep -n 'depth_float24\|render_target_path' <the folder>/userdata/fifawc10.toml` prints nothing
 (the configuration file sets neither). `render_target_path_vulkan` is left at its default (host
-render targets): 0107 acts only there; on the `fsi` path the conversion is forced on and 0107's
-branch is never reached (dossier §7).
+render targets): 0107 acts only there; on the `fsi` path the conversion is forced on
+(`src/graphics/vulkan/render_target_cache.cpp:833–835`) and 0107's branch is never reached. The
+default can still switch to `fsi` by itself, with a warning, on a device missing some formats
+(`render_target_cache.cpp:300–332`, `:400–412`): after each run,
+`grep -n 'switching to fragment shader interlock\|fragment shader interlock path' "$EXP/log/<cfg>-<run>.log"`
+must print nothing; otherwise the run is on `fsi` and **does not count** for M3-D.
+
+### 3.4 The libraries actually loaded — R and P, once each
+
+While the game runs (any scene), from another terminal:
+
+```bash
+grep -E 'librex(runtime|gpu-xenos)' /proc/$(pgrep -n fifawc10)/maps | awk '{print $6}' | sort -u
+```
+
+**Expected**: exactly one `librexruntime.so`, from `$SDKA`, in both R and P; `librexgpu-xenos.so`
+from the run's own folder (`$PORTA` in R, `$PORTAD` in P). Anything else: stop, report the lines
+with the folder parts replaced by `$PORTA`, `$PORTAD`, `$SDKA`, `$SDKAD`.
 
 ## Step 4 — In the captures (run W)
 
@@ -224,14 +307,15 @@ branch is never reached (dossier §7).
 
 | Check, in RenderDoc's SPIR-V disassembly | R | S | P | PS |
 |---|---|---|---|---|
-| a float24 draw whose guest pixel shader does **not** write `oDepth`: does its fragment shader write `BuiltIn FragDepth`? | no | **yes** (the conversion writes it) | no | **yes** |
+| a float24 draw whose guest pixel shader does **not** write `oDepth`: does its fragment shader write `BuiltIn FragDepth`? (`src/graphics/pipeline/shader/spirv_translator.cpp:2972`, `spirv_translator_rb.cpp:1368–1404`) | no | **yes** (the conversion writes it) | no | **yes** |
 | the title's `oDepth` draw: before the store to `FragDepth`, an `OpFMul … 0.5` selected by `OpSelect` on the float24 flag? | no | no (conversion code instead) | **yes** | no — **identical to S** |
 | the draws have a depth attachment (host render targets, not `fsi`) | yes | yes | yes | yes |
 
 Any cell different from this table: the configuration is **not** what it claims; **stop** that
 configuration and report the cell. (Optional cross-check: the console overlay, if this port opens it,
 prints a variable's current value when its name is typed alone — `src/ui/overlay/console_overlay.cpp:209–216`.
-Never *set* it there: the render-target cache reads it once at start.)
+It shows the value **requested**, not the one in force: on `fsi` the conversion is forced on whatever
+it says. Never *set* it there: the render-target cache reads it once at start.)
 
 ### 4.2 The depth — produced, stored, read back
 
@@ -240,10 +324,14 @@ area, one under the confetti), and the same frame as near as the replay allows:
 
 | Value | Where in RenderDoc | Unit | Expected R | Expected S, P, PS |
 |---|---|---|---|---|
-| **produced** `d` | Pixel History at the `oDepth` pass: the fragment shader's depth output | guest, 0–1 | `d` | `d` |
+| **produced** `d` | RenderDoc's **shader debugger** on the `oDepth` draw at that pixel: the `oDepth` value **before** the final store to `FragDepth` | guest, 0–1 | `d` | `d` |
 | **stored** `h` | the depth attachment after that pass | host | `≈ d` (unhalved) | `≈ d/2` (S/PS: float24-quantised) |
 | **read back** `r` | the value the distance-fog and four-level-combine passes sample at that pixel (the passes M3-B-R found) | guest | `≈ 2d` (clamped below 2) | `≈ d` |
 | ratio `r/d` | | | **≈ 2** | **≈ 1** |
+
+Pixel History's *shader output* depth is the value stored to `FragDepth`, **after** 0107's halving
+or the conversion: it reads `≈ d` in R and `≈ d/2` in S, P and PS — the *stored* row, not the
+*produced* one.
 
 ### 4.3 Haze, blur and confetti — measured separately
 
@@ -287,17 +375,23 @@ where the buffer is nearer than the confetti. Not a target: whatever is found is
    draws. Replay timings, comparable between configurations on the same machine only.
 3. **Reading**: P − R is 0107's cost (one multiply and one select per `oDepth` fragment, expected
    negligible); S − R is the setting's (a conversion in **every** float24 draw, and no early depth
-   test for them, `spirv_translator.h:536–551`); PS − S should be zero.
+   test for them, `include/rex/graphics/pipeline/shader/spirv_translator.h:536–551`); PS − S should be zero.
 
 ## Step 6 — Afterwards
 
 ```bash
-ls -la <the existing shader cache folder>  > "$EXP/cache-after.txt"
-ls -la <the driver's cache folder>         >> "$EXP/cache-after.txt"
+for d in <the existing shader cache folder> <the driver's cache folder>; do
+  (cd "$d" && find . -type f -printf '%P %s %T@\n' | sort); done > "$EXP/cache-after.txt"
 diff "$EXP/cache-before.txt" "$EXP/cache-after.txt" && echo "existing caches untouched"
-cmp "$EXP/fifawc10.toml.before" "$PORTA/userdata/fifawc10.toml" && echo "configuration file unchanged"
+(cd "$PORTA/userdata" && find . -type f -exec sha256sum {} + | sort -k2) > "$EXP/userdata-after.sha256"
+diff "$EXP/userdata-before.sha256" "$EXP/userdata-after.sha256" && echo "A port's user data untouched"
 sha256sum -c <(sed "s#  \./#  $PORTA/#" "$EXP/porta.sha256") | grep -v ': OK$' ; echo "A port unchanged if nothing above"
 ```
+
+(The `sed` expression breaks if `$PORTA` contains `#` or `&`; then run `cd "$PORTA" && sha256sum -c
+"$EXP/porta.sha256"` instead.) `find … -printf` lists every file with its size and time, so a file
+written or added in an existing cache shows; it cannot show that a cache was **read**, which the
+separate cache variables of §3.1 are there to prevent.
 
 `$PORTAD` and `$EXP` are kept until the owner decides; they are private and never sent.
 
@@ -312,6 +406,8 @@ chooses to send; anything not measured is written **not measured**.
 |---|---|---|---|---|
 | SDK identity (1.1) — `check_sdk_variant` verdict, store path prefix | | | | |
 | plugin hash equals the SDK's (1.2 / step 2) | | | | |
+| libraries loaded (3.4, R and P): one `librexruntime.so` from `$SDKA`, the plugin from the run's folder | | — | | — |
+| no switch to `fsi` in either run's log (3.3) | | | | |
 | setting actually in force (4.1) — the three cells | | | | |
 | ratio `r/d`, haze pixel / confetti pixel, per scene (4.2) | | | | |
 | haze: fog factor (4.3), and the owner's eye: present / reduced / absent, per scene | | | | |

@@ -356,9 +356,11 @@ regeneration)". That was wrong: building the port against another SDK **re-runs 
 (the build's own rule, `docs/LOT-05C-B_LOCAL_MANDATES.md` M4), which is a regeneration — excluded for
 M3-D by D-1 and D-4. The way kept is the one the first version listed second, and it needs no build:
 the plugin is loaded from the executable's folder (`src/system/gpu_plugin_loader.cpp:57–63`), and §6
-shows A and A+0107 differ in that file alone, so A's folder with that one file replaced **is** an
-A+0107 port. M3-D therefore requires a port **already built against A** (M4/M5, under F-096's own
-condition); if none exists, M3-D cannot run as authorised (arbitrage D-5, §13).
+shows A and A+0107 differ **in code and data** in that file alone (ESTABLISHED); that A's folder
+with that one file replaced runs as an A+0107 port is **inferred** from the source and the dynamic
+loader (the plugin reuses the `librexruntime.so` already loaded from A, identical in code), and checked
+at run time by the mandate's step 3.4. M3-D therefore requires a port **already built against A** (M4/M5, under F-096's own
+condition); if none exists, it is built as M5/M4 under F-096 (D-5, F-104, mandate step 1.2b).
 
 The launcher now passes the setting **by default** (owner, D-3): every session states it, twice and
 in agreement (`DEPTH_CONVERT` and the explicit flag), and the capture shows which value was in force.
@@ -400,7 +402,7 @@ of the M3-D mandate checks it).
 
 ---
 
-## 13. Arbitrages — decided, and the one still open
+## 13. Arbitrages — all decided
 
 **Decided by the owner on 2026-12-21 (F-101):**
 
@@ -415,14 +417,21 @@ of the M3-D mandate checks it).
 Also decided the same evening: M3-B-G abandoned for the scenes studied; M2-F postponed without a
 date; 0104 kept in the A-candidate. The rest of C-1 to C-5 and Q-1 to Q-5 is LOT-05C-C's.
 
-**Still open — D-5**, raised while writing the mandate (§10, erratum): M3-D needs a port **already
-built against the A-candidate SDK**, because building one re-runs the code generator. That build is
-M4/M5's, authorised by F-096 under its own condition (the generated code identical); M3-D does not
-make it.
+**D-5, raised while writing the mandate (§10, erratum), decided by the owner on 2026-12-21 (F-104)**:
+M3-D needs a port **already built against the A-candidate SDK**, because building one re-runs the code
+generator. The owner chose **(a), with conditions**: F-096 is explicitly confirmed to still apply to
+the M4/M5 builds despite F-102's general ban on new regeneration, **strictly limited to the
+A-candidate and to F-096's initial conditions**. Before any build, the existence of a port already
+built against A is checked locally (mandate step 1.2); a conforming one is **reused**; otherwise the
+build is made as M5 or M4, in a **new isolated folder**, the current candidate kept whole, with the
+generated trees and the object code compared as planned, and **any unexpected difference stops the
+procedure** for a diagnosis (mandate step 1.2b). M3-D itself stays without regeneration; no extension
+of F-096 to A+0107, B or C; no substitution in the current candidate.
 
-| | Question | Options | Recommendation |
-|---|---|---|---|
-| **D-5** | If no port built against A exists on the owner's machine when M3-D starts: | (a) **run M5's (or M4's) build first, under F-096 as already authorised** — it is that mandate's regeneration, not M3-D's — then M3-D on it; (b) wait, M3-D not run until M4/M5 are; (c) a new variant *eleven + 0107* swapped into the current candidate's folder (a new SDK attribute, not authorised; R and S would then be measured on the eleven-patch build, not on A) | **(a)** if the owner reads F-096 that way; otherwise **(b)**. (c) is not recommended: it changes the authorised configurations |
+---|---|---|---|
+| **D-5** | If no port built against A exists on the owner's machine when M3-D starts: | (a) **run M5's (or M4's) build first, under F-096 as already authorised** — it is that mandate's regeneration, not M3-D's — then M3-D on it; (b) wait, M3-D not run until M4/M5 are; (c) a new variant *eleven + 0107* swapped into the current candidate's folder (a new SDK attribute, not authorised; R and S would then be measured on the eleven-patch build, not on A) | *Recommended at the time:* **(b)** for now: (a) needs the owner's **explicit confirmation** that F-096's M4/M5 authorisation still stands after F-102's *"Aucune nouvelle régénération"*; with that confirmation, (a). (c) is not recommended: it changes the authorised configurations |
+
+**Decided (F-104): (a), with the owner's conditions above.**
 
 ---
 
@@ -483,3 +492,30 @@ Its reserves, all treated in the next commit:
 | **R-64** | `replaceOnce` in the Nix override asserted presence, not uniqueness | it asserts exactly one occurrence |
 
 The review of this lot's **final** state is the owner's to have redone, as for every lot.
+
+### 15.3 The final counter-review (2026-12-21 evening)
+
+After the owner's arbitrages (F-101), a second independent reviewer — a separate agent, read-only,
+with no part in the writing — reviewed the state at `93bac51`: the mandate, the dossier's updated
+sections, F-100/F-101, the register and the roadmap, every source citation against the pin, the
+mandate's tools and flags (run), the two store paths (evaluated) and the `sha256sum -c` line (tested
+on a scratch folder), and that LOT-05C-C's head `00cb090` was merged without loss. **Verdict:
+favourable with reserves.** Numbered R-70 to R-80 (LOT-05C-C's own final reserves are R-81 to R-93).
+All treated:
+
+| | Reserve | Treated |
+|---|---|---|
+| **R-70** | `$EXP` was written in step 1.2 before being created in step 3.1 | `mkdir "$EXP"` opens step 1.1 |
+| **R-71** | `nix build --no-link` left the two SDKs unrooted; `$PORTAD`'s plugin depends on `$SDKAD` | `--out-link "$EXP/sdk-a"`, `"$EXP/sdk-a-depth"` |
+| **R-72** | "A's folder with one file replaced is A+0107" was labelled ESTABLISHED; the run-time part is an inference (the loader reuses A's `librexruntime.so` by soname); no check of a symlinked executable | the established and inferred parts separated (mandate §1, dossier §10, F-101); a run-time check of the loaded libraries (mandate step 3.4); `test ! -L` in step 2 |
+| **R-73** | Pixel History's shader output is the value stored to `FragDepth`, after the halving — it cannot give the *produced* `d` | *produced* read in the shader debugger before the final store; a note on what Pixel History shows |
+| **R-74** | the M run's log file was never written; the debug log is not stderr | `--log_file` on every run, the M line given, stderr kept apart |
+| **R-75** | D-5's recommendation (a) is a regeneration, against F-102's *"Aucune nouvelle régénération"* and D-4 | (b) recommended for now; (a) only on the owner's explicit confirmation that F-096 survives F-102 (§13, F-101, roadmap) |
+| **R-76** | the register's afternoon `BUG-002` row still said the confetti were not mentioned | marked as corrected by the owner (F-101) |
+| **R-77** | the `fsi` claim cited the dossier instead of the source; two claims had no citation; a header path lacked its folder | `render_target_cache.cpp:833–835`, `spirv_translator.cpp:2972`, `spirv_translator_rb.cpp:1368–1404`, the full header path |
+| **R-78** | the default path can switch to `fsi` by itself on some devices; the console shows the requested value, not the effective one | a log check after each run (the run does not count if it switched); the console note says so |
+| **R-79** | saves and user data were not protected | the A port's user data hashed before and after; each run gets its own copy through `--user_data_root` |
+| **R-80** | `ls -la` could not show writes inside an existing cache; the W run warms under RenderDoc | `find … -printf '%P %s %T@'` before and after, with its limit stated; an optional discarded warm-up run without RenderDoc |
+
+Also added on the reviewer's suggestion: the plugin hashes measured in the cloud at the two store
+paths, as reference values that do not stop the mandate.
