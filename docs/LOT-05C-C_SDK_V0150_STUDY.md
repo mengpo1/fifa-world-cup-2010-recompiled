@@ -383,6 +383,12 @@ and repeated in the report to the owner.
 | **C-4** | 0201: keep the experimental build? | (a) keep, untried; (b) retire it | **(a)**, lower priority (§7.1) |
 | **C-5** | 0103 on a future C: keep our counter or use upstream's? | decide at migration | defer |
 
+**State on 2026-12-21, evening.** The owner's LOT-05C-D message settles part of C-3 outside this
+lot: option (a) was run locally (M3-C, M3-C2 — reported, on a local candidate whose identity with
+the A-candidate is not established), and the back-port 0107 is taken up by LOT-05C-D under its own
+arbitrages. **C-1 to C-5, as worded here, remain open**, and so do Q-1 to Q-5. M3-B-G is abandoned
+for the scenes studied; M2-F is postponed; 0104 stays in the A-candidate.
+
 ---
 
 ## 14. Limits

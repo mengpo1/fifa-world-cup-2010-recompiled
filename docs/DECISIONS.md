@@ -6581,3 +6581,10 @@ Vulkan is in **no release**: added on `development` by `aee7113c` (2026-12-18).
 working candidate; the depth lead is tested first by the setting the owner's analysis proposes, then
 by a runtime back-port on A. Arbitrages C-1 to C-5 are the owner's.
 
+**Addendum to F-098/F-099, 2026-12-21 evening** (the owner's LOT-05C-D message, as it bears on
+LOT-05C-C): M3-B-G **abandoned** for the scenes studied; M2-F **postponed** without a date; 0104
+**kept** in the A-candidate; the `depth_float24_convert_in_pixel_shader` session run locally as
+M3-C/M3-C2 on `candidate-20261208-1715` (reported; its identity with the A-candidate is to be
+verified locally and not presumed); the rest of that message is LOT-05C-D's. LOT-05C-C's
+arbitrages C-1 to C-5 and questions Q-1 to Q-5 **remain open**.
+
