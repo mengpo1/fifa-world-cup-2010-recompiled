@@ -38,9 +38,11 @@ let
   figures = "--total ${toString (1698 + added)} --passed ${toString (1689 + added)} --skipped 4";
   counts = "--count ppc.=1462 --count unit.=${toString (236 + added)}";
 
+  # Exactly once: found neither zero times (the figures moved) nor twice (the wrong one replaced).
   replaceOnce =
     from: to: text:
-    assert lib.assertMsg (lib.hasInfix from text) "rexglue-sdk-candidate-a-depth: '${from}' not found";
+    assert lib.assertMsg (builtins.length (lib.splitString from text) == 2)
+      "rexglue-sdk-candidate-a-depth: '${from}' is not in the A-candidate's check phase exactly once";
     builtins.replaceStrings [ from ] [ to ] text;
 in
 rexglue-sdk-candidate-a.overrideAttrs (old: {

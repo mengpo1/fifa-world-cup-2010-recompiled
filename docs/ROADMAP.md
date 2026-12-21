@@ -212,7 +212,7 @@ private, post anything to the upstream developers, open a side project, or merge
 
 | | |
 |---|---|
-| **LOT-05C-D, done in the cloud** | patch **0107** (the float24 oDepth halving of upstream `aee7113c`, that hunk only) and the variant **A+0107** (`rexglue-sdk-candidate-a-depth`) beside the unchanged A-candidate; A rebuilt (1 698 / 1 689 / 5 / 4), A+0107 built (1 703 / 1 694 / 5 / 4), the installed trees identical but for the GPU module; a CI job: `docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`. Its own draft pull request, targeting PR nº 5's branch; PR nº 1, 3, 4 and 5 untouched |
+| **LOT-05C-D, done in the cloud** | patch **0107** (the float24 oDepth halving of upstream `aee7113c`, that hunk only) and the variant **A+0107** (`rexglue-sdk-candidate-a-depth`) beside the unchanged A-candidate; A rebuilt (1 698 / 1 689 / 5 / 4), A+0107 built on the committed tree (`r9jhp92k…`, 1 703 / 1 694 / 5 / 4), the installed trees identical but for the GPU module; a CI job: `docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`. Its own draft pull request, targeting PR nº 5's branch; PR nº 1, 3, 4 and 5 untouched |
 | **prepared for the owner's machine, not run** | **M3-D**: A, A with the setting, A+0107, A+0107 with the setting, on M3-B-R's scenes — no regeneration needed |
 | **waiting on the owner** | D-1 to D-4 (that dossier §13), and everything listed for LOT-05C-C below |
 | **the anomalies** | **`BUG-001` to `BUG-008` all open** |

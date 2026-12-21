@@ -47,6 +47,7 @@ Exit 0 when everything holds, 1 when something does not, 2 when the question can
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -69,8 +70,10 @@ PATCH_FILES = {TRANSLATOR, "tests/unit/CMakeLists.txt", TEST_FILE}
 DEPTH_ATTRIBUTE = "rexglue-sdk-candidate-a-depth"
 
 DEPTH_BLOCK = "if (!edram_fragment_shader_interlock_ && output_fragment_depth_ != spv::NoResult) {"
-CONVERSION_END = ("depth = SpirvShaderTranslator::Depth20e4To32(*builder_, depth_float24, 0, true, "
-                  "false,")
+CONVERSION_STORE = "      builder_->createStore(depth, output_fragment_depth_);\n"
+# The conversion branch at the pin (and in the A-candidate), from its `if` to its last store, hashed:
+# 0107 must leave it exactly as it is.
+CONVERSION_SHA256 = "1c3c9ff5fe784415ef17667c1186531729422a79a73513c967de82eb1d47b388"
 HALVING_BRANCH = "} else if (current_shader().writes_depth()) {"
 NEXT_BLOCK = "if (edram_fragment_shader_interlock_) {"
 
@@ -168,17 +171,26 @@ def check_source(args):
          "the non-interlock depth block of CompleteFragmentShaderInMain is found, once")
     block = block or ""
 
-    conversion = block.find("depth_stencil_mode == Modification::DepthStencilMode::kFloat24Truncating")
-    conversion_end = block.find(CONVERSION_END)
-    need("conversion", 0 <= conversion < conversion_end,
-         "the float24 conversion branch (depth_float24_convert_in_pixel_shader) is as at the pin")
+    conversion = block.find("    if (depth_stencil_mode == Modification::DepthStencilMode::kFloat24Truncating")
+    conversion_end = block.find(CONVERSION_STORE)
+    if 0 <= conversion < conversion_end:
+        conversion_end += len(CONVERSION_STORE)
+        branch_text = block[conversion:conversion_end]
+        digest = hashlib.sha256(branch_text.encode()).hexdigest()
+    else:
+        conversion_end, digest = -1, None
+    need("conversion", digest == args.conversion_sha256,
+         "the float24 conversion branch (depth_float24_convert_in_pixel_shader) is, byte for byte, "
+         f"the pin's (sha256 {(digest or 'not found')[:12]}…)")
 
     branches = block.count(HALVING_BRANCH)
     if present:
         at = block.find(HALVING_BRANCH)
         branch = block[at:] if at >= 0 else ""
-        need("halving branch", branches == 1 and conversion_end < at,
-             f"one `else if (writes_depth)` branch after the conversion branch (found {branches})")
+        between = block[conversion_end:at] if 0 <= conversion_end <= at else "x"
+        need("halving branch", branches == 1 and between.strip() == "",
+             "one `else if (writes_depth)` branch, and it is the `else` of the conversion branch "
+             f"itself (found {branches})")
         flag = branch.find("makeUintConstant(kSysFlag_DepthFloat24)")
         half = branch.find("makeFloatConstant(0.5f)")
         select = branch.find("spv::OpSelect")
@@ -245,10 +257,44 @@ DT_STRING_TAGS = {1, 14, 15, 29}  # DT_NEEDED, DT_SONAME, DT_RPATH, DT_RUNPATH
 # as sections.
 DT_TABLE_TAGS = {4, 5, 6, 7, 10, 17, 23, 0x6FFFFEF5, 0x6FFFFFF0, 0x6FFFFFFC, 0x6FFFFFFE}
 SHF_WRITE, SHF_EXECINSTR = 0x1, 0x4
+PF_X = 0x1
+# The loader's own tables, which patchelf rewrites or moves when it rewrites RUNPATH. Every other
+# allocated section must stay at its address.
+LOADER_TABLES = {".interp", ".hash", ".gnu.hash", ".dynsym", ".dynstr", ".gnu.version",
+                 ".gnu.version_r", ".gnu.version_d", ".rela.dyn", ".rela.plt", ".dynamic"}
+
+
+def elf_header(data):
+    """(e_type, e_machine, e_version, e_entry, e_flags) and the program headers, or None."""
+    try:
+        e_type, e_machine, e_version, e_entry = struct.unpack_from("<HHIQ", data, 0x10)
+        e_phoff = struct.unpack_from("<Q", data, 0x20)[0]
+        e_flags = struct.unpack_from("<I", data, 0x30)[0]
+        e_phentsize, e_phnum = struct.unpack_from("<HH", data, 0x36)
+        programs = [struct.unpack_from("<IIQQQQQQ", data, e_phoff + i * e_phentsize)
+                    for i in range(e_phnum)]
+    except struct.error:
+        return None
+    return (e_type, e_machine, e_version, e_entry, e_flags), programs
+
+
+def programs_equivalent(a, b):
+    """Program headers equal, except the file and memory sizes of non-executable segments, which
+    grow or shrink with the loader's string table."""
+    if len(a) != len(b):
+        return False
+    for (type_a, flags_a, off_a, vaddr_a, paddr_a, filesz_a, memsz_a, align_a), \
+            (type_b, flags_b, off_b, vaddr_b, paddr_b, filesz_b, memsz_b, align_b) in zip(a, b):
+        if (type_a, flags_a, off_a, vaddr_a, paddr_a, align_a) != \
+                (type_b, flags_b, off_b, vaddr_b, paddr_b, align_b):
+            return False
+        if flags_a & PF_X and (filesz_a, memsz_a) != (filesz_b, memsz_b):
+            return False
+    return True
 
 
 def elf_sections(data):
-    """{name: (flags, address, content)} of an ELF64 LE file, or None if it is not one."""
+    """{name: (flags, address, content, size)} of an ELF64 LE file, or None if it is not one."""
     if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
         return None
     try:
@@ -262,7 +308,7 @@ def elf_sections(data):
             end = data.index(b"\0", names_at + name_off)
             name = data[names_at + name_off:end].decode("ascii", "replace")
             content = b"" if kind == 8 else data[offset:offset + size]  # SHT_NOBITS
-            sections[name] = (flags, address, content)
+            sections[name] = (flags, address, content, size)
         return sections
     except (struct.error, ValueError, IndexError):
         return None
@@ -270,8 +316,8 @@ def elf_sections(data):
 
 def dynamic_entries(sections, own):
     """The dynamic section as (tag, value), string values read from .dynstr and normalised."""
-    dynstr = sections.get(".dynstr", (0, 0, b""))[2]
-    content = sections.get(".dynamic", (0, 0, b""))[2]
+    dynstr = sections.get(".dynstr", (0, 0, b"", 0))[2]
+    content = sections.get(".dynamic", (0, 0, b"", 0))[2]
     entries = []
     for at in range(0, len(content) - 15, 16):
         tag, value = struct.unpack_from("<qQ", content, at)
@@ -289,7 +335,7 @@ def dynamic_entries(sections, own):
 
 
 def dynstr_strings(sections, own):
-    strings = sections.get(".dynstr", (0, 0, b""))[2].split(b"\0")
+    strings = sections.get(".dynstr", (0, 0, b"", 0))[2].split(b"\0")
     if own:
         strings = [text.replace(own, b"@OUT@") for text in strings]
     # patchelf blanks the RUNPATH it replaces with 'X's of the old length.
@@ -304,9 +350,18 @@ def elf_equivalent(data_b, own_b, data_v, own_v):
         return "not two ELF files"
     if sorted(a) != sorted(b):
         return "different sections"
+    header_a, header_b = elf_header(data_b), elf_header(data_v)
+    if header_a is None or header_b is None or header_a[0] != header_b[0]:
+        return "the ELF header differs"
+    if not programs_equivalent(header_a[1], header_b[1]):
+        return "the program headers differ beyond the loader's tables"
     for name in a:
-        flags, address_a, content_a = a[name]
-        _, address_b, content_b = b[name]
+        flags, address_a, content_a, size_a = a[name]
+        flags_b, address_b, content_b, size_b = b[name]
+        if flags != flags_b:
+            return f"section {name} has other flags"
+        if name not in LOADER_TABLES and (address_a != address_b or size_a != size_b):
+            return f"section {name} moved"
         if name == ".dynstr":
             if dynstr_strings(a, own_b) != dynstr_strings(b, own_v):
                 return ".dynstr holds other strings"
@@ -321,8 +376,6 @@ def elf_equivalent(data_b, own_b, data_v, own_v):
             content_b = content_b.replace(own_v, b"@OUT@")
         if content_a != content_b:
             return f"section {name} differs"
-        if flags & (SHF_WRITE | SHF_EXECINSTR) and address_a != address_b:
-            return f"section {name} moved"
     return None
 
 
@@ -349,7 +402,11 @@ def check_installed(args):
         if kind_b == "link":
             b = value_b.encode().replace(base_own or b"\0", b"@OUT@")
             v = value_v.encode().replace(variant_own or b"\0", b"@OUT@")
-            equal = b == v
+            if b != v:
+                problems.append(f"{rel}: a link to {value_b} in the base, to {value_v} in the "
+                                "variant")
+                continue
+            equal = True
         else:
             equal = normalised(value_b, base_own) == normalised(value_v, variant_own)
         why = None
@@ -443,6 +500,7 @@ def main(argv):
     s = sub.add_parser("source")
     s.add_argument("--source", required=True)
     s.add_argument("--expect", required=True, choices=("present", "absent"))
+    s.add_argument("--conversion-sha256", default=CONVERSION_SHA256, help=argparse.SUPPRESS)
     i = sub.add_parser("installed")
     i.add_argument("--base", required=True)
     i.add_argument("--variant", required=True)

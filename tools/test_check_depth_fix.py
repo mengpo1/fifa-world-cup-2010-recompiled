@@ -9,6 +9,7 @@ refusals.
     python3 tools/test_check_depth_fix.py
 """
 
+import hashlib
 import json
 import os
 import stat
@@ -50,6 +51,7 @@ def patch_touching(*files, note="Back-port of aee7113c.\n\n"):
 # ---------------------------------------------------------------------------- source fixtures
 
 CONVERSION = """  if (!edram_fragment_shader_interlock_ && output_fragment_depth_ != spv::NoResult) {
+    Modification::DepthStencilMode depth_stencil_mode = mode();
     if (depth_stencil_mode == Modification::DepthStencilMode::kFloat24Truncating ||
         depth_stencil_mode == Modification::DepthStencilMode::kFloat24Rounding) {
       depth = SpirvShaderTranslator::Depth20e4To32(*builder_, depth_float24, 0, true, false,
@@ -91,8 +93,14 @@ def source_tree(root, translator, dxbc=DXBC, test=True):
     return root
 
 
+# The fixture's conversion branch, from its `if` to its store, as the checker hashes it.
+CONVERSION_SHA = hashlib.sha256(
+    CONVERSION[CONVERSION.index("    if (depth_stencil_mode"):].encode()).hexdigest()
+
+
 def source_case(name, root, want, want_code, needle=None):
-    code, out = run(["source", "--source", str(root), "--expect", want])
+    code, out = run(["source", "--source", str(root), "--expect", want,
+                     "--conversion-sha256", CONVERSION_SHA])
     expect(name, code, out, want_code, needle)
 
 
@@ -167,6 +175,12 @@ with tempfile.TemporaryDirectory() as d:
     source_case("a halving that is not by 0.5",
                 source_tree(root / "s/factor", CONVERSION + HALVING.replace("0.5f", "2.0f") + CLOSE),
                 "present", 1, "BAD   halving")
+    code, out = run(["source", "--source", str(present), "--expect", "present"])
+    expect("the fixture's branch is not the pin's (the real hash is the default)", code, out, 1,
+           "BAD   conversion")
+    source_case("something between the conversion branch and the halving",
+                source_tree(root / "s/between", CONVERSION + "    }\n    if (x) {\n" + HALVING[6:] +
+                            CLOSE), "present", 1, "BAD   halving branch")
     source_case("the conversion branch changed",
                 source_tree(root / "s/conv", CONVERSION.replace("0, true, false,", "0, false, false,")
                             + HALVING + CLOSE), "present", 1, "BAD   conversion")
@@ -248,7 +262,8 @@ with tempfile.TemporaryDirectory() as d:
     expect("a variant that is not a folder", code, out, 2, "not a folder")
 
     # ---- installed, ELF files: patchelf's RUNPATH bookkeeping apart, code and data identical.
-    def elf(own, text=b"\x90" * 16, text_address=0x1000, needed=b"libc.so.6", blank=0):
+    def elf(own, text=b"\x90" * 16, text_address=0x1000, needed=b"libc.so.6", blank=0, entry=0x1000,
+            stack_flags=6):
         """A minimal ELF64 LE: .text, .dynstr (a blanked old RUNPATH, then the needed library and
         the RUNPATH naming `own`), .dynamic, .shstrtab."""
         old = b"X" * blank
@@ -264,8 +279,15 @@ with tempfile.TemporaryDirectory() as d:
         shoff = 64 + len(body)
         header = bytearray(64)
         header[:6] = b"\x7fELF\x02\x01"
+        struct.pack_into("<HHIQ", header, 0x10, 3, 62, 1, entry)
         struct.pack_into("<Q", header, 0x28, shoff)
         struct.pack_into("<HHH", header, 0x3A, 64, 5, 4)
+        # Two program headers after the section headers: an executable LOAD and PT_GNU_STACK.
+        phoff = shoff + 5 * 64
+        struct.pack_into("<Q", header, 0x20, phoff)
+        struct.pack_into("<HH", header, 0x36, 56, 2)
+        programs = (struct.pack("<IIQQQQQQ", 1, 5, 0, 0x1000, 0x1000, 0x100, 0x100, 0x1000) +
+                    struct.pack("<IIQQQQQQ", 0x6474E551, stack_flags, 0, 0, 0, 0, 0, 16))
         sections = [struct.pack("<IIQQQQIIQQ", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)]
         for name_at, kind, flags, address, offset, size in (
                 (1, 1, 0x6, text_address, offsets[0], len(text)),
@@ -274,7 +296,7 @@ with tempfile.TemporaryDirectory() as d:
                 (24, 3, 0x0, 0, offsets[3], len(names))):
             sections.append(struct.pack("<IIQQQQIIQQ", name_at, kind, flags, address, offset, size,
                                         0, 0, 1, 0))
-        return bytes(header) + body + b"".join(sections)
+        return bytes(header) + body + b"".join(sections) + programs
 
     def elf_trees(name, base_elf, variant_elf):
         base_tree = installed(f"{name}-base", base_own)
@@ -297,6 +319,17 @@ with tempfile.TemporaryDirectory() as d:
     expect("ELF files whose code moved", code, out, 1, "section .text moved")
     code, out = elf_trees("elf-needed", elf(base_own), elf(base_own, needed=b"libm.so.6"))
     expect("ELF files needing another library", code, out, 1, ".dynstr holds other strings")
+    code, out = elf_trees("elf-entry", elf(base_own), elf(base_own, entry=0x1010))
+    expect("ELF files with another entry point", code, out, 1, "the ELF header differs")
+    code, out = elf_trees("elf-stack", elf(base_own), elf(base_own, stack_flags=7))
+    expect("ELF files whose stack became executable", code, out, 1, "program headers differ")
+    # A link whose target differs is a difference, never "the same code".
+    link_base = installed("link-base", base_own)
+    link_variant = installed("link-depth", base_own, module=b"gpu+0107")
+    os.remove(link_variant / "lib/librexruntime.so.0")
+    os.symlink("libEVIL.so.9", link_variant / "lib/librexruntime.so.0")
+    code, out = run(["installed", "--base", str(link_base), "--variant", str(link_variant)])
+    expect("a link to another file", code, out, 1, "libEVIL.so.9")
     code, out = elf_trees("elf-runpath", elf(base_own), elf(other_own))
     expect("ELF files whose RUNPATH names another build, unnormalised", code, out, 1, "differs")
 

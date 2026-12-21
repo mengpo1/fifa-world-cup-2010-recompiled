@@ -60,10 +60,12 @@
    files are byte-identical**, the code generator `bin/rexglue`, `librexruntime.so` and
    `libTracyClient.so` have **identical code and data** (only the loader's RUNPATH bookkeeping moved,
    because the two builds' own store paths differ in length), and only the Xenos GPU module differs
-   (`.ltext` +352 bytes) besides the build's two records (§6). ESTABLISHED.
+   (its code, `.ltext` +352 bytes, and the matching unwind data, `.eh_frame` +24, plus `.dynstr` +12)
+   besides the build's two records (§6). ESTABLISHED.
 6. **No double conversion**: the halving is the `else` of the conversion branch that
    `depth_float24_convert_in_pixel_shader` selects. Tested both structurally and on the SPIR-V: with
-   the conversion modes, **A and A+0107 produce byte-identical SPIR-V** (§7). ESTABLISHED.
+   the conversion modes, **A and A+0107 produce byte-identical SPIR-V** on the synthetic shaders
+   tested (§7; measured once, scratch). ESTABLISHED by construction, measured on samples.
 7. **Only float24 is halved**: the select is on `kSysFlag_DepthFloat24`, which the Vulkan command
    processor sets for `kD24FS8` only; for `kD24S8` the depth passes through unchanged. Colour-only
    shaders and the fragment-shader-interlock path produce **byte-identical SPIR-V** with and without
@@ -94,7 +96,7 @@
 |---|---|---|
 | `@@ -573` | alpha-to-coverage: divide the pixel position by the resolution scale | **no** — another fix (alpha to coverage at a resolution scale) |
 | `@@ -643` | alpha-to-coverage thresholds reordered (0.25, 0.5, 0.75, 1.0) | **no** |
-| `@@ -1331`, `@@ -1350` | premultiplied alpha with a 16-bit fixed source scaled by 32, and alpha times source alpha | **no** — needs a new modification bit (`premultiply_source_alpha_fixed16_scaled`) and upstream's `Modification::kVersion` bump that goes with it |
+| `@@ -1331`, `@@ -1350` | premultiplied alpha with a 16-bit fixed source scaled by 32, and alpha times source alpha | **no** — needs a new modification bit (`premultiply_source_alpha_fixed16_scaled`); upstream's `Modification::kVersion` stays 15 in that commit, and the version it bumps is `PipelineDescription::kVersion` (0x20261208 → 0x20261214, with a new `provoking_vertex_last` bit) — neither is imported |
 | **`@@ -1393`** | **`else if (GetCurrentShader().IsDepthWritten())`: *"Float24 oDepth is scaled 0...1 to host 0...0.5, viewport scaling skips oDepth"*; `depth * 0.5` selected by `kSysFlagDepthFloat24`** | **yes — 0107** |
 
 The other 39 files of `aee7113c` (render-target formats, EDRAM aliasing, primitive types,
@@ -163,7 +165,7 @@ the halving must occur exactly once.
 |---|---|---|
 | `tools/check_candidate_a.py patches --dir patches/rexglue-sdk-candidate-a-depth` | *"touch only src/ (less src/codegen/) and tests/"* | ESTABLISHED, in CI |
 | `tools/check_depth_fix.py patch` (new): exactly the three files, and the upstream commit named | OK | ESTABLISHED, in CI |
-| `tools/check_depth_fix.py source --expect present` on the patched tree, **in the derivation** before compiling | OK: the halving after the conversion branch, once; the conversion branch as at the pin; D3D12 untouched | ESTABLISHED |
+| `tools/check_depth_fix.py source --expect present` on the patched tree, **in the derivation** before compiling | OK: the conversion branch **byte for byte** the pin's (sha256 of its text, R-63); the halving **immediately** its `else`, once; D3D12 untouched | ESTABLISHED |
 | the same with `--expect absent` on the A-candidate's tree | OK | ESTABLISHED (run here) |
 | `nix/rexglue-sdk-candidate-a.nix`, `tools/check_candidate_a.py`, `patches/rexglue-sdk-candidate-a/` | **not modified** (the A-candidate's derivation reads them) | ESTABLISHED (`git diff`) |
 | `nix/rexglue-sdk.nix`, `tools/check_ctest.py`, `tools/check_test_verdicts.py`, `tools/check_vertex_fetch_sync.py` | **not modified** (the protected files) | ESTABLISHED |
@@ -182,14 +184,14 @@ compiled against A+0107 are the same as against A is, as always, checked on the 
 |---|---|---|---|---|---|---|
 | **A** (`rexglue-sdk-candidate-a`), rebuilt from nothing in this container | `8bsjj9ir…-candidate-a` | **1 698** | **1 689** | **5** (the five known upstream failures, by name) | **4** | accepted: *"OK: 1698 tests, 1689 passed, 5 failed as expected, 4 skipped"*; *"1698 verdicts; 21 required test(s) passed; … 1462 'ppc.*', 236 'unit.*'"* — LOT-05C-B's figures |
 | **A+0107**, first build | `2y7yjcrd…-candidate-a-depth` | **1 703** | **1 694** | **5**, the same | **4** | accepted: *"OK: the 0107 back-port is present"*; *"1703 verdicts; 26 required test(s) passed; … 1462 'ppc.*', 241 'unit.*'"* |
-| **A+0107**, the committed tree | see §15 | | | | | rebuilt after the last change to `check_depth_fix.py`, which the derivation reads (its store path moved to `4c0n49h0…`; A's did not) |
+| **A+0107**, the committed tree (after the review) | `r9jhp92k…-candidate-a-depth` | **1 703** | **1 694** | **5**, the same | **4** | accepted, the same lines; rebuilt because the derivation reads `check_depth_fix.py`, which the review changed (an intermediate tree gave `4c0n49h0…`, also accepted). A's path did not move at any point (§15) |
 
 **Compared with A, verdict by verdict** (ESTABLISHED): the 1 698 verdicts of A+0107 other than the
 five new ones are **identical** to A's (`diff` of the installed `test-verdicts.txt`, the five lines
 set aside). The five new tests are *Passed*.
 
-**The test against A's translator** (ESTABLISHED, a development build of the same test program on the
-A-candidate's tree without the hunk): **3 of 5 pass, 2 fail** — the two that look for the halving
+**The test against A's translator** (measured **once** here, on a scratch development build of the
+same test program on the A-candidate's tree without the hunk — not committed, not re-run by CI): **3 of 5 pass, 2 fail** — the two that look for the halving
 (*"host render targets halve …"*, *"… depends on the float24 depth flag alone"*). The three
 invariants (no double conversion, colour-only, FSI) hold on A too. So the test detects the defect
 0107 corrects, and nothing else.
@@ -221,7 +223,8 @@ OK
   checker accepts exactly that and nothing more (tested on synthetic ELF files: changed code, moved
   code, another needed library, another RUNPATH are each refused).
 * **`librexgpu-xenos.so`**, the GPU plugin the runtime loads at start from beside the executable
-  (`src/system/gpu_plugin_loader.cpp`), is the only file whose code differs: `.ltext` **+352 bytes**.
+  (`src/system/gpu_plugin_loader.cpp`), is the only file whose code differs: `.ltext` **+352 bytes**, with its unwind data (`.eh_frame`
+  +24 bytes) and the loader's strings (`.dynstr` +12, its own path being longer).
 
 So the **code generator (`bin/rexglue`) and the runtime the game links (`librexruntime.so`) are the
 same code in A and A+0107**. ESTABLISHED.
@@ -239,9 +242,11 @@ format is `kD24FS8` (`src/graphics/vulkan/pipeline_cache.cpp:990–998`); that b
 for `oDepth` and for rasterised depth alike. 0107's halving is the **`else`** of that branch: **for
 any one draw, one or the other runs, never both**.
 
-### 7.2 On the SPIR-V — measured here
+### 7.2 On the SPIR-V — measured once here, on seven synthetic shaders
 
-The test program's translations were dumped (a scratch copy of the test, not committed) and checked
+**Scope of this evidence**: a scratch copy of the test (not committed, not re-run by CI), run once,
+on the five tests' seven translations — not on the game's shaders. What it shows is general by
+construction (§7.1), not by sampling. The translations were dumped and checked
 with `spirv-val` (SPIRV-Tools 1.4.363, `--target-env vulkan1.2 --scalar-block-layout`, which the SDK
 requests from the device): **all valid**, A's and A+0107's. Then compared byte for byte:
 
@@ -293,9 +298,10 @@ not launched).
 | translated **SPIR-V** | **not stored**: at start every needed translation is made again from the stored microcode by the running translator (`pipeline_cache.cpp:567–585`); pipelines are created with **no** `VkPipelineCache` (`VK_NULL_HANDLE`, `pipeline_cache.cpp:3483`) | **n/a** — a cache made by A is re-translated **with** 0107 on the next start |
 | the driver's own disk cache (Mesa, NVIDIA…) | outside the SDK | keyed on the SPIR-V the driver receives (driver behaviour — HYPOTHESIS, not read here): the changed oDepth shaders are new entries; the unchanged ones are reused |
 
-**Conclusion: no invalidation is needed** (ESTABLISHED for the SDK's own storage). Upstream bumped
-`Modification::kVersion` in `aee7113c` **because of the premultiply bit it added**, which 0107 does
-not import.
+**Conclusion: no invalidation is needed** (ESTABLISHED for the SDK's own storage). Upstream itself
+bumped **no** version for the oDepth hunk: in `aee7113c` `Modification::kVersion` stays 15, and the
+version it does bump, `PipelineDescription::kVersion` (0x20261208 → 0x20261214), goes with a new
+pipeline bit (`provoking_vertex_last`) that 0107 does not import. (Corrected after the review, R-59.)
 
 **For the comparison, a precaution** (not a necessity): the setting changes the modification bits of
 float24 draws, so a cache written with the setting on holds descriptions the setting-off session
@@ -447,4 +453,37 @@ Still open from before and unchanged: C-1 to C-5, Q-1 to Q-5, M3-B-G, M2-F.
 
 ## 15. Measured on the committed tree, and the review
 
-*(filled in once the committed tree has been rebuilt and reviewed)*
+### 15.1 The committed tree, measured here
+
+| | |
+|---|---|
+| A | `/nix/store/8bsjj9irdrh4zlndr9497f5c55x7yaai-rexglue-sdk-0.10.1-candidate-a` — unchanged throughout; 1 698 / 1 689 / 5 / 4 |
+| A+0107 | `/nix/store/r9jhp92kgr75pd1iyfjwj8ds796gc0x6-rexglue-sdk-0.10.1-candidate-a-depth` — *"OK: the 0107 back-port is present"*, *"OK: 1703 tests, 1694 passed, 5 failed as expected, 4 skipped"*, *"1703 verdicts; 26 required test(s) passed; … 1462 'ppc.*', 241 'unit.*'"* |
+| `check_sdk_variant.py --expect candidate-a-depth` | OK |
+| `check_depth_fix.py installed` | *"1234 entries identical, 3 ELF file(s) with identical code and data, 3 different where allowed"*, OK |
+| verdicts other than the five new | identical to A's |
+| CI | the second measurement; its run on the final commit is reported on the pull request |
+
+### 15.2 The independent review
+
+An independent reviewer — a separate agent with no part in the writing, read-only, given the commit,
+the upstream source at `aee7113c`, the pin and the built trees — reviewed the first commit of this lot
+(`662d433`). **Verdict: favourable with reserves.** It verified that 0107 is the upstream hunk alone,
+semantically, with every identifier present at the pin; that it is the `else` of the conversion
+branch; that no other part of `aee7113c` bears on oDepth; the flag, viewport, D3D12 and read-back
+references; the cache claims; the test's fidelity and that its extra cases cannot pass vacuously; the
+figures against the build logs; the store paths; the protected files; the absence of private paths.
+Its reserves, all treated in the next commit:
+
+| | Reserve | Treated |
+|---|---|---|
+| **R-57** | `check_depth_fix.py installed` accepted a symbolic link whose target differs as "same code and data" | a differing link target is now a problem; test added (a link to another library is refused) |
+| **R-58** | "identical code and data" did not compare the ELF header, the program headers, `.bss` sizes or the addresses of read-only sections | now compared: `e_type`, `e_machine`, `e_version`, `e_entry`, `e_flags`; every program header (only the sizes of non-executable segments may change, as patchelf's string table grows); section flags and sizes; every section's address except the loader's own tables. Tests added (another entry point, an executable stack). The real trees still pass |
+| **R-59** | §2.1 and §8 said upstream bumped `Modification::kVersion` for the premultiply bit; it stays 15, and the bump is `PipelineDescription::kVersion` | corrected; the no-invalidation conclusion stands, and upstream bumped nothing for the oDepth hunk either |
+| **R-60** | the plugin's difference was given as `.ltext` +352 only | `.eh_frame` +24 and `.dynstr` +12 named too |
+| **R-61** | §15 was a placeholder; F-100 and the roadmap gave the first build's figures for an unbuilt committed tree | the committed tree rebuilt and §15.1 filled; F-100 and the roadmap name the build they cite |
+| **R-62** | the SPIR-V comparisons, `spirv-val` and the run against A's translator came from scratch builds, labelled ESTABLISHED | relabelled *measured once here, scratch, not committed*, on seven synthetic shaders; the general claim rests on construction (§7.1) |
+| **R-63** | `source` checked that two substrings appear in order, not that the conversion branch is the pin's or that the halving is its `else` | the conversion branch's text is now hashed and compared with the pin's (sha256 `1c3c9ff5fe78…`), and only whitespace may separate its end from the halving branch; tests added |
+| **R-64** | `replaceOnce` in the Nix override asserted presence, not uniqueness | it asserts exactly one occurrence |
+
+The review of this lot's **final** state is the owner's to have redone, as for every lot.

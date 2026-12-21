@@ -6605,9 +6605,10 @@ side and comparing their installed trees. The A-candidate's derivation, patch li
 **not modified**.
 
 **Measured**: A rebuilt here, `8bsjj9ir…`, 1 698 / 1 689 / 5 known failures / 4 skipped (LOT-05C-B's
-figures); A+0107, 1 703 / 1 694 / 5 / 4, the five new tests passed, the other 1 698 verdicts identical
-to A's; the test fails on A's translator exactly where it should (2 of 5); SPIR-V valid, and
-byte-identical between A and A+0107 except for depth-writing shaders outside the conversion modes; the
+figures); A+0107 on the committed tree after the review, `r9jhp92k…`, 1 703 / 1 694 / 5 / 4, the five new tests passed, the other 1 698 verdicts identical
+to A's; the test fails on A's translator exactly where it should (2 of 5, a scratch run); on seven
+synthetic shaders (scratch), SPIR-V valid, and byte-identical between A and A+0107 except for the
+depth-writing shader outside the conversion modes; the
 installed trees identical except the GPU module (the code generator and the runtime the same code).
 No shader cache needs invalidating: the SDK stores microcode and pipeline descriptions, never SPIR-V.
 The read-back half of the doubling (LOT-05C-C's R-52) is now cited in the source: transfers and EDRAM
@@ -6617,3 +6618,5 @@ dumps read host depth as halved.
 no anomaly closed. **Put to the owner**: D-1 (the local protocol M3-D, four configurations, no
 regeneration needed), D-2 (folding 0107 into A after M3-D), D-3 (the setting stays off meanwhile),
 D-4 (F-096 and A+0107).
+
+**Review**: independent, favourable with reserves; R-57 to R-64 treated (the dossier §15).
