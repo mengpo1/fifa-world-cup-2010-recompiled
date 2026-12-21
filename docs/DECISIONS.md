@@ -1545,7 +1545,8 @@ and the eleven-patch SDK have both shown it. The owner is told of the count each
 *2026-12-21: the reliability study the owner asked for is `docs/F-042_TEST_RELIABILITY_STUDY.md`
 (F-103). It counts 4 failures in 225 CI test runs, traces the interleaving this entry could only
 infer, and finds a second pair of cases with the same defect, which the rule of F-044 does not
-cover. The rule is unchanged until the owner decides.*
+cover. It also corrects the row of 2026-12-12 above: of the earlier occurrences read from CI, run nº 28
+failed at lines 114–115 but nº 45 at line 110. The rule is unchanged until the owner decides.*
 
 ## F-043 — Arbitrage 10 is amended and closed: nothing is sent upstream
 

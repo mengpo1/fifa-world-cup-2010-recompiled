@@ -17,7 +17,7 @@ raw figures are in `docs/f042/`.
 
 | | Finding | Kind |
 |---|---|---|
-| 1 | The race is **reproduced** with the pinned SDK's unmodified test code, with both failure signatures seen in CI, and the interleaving F-042 inferred is now **traced** | established |
+| 1 | The race is **reproduced** with the pinned SDK's unmodified test code, with both failure signatures seen in CI, and the interleaving F-042 inferred is **traced** here under forced delays. It gives CI's signatures; in CI itself it remains inferred, the logs showing only that the cases overlapped | established here; inferred for CI |
 | 2 | In CI, **4 of 225** test runs of the pinned suite failed this way (1.8 %; 95 % interval 0.5–4.5 %). In all four, the log shows two of the five cases running at once. The fifth recorded occurrence was on the owner's machine | established |
 | 3 | It is intermittent because **Catch2 draws the test order at random at each build**. 56 of the 225 runs (25 %) put two of the five cases side by side; the rest could not fail | established |
 | 4 | **Any of the five cases can fail**, not only the write-only one, and both cases of a pair can fail together | established, in the cloud only |
@@ -41,14 +41,21 @@ tests: each has a name of its own per case, or a random or clock-based one. One 
 temporary folder is only clock-based, `xenia_memory_<ticks>` in `/dev/shm`, from the runtime itself.
 Two processes would have to read the same tick; that was not seen, and is outside this study.
 
-**The interleaving, traced** (`docs/f042/interleave.sh`; `strace` holds one system call back, the
-test code is unmodified):
+**The interleaving, traced** (`docs/f042/interleave.sh`; the test code is unmodified, and
+`strace` holds one system call back in the writer, and in the first line one in the neighbour too):
 
 | | Write-only case | Neighbour | Outcome |
 |---|---|---|---|
 | truncated | writes, closes, is about to re-open for reading | opens the same file with `O_TRUNC`, has not written yet | reads 0 bytes: lines **114 and 115**, the signature of runs nº 28 and 88 |
 | removed | the same | runs whole and deletes the file | `ENOENT`: line **110**, the signature of runs nº 45 and 71 |
 | alone | the same delay, no neighbour | — | passes |
+
+Other lines fail too when the timing differs. For the write-only case alone, the pair runs of §3 gave
+line 110 most often, then **115 alone** (the neighbour has rewritten the file, so the byte is not the
+one written), then 114 with 115, then 100 (the file was gone before the first opening).
+
+The line numbers also correct the register: F-042's row of 2026-12-12 says the earlier occurrences
+failed at lines 114–115. That holds for run nº 28; the log of nº 45 shows line 110.
 
 **Why it comes and goes.** The bundled Catch2 lists tests in random order by default.
 `unit_tests` is listed once, when it is linked, and `ctest` numbers and starts the cases in that
@@ -84,11 +91,15 @@ different `OpenExisting` cases; in one run two cases failed together. All four r
 Most of the option runs shared the machine with an SDK compilation; their overlap counts (T and W)
 are those of the unmodified suite.
 
+The zeros of this table are weak evidence alone: 150 clean runs would happen by chance about one time
+in two at `-j 4` and one in eight at `-j 16`. What supports T and W is the pair test of §4 and the
+private name itself; what supports L is that no overlap is left.
+
 The three full runs of all 1 682 tests made here were accepted (the five known failures, no other).
 The 1 462 `ppc.` tests are numbered after the unit tests and use no temporary file.
 
-**In CI** (`docs/f042/ci_overlaps.py`, `ci_test_runs.csv`): runs nº 1 to 94, every finished job, all
-attempts.
+**In CI** (`docs/f042/ci_overlaps.py`, `ci_test_runs.csv`): runs nº 1 to 96, all attempts, every
+job finished when the logs were read. Nº 95 and 96 were still running and give two rows.
 
 | | Runs with an overlap | Runs with a failure | Failures without an overlap |
 |---|---|---|---|
@@ -97,13 +108,14 @@ attempts.
 
 One run of the workflow now tests the pinned suite **seven times** (eleven, ten, three A-candidate
 builds, then A and A+0107), and a commit on a pull request starts two runs. At 1.8 % each, taken as
-independent, that is about a **12 %** chance of a red run and **22 %** per commit. The rate per build
+independent, that is about a **12 %** chance of a red run and **22 %** per commit (7 to 47 % over the interval of
+§1). The rate per build
 has not visibly grown; the number of builds has. F-042's *"one CI build in thirty-one"* was the
 count on its first day.
 
 ## 4. Isolation, with the assertions kept
 
-Four ways were tried in scratch trees. None is applied to the repository.
+Four ways were studied; T, L and W were run in scratch trees. None is applied to the repository.
 
 | | What it does | Covers | Changes |
 |---|---|---|---|
@@ -117,7 +129,8 @@ Four ways were tried in scratch trees. None is applied to the repository.
 | `OpenExisting …`: pairs with a failure, of 2 200 | 41 | **0** | **0** |
 | `VFS overwrite …`: pairs with a failure, of 1 100 | 21 | **0** | **0** |
 
-L and S are judged on the suite runs (§3): with L no two cases of a group ever overlapped.
+L is judged on the suite runs (§3): no two cases of a group ever overlapped. S was not run as such:
+it rests on running one test at a time, which the `--cores 1` build of §5 does.
 
 **The assertions.** T leaves every `TEST_CASE`, `REQUIRE` and `CHECK` line of both files identical
 (compared line by line). They also still detect a real defect. Two were put into the SDK's
@@ -178,11 +191,15 @@ decides the migration.
 
 ## 6. Options and arbitrages for the owner
 
+**B and C below amend arbitrage 13.** F-044 decided *"Aucun correctif 0012"* and left the race in the
+SDK's tests. They would change that for the A-candidate line only; the ten- and eleven-patch SDKs
+stay as F-044 fixed them.
+
 **E-1 — the correction.**
 
 | | | For | Against |
 |---|---|---|---|
-| A | nothing; the re-run rule stays | no path moves | about one red commit in five |
+| A | nothing; the re-run rule stays | no path moves | about one red commit in five (§3 gives the range) |
 | **B, recommended** | **T, as a new patch of the A-candidate line only, held until that line is next moved on purpose**. D-2 keeps A as it is until the macOS and Windows validations | upstream's own approach; no path that M3-D, M4 or D-2 relies on moves | nothing changes until then; afterwards the ten- and eleven-patch jobs keep the race: two builds in seven |
 | C | T in the A-candidate line now | five builds in seven corrected at once | moves the recorded A path (`8bsjj9ir…`) and A+0107's just before M3-D, against D-2 |
 | D | wait for v0.15.0 (C-1) | nothing to maintain | no date |
@@ -190,13 +207,16 @@ decides the migration.
 B can be decided now and cost nothing now. If the migration comes before A is moved, B becomes D.
 
 **E-2 — the re-run.** Keep one manual re-run, and on the owner's machine make it with
-`--cores 1`, so that it cannot meet the race again. **Recommended.** In CI the re-run repeats the
+`--cores 1`, so that it cannot meet the race again. **Recommended.** It changes one word of F-044, which
+asks for *the same build command again*. In CI the re-run repeats the
 job as written; using `--cores 1` there would be a workflow change and about 25 minutes per build.
 
 **E-3 — what counts as F-042.** Today: exactly one unexpected failure, an `OpenExisting …` case.
 Two failures with the same cause fall outside: a `VFS overwrite …` case, and two cases of one pair
 failing together. **Recommended:** the unexpected failures are one or two cases **of one group**,
-**and** the log shows them, or the failed one and a neighbour, running at the same time. This is wider
+**and** the log shows them, or the failed one and a neighbour, running at the same time. Every other
+condition of F-044 stays: the five expected failures all present, nothing else different, the log read
+first, one re-run and no more. This is wider
 on the names and stricter on the proof: a failure with no overlap would no longer qualify.
 All four CI occurrences meet it. Until the owner decides, the rule of F-044 applies as written.
 
@@ -212,10 +232,33 @@ All four CI occurrences meet it. Until the owner decides, the rule of F-044 appl
   `std::filesystem::create_directory` reports on each of them whether it created the folder.
 * A first series for W was discarded: it had run without the launcher, because the script re-used a
   test list saved earlier. The script was corrected and the series run again; the figures are the second.
+* Earlier, shorter series are superseded and agree with those reported: one pair series for each of
+  the unmodified tests, T and W, and 30 suite runs of the unmodified tests with no refusal.
 * The occurrence on the owner's machine is recorded from F-042; its log was not available here.
 
 `BUG-001` to `BUG-008` are not concerned and stay open. F-042 stays open too.
 
 ## 8. Independent review
 
-(pending)
+An independent reviewer — a separate agent with no part in the writing, read-only, given the commit,
+the logs, the trees and the raw results — reviewed the first commit of this lot. **Verdict:
+favourable with reserves.** It recomputed the CI counts with its own parser over the 249 job logs, the
+statistics, the store paths, the comparison of the two installed SDKs and the figures against the raw
+results; it read the tests for other shared names and checked T's assertions. Its reserves:
+
+| | Reserve | Treated |
+|---|---|---|
+| **R-94** | options B and C amend arbitrage 13, and E-1 did not say so | said at the head of §6 |
+| **R-95** | "25 minutes" for `--cores 1` had no source | replaced by the measurement of §5 |
+| **R-96** | the CI range was given as nº 1 to 94; two rows are from nº 96 | corrected; the counts were right |
+| **R-97** | F-042's row of 2026-12-12 gives the wrong lines for nº 45 | noted in §2 and, dated, in F-042 |
+| **R-98** | E-3 dropped conditions of F-044, and E-2 changes its wording | both said |
+| **R-99** | the trace was overstated: forced delays, in both processes in one case | §1 and §2 reworded |
+| **R-100** | line 115 alone, a common signature, was missing | added to §2 |
+| **R-101** | the zeros of the suite table prove little alone | said in §3 |
+| **R-102** | S was said to be judged on runs it did not have | corrected in §4 |
+| **R-103** | the 22 % had no range | 7 to 47 %, §3 |
+| **R-104** | superseded series were not mentioned | §7 |
+
+It did not verify the `--cores 1` measurement, finished afterwards, nor the owner's machine's log. The
+review of the final state is the owner's to have redone, as for every lot.
