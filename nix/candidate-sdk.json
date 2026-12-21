@@ -1,5 +1,5 @@
 {
-  "comment": "LOT-05C. The eleven-patch SDK is the one the current Linux candidate was built against (docs/DECISIONS.md F-048); its store path must not move while the A-candidate is added beside it. The two A-candidate attributes are overrides of it (nix/rexglue-sdk-candidate-a.nix), the B-candidate is upstream v0.14.0 (nix/rexglue-sdk-candidate-b.nix), the experimental build is the full A-candidate plus patches/rexglue-sdk-experimental/0201, and all four must evaluate to builds of their own. tools/check_candidate_a.py evaluate compares, and CI runs it. Derived from this repository alone, so not private data.",
+  "comment": "LOT-05C. The eleven-patch SDK is the one the current Linux candidate was built against (docs/DECISIONS.md F-048); its store path must not move while the A-candidate is added beside it. The two A-candidate attributes are overrides of it (nix/rexglue-sdk-candidate-a.nix), the B-candidate is upstream v0.14.0 (nix/rexglue-sdk-candidate-b.nix), the C-candidate is upstream v0.15.0 (nix/rexglue-sdk-candidate-c.nix, LOT-05C-C), the experimental build is the full A-candidate plus patches/rexglue-sdk-experimental/0201, and all five must evaluate to builds of their own. tools/check_candidate_a.py evaluate compares, and CI runs it. Derived from this repository alone, so not private data.",
   "system": "x86_64-linux",
   "eleven": {
     "attribute": "rexglue-sdk",
@@ -9,6 +9,7 @@
     "rexglue-sdk-candidate-a-diag": "-rexglue-sdk-0.10.1-candidate-a-diag",
     "rexglue-sdk-candidate-a": "-rexglue-sdk-0.10.1-candidate-a",
     "rexglue-sdk-experimental-edram": "-rexglue-sdk-0.10.1-experimental-edram",
-    "rexglue-sdk-candidate-b": "-rexglue-sdk-0.14.0-candidate-b"
+    "rexglue-sdk-candidate-b": "-rexglue-sdk-0.14.0-candidate-b",
+    "rexglue-sdk-candidate-c": "-rexglue-sdk-0.15.0-candidate-c"
   }
 }

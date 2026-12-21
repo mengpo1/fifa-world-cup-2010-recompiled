@@ -208,6 +208,16 @@ private, post anything to the upstream developers, open a side project, or merge
 
 ## LOT-05C — The graphics, sound and save anomalies  *(the owner's insertion of 2026-12-10, broadened 2026-12-11; all eight anomalies in its scope since LOT-05B's closure, F-090; **LOT-05C-A submitted (F-092), its arbitrages validated (F-093), LOT-05C-B under way (F-094, F-095)**)*
 
+### State on 2026-12-21 — LOT-05C-C (F-098, F-099); the 2026-12-13 state below is kept as it was
+
+| | |
+|---|---|
+| **M1, M7, M2-R, M2-G, M3-A, M3-B-R** | **run by the owner on 2026-12-14** and **reported** on 2026-12-21 — recorded, not verified in the cloud: `docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` |
+| **LOT-05C-C, done in the cloud** | the **C-candidate** SDK (v0.15.0) built and tested in the Nix sandbox; the seventeen patches matched against it; A, B and C compared: `docs/LOT-05C-C_SDK_V0150_STUDY.md`. Its own draft pull request; PR nº 3 and nº 4 untouched |
+| **waiting on the owner** | arbitrages C-1 to C-5, questions Q-1 to Q-5, and the three decisions M3-B-R leaves open (M3-B-G, the `depth_float24_convert_in_pixel_shader` session, M2-F) |
+| **not done, by the mandate** | no migration of the reference SDK, no regeneration, no launch, no merge |
+| **the anomalies** | **`BUG-001` to `BUG-008` all open** |
+
 ### State on 2026-12-13 — read this first; the entry below it is the record as it was written
 
 | | |

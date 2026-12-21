@@ -258,6 +258,16 @@ it returns `X_STATUS_SUCCESS` says nothing about what it wrote, or failed to wri
 **A dispatch miss is not silent** (`instruction_dispatch.cpp:641`): it logs `"Unimplemented:
 <opcode>"` at generation time **and emits a runtime trap**, `REX_UNIMPLEMENTED(addr, opcode)`.
 
+> **Provenance notice, 2026-12-21 (F-098) — R-30 and R-31 below are left as written.** By the
+> owner's report of the local mandate M1 (run 2026-12-14, not verified in the cloud): *"M1 terminé :
+> mutex récursif confirmé"* and *"R-30 et R-31 : provenance de l'ancien portage à corriger"*. The
+> generated code R-30 and R-31 were checked against came from **the old port**, not from this
+> port's candidate, whose `REX_ENTER_GLOBAL_LOCK` takes a **recursive mutex**. So the sentence
+> *"not a lock, and it excludes nothing"* does **not** describe our builds. The owner lowered **H6**
+> (open) and kept **H3** open. Which tree, which SDK, and which counts below carry over are **not
+> stated** in the report and are asked (`docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` §1, §6); the
+> correction itself is not written ahead of them.
+
 ### R-30 — the `isync` conclusion, limited to the scope actually analysed
 
 The earlier wording was *"the title uses no instruction this recompiler lacks — **including no

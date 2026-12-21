@@ -22,6 +22,7 @@ PATCHES = [f"{n:04d}-patch-{n}.patch" for n in range(1, 12)]   # eleven patches
 CANDIDATE = [f"{n:04d}-candidate-{n}.patch" for n in range(101, 107)]   # the A-candidate's six
 EXPERIMENTAL = ["0201-experimental-201.patch"]   # the experimental patch, outside the A-candidate
 CANDIDATE_B = "upstream v0.14.0 54dc932a01b044847f022810a6abbb9d4f8ca4d4, no patch"
+CANDIDATE_C = "upstream v0.15.0 0a5135fadf3befbf7782a7417cef68c730c5b443, no patch"
 
 
 def make_sdk(root, name, patch_set=None):
@@ -59,6 +60,7 @@ def world(root):
         "experimental-edram": make_sdk(root, "cccg-rexglue-sdk-0.10.1-experimental-edram",
                                        PATCHES + CANDIDATE + EXPERIMENTAL),
         "candidate-b": make_sdk(root, "cccf-rexglue-sdk-0.14.0-candidate-b", [CANDIDATE_B]),
+        "candidate-c": make_sdk(root, "ccch-rexglue-sdk-0.15.0-candidate-c", [CANDIDATE_C]),
     }
     refs = root / "reference-sdk.json"
     refs.write_text(json.dumps({
@@ -96,7 +98,7 @@ with tempfile.TemporaryDirectory() as d:
 
     # Each build is recognised as itself...
     variants = ("nine", "ten", "eleven", "candidate-a-diag", "candidate-a", "experimental-edram",
-                "candidate-b")
+                "candidate-b", "candidate-c")
     for variant in variants:
         sdk_case(f"the {variant}-patch SDK is recognised", sdks[variant], variant, 0,
                  needle=f"is the {variant}-patch SDK")
@@ -143,6 +145,16 @@ with tempfile.TemporaryDirectory() as d:
              needle="is unknown")
     sdk_case("an SDK named 0.14.0-candidate-b that records no patch set",
              make_sdk(root, "pppp-rexglue-sdk-0.14.0-candidate-b"), "candidate-b", 1,
+             needle="is unknown")
+    # The C-candidate likewise: its one line, naming v0.15.0 and its commit, and nothing beside it.
+    sdk_case("a C-candidate record followed by a patch of this repository",
+             make_sdk(root, "c1c1-sdk", [CANDIDATE_C, PATCHES[0]]), "candidate-c", 1,
+             needle="is unknown")
+    sdk_case("a C-candidate record naming another commit",
+             make_sdk(root, "c2c2-sdk", [CANDIDATE_C.replace("0a5135fa", "77a1becb")]),
+             "candidate-c", 1, needle="is unknown")
+    sdk_case("an SDK named 0.15.0-candidate-c that records no patch set",
+             make_sdk(root, "c3c3-rexglue-sdk-0.15.0-candidate-c"), "candidate-c", 1,
              needle="is unknown")
     # A candidate is the eleven patches and then exactly its own, in order.
     sdk_case("a candidate missing one of its back-ports",

@@ -281,3 +281,23 @@ jobs:
 
       - name: What was built is the B-candidate, by its own record
         run: python3 tools/check_sdk_variant.py --sdk result-candidate-b --expect candidate-b
+
+  # LOT-05C-C's C-candidate: upstream ReXGlue v0.15.0 as released, independent of the pin and of
+  # the A- and B-candidates (docs/LOT-05C-C_SDK_V0150_STUDY.md §9). Its checkPhase checks its own
+  # test run against figures measured on that release (nix/rexglue-sdk-candidate-c-figures.nix).
+  # Nothing of the port is built against it. The same rule as above: no retry in this workflow.
+  candidate-c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: ReXGlue v0.15.0 builds, and its test run is complete
+        run: nix build .#rexglue-sdk-candidate-c -L --out-link result-candidate-c
+
+      - name: What was built is the C-candidate, by its own record
+        run: python3 tools/check_sdk_variant.py --sdk result-candidate-c --expect candidate-c

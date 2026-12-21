@@ -25,6 +25,11 @@ and one build of the B-candidate, independent of all of them (F-095):
   candidate-b        upstream v0.14.0 as released, with no patch: its record is the one line
                      CANDIDATE_B_RECORD below, and it never lists a patch of this repository
 
+and, from LOT-05C-C, one build of the C-candidate, independent of all of them:
+
+  candidate-c        upstream v0.15.0 as released, with no patch: its record is the one line
+                     CANDIDATE_C_RECORD below, and it never lists a patch of this repository
+
 A store path does not say which one it is once it has gone through a `result` link or a shell
 variable, and the unsuffixed name "rexglue-sdk-0.10.1" belongs to the ten-patch build only.
 This script decides from evidence, never from the name:
@@ -68,8 +73,10 @@ EXPERIMENTAL_PATCHES = REPO / "patches" / "rexglue-sdk-experimental"
 CANDIDATE_A_DIAGNOSTICS = 3
 # What nix/rexglue-sdk-candidate-b.nix writes into its own patch-set.txt.
 CANDIDATE_B_RECORD = "upstream v0.14.0 54dc932a01b044847f022810a6abbb9d4f8ca4d4, no patch"
+# What nix/rexglue-sdk-candidate-c.nix writes into its own patch-set.txt.
+CANDIDATE_C_RECORD = "upstream v0.15.0 0a5135fadf3befbf7782a7417cef68c730c5b443, no patch"
 VARIANTS = ("nine", "ten", "eleven", "candidate-a-diag", "candidate-a", "experimental-edram",
-            "candidate-b")
+            "candidate-b", "candidate-c")
 PATCH_SET = Path("share") / "rexglue-sdk" / "patch-set.txt"
 CMAKE_DIR = Path("lib") / "cmake" / "rexglue"
 
@@ -126,6 +133,8 @@ def identify(root, refs, patches_dir, candidate_dir=CANDIDATE_A_PATCHES,
             raise CannotTell(f"{record} could not be read: {exc}") from exc
         if listed == [CANDIDATE_B_RECORD]:
             return "candidate-b", "it records upstream v0.14.0 with no patch, the B-candidate"
+        if listed == [CANDIDATE_C_RECORD]:
+            return "candidate-c", "it records upstream v0.15.0 with no patch, the C-candidate"
         wanted = repository_patches(patches_dir)
         if listed == wanted:
             return "eleven", f"its patch set is the {len(wanted)} patches of this repository"

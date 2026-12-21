@@ -102,6 +102,8 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-095 | **The B-candidate**: upstream v0.14.0 as released, its own flake input and derivation, no patch, its own test figures, measured in the Nix sandbox. Its first sandbox build was refused by its own checks (skips that depend on the user; an install test defeated by absolute install folders), both corrected; the second passed: 4 522 tests, 4 509 passed, 0 failed, 13 skipped. The port on it is **not** built: regeneration for it is not authorised (F-096) | **SDK built and tested** (2026-12-13); the port is not built (F-096) |
 | F-096 | **The owner authorises the regeneration of the guest code for the A-candidate only**: *"Candidat A seulement"* — for its two builds (M4, M5), in new private trees, on the condition that the generated code is found identical to the current candidate's (M4, step 4). **Not** for the B-candidate: its port is not written for now | **Decided** (2026-12-13) by the owner |
 | F-097 | **The owner's decisions and reserves after the independent review of LOT-05C-B** (favourable with reserves; CI runs 79 to 84 and the SDK figures verified by the owner): M1, M7, M2, M3 authorised in that order on the owner's machine; an **experimental** EDRAM patch after camillerobin, separate, off by default, outside the A-candidate, neither launched nor turned on; D3D12 validation of 0104 deferred to the Windows validation after LOT-06; regeneration still for the A-candidate's two variants only, B excluded. Reserves **R-41 to R-46** treated (§ below) | **Decided** (2026-12-13) by the owner; reserves treated in the cloud (R-42's stderr check is the owner's, before M4), PR nº 4 not merged |
+| F-098 | **LOT-05C-C opened, and the local results of 2026-12-14 consolidated as the owner reported them** (`docs/LOT-05C-C_LOCAL_RESULTS_20261214.md`). M1: recursive mutex confirmed; R-30/R-31: provenance (the old port) to be corrected; H6 lowered, open; H3 open; M7: `sub_82050908` a priority hypothesis for `BUG-007`; M2-R/G: no visible difference, gamma's effect undetermined; `BUG-001` reproduced during G; `BUG-007` not reproduced; `BUG-008` *"trois occurrences cumulées"* (not reconciled); M3-A: RenderDoc capture and replay validated; M3-B-R: the depth the title rewrites is read back **doubled** in all 15 captures, the haze and the blur born in passes that read it, the confetti's depth test unable to reject (all **reported**, causation **hypothetical**). **Nothing verified in the cloud but the SDK source** (§5 of that document); **no anomaly closed** | **Recorded** (2026-12-21) |
+| F-099 | **LOT-05C-C — the C-candidate (ReXGlue v0.15.0) built and studied** (`docs/LOT-05C-C_SDK_V0150_STUDY.md`): a new flake input and derivation, no patch, figures measured in the sandbox; the seventeen patches matched against v0.15.0 (none applies; seven historical and three A patches integrated upstream, 0006/0007/0008 still needed, 0101/0102 still needed as diagnostics, 0103 largely covered); 0201 still meaningful, weight lowered; the oDepth halving upstream added after v0.15.0 (`aee7113c`, development only) found missing from every candidate. **No migration, no regeneration, no merge, no existing PR changed**; five arbitrages put to the owner | **Submitted** (2026-12-21) |
 
 ## F-001 — The reference project changes
 
@@ -6527,4 +6529,53 @@ CMake package; only the runtime libraries differ (`docs/LOT-05C-B_IMPLEMENTATION
 **What this does not show**: none of it has been run with the game. The A-candidate's tests passing
 says nothing about `BUG-001` to `BUG-008`; the experimental setting has not been tried; a
 `DIFFERENT` from step 5 on the owner's machine would stop M4 whatever the cloud found.
+
+## F-098 — LOT-05C-C opened; the local results of 2026-12-14 consolidated as reported
+
+**Date**: 2026-12-21. **The owner's message**: *"Le compte rendu du 21 décembre est incomplet
+concernant les travaux réalisés localement le 14 décembre. Je demande une resynchronisation du
+projet."* — then the mandate LOT-05C-C in five parts: (1) documentary consolidation of ten local
+results, *"Ne pas inventer les détails manquants. Distinguer les résultats rapportés par le
+propriétaire des résultats vérifiés directement dans le cloud"*; (2) the preparation of LOT-05C-C,
+*"exclusivement dans le cloud"*; (3) the weekly watch, with v0.15.0 as its reference (handled
+outside this branch); (4) a new branch and draft PR, an independent review, a detailed report and
+grouped arbitrages, full CI; (5) restrictions: *"Aucune fusion. Aucune modification des PR
+existantes. Aucune migration effective du SDK de référence. Aucune régénération du jeu. Aucune
+utilisation de données privées. Aucune clôture d'anomalie. Aucun lancement du jeu. Aucune
+intervention sur la machine Linux."* The owner then sent the account of the local capture analysis
+M3-B-R of 2026-12-14, to be treated as reported.
+
+**What was done**: `docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` records each result in the owner's
+words, classed REPORTED (established / hypothesis / no detail) and with what is MISSING; it keeps
+M3-B-R's own split between established and hypothetical, and none of its private file names or
+paths. `docs/ANOMALIES.md` and `docs/BUG-007_DIAGNOSIS.md` gain dated notices pointing to it; no
+status changes. The only cloud verification is of the public SDK source: on the Vulkan path the
+pinned SDK does not halve shader-written float24 depth, where the D3D12 path does — a mechanism
+for the doubling M3-B-R measured, and **not** a demonstration that it is the cause.
+
+**Not done**: no result was verified on the owner's machine; nothing was inferred where the report
+gives no detail (`BUG-008`'s count, R-30/R-31's tree, H3/H6 ranks — questions Q-1 to Q-5).
+
+## F-099 — LOT-05C-C: the C-candidate, ReXGlue v0.15.0, built and compared
+
+**Date**: 2026-12-21. Part 2 of the mandate of F-098. The dossier is
+`docs/LOT-05C-C_SDK_V0150_STUDY.md`, its annex `docs/lot-05c-c/upstream_commits.md`.
+
+**Built**: flake input `rexglue-src-v0150` (`0a5135fadf3befbf7782a7417cef68c730c5b443`, the tag
+v0.15.0); `nix/rexglue-sdk-candidate-c.nix` (the B-candidate's derivation re-pointed, no patch);
+figures measured in the Nix sandbox (`nix/rexglue-sdk-candidate-c-figures.nix`);
+`tools/check_sdk_variant.py --expect candidate-c`; a `candidate-c` CI job. The nine-, ten- and
+eleven-patch SDKs, the three A builds and the B-candidate keep their store paths (checked).
+
+**Found**: no one of the seventeen patches applies to v0.15.0 or `development`; integrated upstream
+— 0001–0005, 0009, 0010 (0011 for loading), 0104–0106; still needed — 0006 (guest limiter), 0007
+(overlay), 0008 (saves, no equivalent anywhere); diagnostics still needed — 0101 (in part), 0102;
+0103 largely covered by upstream's underrun statistic. 0201's target line is unchanged upstream.
+v0.15.0 adds the XMA fixes `7e3ecfa5`/`7098dd81`, the jump-table fixes, `8409ef10` (keyboard-only
+keystrokes) and a module system with a section-digest check. The halving of shader-written depth on
+Vulkan is in **no release**: added on `development` by `aee7113c` (2026-12-18).
+
+**Recommended, not decided**: C replaces B as the reference for an eventual migration; A stays the
+working candidate; the depth lead is tested first by the setting the owner's analysis proposes, then
+by a runtime back-port on A. Arbitrages C-1 to C-5 are the owner's.
 

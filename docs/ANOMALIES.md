@@ -791,3 +791,26 @@ stood as a present-tense statement.
 
 **Nothing here changes a status**: `BUG-001` to `BUG-008` are open, and whether patch 0011 bears on
 any of them is a question for LOT-05C's comparison, **not started**.
+
+---
+
+## The owner's local results of 2026-12-14, reported 2026-12-21 — NOT verified in the cloud (F-098)
+
+The owner reported the results of the local mandates M1, M7, M2 (sessions R and G) and M3 (RenderDoc,
+and the capture analysis M3-B-R). They are recorded, in the owner's words and with what is missing,
+in `docs/LOT-05C-C_LOCAL_RESULTS_20261214.md`. **No status in this register changes: `BUG-001` to
+`BUG-008` all stay open.** In short, and every line **as reported**:
+
+| Anomaly | Reported on 2026-12-14 |
+|---|---|
+| `BUG-001` | reproduced during M2 session G |
+| `BUG-002` | the confetti are 8 draws of 1 000 small quads after all post-processing; in the image examined their depth test cannot reject a fragment, the buffer holding the title's rewritten depth **undivided**. That this is the whole explanation: **hypothesis** |
+| `BUG-003` | the haze appears at the output of a distance-fog pass, the blur at the output of a pass combining four reduced levels; **both read a depth the title rewrote and that is read back doubled** (all 15 captures). Causation: **hypothesis**. No gamma target in the captured scenes. Whether to split haze and blur is put to the owner |
+| `BUG-007` | not reproduced in R or G; M1 found a **recursive mutex** in our generated code (H6 lowered, open; H3 open); M7 keeps `sub_82050908` a **priority hypothesis** |
+| `BUG-008` | *"trois occurrences cumulées"* — not reconciled with the five occurrences above; put to the owner |
+
+The one thing checked in the cloud is in the SDK's public source: on the **Vulkan** path the pinned
+SDK does not halve float24 depth a shader writes, while the Direct3D 12 path does; upstream added
+the halving on `development` after v0.15.0 (`aee7113c`). A mechanism, **not** a demonstrated cause
+(`docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` §5).
+
