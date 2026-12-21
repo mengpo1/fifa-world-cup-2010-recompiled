@@ -6551,7 +6551,8 @@ M3-B-R's own split between established and hypothetical, and none of its private
 paths. `docs/ANOMALIES.md` and `docs/BUG-007_DIAGNOSIS.md` gain dated notices pointing to it; no
 status changes. The only cloud verification is of the public SDK source: on the Vulkan path the
 pinned SDK does not halve shader-written float24 depth, where the D3D12 path does — a mechanism
-for the doubling M3-B-R measured, and **not** a demonstration that it is the cause.
+for the doubling M3-B-R measured — its read-back step a hypothesis — and **not** a demonstration
+that it is the cause.
 
 **Not done**: no result was verified on the owner's machine; nothing was inferred where the report
 gives no detail (`BUG-008`'s count, R-30/R-31's tree, H3/H6 ranks — questions Q-1 to Q-5).
@@ -6563,7 +6564,7 @@ gives no detail (`BUG-008`'s count, R-30/R-31's tree, H3/H6 ranks — questions 
 
 **Built**: flake input `rexglue-src-v0150` (`0a5135fadf3befbf7782a7417cef68c730c5b443`, the tag
 v0.15.0); `nix/rexglue-sdk-candidate-c.nix` (the B-candidate's derivation re-pointed, no patch);
-figures measured in the Nix sandbox (`nix/rexglue-sdk-candidate-c-figures.nix`);
+figures measured in the Nix sandbox (`nix/rexglue-sdk-candidate-c-figures.nix`) and accepted by a second sandbox run of the committed tree (4 904 / 4 890 / 0 / 14), store path `9nniddc2…`;
 `tools/check_sdk_variant.py --expect candidate-c`; a `candidate-c` CI job. The nine-, ten- and
 eleven-patch SDKs, the three A builds and the B-candidate keep their store paths (checked).
 

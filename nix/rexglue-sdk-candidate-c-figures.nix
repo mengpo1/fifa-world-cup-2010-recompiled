@@ -11,7 +11,7 @@
 # (2 740 -> 3 121) except one more "init audit" test (13 -> 14); the PPC family is the same size
 # (1 756). The fourteenth skip is new: "A run limit stops the app with exit code 0" skips itself in
 # a Release build, by its own SKIP("the run limit handler is compiled out of Release")
-# (tests/unit/app/app_test.cpp:306 at v0.15.0). The thirteen others are the B-candidate's, by name.
+# (tests/unit/app/app_test.cpp:306-313 at v0.15.0). The thirteen others are the B-candidate's, by name.
 {
   total = 4904;
   passed = 4890;

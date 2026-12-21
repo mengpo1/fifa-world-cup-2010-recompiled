@@ -8,7 +8,7 @@ commit touches, most-touched first — and say nothing about relevance, which th
 
 Area keys: `codegen` = `src/codegen` and `resources/templates/codegen` (changes the generated
 code); `gpu` = `src/gpu`; `audio` = `src/apu`; `kernel` = `src/kernel`; `base` = `src/base`;
-`app` = `src/app`; `ui` = `src/ui`; `input` = `src/hid`; `storage` = `src/filesystem`;
+`app` = `src/app`; a commit under `src/kernel/xma` or `src/kernel/xboxkrnl/xboxkrnl_audio*` is filed as `audio` when it touches nothing else of the kernel (the mapping is by path prefix: `src/kernel/xboxkrnl/xboxkrnl_audio` matches before `src/kernel`, `src/kernel/xma` does not, so `7e3ecfa5` and `7098dd81` are **XMA decoder** commits whatever their area column shows); `ui` = `src/ui`; `input` = `src/hid`; `storage` = `src/filesystem`;
 `ppc` = `src/ppc`; `api` = `include/rex` (the installed headers a port compiles against);
 `tool` = `src/rexglue`; `build` = `cmake`, `CMakeLists.txt`; `other` = anything else
 (`src/xam`, `.clang-tidy`, ...).

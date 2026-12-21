@@ -45,8 +45,9 @@
 
 ## 1. Decision summary
 
-1. **v0.15.0 builds and passes its own suite in the Nix sandbox** (§9): **4 904 tests, 4 890 passed,
-   0 failed, 14 skipped**, every skip named. It is
+1. **v0.15.0 builds and passes its own suite in the Nix sandbox** (§9.2, run 2, on the committed
+   tree): **4 904 tests, 4 890 passed, 0 failed, 14 skipped**, every skip named. A CI job is added;
+   its first run is the second measurement. It is
    the B-candidate's derivation re-pointed at v0.15.0 with nothing else changed — the release's build
    needed no new workaround.
 2. **No one of the seventeen patches applies to v0.15.0, nor to `development`** — `git apply --check`
@@ -68,10 +69,11 @@
 5. **The strongest new lead is not in v0.15.0.** Upstream added, on **2026-12-18 and on
    `development` only** (`aee7113c`, #794), the **halving of shader-written float24 depth on the
    Vulkan path** that the Direct3D 12 path already had. Read in the source (`docs/LOT-05C-C_LOCAL_RESULTS_20261214.md`
-   §5), its absence is a mechanism for the **doubled depth** the owner's M3-B-R analysis measured in
+   §5), its absence **would be** a mechanism for the **doubled depth** (the read-back step is a
+   HYPOTHESIS: no read-back code is cited) the owner's M3-B-R analysis measured in
    all 15 captures. **No release carries it**, so neither B nor C has it; A could have it only as a
    back-port. That is a choice for the owner (§13, arbitrage C-3).
-6. **`development` after v0.15.0 is not a candidate now**: in two days (2026-12-18 to 12-20) it
+6. **`development` after v0.15.0 is not a candidate now**: over three days of commit dates (2026-12-18 to 12-20) it
    rewrote much of the GPU — **247 files under `src/gpu` changed, +56 988 / −44 397 lines** — in a
    wave titled *"… like the console"* (#785–#799), moved the shader front end (`d38f79aa`), and
    removed a setting (`allow_invalid_fetch_constants`, `40a04b14`). It is unreleased and moving daily.
@@ -107,11 +109,11 @@ All 71 commits are in annex A §A.1. **What each says is ESTABLISHED** (subject,
 | **audio, XMA** | `7e3ecfa5` (#738) free the AVPacket, keep the init read offset, fix the context **merge and drain**; `7098dd81` (#737) **split XMA1 frame headers across 2 KB packets**. Both add decoder tests (450 lines). `src/apu/audio_system.cpp` (the host driver, and its underrun counter) is **byte-identical** to v0.14.0 | the guest-side decoder, not the host driver | **`BUG-001`** (crackle): the strongest audio lead upstream offers; whether our title's streams hit either case is **not verifiable here** |
 | **GPU — performance** | `b20cd66b` reuse Vulkan descriptors; `a76ac54c` end submissions without waiting for pipeline creation; `84f1c449` share pipelines across alpha factors and D3D12 depth bias, translate stored shaders on several threads; `9081b98d`, `3c435833` specialise FSI / ROV pixel shaders; `695e8878` skip the shared-memory lock when every page is valid; `510311a4`, `e7f7b1da`, `b319ecd1`, `d3c0c71b`, `7d94ffa0` | cost, not rendering — by their subjects. `695e8878` **restructures the loop of `cf75b89`** (= our 0010), behaviour declared kept | frame time; 0010's pin-specific check (§5) |
 | **GPU — correctness** | `0cb389b4` (#761) exact write invalidation and **the physical heap's write listeners fixed**: a write-watched host page stays read-only so the watch fires, and listeners are called for the whole range of a page made valid; `0e2b759a` a D3D12/DXGI presenter reference (Windows) | stale GPU copies of CPU-written memory | `BUG-002`/`BUG-003` only remotely; `BUG-008` **not** (the `Release failed …` path is not what it changes) |
-| **render targets** | `src/gpu/xenos/pipeline/render_target/cache.cpp` +77/−12 (`e7f7b1da`, reuse idle host render targets when a surface moves its EDRAM base). **The EDRAM-wrap expression 0201 changes is unchanged** (`cache.cpp:531`, §7) | — | `BUG-003` remotely |
+| **render targets** | `src/gpu/xenos/pipeline/render_target/cache.cpp` +77/−12 (`e7f7b1da` +72/−12, reuse idle host render targets when a surface moves its EDRAM base; `71a2d5c3` +5). **The EDRAM-wrap expression 0201 changes is unchanged** (`cache.cpp:531`, §7) | — | `BUG-003` remotely |
 | **codegen** | jump tables: `5f7e1d4b` bound from the branch before the dispatch (closes upstream #740), `7d8175ef` only an `mtspr` to CTR is the `mtctr`, `aeaeaddb` shifted half-word tables read 2 bytes per entry, `ee8bbf4f` index writes found from the decoder; `8080d38e` the **section digest** of each binary written into its `PPCImage`; `576ec3d3` **one generated tree per variant**; `e8b02711` named addresses per variant. `src/codegen` + templates: **42 files, +1 680 / −193** | **changes generated code** | jump-table misreads would be **wrong control flow in the recompiled title** — a class of defect H1/H3 of `BUG-007` cannot rule out; **not shown** to concern any table of ours |
 | **kernel, modules, loading** | `f490093f` recompiled code loaded through a module `TitleApp` adds; `d21d8a72` `IRecompiledImage`, `RecompiledModule`; `fa3a7cff` `IModuleLoader` and a lock over the module lists; `47ca3c8d` modules started in the order of declared needs; `fcc64b31` `rex::Module`, `REX_SERVES`, `REX_NEEDS`; `c039547d` XAM interfaces required at Connect; `9cdb7979`/`a40b6280`/`737aed29` core modules kept across runs, in-process reload, title restart; **`c2cc6aef` refuses a game executable whose section digest differs from the recompiled code**; `0c497709` **API floor 0.15** | the module system a port plugs into | migration cost (§11); `fifadllzf.xex` is a second module (F-023) and will be loaded through `RecompiledModule` |
-| **synchronisation, threads** | `50afe3e7` a host thread counted from creation to its exit signal; `ce86f371`, `796d9db6` timing assumptions removed from sync and audio tests. **`src/base/threading_posix.cpp`, `src/kernel/xthread.cpp`, `src/kernel/kernel_thread.cpp`: no change** | test robustness more than runtime | F-042's class of flaky test, upstream |
-| **PowerPC atomics, the global lock** | **none.** `REX_ENTER_GLOBAL_LOCK` is still `ctx.msr &= ~0x8000` at v0.15.0 and at `development` (`resources/templates/codegen/pch_h.inja:253`), as from v0.11.0 | — | **H3/H6**: M1 found a **recursive mutex** in our builds (part 1, result 1), so **any** migration (B or C) still **removes the process-wide serialisation** of `mtmsrd r13` regions — the regression risk LOT-05C-A §4 named stands, unchanged by v0.15.0 |
+| **synchronisation, threads** | `50afe3e7` a host thread counted from creation to its exit signal; `ce86f371`, `796d9db6` timing assumptions removed from sync and audio tests. `src/kernel/kernel_thread.cpp` **unchanged**; `src/base/threading_posix.cpp` changed **only** by `50afe3e7` (+3/−1, thread accounting: `AddThread`/`RemoveThread`) | test robustness more than runtime | F-042's class of flaky test, upstream |
+| **PowerPC atomics, the global lock** | **none.** `REX_ENTER_GLOBAL_LOCK` is still `ctx.msr &= ~0x8000` at v0.15.0 and at `development` (`resources/templates/codegen/pch_h.inja:253`), as from v0.11.0 | — | **H3/H6**: M1 found a **recursive mutex** in our builds (part 1, result 1 — **reported by the owner, not verified here**), so **any** migration (B or C) still **removes the process-wide serialisation** of `mtmsrd r13` regions — the regression risk LOT-05C-A §4 named stands, unchanged by v0.15.0 |
 | **storage, saves** | `bcc3e9d5` project manifests discovered, `init` without an XEX; `9882047b` `title.update_root` documented as the `update:` mount only; `d2180219` `SaveSettings` (the **host app's** settings). **The content-enumeration files are unchanged** except an unrelated `RtlDebugPrint` route (`fcf7cb5d`) | — | `BUG-005` concerns the **title's** settings; `SaveSettings` is not shown to touch them (HYPOTHESIS that it does not). **0008's case is still not handled** (§5) |
 | **input** | `8409ef10` (#759) **`DEVICE_NOT_CONNECTED` for keyboard-only keystroke queries without `mnk_passthrough`** (`src/xam/input_convert.h`, with a test) | how a keyboard-only query is answered | **`BUG-006`** (keyboard): to be read against F-077's one-line configuration; a lead, not a finding |
 | **macOS Apple Silicon** | `3bcddc42` **the mac-amd64 release build removed**: v0.15.0 is released for `win-amd64`, **`mac-arm64`**, `linux-amd64`, `linux-arm64` | Intel Macs dropped upstream; Apple Silicon kept | LOT-06 targets Apple Silicon only — no loss |
@@ -129,7 +131,7 @@ Annex A §A.2 lists them. They fall in three groups.
 | **GPU fixes, 2026-12-19/20** | `40a04b14` fetch constants of every type read, **`allow_invalid_fetch_constants` removed**; `42528e4c` exponent bias of 0 skipped (the code our 0009 back-ported is touched again); `130ba12d` impossible texture fetch constants rejected; `778e888a` stacked layers in 1/32 steps; `e9569cb9`, `b4450574`, `a42a8bc0`, `f82c5707`, `173734e0`, `dd1c28ae` float16 and fraction rounding; `4fb250cf`, `1ba3b813`, `5c7edef7`; `d38f79aa` the shader front end moved to `rexxenos` | correctness at the bit level | a migration to this would re-open 0009's and 0010's ground |
 | **other** | `61a0caf3` codegen `vrlb` implemented (#806); `1cce86e4` `XUserMuteListQuery`; `98d64e9e` (#772) `SDL_PumpEvents` posted to the UI thread (input) | — | `98d64e9e` touches the SDL input pump — `BUG-006` remotely |
 
-**Reading.** This is the stretch upstream is moving fastest on, two days before this study. It holds
+**Reading.** This is the stretch upstream is moving fastest on, in the three days before this study. It holds
 the one change most directly tied to the owner's M3-B-R measurement, but as part of a commit of
 40 files. **Adopting `development` is not proposed**; **back-porting one hunk of `aee7113c` is** put
 to the owner (§13, C-3), with its limits.
@@ -224,7 +226,7 @@ both stay on the pin.
 | **Vulkan** | descriptors, submissions, pipelines (perf) | `aee7113c` oDepth halving, formats, EDRAM aliasing, MoltenVK limits | **no** |
 | **codegen** | jump tables ×4, section digest, per-variant trees | `vrlb` | **no** — and A must not have them: they change generated code (F-096) |
 | **synchronisation** | `50afe3e7`, test timing | — | v0.14.0's three revisions (`d48a36c`, `8585745`, `5899c92`) are in B and C, **not in A** |
-| **global lock** | unchanged: an `msr` bit | unchanged | A keeps the **mutex** (M1) |
+| **global lock** | unchanged: an `msr` bit | unchanged | A keeps the **mutex** (M1, reported) |
 | **module loading** | module system, digests, reload, API floor | — | A keeps 0002/0003/0011 |
 | **storage** | manifests, `update:` mount doc, `SaveSettings` (host) | — | A keeps 0005, 0008 |
 | **macOS Apple Silicon** | `mac-arm64` kept, `mac-amd64` dropped | MoltenVK-specific paths in #791/#794 | the pin predates `8b1933da` (arm64 fault decoding, v0.13.0) and the MoltenVK packaging (v0.13.1) — **LOT-06 on the pin would need back-ports** (LOT-05C-A §4) |
@@ -250,7 +252,7 @@ both stay on the pin.
 | Run | Where, as whom | Tests | Passed | Failed | Skipped | Verdict |
 |---|---|---|---|---|---|---|
 | 1 | **Nix sandbox**, unprivileged build user, with the **B-candidate's figures** standing in (4 522 / 4 509 / 13) | **4 904** | **4 890** | **0** | **14** | ctest exit 0; **refused by the derivation's own check** — *"REFUSED: 6 anomaly(ies)"*: the totals, the passes and the skip count differ from the expectation. The check works on this release; the run gave the figures |
-| 2 | Nix sandbox, with the figures of run 1 written into `nix/rexglue-sdk-candidate-c-figures.nix` | RUN2_TESTS | RUN2_PASSED | RUN2_FAILED | RUN2_SKIPPED | RUN2_VERDICT |
+| 2 | Nix sandbox, with the figures of run 1 written into `nix/rexglue-sdk-candidate-c-figures.nix` — the committed tree | **4 904** | **4 890** | **0** | **14** | **accepted**: ctest exit 0; *"OK: 4904 tests, 4890 passed, 0 failed as expected, 14 skipped, 1 name(s) shared as declared; the log and the JUnit report hold the same tests with the same verdicts"*; *"OK: 4904 verdicts; … the 14 skipped test(s) are the ones named; 3121 'unit.*', 1756 'ppc.*', 14 'init audit *', …"*. `tools/check_sdk_variant.py --expect candidate-c` accepts `/nix/store/9nniddc2pdjaq3dl0xfva5rhxgwmnhzq-rexglue-sdk-0.15.0-candidate-c`. **CI is the second measurement**: the `candidate-c` job had not run when this was written |
 
 **Read from run 1's log** (ESTABLISHED): every test belongs to one of the B-candidate's eight
 families — `unit.` **3 121** (v0.14.0: 2 740), `ppc.` **1 756** (unchanged), `init audit ` **14**
@@ -259,11 +261,14 @@ test; **one name is still shared by two different tests** (`unit.a text prompt r
 text`), and no other; **no failure** (F-009's five stay fixed); the **14 skips** are the
 B-candidate's 13, by name, **plus** *"A run limit stops the app with exit code 0"*, which skips
 itself in a Release build (`SKIP("the run limit handler is compiled out of Release")`,
-`tests/unit/app/app_test.cpp:306` at v0.15.0). The build needed **no** change to the B-candidate's
+`tests/unit/app/app_test.cpp:306–313` at v0.15.0). The build needed **no** change to the B-candidate's
 recipe: the same PowerPC binutils treatment (F-008), the same relative install folders, the same
 `rexglue_tests` target, the PPC tests on.
 
 ### 9.3 What did not move — ESTABLISHED, run here
+
+Run again on the committed tree, after run 2 (an earlier evaluation, before the figures were
+written, gave the C-candidate the path of run 1's refused derivation, `0ilj9dqm…`):
 
 ```
 tools/check_sdk_variant.py --evaluate
@@ -275,7 +280,7 @@ tools/check_candidate_a.py evaluate
   ok    rexglue-sdk-candidate-a        /nix/store/8bsjj9ir…-rexglue-sdk-0.10.1-candidate-a, its own
   ok    rexglue-sdk-candidate-a-diag   /nix/store/1qd1na95…-rexglue-sdk-0.10.1-candidate-a-diag, its own
   ok    rexglue-sdk-candidate-b        /nix/store/sbya74qx…-rexglue-sdk-0.14.0-candidate-b, its own
-  ok    rexglue-sdk-candidate-c        /nix/store/0ilj9dqm…-rexglue-sdk-0.15.0-candidate-c, its own
+  ok    rexglue-sdk-candidate-c        /nix/store/9nniddc2…-rexglue-sdk-0.15.0-candidate-c, its own
   ok    rexglue-sdk-experimental-edram /nix/store/09898jiv…-rexglue-sdk-0.10.1-experimental-edram, its own
 ```
 
@@ -295,10 +300,10 @@ The B-candidate's path is the one `docs/LOT-05C-B_IMPLEMENTATION.md` §6.2 recor
 
 | Criterion | **A** — pin + 11 + 6 | **B** — v0.14.0 | **C** — v0.15.0 |
 |---|---|---|---|
-| state | built, tested, in CI; regeneration **authorised** (F-096); M4/M5 prepared | built, tested (4 522 / 4 509 / 0 / 13), in CI; port **not** re-targeted; regeneration **not** authorised | built, tested (4 904 / 4 890 / 0 / 14, §9.2), in CI from this lot; port **not** re-targeted; regeneration **not** authorised |
+| state | built, tested, in CI; regeneration **authorised** (F-096); M4/M5 prepared | built, tested (4 522 / 4 509 / 0 / 13), in CI; port **not** re-targeted; regeneration **not** authorised | built, tested in the sandbox (4 904 / 4 890 / 0 / 14, §9.2 run 2); a CI job added by this lot; port **not** re-targeted; regeneration **not** authorised |
 | generated code | **identical** to the current candidate (A's rule) | regenerated, different generator | regenerated, different generator **again** (jump tables, digests, variants) |
 | comparability with LOT-05B and the 2026-12-14 sessions | **kept** | lost | lost |
-| global lock | **mutex** (as measured, M1) | `msr` bit | `msr` bit |
+| global lock | **mutex** (M1, as the owner reported it) | `msr` bit | `msr` bit |
 | `BUG-001` audio | diagnostic 0103 only | v0.11–v0.13 XMA fixes | **+ `7e3ecfa5`, `7098dd81`** |
 | `BUG-002`/`003` depth lead (M3-B-R) | **gap** — testable now by a setting or a back-port | gap | **gap** |
 | `BUG-003` gamma | 0104 (= `87bf97d2`) | `87bf97d2` | `87bf97d2` |
@@ -334,7 +339,7 @@ The B-candidate's path is the one `docs/LOT-05C-B_IMPLEMENTATION.md` §6.2 recor
 | the manifest: `sdk_version = "0.10.0"` → 0.15; per-variant trees; `function_table_base` kept | low | the digest written by the generator must match our edition's `default.xex` and `fifadllzf.xex` (F-020); a mismatch is **refused at start** (`c2cc6aef`) — protective |
 | **regeneration** of both modules with v0.15.0's generator | **needs the owner's authorisation** (not given for B or C) | **every figure of LOT-05B and of 2026-12-14 restarts**; jump-table changes alter control flow where tables were misread before — a fix or a change in behaviour |
 | rewrite 0006 (guest limiter), 0007 (overlay), 0008 (saves); 0011's tests re-expressed; 0101/0102 if wanted | **medium** | 0008's symptom returns if forgotten |
-| the global lock becomes an `msr` bit | none to write | **H3/H6 regression risk**: the process-wide serialisation M1 found in our builds disappears (§3) |
+| the global lock becomes an `msr` bit | none to write | **H3/H6 regression risk**: the process-wide serialisation M1 found in our builds (reported) disappears (§3) |
 | CI: `tools/check_vertex_fetch_sync.py` and the pin's figures retired, new figures | low | must be done **without** editing the protected tools in place (they stay for the pin) |
 | Windows | upstream builds `win-amd64`; our `build.ps1` path untouched | not built here |
 | macOS | upstream releases `mac-arm64` | MoltenVK paths are on `development`, not v0.15.0 |
@@ -385,4 +390,27 @@ and repeated in the report to the owner.
 
 ## 15. The independent review
 
-REVIEW_PLACEHOLDER
+An independent reviewer — a separate agent with no part in the writing, given the commit and the
+upstream sources, read-only — reviewed the first commit of this lot (`936fb6e`). **Verdict:
+favourable with reserves.** It verified, against the upstream worktrees, the ancestry of every
+commit cited, the commit counts (71 + the release merge; 34 after `77a1becb`; 18 in the nightly),
+the GPU and codegen line counts, every file and line of the oDepth reading, the 0008, 0201, 0101,
+0102, 0103 and 0106 reads, that no patch applies, the test figures against the log, the argument
+formats of the protected checkers, that the protected files and the B-candidate's derivation are
+byte-unchanged, and that no private path, name or file name appears. Its reserves, all treated in the
+next commit:
+
+| | Reserve | Treated |
+|---|---|---|
+| **R-47** | §9.2 run 2 and §15 were placeholders | filled: run 2's two OK lines and store path; this section |
+| **R-48** | "builds and passes" and "in CI" were written when only run 1, **refused**, had finished | §1, §10, F-099 and the roadmap now cite **run 2** (accepted, on the committed tree) and say a CI job is **added**, its first run being the second measurement |
+| **R-49** | §9.3 gave the C-candidate run 1's store path (`0ilj9dqm…`), not the committed tree's | evaluation run again on the final tree: `9nniddc2…`; the earlier path is named as such |
+| **R-50** | the synchronisation row said `threading_posix.cpp` and `xthread.cpp` were unchanged | `threading_posix.cpp` is changed by `50afe3e7` only (+3/−1); `xthread.cpp` exists in neither release and is dropped; `kernel_thread.cpp` unchanged |
+| **R-51** | *"mutex récursif confirmé"* was written as M1's outcome (a), and as a finding in this study | part 1 now says **consistent with** (a), the trees not being stated; here and in `BUG-007_DIAGNOSIS.md` the mutex is marked **reported** |
+| **R-52** | the read-back half of the doubling mechanism had no code reference | classed a **HYPOTHESIS** in part 1 §5, in §1 and in F-098 ("would be a mechanism") |
+| **R-53** | the SKIP line is `app_test.cpp:313`, not `:306` | `:306–313` |
+| **R-54** | `cache.cpp` +77/−12 is `e7f7b1da` (+72/−12) **and** `71a2d5c3` (+5) | both named |
+| **R-55** | the annex files `7e3ecfa5` as `audio` though its key defines audio as `src/apu` | the key now states the path-prefix rule that files XMA kernel commits as `audio` |
+| **R-56** | the GPU wave spans three calendar days of commit dates | "over three days of commit dates" |
+
+The review of this lot's **final** state is the owner's to have redone, as for every lot.

@@ -262,8 +262,9 @@ it returns `X_STATUS_SUCCESS` says nothing about what it wrote, or failed to wri
 > owner's report of the local mandate M1 (run 2026-12-14, not verified in the cloud): *"M1 terminé :
 > mutex récursif confirmé"* and *"R-30 et R-31 : provenance de l'ancien portage à corriger"*. The
 > generated code R-30 and R-31 were checked against came from **the old port**, not from this
-> port's candidate, whose `REX_ENTER_GLOBAL_LOCK` takes a **recursive mutex**. So the sentence
-> *"not a lock, and it excludes nothing"* does **not** describe our builds. The owner lowered **H6**
+> port's candidate, whose `REX_ENTER_GLOBAL_LOCK` takes a **recursive mutex** as reported (for
+> which tree(s) is not stated). So, as far as the report goes, the sentence *"not a lock, and it
+> excludes nothing"* does **not** describe our builds. The owner lowered **H6**
 > (open) and kept **H3** open. Which tree, which SDK, and which counts below carry over are **not
 > stated** in the report and are asked (`docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` §1, §6); the
 > correction itself is not written ahead of them.
