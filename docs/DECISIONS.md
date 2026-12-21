@@ -6580,3 +6580,40 @@ Vulkan is in **no release**: added on `development` by `aee7113c` (2026-12-18).
 working candidate; the depth lead is tested first by the setting the owner's analysis proposes, then
 by a runtime back-port on A. Arbitrages C-1 to C-5 are the owner's.
 
+
+## F-100 — LOT-05C-D: patch 0107, the float24 oDepth halving of `aee7113c`, back-ported alone
+
+**Date**: 2026-12-21. **The owner's mandate**: *"Nouveau mandat — LOT-05C-D. Rétroportage ciblé de
+la correction de profondeur 0107."* Context reported by the owner, **not verified in the cloud**:
+M3-B-R, depth read back doubled in 15 captures; M3-C, with `depth_float24_convert_in_pixel_shader`,
+20 concordant captures, the factor two, the excessive veil and the general blur gone; M3-C2, a
+satisfactory visual validation without RenderDoc, no perceptible regression, the audio crackle
+persisting. *"Rétroporter uniquement la correction Float24 oDepth du commit amont
+aee7113c6ca18eb981d4b68edfd2b32ba96d6a27, ReXGlue #794. Ne pas importer l'intégralité du commit."*
+Restrictions: *"Aucune fusion. Aucune migration globale du SDK. Aucune donnée privée. Aucune
+régénération du jeu. Aucune clôture d'anomalie."* The dossier is
+`docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`.
+
+**Done, in the cloud**: `patches/rexglue-sdk-candidate-a-depth/0107-…` — the one hunk of
+`aee7113c` that halves shader-written float24 depth on the SPIR-V path, rewritten for the pin's names
+(every identifier it needs exists at the pin), plus upstream's test adapted and four more cases in a
+test program of its own; `nix/rexglue-sdk-candidate-a-depth.nix`, an override of the A-candidate
+(attribute `rexglue-sdk-candidate-a-depth`); `tools/check_depth_fix.py` (`patch`, `source`,
+`installed`, `evaluate`) and its tests; `tools/check_sdk_variant.py --expect candidate-a-depth`; the
+A-candidate's store path recorded in `nix/candidate-sdk.json`; a CI job building A and A+0107 side by
+side and comparing their installed trees. The A-candidate's derivation, patch list and checker are
+**not modified**.
+
+**Measured**: A rebuilt here, `8bsjj9ir…`, 1 698 / 1 689 / 5 known failures / 4 skipped (LOT-05C-B's
+figures); A+0107, 1 703 / 1 694 / 5 / 4, the five new tests passed, the other 1 698 verdicts identical
+to A's; the test fails on A's translator exactly where it should (2 of 5); SPIR-V valid, and
+byte-identical between A and A+0107 except for depth-writing shaders outside the conversion modes; the
+installed trees identical except the GPU module (the code generator and the runtime the same code).
+No shader cache needs invalidating: the SDK stores microcode and pipeline descriptions, never SPIR-V.
+The read-back half of the doubling (LOT-05C-C's R-52) is now cited in the source: transfers and EDRAM
+dumps read host depth as halved.
+
+**Not done, by the mandate**: no merge, no SDK migration, no regeneration, no launch, no private data,
+no anomaly closed. **Put to the owner**: D-1 (the local protocol M3-D, four configurations, no
+regeneration needed), D-2 (folding 0107 into A after M3-D), D-3 (the setting stays off meanwhile),
+D-4 (F-096 and A+0107).

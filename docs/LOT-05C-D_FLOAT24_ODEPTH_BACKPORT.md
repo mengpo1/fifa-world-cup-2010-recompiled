@@ -1,0 +1,450 @@
+# LOT-05C-D — Patch 0107: the float24 oDepth halving of upstream `aee7113c`, back-ported alone
+
+> **Mandate.** The owner, 2026-12-21: *"Rétroportage ciblé de la correction de profondeur 0107.
+> […] Rétroporter uniquement la correction Float24 oDepth du commit amont
+> aee7113c6ca18eb981d4b68edfd2b32ba96d6a27, ReXGlue #794. Ne pas importer l'intégralité du commit."*
+> Requirements: study the fix's exact dependencies; create 0107 alone; keep the original
+> A-candidate reproducible; prepare a distinct A+0107 variant; check that code generation does not
+> change; adapt upstream's regression test; check there is no double conversion when the
+> experimental setting is already on; check the float24 paths and the other formats; study the
+> existing shader caches and whether they must be invalidated; compile and run the synthetic tests;
+> compare with the original A-candidate; prepare the local protocol comparing with the setting;
+> update the conclusions on 0104, `BUG-002` and `BUG-003`. Delivery: a new branch and a dedicated
+> draft PR, an independent review and full CI, a report of results, limits and residual arbitrages.
+> *"Aucune fusion. Aucune migration globale du SDK. Aucune donnée privée. Aucune régénération du jeu.
+> Aucune clôture d'anomalie."* Recorded in `docs/DECISIONS.md` **F-100**.
+>
+> **The owner's local context, as reported on 2026-12-21 — NOT verified in the cloud**: *M3-B-R*,
+> depth read back at twice its value in 15 captures; *M3-C*, `depth_float24_convert_in_pixel_shader`
+> on: 20 concordant captures, the factor two, the excessive veil and the general blur gone; *M3-C2*,
+> confirmation without RenderDoc, a satisfactory visual validation, no perceptible regression; the
+> audio crackle persists.
+>
+> **Classes**, as in LOT-05C-A and -C: **ESTABLISHED** (read in a source, a diff, a log or a build,
+> with its reference, or measured here), **HYPOTHESIS** (fits the facts, not shown), **REPORTED**
+> (the owner's local result, not verified here), **NOT VERIFIABLE HERE** (needs the owner's machine,
+> the game or a GPU). Everything below was done in the cloud; the game was not launched and no
+> private data was read.
+
+---
+
+## 0. References
+
+| | Reference |
+|---|---|
+| base | `claude/project-thread-29r6j0` @ **`a55400b74c4cf8e83a96fcb126a44a187962d05c`** — the head of LOT-05C-C's draft PR nº 5 — **read, not modified**. Work branch `claude/project-thread-sp9r9d`; its own draft PR targets `claude/project-thread-29r6j0`, so its diff is this lot alone and PR nº 1, 3, 4 and 5 do not change |
+| upstream commit | **`aee7113c6ca18eb981d4b68edfd2b32ba96d6a27`** (2026-12-18, #794, Rien G, co-authored by Tom), *"feat(gpu): complete the render target formats, EDRAM aliasing and primitive types on Vulkan"*: **40 files, +3 481 / −219**, on `development` only, in no release. Read from a public clone, read-only |
+| the pin | `bd833a2ab69d305f99ddf57418fc38ffec8af93d` (v0.10.1); the A-candidate = pin + 11 + `0101–0106` |
+| A-candidate | `rexglue-sdk-candidate-a`, **`/nix/store/8bsjj9irdrh4zlndr9497f5c55x7yaai-rexglue-sdk-0.10.1-candidate-a`** — the path LOT-05C-C recorded, **unchanged** and now recorded in `nix/candidate-sdk.json` (`candidate_a`) |
+| **A+0107** | `rexglue-sdk-candidate-a-depth`, `nix/rexglue-sdk-candidate-a-depth.nix`, patch `patches/rexglue-sdk-candidate-a-depth/0107-halve-shader-written-float24-depth-on-vulkan.patch` — **this lot** |
+
+---
+
+## 1. Summary
+
+1. **The fix is 14 lines in one function**, `SPIRVShaderTranslator::CompleteFragmentShaderInMain`
+   (upstream `spirv_translator_rb.cpp`, the `else if` added after the float24 conversion branch).
+   **Every identifier it uses exists at the pin** under the pin's spelling; it depends on **no other
+   hunk** of `aee7113c` (§2). ESTABLISHED.
+2. **0107 is that hunk alone**, rewritten for the pin's names, plus upstream's test adapted and four
+   more cases, in a test program of its own (§3). It touches **three files**: the SPIR-V render
+   backend, the unit-test CMake file and the new test. No Direct3D 12 file, no installed header, no
+   code generator (§4). ESTABLISHED (`tools/check_depth_fix.py patch`, `tools/check_candidate_a.py
+   patches --dir …`).
+3. **The A-candidate is untouched and reproducible**: its derivation, patch list and checker are not
+   edited; it still evaluates to `8bsjj9ir…` (recorded and checked in CI); it was **rebuilt here**
+   with the same figures as LOT-05C-B (1 698 tests, 1 689 passed, 5 known failures, 4 skipped) (§5).
+4. **A+0107 is a distinct build**: 1 703 tests, 1 694 passed, the same 5 known failures, 4 skipped;
+   **the five new tests pass**, and **the 1 698 other verdicts are identical to A's** (§5).
+5. **Code generation does not change**, shown on the installed trees: between A and A+0107, **1 234
+   files are byte-identical**, the code generator `bin/rexglue`, `librexruntime.so` and
+   `libTracyClient.so` have **identical code and data** (only the loader's RUNPATH bookkeeping moved,
+   because the two builds' own store paths differ in length), and only the Xenos GPU module differs
+   (`.ltext` +352 bytes) besides the build's two records (§6). ESTABLISHED.
+6. **No double conversion**: the halving is the `else` of the conversion branch that
+   `depth_float24_convert_in_pixel_shader` selects. Tested both structurally and on the SPIR-V: with
+   the conversion modes, **A and A+0107 produce byte-identical SPIR-V** (§7). ESTABLISHED.
+7. **Only float24 is halved**: the select is on `kSysFlag_DepthFloat24`, which the Vulkan command
+   processor sets for `kD24FS8` only; for `kD24S8` the depth passes through unchanged. Colour-only
+   shaders and the fragment-shader-interlock path produce **byte-identical SPIR-V** with and without
+   0107 (§7). ESTABLISHED (translation); the effect on a GPU is NOT VERIFIABLE HERE.
+8. **No shader cache needs invalidating**: the SDK's persistent storage holds **guest microcode and
+   pipeline descriptions, never SPIR-V**, and re-translates at every start with the running
+   translator; 0107 changes no stored layout (§8). ESTABLISHED. For clean comparisons the protocol
+   uses a separate, empty cache folder per configuration anyway.
+9. **The read-back half of the doubling is now cited in the source**: every Vulkan path that turns a
+   host depth back into guest float24 — ownership transfers and the dumps to EDRAM before a resolve —
+   assumes the halved convention (`remap_from_0_to_0_5 = true`), so an unhalved oDepth comes back
+   **doubled**. This closes LOT-05C-C's reserve R-52 at the level of the source. Whether the title's
+   frames go through it is the owner's measurement (§9).
+10. **The local protocol M3-D** (§10) compares four configurations on M3-B-R's scenes — A, A with the
+    setting, A+0107, A+0107 with the setting — and says what each outcome would mean. It needs the
+    owner's authorisation (§13, D-1).
+
+---
+
+## 2. The fix and its dependencies
+
+### 2.1 What upstream changed in that function
+
+`aee7113c` touches `src/gpu/xenos/pipeline/shader/spirv_translator_rb.cpp` in **four** places
+(+43 / −6). Only the fourth is the oDepth halving:
+
+| Hunk | What | Imported? |
+|---|---|---|
+| `@@ -573` | alpha-to-coverage: divide the pixel position by the resolution scale | **no** — another fix (alpha to coverage at a resolution scale) |
+| `@@ -643` | alpha-to-coverage thresholds reordered (0.25, 0.5, 0.75, 1.0) | **no** |
+| `@@ -1331`, `@@ -1350` | premultiplied alpha with a 16-bit fixed source scaled by 32, and alpha times source alpha | **no** — needs a new modification bit (`premultiply_source_alpha_fixed16_scaled`) and upstream's `Modification::kVersion` bump that goes with it |
+| **`@@ -1393`** | **`else if (GetCurrentShader().IsDepthWritten())`: *"Float24 oDepth is scaled 0...1 to host 0...0.5, viewport scaling skips oDepth"*; `depth * 0.5` selected by `kSysFlagDepthFloat24`** | **yes — 0107** |
+
+The other 39 files of `aee7113c` (render-target formats, EDRAM aliasing, primitive types,
+tessellation, the D3D12 alpha-to-mask and premultiply changes, 13 test files) are **not** imported.
+
+### 2.2 What the hunk needs, and where the pin has it
+
+| Upstream (at `aee7113c`) | The pin (`bd833a2`) | Where |
+|---|---|---|
+| the enclosing block `if (!edram_fragment_shader_interlock_ && output_fragment_depth_ != spv::NoResult)` and its float24 conversion branch | **the same block and branch** | `src/graphics/pipeline/shader/spirv_translator_rb.cpp:1368–1406` |
+| `GetCurrentShader().IsDepthWritten()` | `current_shader().writes_depth()` | `include/rex/graphics/pipeline/shader/shader.h:934` |
+| `output_fragment_depth_`, declared when the shader writes depth | the same; declared when `writes_depth() \|\| float24_depth_conversion` | `src/graphics/pipeline/shader/spirv_translator.cpp:2970–2977` |
+| `main_system_constant_flags_` | the same, loaded at the start of `main` | `spirv_translator.cpp:473–479` |
+| `kSysFlagDepthFloat24` | `kSysFlag_DepthFloat24` | `include/rex/graphics/pipeline/shader/spirv_translator.h:187` |
+| the flag set by the Vulkan command processor for float24 | **set, for `kD24FS8` only** | `src/graphics/vulkan/command_processor.cpp:6004–6007` |
+| `type_bool`, `type_uint`, `type_float`, `const_uint_0` | `type_bool_`, `type_uint_`, `type_float_`, `const_uint_0_` | members of the pin's translator |
+| `CreateNoContractionBinOp`, `createTriOp` | `createNoContractionBinOp`, `createTriOp` | `spirv_builder.h:38`; glslang's builder |
+
+So the hunk needs **nothing** the pin lacks: no new system constant, no new flag, no modification
+bit, no header change. ESTABLISHED.
+
+### 2.3 The Direct3D 12 side, for comparison
+
+The pin's DXBC translator already does the same thing for `oDepth`
+(`dxbc_translator_om.cpp:1575–1588`, `CompletePixelShader_DSV_DepthTo24Bit`: *"if not converting,
+but the shader writes depth explicitly, for float24, need to scale it from guest 0...1 to host
+0...0.5 … as viewport scaling doesn't apply to oDepth"*). 0107 brings the Vulkan path to that
+behaviour and **does not touch the D3D12 path** (checked on the source by `check_depth_fix.py source`).
+
+---
+
+## 3. Patch 0107
+
+| | |
+|---|---|
+| file | `patches/rexglue-sdk-candidate-a-depth/0107-halve-shader-written-float24-depth-on-vulkan.patch` |
+| applies on | the A-candidate's tree (pin + 11 + 0101–0106); checked with `patch --dry-run` and in the derivation |
+| `src/graphics/pipeline/shader/spirv_translator_rb.cpp` | **+16**: the `else if (current_shader().writes_depth())` branch — load `gl_FragDepth`, `(flags & kSysFlag_DepthFloat24) != 0`, store `select(cond, depth * 0.5, depth)`; the comment names `aee7113c` |
+| `tests/unit/CMakeLists.txt` | **+54**: a test program `spirv_translator_tests`, Vulkan builds only, compiled from the translator's own sources (the GPU module `rexgpu-xenos` is a plugin with hidden symbols that nothing links); `unit_tests` is **not** changed. Its tests are discovered with the `unit.` prefix |
+| `tests/unit/graphics/spirv_float24_odepth_test.cpp` | **new**, five cases (below) |
+| why its own folder | so that nothing that lists `patches/rexglue-sdk-candidate-a/` — the A-candidate's derivation, `check_sdk_variant.py` — sees it; A stays exactly what it was |
+
+### 3.1 The test, adapted
+
+Upstream's test (`tests/unit/gpu/spirv_translator_test.cpp`, *"Host render targets halve an exported
+float24 depth as the viewport does"*) builds the pixel shader `max oDepth.x, r0, r0` from six ucode
+words and checks that the **last store to FragDepth is `OpSelect(c, OpFMul(d, 0.5), d)`**. Kept: the
+ucode words, verbatim, and that check. Adapted: the pin's API (`rex::graphics::SpirvShaderTranslator`,
+`AnalyzeUcode(buffer)`, `translated_binary()`, Catch2's `TEST_CASE`); upstream's fixture headers do not
+exist at the pin. Added: the select's condition must be `(flags & kSysFlag_DepthFloat24) != 0`, and
+the halving must occur exactly once.
+
+| Test (`unit.float24 odepth: …`) | What it pins down |
+|---|---|
+| *host render targets halve an exported float24 depth as the viewport does* | upstream's case: the last FragDepth store is the half-select, and there is one |
+| *the halving depends on the float24 depth flag alone* | in both non-converting modes (`kNoModifiers`, `kEarlyHint`), the condition is `kSysFlag_DepthFloat24` — so `kD24S8` keeps the written depth |
+| *with conversion in the pixel shader the written depth is not halved twice* | in `kFloat24Truncating` and `kFloat24Rounding` (the setting's modes), no half-select anywhere |
+| *a shader that does not write depth is not changed* | a colour-only shader declares no FragDepth without conversion, and has no half-select with it |
+| *the fragment shader interlock path is not changed* | with FSI there is no half-select |
+
+---
+
+## 4. What 0107 does not touch — the code generator, the headers, the A-candidate
+
+| Check | Result | Class |
+|---|---|---|
+| `tools/check_candidate_a.py patches --dir patches/rexglue-sdk-candidate-a-depth` | *"touch only src/ (less src/codegen/) and tests/"* | ESTABLISHED, in CI |
+| `tools/check_depth_fix.py patch` (new): exactly the three files, and the upstream commit named | OK | ESTABLISHED, in CI |
+| `tools/check_depth_fix.py source --expect present` on the patched tree, **in the derivation** before compiling | OK: the halving after the conversion branch, once; the conversion branch as at the pin; D3D12 untouched | ESTABLISHED |
+| the same with `--expect absent` on the A-candidate's tree | OK | ESTABLISHED (run here) |
+| `nix/rexglue-sdk-candidate-a.nix`, `tools/check_candidate_a.py`, `patches/rexglue-sdk-candidate-a/` | **not modified** (the A-candidate's derivation reads them) | ESTABLISHED (`git diff`) |
+| `nix/rexglue-sdk.nix`, `tools/check_ctest.py`, `tools/check_test_verdicts.py`, `tools/check_vertex_fetch_sync.py` | **not modified** (the protected files) | ESTABLISHED |
+| `tools/check_candidate_a.py evaluate`, `tools/check_sdk_variant.py --evaluate`, `tools/check_depth_fix.py evaluate` | the eleven-, ten- and nine-patch SDKs, the three A builds, B and C at their paths; **A at `8bsjj9ir…`**; A+0107 a path of its own | ESTABLISHED, in CI |
+
+The generated **text** of the game depends on the code generator and its templates only; 0107 does
+not touch them, and §6 shows the installed generator is the same code. Whether the port's objects
+compiled against A+0107 are the same as against A is, as always, checked on the owner's machine
+(R-45; M4 step 5) — §6 makes the expected answer *identical, except the staged GPU module*.
+
+---
+
+## 5. Builds and test runs — measured here
+
+| Build | Store path | Tests | Passed | Failed | Skipped | Verdict |
+|---|---|---|---|---|---|---|
+| **A** (`rexglue-sdk-candidate-a`), rebuilt from nothing in this container | `8bsjj9ir…-candidate-a` | **1 698** | **1 689** | **5** (the five known upstream failures, by name) | **4** | accepted: *"OK: 1698 tests, 1689 passed, 5 failed as expected, 4 skipped"*; *"1698 verdicts; 21 required test(s) passed; … 1462 'ppc.*', 236 'unit.*'"* — LOT-05C-B's figures |
+| **A+0107**, first build | `2y7yjcrd…-candidate-a-depth` | **1 703** | **1 694** | **5**, the same | **4** | accepted: *"OK: the 0107 back-port is present"*; *"1703 verdicts; 26 required test(s) passed; … 1462 'ppc.*', 241 'unit.*'"* |
+| **A+0107**, the committed tree | see §15 | | | | | rebuilt after the last change to `check_depth_fix.py`, which the derivation reads (its store path moved to `4c0n49h0…`; A's did not) |
+
+**Compared with A, verdict by verdict** (ESTABLISHED): the 1 698 verdicts of A+0107 other than the
+five new ones are **identical** to A's (`diff` of the installed `test-verdicts.txt`, the five lines
+set aside). The five new tests are *Passed*.
+
+**The test against A's translator** (ESTABLISHED, a development build of the same test program on the
+A-candidate's tree without the hunk): **3 of 5 pass, 2 fail** — the two that look for the halving
+(*"host render targets halve …"*, *"… depends on the float24 depth flag alone"*). The three
+invariants (no double conversion, colour-only, FSI) hold on A too. So the test detects the defect
+0107 corrects, and nothing else.
+
+---
+
+## 6. The installed trees compared — the code generator unchanged
+
+`tools/check_depth_fix.py installed --base <A> --variant <A+0107>` (new; in CI):
+
+```
+same code and data: bin/rexglue (only the loader's RUNPATH bookkeeping differs)
+same code and data: lib/libTracyClient.so (only the loader's RUNPATH bookkeeping differs)
+differs, as expected: lib/librexgpu-xenos.so
+same code and data: lib/librexruntime.so (only the loader's RUNPATH bookkeeping differs)
+differs, as expected: share/rexglue-sdk/patch-set.txt
+differs, as expected: share/rexglue-sdk/test-verdicts.txt
+1234 entries identical, 3 ELF file(s) with identical code and data, 3 different where allowed
+OK
+```
+
+* **1 234** entries (every header, CMake file, template, static library, link) are **byte-identical**
+  once each tree's own store path is replaced by a placeholder.
+* **Three ELF files** differ in bytes but not in code or data. Read section by section: every
+  section's content is identical and every code or writable-data section is at the same address;
+  `.dynstr` and `.dynamic` differ only because nixpkgs' fixup (patchelf) blanks the build's original
+  RUNPATH with `X`s of its length — and the two output paths differ in length (`…-candidate-a` and
+  `…-candidate-a-depth`) — which moves the loader's string offsets and tables by a few bytes. The
+  checker accepts exactly that and nothing more (tested on synthetic ELF files: changed code, moved
+  code, another needed library, another RUNPATH are each refused).
+* **`librexgpu-xenos.so`**, the GPU plugin the runtime loads at start from beside the executable
+  (`src/system/gpu_plugin_loader.cpp`), is the only file whose code differs: `.ltext` **+352 bytes**.
+
+So the **code generator (`bin/rexglue`) and the runtime the game links (`librexruntime.so`) are the
+same code in A and A+0107**. ESTABLISHED.
+
+---
+
+## 7. Double conversion, the float24 paths and the other formats
+
+### 7.1 By construction
+
+At the pin, `depth_float24_convert_in_pixel_shader` sets the pixel shader's `depth_stencil_mode` to
+`kFloat24Truncating` or `kFloat24Rounding` on host render targets when depth is enabled and the
+format is `kD24FS8` (`src/graphics/vulkan/pipeline_cache.cpp:990–998`); that branch converts guest
+[0, 1] depth to float24 and back to host [0, 0.5] (`Depth20e4To32(…, remap_to_0_to_0_5 = true, …)`),
+for `oDepth` and for rasterised depth alike. 0107's halving is the **`else`** of that branch: **for
+any one draw, one or the other runs, never both**.
+
+### 7.2 On the SPIR-V — measured here
+
+The test program's translations were dumped (a scratch copy of the test, not committed) and checked
+with `spirv-val` (SPIRV-Tools 1.4.363, `--target-env vulkan1.2 --scalar-block-layout`, which the SDK
+requests from the device): **all valid**, A's and A+0107's. Then compared byte for byte:
+
+| Shader / mode | A vs A+0107 |
+|---|---|
+| `max oDepth.x` — `kNoModifiers` | **differs**: exactly six instructions and two constants added (below) |
+| `max oDepth.x` — `kEarlyHint` | halving present in A+0107 (A's run stopped at its first failure, so no A file to compare) |
+| `max oDepth.x` — `kFloat24Truncating` | **byte-identical** |
+| `max oDepth.x` — `kFloat24Rounding` | **byte-identical** |
+| `max oDepth.x` — fragment shader interlock | **byte-identical** |
+| `max oC0` (colour only) — `kNoModifiers` | **byte-identical** |
+| `max oC0` (colour only) — `kFloat24Truncating` | **byte-identical** |
+
+The whole difference for the oDepth shader (`spirv-dis`):
+
+```
+>  %uint_32768 = OpConstant %uint 32768          ; kSysFlag_DepthFloat24
+>   %float_0_5 = OpConstant %float 0.5
+>        %102 = OpLoad %float %gl_FragDepth
+>        %104 = OpBitwiseAnd %uint %64 %uint_32768 ; %64: the flags system constant
+>        %105 = OpINotEqual %bool %104 %uint_0
+>        %107 = OpFMul %float %102 %float_0_5      ; NoContraction
+>        %108 = OpSelect %float %105 %107 %102
+>               OpStore %gl_FragDepth %108
+```
+
+### 7.3 The formats
+
+| Depth format / path | 0107 | Why |
+|---|---|---|
+| `kD24FS8` (float24), host render targets, setting off | **halves `oDepth`** | the flag is set (`command_processor.cpp:6005–6006`); the viewport already halves rasterised depth (`util/draw.cpp:499–518`) |
+| `kD24FS8`, setting on | **nothing** | the conversion branch runs instead (§7.1) |
+| `kD24S8` (unorm24) | **nothing** — the select returns the written depth | the flag is clear |
+| fragment shader interlock (no host depth target) | **nothing** | outside the block |
+| shaders that do not write depth | **nothing** | `writes_depth()` is false |
+| Direct3D 12 | **not touched** | it already halves |
+
+ESTABLISHED for the translation. **What a GPU does with it is NOT VERIFIABLE HERE** (no GPU, the game
+not launched).
+
+---
+
+## 8. The shader caches
+
+| What is stored | Where at the pin | Does 0107 make it stale? |
+|---|---|---|
+| guest **microcode** of every shader seen, `<title>.xsh` | `vulkan/pipeline_cache.cpp:503–565`; header `ShaderStoredHeader::kVersion = 0x20201219` | **no** — microcode is the game's, not the translator's |
+| **pipeline descriptions**, `<title>.fbo.vk.xpso` (or `.fsi.`) — shader hashes, **modification bits**, render state | `pipeline_cache.cpp:414–500`; versioned by `max(PipelineDescription::kVersion, Modification::kVersion)` = `max(0x20260228, 12)` | **no** — 0107 adds no modification bit and changes no layout, so the version is the same and the file stays valid |
+| translated **SPIR-V** | **not stored**: at start every needed translation is made again from the stored microcode by the running translator (`pipeline_cache.cpp:567–585`); pipelines are created with **no** `VkPipelineCache` (`VK_NULL_HANDLE`, `pipeline_cache.cpp:3483`) | **n/a** — a cache made by A is re-translated **with** 0107 on the next start |
+| the driver's own disk cache (Mesa, NVIDIA…) | outside the SDK | keyed on the SPIR-V the driver receives (driver behaviour — HYPOTHESIS, not read here): the changed oDepth shaders are new entries; the unchanged ones are reused |
+
+**Conclusion: no invalidation is needed** (ESTABLISHED for the SDK's own storage). Upstream bumped
+`Modification::kVersion` in `aee7113c` **because of the premultiply bit it added**, which 0107 does
+not import.
+
+**For the comparison, a precaution** (not a necessity): the setting changes the modification bits of
+float24 draws, so a cache written with the setting on holds descriptions the setting-off session
+would pre-create at start, and the reverse — harmless, but it adds start-up work that differs between
+configurations. The protocol (§10) gives **each configuration its own, new, empty cache folder**
+(`--cache_root`, `src/system/runtime.cpp:34`) and **never touches the existing cache** (the rule of
+`docs/LOT-05C-B_LOCAL_MANDATES.md`).
+
+---
+
+## 9. The doubling — the read-back half, now in the source
+
+LOT-05C-C established (from the source) that on Vulkan the pin stores shader-written float24 depth
+**unhalved** where every other depth is halved, and left the read-back as a HYPOTHESIS (reserve
+R-52). Read here, at the pin:
+
+| Path back to guest float24 | Where | Convention |
+|---|---|---|
+| render-target ownership transfers (depth → colour / depth reinterpretation) | `src/graphics/vulkan/render_target_cache.cpp:3444`, `:3724`, `:4140`, in `GetTransferShader` | `PreClampedDepthTo20e4(…, remap_from_0_to_0_5 = true, …)` |
+| the dump of a host render target into the EDRAM buffer (before a resolve reads it) | `render_target_cache.cpp:5773`, in `GetDumpPipeline` | the same |
+
+`PreClampedDepthTo20e4` with that flag *"assumes that 0...1 is pre-remapped to 0...0.5 in the input"*
+(`spirv_translator.h:455–461`): it reads a host value *h* as guest depth **2h**. An `oDepth` *d*
+stored unhalved therefore comes back as **2d** (clamped to the representable [0, 2)). **ESTABLISHED
+in the source**: both halves of the mechanism. **Not established here**: that the title's rewritten
+depth goes through these paths in the captured frames (consistent with M3-B-R, REPORTED) and that
+this is what causes the haze, the blur or the confetti (HYPOTHESIS, strongly supported by M3-C,
+REPORTED).
+
+---
+
+## 10. Local protocol M3-D — the setting and the back-port, compared
+
+**Not run. Needs the owner's authorisation (§13, D-1).** Same rules as every local mandate
+(`docs/LOT-05C-B_LOCAL_MANDATES.md`, *Rules common to all of them*): one variable per session; the
+configuration on the command line, never in the settings file; haze and blur judged separately; the
+milestone, the current candidate's binaries, generated code, saves and **existing shader cache are
+never touched**; captures are game data and stay on the owner's machine; only descriptions and the
+figures the owner chooses leave it.
+
+### 10.1 The four configurations
+
+| | SDK | `--depth_float24_convert_in_pixel_shader` | Expected, if the oDepth halving is the operative mechanism |
+|---|---|---|---|
+| **R** | A | off | as M3-B-R: depth read back **×2**, haze, blur |
+| **S** | A | **on** | as M3-C/C2: factor gone, haze and blur gone |
+| **P** | **A+0107** | off | **as S** |
+| **PS** | **A+0107** | **on** | **identical to S** (no double conversion: the SPIR-V is byte-identical, §7.2) |
+
+R may reuse M3-B-R's captures if the build and scenes are the same; S may reuse M3-C's if the owner
+states on which build M3-C ran (that is not in the report — missing information, §12).
+
+### 10.2 Building A+0107's game folder — no regeneration
+
+The generated code does not change (§4, §6), and the runtime the game links is the same code (§6).
+Two ways, the first preferred:
+
+1. **Build the port against A+0107** with the **same generated tree** as the A build (no
+   regeneration: F-096's condition holds), in a **new** folder; then compare its objects with the A
+   build's (`tools/compare_object_code.py --path`, as in M4 step 5). **Expected**: identical objects;
+   the only differing file in the folder is the staged `librexgpu-xenos.so`.
+2. *Or* copy the A build's folder and replace only the staged `librexgpu-xenos.so` by A+0107's. Faster,
+   but it skips the object comparison; acceptable only once (1) has shown the identity on one build.
+
+`tools/check_sdk_variant.py --sdk "$SDK" --expect candidate-a-depth` before building; `--expect
+candidate-a` for R and S.
+
+### 10.3 Each session
+
+1. a **new, empty** `--cache_root` folder for that configuration (never the existing cache);
+2. the same scenes as M3-B-R: the coaches (haze), the corners, the spectators, a replay, the
+   **pre-match confetti**;
+3. RenderDoc, as validated by M3-A: per scene, the pass that writes the title's depth with `oDepth`,
+   and the passes M3-B-R found reading it (the distance fog, the four-level combine); read the depth
+   value **as written** and **as read back** — the factor;
+4. the owner's eye: haze, blur and confetti **judged separately**, per scene; then a few minutes of
+   play without RenderDoc (as M3-C2) for regressions;
+5. the frame figures over the same segment (`tools/summarise_present_log.py`, or the perf log):
+   **S converts all float24 depth in the pixel shader**, which turns off early depth testing for
+   those draws (`spirv_translator.h:536–551`: early fragment tests only in `kEarlyHint`, and a shader writing `gl_FragDepth` has none), so S may cost more than P — a reason to prefer 0107 if
+   it is enough;
+6. the audio crackle is **not** a criterion here (`BUG-001`, independent; M3-C2 reports it persists).
+
+### 10.4 Reading the outcome
+
+| Outcome | Reading |
+|---|---|
+| **P ≈ S** on factor, haze, blur (and confetti) | the oDepth halving is the operative mechanism; 0107 does the work without the setting's global conversion. Then the question of folding 0107 into A (D-2) |
+| P removes the factor but **not** haze or blur, S removes all | the remainder comes from what the setting does **beyond** oDepth — float24 quantisation of rasterised depth. 0107 is necessary, not sufficient; the setting (or a narrower fix) stays the lead |
+| **P changes nothing** | the depth the title rewrites does not reach 0107's branch (e.g. not written through `oDepth`, or another path); contradicts the current reading — stop and look again |
+| **PS ≠ S** | a double conversion in practice, contradicting §7 — **stop**, report |
+| any freeze, `BUG-007` storm or anything unexpected | stop, as every mandate |
+
+What comes back: per configuration, the factor read in RenderDoc, the owner's judgement per scene
+and per symptom, the frame figures; which build M3-C ran on; no capture, no path, no file of the game.
+
+---
+
+## 11. Platforms
+
+| | |
+|---|---|
+| **Linux** (Vulkan) | the platform 0107 is for; built and tested here (no GPU) |
+| **macOS** (Vulkan through MoltenVK, LOT-06) | the same SPIR-V path, so 0107 applies; its instructions (`OpSelect`, `OpFMul`, `OpBitwiseAnd`) need no device feature. **Not tested on MoltenVK** — NOT VERIFIABLE HERE. The pin's macOS gaps (LOT-05C-A §4) are unchanged |
+| **Windows** (Direct3D 12 by default) | **unchanged**: D3D12 already halves (§2.3), and 0107 touches no D3D12 file. A Windows build on the Vulkan backend would get the same fix as Linux. The same frames **might** not double on D3D12 — not verified, Windows not built here. 0104's D3D12 validation stays deferred to the Windows validation after LOT-06 (F-097) |
+
+---
+
+## 12. The conclusions on 0104, `BUG-002` and `BUG-003`, updated
+
+**No anomaly is closed. No status changes.** What moves is the weight of the leads.
+
+| | Before (LOT-05C-B/-C) | Now | Class |
+|---|---|---|---|
+| **0104** (`87bf97d2`, gamma on an 8888 → gamma transfer) | the lead for `BUG-003` (arbitrage 3) | **not shown to bear on `BUG-003` in the captured scenes**: M3-B-R found **no gamma render target** there, M2-R/M2-G saw no visual difference, and M3-C makes haze and blur go **with a depth setting alone**. 0104 stays in A: it is upstream's own fix of a real inversion, harmless where no gamma target is used. Its link to `BUG-003` is **lowered**, not refuted (other scenes may use a gamma target). Its D3D12 validation stays deferred | REPORTED results; reading = HYPOTHESIS |
+| **`BUG-003`** haze and blur | M3-B-R: both passes read a depth read back doubled (REPORTED); the mechanism half-established (store side) | **both halves of the mechanism are now in the source** (§9); M3-C/C2: haze and blur **gone** with the setting (REPORTED). The depth lead is **the prime lead**; 0107 is its code-level form, untested in the game. Whether haze and blur are one defect is still the owner's to say | mechanism ESTABLISHED in source; effect REPORTED; causation HYPOTHESIS until M3-D |
+| **`BUG-002`** confetti in front of everything | M3-B-R: the confetti's depth test cannot reject, the buffer holding the rewritten depth undivided (REPORTED, explanation a hypothesis) | the same mechanism as `BUG-003`; **M3-C's report does not mention the confetti** — missing information. M3-D asks for it explicitly | HYPOTHESIS; **missing** |
+| `BUG-001` audio | — | **unaffected**: 0107 is GPU only; M3-C2 reports the crackle persists | REPORTED |
+
+---
+
+## 13. Residual arbitrages for the owner
+
+| | Question | Options | Recommendation |
+|---|---|---|---|
+| **D-1** | Authorise M3-D (§10): building the port against A+0107 from the **existing** generated tree (no regeneration) and the four sessions R, S, P, PS? | (a) **yes**, all four; (b) P and PS only, R and S taken from M3-B-R/M3-C; (c) not now | **(a)**, or (b) if the owner confirms M3-B-R and M3-C ran on the A build |
+| **D-2** | If P ≈ S: fold 0107 into the A-candidate? | (a) **keep A+0107 a separate variant until the Windows/macOS steps**, use it as the working build; (b) add 0107 to A's own list (A's store path and figures change; A's sessions so far stay comparable only through §6's identity); (c) wait for upstream to release `aee7113c` | **(a)** — attributable, and A stays reproducible |
+| **D-3** | The setting `depth_float24_convert_in_pixel_shader`: keep it off by default meanwhile? | (a) **off**, as now — no configuration change; (b) turn it on in the candidate's configuration now | **(a)** until M3-D has measured P |
+| **D-4** | Regeneration authorisation (F-096) for A+0107? | (a) **not needed** for M3-D (no regeneration); (b) extend it to A+0107 explicitly | **(a)** — say so if the owner reads F-096 otherwise |
+
+Still open from before and unchanged: C-1 to C-5, Q-1 to Q-5, M3-B-G, M2-F.
+
+---
+
+## 14. Limits
+
+* **Not verifiable here**: any effect on a GPU; the game; MoltenVK; Windows. The tests check the
+  **translation**, not rendering.
+* The A-candidate's **A run in the cloud is one run**; the known race of F-042 did not occur.
+* The test program compiles the translator's sources into itself rather than linking the shipped
+  plugin (which hides its symbols): it tests the same source, compiled in the same build with the same
+  flags, not the plugin binary itself. §6 compares the plugin binary only by its size.
+* M3-B-R, M3-C and M3-C2 are **reported**, not verified; on which build M3-C ran is not stated.
+* The driver's own shader cache is outside the SDK and was not read (§8).
+* `development` has moved since `aee7113c`; whether later upstream commits changed this hunk was not
+  re-read (the hunk at `173734e0` was read by LOT-05C-C: present, `spirv_translator_rb.cpp:1360–1374`).
+
+---
+
+## 15. Measured on the committed tree, and the review
+
+*(filled in once the committed tree has been rebuilt and reviewed)*

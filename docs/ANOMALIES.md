@@ -814,3 +814,16 @@ SDK does not halve float24 depth a shader writes, while the Direct3D 12 path doe
 the halving on `development` after v0.15.0 (`aee7113c`). A mechanism, **not** a demonstrated cause
 (`docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` §5).
 
+## LOT-05C-D, 2026-12-21 — patch 0107 built and tested in the cloud; no status changes (F-100)
+
+Patch 0107 (`patches/rexglue-sdk-candidate-a-depth/`) back-ports upstream `aee7113c`'s halving of
+shader-written float24 depth on Vulkan, as a variant **A+0107** beside the unchanged A-candidate. It is
+built and its translation tested in the cloud; **it has not run in the game**. What changes in this
+register is the weight of the leads, not a status (`docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md` §12):
+
+| Anomaly | Reading after LOT-05C-D |
+|---|---|
+| `BUG-003` | both halves of the doubling mechanism are now cited in the SDK's source (store unhalved, read back as halved); with the setting, haze and blur are **reported** gone (M3-C, M3-C2). The depth lead is the prime lead; causation stays a **hypothesis** until the local protocol M3-D compares the setting with 0107. **Open** |
+| `BUG-002` | the same mechanism (M3-B-R); M3-C's report **does not mention the confetti** — missing information, asked for by M3-D. **Open** |
+| `BUG-003` and 0104 | 0104 (gamma) is **not shown to bear** on the captured scenes: no gamma target there (M3-B-R), no visual difference in M2. Its link to `BUG-003` is lowered, not refuted. 0104 stays in A |
+| `BUG-001` | unaffected: 0107 is GPU only, and M3-C2 reports the crackle persists. **Open** |

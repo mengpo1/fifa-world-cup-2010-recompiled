@@ -1,5 +1,5 @@
 {
-  "comment": "LOT-05C. The eleven-patch SDK is the one the current Linux candidate was built against (docs/DECISIONS.md F-048); its store path must not move while the A-candidate is added beside it. The two A-candidate attributes are overrides of it (nix/rexglue-sdk-candidate-a.nix), the B-candidate is upstream v0.14.0 (nix/rexglue-sdk-candidate-b.nix), the C-candidate is upstream v0.15.0 (nix/rexglue-sdk-candidate-c.nix, LOT-05C-C), the experimental build is the full A-candidate plus patches/rexglue-sdk-experimental/0201, and all five must evaluate to builds of their own. tools/check_candidate_a.py evaluate compares, and CI runs it. Derived from this repository alone, so not private data.",
+  "comment": "LOT-05C. The eleven-patch SDK is the one the current Linux candidate was built against (docs/DECISIONS.md F-048); its store path must not move while the A-candidate is added beside it. The two A-candidate attributes are overrides of it (nix/rexglue-sdk-candidate-a.nix), the B-candidate is upstream v0.14.0 (nix/rexglue-sdk-candidate-b.nix), the C-candidate is upstream v0.15.0 (nix/rexglue-sdk-candidate-c.nix, LOT-05C-C), the experimental build is the full A-candidate plus patches/rexglue-sdk-experimental/0201, the A+0107 build is the full A-candidate plus patches/rexglue-sdk-candidate-a-depth/0107 (LOT-05C-D, nix/rexglue-sdk-candidate-a-depth.nix), and all six must evaluate to builds of their own. tools/check_candidate_a.py evaluate compares, and CI runs it. Derived from this repository alone, so not private data. LOT-05C-D also records the A-candidate's own store path (candidate_a): adding 0107 beside it must not move it, and tools/check_depth_fix.py evaluate compares.",
   "system": "x86_64-linux",
   "eleven": {
     "attribute": "rexglue-sdk",
@@ -8,8 +8,13 @@
   "candidates": {
     "rexglue-sdk-candidate-a-diag": "-rexglue-sdk-0.10.1-candidate-a-diag",
     "rexglue-sdk-candidate-a": "-rexglue-sdk-0.10.1-candidate-a",
+    "rexglue-sdk-candidate-a-depth": "-rexglue-sdk-0.10.1-candidate-a-depth",
     "rexglue-sdk-experimental-edram": "-rexglue-sdk-0.10.1-experimental-edram",
     "rexglue-sdk-candidate-b": "-rexglue-sdk-0.14.0-candidate-b",
     "rexglue-sdk-candidate-c": "-rexglue-sdk-0.15.0-candidate-c"
+  },
+  "candidate_a": {
+    "attribute": "rexglue-sdk-candidate-a",
+    "out_path": "/nix/store/8bsjj9irdrh4zlndr9497f5c55x7yaai-rexglue-sdk-0.10.1-candidate-a"
   }
 }

@@ -21,6 +21,7 @@ failures = []
 PATCHES = [f"{n:04d}-patch-{n}.patch" for n in range(1, 12)]   # eleven patches
 CANDIDATE = [f"{n:04d}-candidate-{n}.patch" for n in range(101, 107)]   # the A-candidate's six
 EXPERIMENTAL = ["0201-experimental-201.patch"]   # the experimental patch, outside the A-candidate
+DEPTH = ["0107-depth-107.patch"]   # LOT-05C-D's back-port, outside the A-candidate's own list
 CANDIDATE_B = "upstream v0.14.0 54dc932a01b044847f022810a6abbb9d4f8ca4d4, no patch"
 CANDIDATE_C = "upstream v0.15.0 0a5135fadf3befbf7782a7417cef68c730c5b443, no patch"
 
@@ -50,6 +51,10 @@ def world(root):
     experimental.mkdir()
     for name in EXPERIMENTAL:
         (experimental / name).write_text("diff\n", encoding="utf-8")
+    depth = root / "depth"
+    depth.mkdir()
+    for name in DEPTH:
+        (depth / name).write_text("diff\n", encoding="utf-8")
     sdks = {
         "nine": make_sdk(root, "aaaa-rexglue-sdk-0.10.1-nine"),
         "ten": make_sdk(root, "bbbb-rexglue-sdk-0.10.1"),
@@ -57,6 +62,8 @@ def world(root):
         "candidate-a-diag": make_sdk(root, "cccd-rexglue-sdk-0.10.1-candidate-a-diag",
                                      PATCHES + CANDIDATE[:3]),
         "candidate-a": make_sdk(root, "ccce-rexglue-sdk-0.10.1-candidate-a", PATCHES + CANDIDATE),
+        "candidate-a-depth": make_sdk(root, "ccci-rexglue-sdk-0.10.1-candidate-a-depth",
+                                      PATCHES + CANDIDATE + DEPTH),
         "experimental-edram": make_sdk(root, "cccg-rexglue-sdk-0.10.1-experimental-edram",
                                        PATCHES + CANDIDATE + EXPERIMENTAL),
         "candidate-b": make_sdk(root, "cccf-rexglue-sdk-0.14.0-candidate-b", [CANDIDATE_B]),
@@ -90,15 +97,16 @@ with tempfile.TemporaryDirectory() as d:
     patches, sdks, refs = world(root)
     common = ["--references", str(refs), "--patches", str(patches),
               "--candidate-patches", str(root / "candidate"),
-              "--experimental-patches", str(root / "experimental")]
+              "--experimental-patches", str(root / "experimental"),
+              "--depth-patches", str(root / "depth")]
 
     def sdk_case(name, path, variant, want_code, needle=None):
         code, out = run(["--sdk", str(path), "--expect", variant, *common])
         expect(name, code, out, want_code, needle)
 
     # Each build is recognised as itself...
-    variants = ("nine", "ten", "eleven", "candidate-a-diag", "candidate-a", "experimental-edram",
-                "candidate-b", "candidate-c")
+    variants = ("nine", "ten", "eleven", "candidate-a-diag", "candidate-a", "candidate-a-depth",
+                "experimental-edram", "candidate-b", "candidate-c")
     for variant in variants:
         sdk_case(f"the {variant}-patch SDK is recognised", sdks[variant], variant, 0,
                  needle=f"is the {variant}-patch SDK")
@@ -178,6 +186,22 @@ with tempfile.TemporaryDirectory() as d:
              needle="is unknown")
     sdk_case("the experimental patch before the A-candidate's",
              make_sdk(root, "ssss-sdk", PATCHES + EXPERIMENTAL + CANDIDATE), "experimental-edram", 1,
+             needle="is unknown")
+    # The A+0107 build is the whole A-candidate and then 0107, never less, never with 0201.
+    sdk_case("0107 on the diagnostic variant only",
+             make_sdk(root, "d1d1-sdk", PATCHES + CANDIDATE[:3] + DEPTH), "candidate-a-depth", 1,
+             needle="is unknown")
+    sdk_case("0107 on the eleven patches alone",
+             make_sdk(root, "d2d2-sdk", PATCHES + DEPTH), "candidate-a-depth", 1,
+             needle="is unknown")
+    sdk_case("0107 before the A-candidate's own patches",
+             make_sdk(root, "d3d3-sdk", PATCHES + DEPTH + CANDIDATE), "candidate-a-depth", 1,
+             needle="is unknown")
+    sdk_case("0107 together with the experimental patch",
+             make_sdk(root, "d4d4-sdk", PATCHES + CANDIDATE + DEPTH + EXPERIMENTAL),
+             "candidate-a-depth", 1, needle="is unknown")
+    sdk_case("0107 in place of the last back-port",
+             make_sdk(root, "d5d5-sdk", PATCHES + CANDIDATE[:5] + DEPTH), "candidate-a-depth", 1,
              needle="is unknown")
     # A reference path that grew a patch-set file is no longer the reference.
     sdk_case("a ten-patch name carrying an eleven-patch record",

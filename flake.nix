@@ -85,6 +85,13 @@
           withBackports = true;
           withExperimentalEdram = true;
         };
+        # LOT-05C-D: the full A-candidate plus patch 0107, the float24 oDepth halving on Vulkan
+        # back-ported from upstream aee7113c (nix/rexglue-sdk-candidate-a-depth.nix). An override
+        # of the A-candidate, which keeps its store path; not the default, and nothing of the port
+        # is built against it without the owner's authorisation.
+        rexglue-sdk-candidate-a-depth = pkgs.callPackage ./nix/rexglue-sdk-candidate-a-depth.nix {
+          rexglue-sdk-candidate-a = self.packages.${pkgs.system}.rexglue-sdk-candidate-a;
+        };
         # LOT-05C's B-candidate (nix/rexglue-sdk-candidate-b.nix): upstream v0.14.0 as released,
         # independent of the pin and of the A-candidate. Not the default, and nothing of the port
         # is built against it: re-targeting the port to it ends in a regeneration (stage C6).

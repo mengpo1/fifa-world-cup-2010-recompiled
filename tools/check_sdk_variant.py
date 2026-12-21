@@ -14,6 +14,11 @@ and, from LOT-05C, two builds of the A-candidate on top of the eleven-patch one 
   candidate-a        eleven, then patches/rexglue-sdk-candidate-a/0101-0106: the diagnostics
                      and the three back-ports
 
+one build of the A-candidate plus one back-port kept outside its own patch list (LOT-05C-D):
+
+  candidate-a-depth  candidate-a, then patches/rexglue-sdk-candidate-a-depth/0107: the float24
+                     oDepth halving on Vulkan, back-ported from upstream aee7113c
+
 one experimental build on top of the A-candidate, outside it (owner decision of 2026-12-13, F-097):
 
   experimental-edram candidate-a, then patches/rexglue-sdk-experimental/0201: an init-only GPU
@@ -69,14 +74,15 @@ REFERENCES = REPO / "nix" / "reference-sdk.json"
 PATCHES = REPO / "patches" / "rexglue-sdk"
 CANDIDATE_A_PATCHES = REPO / "patches" / "rexglue-sdk-candidate-a"
 EXPERIMENTAL_PATCHES = REPO / "patches" / "rexglue-sdk-experimental"
+DEPTH_PATCHES = REPO / "patches" / "rexglue-sdk-candidate-a-depth"
 # The first three candidate patches are the diagnostics; the diagnostic variant carries only them.
 CANDIDATE_A_DIAGNOSTICS = 3
 # What nix/rexglue-sdk-candidate-b.nix writes into its own patch-set.txt.
 CANDIDATE_B_RECORD = "upstream v0.14.0 54dc932a01b044847f022810a6abbb9d4f8ca4d4, no patch"
 # What nix/rexglue-sdk-candidate-c.nix writes into its own patch-set.txt.
 CANDIDATE_C_RECORD = "upstream v0.15.0 0a5135fadf3befbf7782a7417cef68c730c5b443, no patch"
-VARIANTS = ("nine", "ten", "eleven", "candidate-a-diag", "candidate-a", "experimental-edram",
-            "candidate-b", "candidate-c")
+VARIANTS = ("nine", "ten", "eleven", "candidate-a-diag", "candidate-a", "candidate-a-depth",
+            "experimental-edram", "candidate-b", "candidate-c")
 PATCH_SET = Path("share") / "rexglue-sdk" / "patch-set.txt"
 CMAKE_DIR = Path("lib") / "cmake" / "rexglue"
 
@@ -123,7 +129,7 @@ def candidate_patches(candidate_dir):
 
 
 def identify(root, refs, patches_dir, candidate_dir=CANDIDATE_A_PATCHES,
-             experimental_dir=EXPERIMENTAL_PATCHES):
+             experimental_dir=EXPERIMENTAL_PATCHES, depth_dir=DEPTH_PATCHES):
     """(variant, explanation). variant is one of VARIANTS, or None for unknown."""
     record = root / PATCH_SET
     if record.exists():
@@ -146,6 +152,11 @@ def identify(root, refs, patches_dir, candidate_dir=CANDIDATE_A_PATCHES,
             if listed == wanted + candidate:
                 return "candidate-a", (f"its patch set is the {len(wanted)} patches, then the "
                                        f"A-candidate's {len(candidate)} patches")
+            depth = candidate_patches(depth_dir)
+            if depth and listed == wanted + candidate + depth:
+                return "candidate-a-depth", (
+                    f"its patch set is the {len(wanted)} patches, the A-candidate's "
+                    f"{len(candidate)} patches, then the {len(depth)} oDepth back-port(s)")
             experimental = candidate_patches(experimental_dir)
             if experimental and listed == wanted + candidate + experimental:
                 return "experimental-edram", (
@@ -172,7 +183,7 @@ def check_sdk(args):
     refs, _ = load_references(args.references)
     root = sdk_root(args.sdk)
     variant, why = identify(root, refs, args.patches, args.candidate_patches,
-                            args.experimental_patches)
+                            args.experimental_patches, args.depth_patches)
     shown = variant or "unknown"
     if variant == args.expect:
         print(f"OK: {root} is the {shown}-patch SDK: {why}")
@@ -242,6 +253,7 @@ def main(argv):
     ap.add_argument("--candidate-patches", default=str(CANDIDATE_A_PATCHES), help=argparse.SUPPRESS)
     ap.add_argument("--experimental-patches", default=str(EXPERIMENTAL_PATCHES),
                     help=argparse.SUPPRESS)
+    ap.add_argument("--depth-patches", default=str(DEPTH_PATCHES), help=argparse.SUPPRESS)
     args = ap.parse_args(argv[1:])
     if args.sdk and not args.expect:
         ap.error("--sdk needs --expect: this script refuses, it does not merely describe")
