@@ -173,3 +173,77 @@ document is complete on its own.
 | **D-1 to D-3** | the three decisions M3-B-R leaves open (§2.4) — **settled by the owner on 2026-12-21 (LOT-05C-D message)**: **M3-B-G abandoned** for the scenes studied; **M2-F postponed** without a date; the `depth_float24_convert_in_pixel_shader` session **was run locally** as M3-C and M3-C2 — reported, not verified in the cloud — on the local candidate dated `candidate-20261208-1715`, whose identity with LOT-05C-B's A-candidate is **not established** and must not be presumed (the owner's words). Its results belong to LOT-05C-D and are recorded there, not here |
 
 **After this lot (owner, 2026-12-21, reported):** 0104 stays in the A-candidate. Q-1 to Q-5 remain open.
+
+---
+
+## 7. The owner's answers, 2026-12-21 evening (F-100) — Q-1 to Q-5
+
+The owner's words first; every figure is **REPORTED** from the owner's machine and **not verified
+in the cloud**.
+
+### 7.1 Q-1 — `BUG-008`
+
+*"Trois occurrences supplémentaires de BUG-008 pendant les sessions du 14 décembre : M2-R : une à
+14:52:27. M2-G : deux, horaires à récupérer localement. Ne pas confondre avec le cumul historique."*
+
+| | |
+|---|---|
+| REPORTED | **three additional** occurrences on 2026-12-14: **one in M2-R at 14:52:27**, **two in M2-G** |
+| MISSING | the two M2-G timestamps (to be recovered locally); the time zone of 14:52:27 is not stated |
+| the count | they come **on top of** the five occurrences in three sessions of `docs/ANOMALIES.md`; that register now reads **eight occurrences in five sessions** (three + two new ones), the historical figure kept apart |
+
+### 7.2 Q-2 — the provenance of R-30 and R-31
+
+| | Old tree | Current tree |
+|---|---|---|
+| identified by | `wc2010_pch.h` | `fifawc10_pch.h` |
+| generated C++ files | **364** | **348** |
+| `REX_ENTER_GLOBAL_LOCK` | a change of the **MSR bit** | a **recursive mutex** |
+| SDK | **to be confirmed locally** | the pin (eleven patches) — as the project records it, not re-verified here |
+
+* **R-30 reproduced on the current candidate**: **zero** occurrences of the five markers searched.
+* **R-31 on the current candidate**: **132 / 132** reservation loads preceded by the lock in
+  `default`, **481 / 481** in `fifadllzf`.
+* The provenance of the figures **629 / 734** and of **"5 outside"** is **to be corrected** — they
+  belong to the old tree.
+* The provenance of **627 / 732** is **to be verified separately**; they are **not replaced without
+  proof**.
+
+All REPORTED. So, by the owner's report, R-30's conclusion holds on the current tree, and R-31's
+*"not a lock, and it excludes nothing"* described the old tree, not ours.
+
+### 7.3 Q-3 — `BUG-003` subdivided
+
+*"Conserver BUG-003 comme anomalie principale. Créer deux subdivisions : BUG-003a — Brume
+excessive. BUG-003b — Flou généralisé et profondeur de champ. Suivi et validation indépendants.
+Conserver BUG-002 distincte."* Done in `docs/ANOMALIES.md`; both subdivisions **open**.
+
+### 7.4 Q-4 — the ranks of `BUG-007`'s hypotheses
+
+| Hypothesis | The owner's rank |
+|---|---|
+| **H0** | the **preferred reading of the address** |
+| **H1**, **H2** | **high priority, same rank** |
+| **H3** | **medium priority, open** |
+| **H4** | **low priority, open** |
+| **H5** | **rejected within the scope actually analysed** |
+| **H6** | **low priority, open** — keeping in particular the **residual risk of concurrent ordinary writes** |
+| `sub_82050908` | kept as the **priority localisation lead**, with **no causal attribution before M4/M5** |
+
+H7 to H9 are not ranked by this answer and keep their entries as written.
+
+### 7.5 Q-5 — every available result of M7, M2, M3-A, M3-B-R, M3-C and M3-C2
+
+*"Oui, consigner tous les résultats disponibles […] Distinguer mesures rapportées, vérifications
+cloud, hypothèses et informations manquantes."* What the project has received, in one place:
+
+| Mandate | REPORTED | VERIFIED IN THE CLOUD | HYPOTHESIS | MISSING |
+|---|---|---|---|---|
+| **M7** | done; `sub_82050908` stays the priority lead | — | that it is `BUG-007`'s fault site (none before M4/M5) | M7's four answers (§1, row 5) |
+| **M2-R, M2-G** | no visible difference; gamma's effect undetermined; `BUG-001` reproduced in G; `BUG-007` not reproduced; `BUG-008` once in R (14:52:27) and twice in G | — | — | the `vulkaninfo` answer, cache sizes, per-scene haze/blur, the G timestamps. **M2-F postponed without a date** |
+| **M3-A** | RenderDoc capture and replay validated; texture extraction and automated analysis possible | — | — | version, capture mode |
+| **M3-B-R** | §2 | §5: the Vulkan path does not halve shader-written float24 depth; D3D12 does; upstream `aee7113c` adds it after v0.15.0 | the doubling as the cause; the read-back step (§5) | §2.3. **M3-B-G abandoned for the scenes studied** |
+| **M3-C** | run with `--depth_float24_convert_in_pixel_shader` on the local candidate `candidate-20261208-1715`; **favourable results**; confetti: **8 draws**, their maximum depth **0.5**; the depth buffer **0.987–0.995 in R** and **at most 0.4995 in C**, so **the depth test can now reject fragments**; the visual result judged **satisfactory** | — | that the setting acts through the depth path M3-B-R named (consistent, not shown) | **the number of fragments actually rejected was not measured**; the candidate's **identity with the A-candidate is not established** and must not be presumed |
+| **M3-C2** | run; **favourable results** | — | — | its details |
+
+Their continuation (M3-D, the back-port 0107) belongs to LOT-05C-D and is recorded there.

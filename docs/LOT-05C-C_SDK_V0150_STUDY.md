@@ -383,10 +383,17 @@ and repeated in the report to the owner.
 | **C-4** | 0201: keep the experimental build? | (a) keep, untried; (b) retire it | **(a)**, lower priority (§7.1) |
 | **C-5** | 0103 on a future C: keep our counter or use upstream's? | decide at migration | defer |
 
-**State on 2026-12-21, evening.** The owner's LOT-05C-D message settles part of C-3 outside this
+**The owner's decisions, 2026-12-21 evening (F-100).** **C-1 (a)**: v0.15.0 becomes the reference
+for migration; **B is kept as the comparative reference**. **C-2 (a)**: A is kept for M4 and M5.
+**C-3 (c)**: the setting, then the back-port 0107 — M3-C and M3-C2 were run with favourable results
+(reported), and M3-D follows LOT-05C-D's arbitrages. **C-4 (a)**: 0201 kept, off, low priority.
+**C-5 deferred** to the migration, taking account of the M8 diagnostic's results. Q-1 to Q-5 are
+answered in `docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` §7.
+
+**Earlier the same evening.** The owner's LOT-05C-D message settles part of C-3 outside this
 lot: option (a) was run locally (M3-C, M3-C2 — reported, on a local candidate whose identity with
 the A-candidate is not established), and the back-port 0107 is taken up by LOT-05C-D under its own
-arbitrages. **C-1 to C-5, as worded here, remain open**, and so do Q-1 to Q-5. M3-B-G is abandoned
+arbitrages. C-1 to C-5 and Q-1 to Q-5 were still open at that point. M3-B-G is abandoned
 for the scenes studied; M2-F is postponed; 0104 stays in the A-candidate.
 
 ---
