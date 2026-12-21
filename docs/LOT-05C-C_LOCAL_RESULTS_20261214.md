@@ -176,7 +176,7 @@ document is complete on its own.
 
 ---
 
-## 7. The owner's answers, 2026-12-21 evening (F-100) — Q-1 to Q-5
+## 7. The owner's answers, 2026-12-21 evening (F-102) — Q-1 to Q-5
 
 The owner's words first; every figure is **REPORTED** from the owner's machine and **not verified
 in the cloud**.

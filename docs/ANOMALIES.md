@@ -816,7 +816,7 @@ the halving on `development` after v0.15.0 (`aee7113c`). A mechanism, **not** a 
 
 ---
 
-## The owner's rulings of 2026-12-21 evening (F-100)
+## The owner's rulings of 2026-12-21 evening (F-102)
 
 **`BUG-003` is subdivided** — the owner: *"Conserver BUG-003 comme anomalie principale. Créer deux
 subdivisions : BUG-003a — Brume excessive. BUG-003b — Flou généralisé et profondeur de champ. Suivi

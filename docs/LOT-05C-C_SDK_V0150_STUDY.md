@@ -383,7 +383,7 @@ and repeated in the report to the owner.
 | **C-4** | 0201: keep the experimental build? | (a) keep, untried; (b) retire it | **(a)**, lower priority (§7.1) |
 | **C-5** | 0103 on a future C: keep our counter or use upstream's? | decide at migration | defer |
 
-**The owner's decisions, 2026-12-21 evening (F-100).** **C-1 (a)**: v0.15.0 becomes the reference
+**The owner's decisions, 2026-12-21 evening (F-102).** **C-1 (a)**: v0.15.0 becomes the reference
 for migration; **B is kept as the comparative reference**. **C-2 (a)**: A is kept for M4 and M5.
 **C-3 (c)**: the setting, then the back-port 0107 — M3-C and M3-C2 were run with favourable results
 (reported), and M3-D follows LOT-05C-D's arbitrages. **C-4 (a)**: 0201 kept, off, low priority.

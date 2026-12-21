@@ -648,7 +648,7 @@ corrected driver**.
 
 ---
 
-## The owner's answers of 2026-12-21 evening (F-100) — provenance and ranks
+## The owner's answers of 2026-12-21 evening (F-102) — provenance and ranks
 
 **Provenance (Q-2), REPORTED from the owner's machine, not verified in the cloud.** The old tree is
 identified by `wc2010_pch.h`, **364** generated C++ files, its global lock a change of the **MSR
