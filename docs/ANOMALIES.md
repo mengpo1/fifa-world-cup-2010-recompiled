@@ -842,3 +842,8 @@ and H2 high, same rank; H3 medium, open; H4 low, open; H5 rejected within the sc
 low, open, keeping the residual risk of concurrent ordinary writes; `sub_82050908` the priority
 localisation lead, no causal attribution before M4/M5 (`docs/BUG-007_DIAGNOSIS.md`). **Open,
 critical.**
+
+**`BUG-001`**: a complementary audio diagnostic mandate, **AUDIO-01** (the owner's former "M8", not
+LOT-06's M8), has its protocol and instrumentation prepared locally; **its session has not been run**
+(REPORTED, 2026-12-21; F-102, C-5). Its results are to inform the choice between the local counter 0103
+and upstream's at the migration. **Open.**
