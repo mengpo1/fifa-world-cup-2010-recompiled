@@ -645,3 +645,31 @@ checks, 0 failures** — and it found two defects that mattered:
 
 Both were mine, both fixed before the real campaign, and **the five real starts ran on the
 corrected driver**.
+
+---
+
+## The owner's answers of 2026-12-21 evening (F-102) — provenance and ranks
+
+**Provenance (Q-2), REPORTED from the owner's machine, not verified in the cloud.** The old tree is
+identified by `wc2010_pch.h`, **364** generated C++ files, its global lock a change of the **MSR
+bit**; its SDK is **to be confirmed locally**. The current tree is identified by
+`fifawc10_pch.h`, **348** generated C++ files, a **recursive mutex**. On the current candidate,
+**R-30 is reproduced** — zero occurrences of the five markers — and for **R-31**, **132 / 132**
+reservation loads are preceded by the lock in `default` and **481 / 481** in `fifadllzf`.
+**Corrections of provenance**: the *"629 and 734 occurrences"* and the *"5 outside"* figure (§R-31
+above) belong to the **old tree**; the **627 / 732** figures (H3, H6, F-081) are **to be verified
+separately** and are **not replaced without proof**. The text above is left as written.
+
+**Ranks (Q-4), the owner's.**
+
+| | Rank |
+|---|---|
+| H0 | the preferred reading of the address |
+| H1, H2 | high priority, same rank |
+| H3 | medium priority, open |
+| H4 | low priority, open |
+| H5 | rejected within the scope actually analysed |
+| H6 | low priority, open — keeping in particular the residual risk of concurrent ordinary writes |
+| `sub_82050908` | the priority localisation lead; no causal attribution before M4/M5 |
+
+H7 to H9 are not ranked by this answer. **`BUG-007` stays open and critical.**

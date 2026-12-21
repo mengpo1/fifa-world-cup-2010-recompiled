@@ -841,3 +841,28 @@ established**.
 | `BUG-003b` general blur and depth of field (owner's subdivision) | the same, judged apart from `BUG-003a`. **Open** |
 | `BUG-002` confetti | **REPORTED (M3-C, corrected by the owner)**: eight confetti draws; confetti maximum depth 0.5; depth buffer 0.987–0.995 in R, at most 0.4995 with the setting; the depth test can now reject fragments; **the number actually rejected was not measured**; visual result satisfactory. That the values fit the doubling mechanism is a **HYPOTHESIS**. M3-D measures the rejected fraction. Stays **distinct** from `BUG-003`. **Open** |
 | 0104 | kept in the A-candidate (owner); its link to `BUG-003a`/`b` lowered, not refuted |
+
+---
+
+## The owner's rulings of 2026-12-21 evening (F-102)
+
+**`BUG-003` is subdivided** — the owner: *"Conserver BUG-003 comme anomalie principale. Créer deux
+subdivisions : BUG-003a — Brume excessive. BUG-003b — Flou généralisé et profondeur de champ. Suivi
+et validation indépendants. Conserver BUG-002 distincte."*
+
+| Entry | Title | Status | What is known (REPORTED, `docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` §2, §7) |
+|---|---|---|---|
+| **`BUG-003`** | grey haze and abnormal blur — the principal anomaly | **open** | — |
+| **`BUG-003a`** | **excessive haze** | **open**, tracked and validated on its own | born at the output of a distance-fog pass reading the doubled depth (M3-B-R) |
+| **`BUG-003b`** | **generalised blur and depth of field** | **open**, tracked and validated on its own | born at the output of the pass combining four reduced levels and the doubled depth (M3-B-R) |
+| `BUG-002` | confetti | **open**, kept distinct | M3-C: the depth test can now reject fragments; the number rejected not measured; visual result judged satisfactory (REPORTED). **Not closed** |
+
+**`BUG-008`: three additional occurrences** on 2026-12-14, REPORTED — **M2-R, one, at 14:52:27**;
+**M2-G, two**, their times to be recovered locally. With the five occurrences in three sessions
+recorded above, **eight occurrences in five sessions**; the historical count is kept apart. **Open.**
+
+**`BUG-007`**: the hypotheses' ranks are the owner's — H0 the preferred reading of the address; H1
+and H2 high, same rank; H3 medium, open; H4 low, open; H5 rejected within the scope analysed; H6
+low, open, keeping the residual risk of concurrent ordinary writes; `sub_82050908` the priority
+localisation lead, no causal attribution before M4/M5 (`docs/BUG-007_DIAGNOSIS.md`). **Open,
+critical.**

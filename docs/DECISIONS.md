@@ -106,6 +106,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-099 | **LOT-05C-C — the C-candidate (ReXGlue v0.15.0) built and studied** (`docs/LOT-05C-C_SDK_V0150_STUDY.md`): a new flake input and derivation, no patch, figures measured in the sandbox; the seventeen patches matched against v0.15.0 (none applies; seven historical and three A patches integrated upstream, 0006/0007/0008 still needed, 0101/0102 still needed as diagnostics, 0103 largely covered); 0201 still meaningful, weight lowered; the oDepth halving upstream added after v0.15.0 (`aee7113c`, development only) found missing from every candidate. **No migration, no regeneration, no merge, no existing PR changed**; five arbitrages put to the owner | **Submitted** (2026-12-21) |
 | F-100 | **LOT-05C-D — patch 0107, the float24 oDepth halving of upstream `aee7113c` (#794), back-ported alone** (`docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`): the variant A+0107 (`rexglue-sdk-candidate-a-depth`) beside the unchanged A-candidate; A rebuilt (1 698 / 1 689 / 5 / 4), A+0107 `r9jhp92k…` (1 703 / 1 694 / 5 / 4); the installed trees identical but for the GPU module; no shader cache to invalidate | **Done in the cloud** (2026-12-21); independent review favourable with reserves, R-57 to R-64 treated; CI green on `1c4aef6`. Nothing run in the game |
 | F-101 | **The owner decides LOT-05C-D's arbitrages**: D-1 (a) M3-D authorised, R, S, P and PS, without regeneration; D-2 (a) A+0107 kept a separate variant, A reproducible until the macOS and Windows validations; D-3 (a) with a reserve — the setting off in the candidates' configuration, the local launcher passing it by default for now, so M3-D imposes the value in each session; D-4 (a) no extension of F-096. M3-C/M3-C2 ran on `candidate-20261208-1715`, identity with A not presumed; `BUG-002`'s confetti measurements reported; LOT-05C-C's C-3 (c) | **Decided** (2026-12-21) by the owner. The executable mandate `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` written, **not run**; a correction of the dossier's first protocol (building the port re-runs the generator) and one new question, **D-5** |
+| F-102 | **The owner's arbitrages and answers on LOT-05C-C.** C-1 (a): v0.15.0 the reference for migration, B kept as comparative reference; C-2 (a): A kept for M4/M5; C-3 (c): the setting, then 0107 — M3-C/M3-C2 favourable (reported), M3-D under LOT-05C-D; C-4 (a): 0201 kept, off, low priority; C-5 deferred to the migration, with M8's results. Q-1: three more `BUG-008` occurrences on 2026-12-14; Q-2: old tree `wc2010_pch.h` (364 files, MSR bit), current `fifawc10_pch.h` (348, recursive mutex), R-30 reproduced, R-31 132/132 and 481/481, 629/734 and "5 outside" to be re-attributed, 627/732 to be verified; Q-3: `BUG-003a`/`BUG-003b`; Q-4: H0–H6 ranked; Q-5: every available result recorded. M3-B-G abandoned; M2-F postponed. **F-042**: an independent reliability study in a separate lot; the rule of arbitrage 13 kept meanwhile | **Decided** (2026-12-21) by the owner |
 
 ## F-001 — The reference project changes
 
@@ -6665,4 +6666,22 @@ authorised, or waiting (recommended in that order); a new *eleven + 0107* varian
 
 **Not done, by the decisions**: no merge, no regeneration, no launch, no anomaly closed, no private
 data.
+
+## F-102 — The owner's arbitrages and answers on LOT-05C-C
+
+**Date**: 2026-12-21, evening. Recorded in `docs/LOT-05C-C_SDK_V0150_STUDY.md` §13,
+`docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` §7, `docs/ANOMALIES.md` and `docs/BUG-007_DIAGNOSIS.md`.
+
+| | The owner's decision | What it became |
+|---|---|---|
+| C-1 | *"A — v0.15.0 devient la référence de migration. Conserver B comme référence comparative."* | `rexglue-sdk-candidate-c` is the migration reference; `rexglue-sdk-candidate-b` stays, in CI, for comparison. **No migration is made** |
+| C-2 | *"A — Maintenir A pour M4 et M5."* | unchanged mandates M4, M5 |
+| C-3 | *"C — Paramètre puis rétroportage 0107. M3-C et M3-C2 réalisés avec résultats favorables. M3-D conformément aux arbitrages du LOT-05C-D."* | recorded; 0107 and M3-D are LOT-05C-D's |
+| C-4 | *"A — Conserver 0201 désactivé, priorité basse."* | `rexglue-sdk-experimental-edram` kept, default unchanged |
+| C-5 | *"Report — Arbitrage lors de la migration, en tenant compte des résultats du diagnostic M8."* | deferred |
+| Q-1 to Q-5 | three more `BUG-008` occurrences; R-30/R-31 provenance; `BUG-003a`/`BUG-003b`; H0–H6 ranks; all available results | `docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` §7 |
+| M3-B-G, M2-F | abandoned for the scenes studied; postponed without a date | recorded |
+| **F-042 / arbitrage 13** | *"une étude indépendante de fiabilisation du test intermittent, dans un lot distinct […] Aucune modification de la liste des échecs attendus. Aucune relance automatique. Aucune modification des candidats existants sans arbitrage complémentaire. Maintenir provisoirement la règle actuelle d'une relance manuelle après identification formelle de F-042 isolée."* | the study is a **separate lot**, not this one; the rule of one manual re-run after a formally identified isolated F-042 **stays in force** meanwhile |
+
+**Still forbidden**: merge, effective migration, new regeneration, closing an anomaly.
 
