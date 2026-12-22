@@ -120,7 +120,7 @@ staged `librexgpu-xenos.so` has **the same hash as `$SDKA/lib/librexgpu-xenos.so
 `$PORTA` was made (M5, its `compare_generated_trees.py` verdict, its `compare_object_code.py --complete`
 verdict: 359 objects, exit status 0 — F-107). **A conforming `$PORTA` is one for which the
 RUNPATH, the plugin's hash, BOTH verdicts, `IDENTICAL`, and what step 1.2b asks at 5 and 6 (headers,
-compiler, compile commands the same; `ldd -r` without an undefined symbol) are established**; a result missing, or any
+static libraries, compiler, compile commands the same; `ldd -r` without an undefined symbol) are established**; a result missing, or any
 other, is a check that fails. **If a conforming `$PORTA` exists, reuse it** and go to step 1.3. **If none exists**, go to
 step 1.2b. **If one exists but a check fails**: stop and report — do not build over it.
 
@@ -144,7 +144,7 @@ built for its own purpose under F-096, but it is not `$PORTA`. It is the **only*
 5. **`tools/compare_object_code.py --complete`** on **every object of the two builds**, with both
    `--path` pairs (the two trees, and the eleven-patch SDK against `$SDKA`), by the exact command of
    M4 step 5 (whole, for M5, in that document's M5 section): **`IDENTICAL`** required, on 359 objects; `CANNOT TELL`, or a verdict `WITHIN` one folder, is not it (F-107). The
-   installed headers, the compiler and the compile commands **the same**, by the commands given there;
+   installed headers, the SDK's static libraries, the compiler and the compile commands **the same**, by the commands given there;
 6. `ldd -r` on both binaries: no undefined symbol.
 
 **Any unexpected difference at 4, 5 or 6 stops the procedure**: no session, no M3-D; the owner is

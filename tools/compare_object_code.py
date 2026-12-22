@@ -79,7 +79,7 @@ from pathlib import Path
 SET_ASIDE_PREFIXES = (".debug", ".rela.debug", ".rel.debug", ".zdebug")
 SET_ASIDE_NAMES = {".comment", ".strtab"}
 SHT_SYMTAB, SHT_RELA, SHT_NOBITS, SHT_REL, SHT_GROUP = 2, 4, 8, 9, 17
-SHF_ALLOC, SHF_MERGE, SHF_STRINGS = 0x2, 0x10, 0x20
+SHF_ALLOC, SHF_MERGE, SHF_STRINGS, SHF_LINK_ORDER = 0x2, 0x10, 0x20, 0x80
 SHN_LORESERVE = 0xFF00
 # x86-64's PC-relative relocations count from the end of their own four bytes, so their addend is
 # the target less 4. (R_X86_64_PC32, PLT32, GOTPCREL, GOTPCRELX, REX_GOTPCRELX.)
@@ -151,6 +151,11 @@ class StringSection:
             self.strings.append(text)
             self.spans.append(spans)
 
+    def is_whole(self, offset, size):
+        """Whether these bytes are one string, its NUL included."""
+        i = bisect.bisect_right(self.starts, offset) - 1
+        return i >= 0 and offset == self.starts[i] and size == len(self.raw[i]) + 1
+
     def place(self, offset):
         """What an offset into the section points at: (string number, distance, from where). A
         declared folder has another length on the other side, so past one the distance is taken
@@ -186,7 +191,7 @@ def read_object(path, paths):
         names_at = headers[shstrndx][4]
 
         def cstr(offset):
-            return data[offset:data.index(b"\0", offset)].decode("utf-8", "replace")
+            return data[offset:data.index(b"\0", offset)].decode("utf-8", "surrogateescape")
 
         names = [cstr(names_at + h[0]) for h in headers]
 
@@ -194,11 +199,12 @@ def read_object(path, paths):
             h = headers[index]
             return b"" if h[1] == SHT_NOBITS else data[h[4]:h[4] + h[5]]
 
-        # A name of its own for every section: several can be called .text.startup or .group.
+        # A name of its own for every section: several can be called .text.startup or .group. The
+        # NUL keeps the second .r apart from a section whose name really is ".r#2".
         keys, seen = [], {}
         for name in names:
             seen[name] = seen.get(name, 0) + 1
-            keys.append(name if seen[name] == 1 else f"{name}#{seen[name]}")
+            keys.append(name if seen[name] == 1 else f"{name}\0#{seen[name]}")
 
         def set_aside(index):
             """Never a section that is loaded with the program, whatever its name."""
@@ -237,12 +243,13 @@ def read_object(path, paths):
                 # Its place among the compared symbols says which one it is: local names repeat.
                 symbols.append((name, len(compared_symbols), st_shndx, st_value))
                 if st_info & 0xF != STT_FILE:
-                    # In a string section a symbol's size is its string's, compared already.
-                    size = None if st_shndx in strings else st_size
+                    # The size of a whole string is the string's, compared already.
+                    size = "whole string" if (st_shndx in strings and strings[st_shndx].is_whole(
+                        st_value, st_size)) else st_size
                     compared_symbols.append((name, where(st_shndx, st_value), size, st_info,
                                              st_other, section))
 
-        sections = {" header": ("header", machine, flags)}
+        sections = {"\0header": ("header", data[7:9], data[16:18], machine, flags)}
         for index, (h, key) in enumerate(zip(headers, keys)):
             sh_type, sh_flags, sh_size, sh_info, sh_entsize = h[1], h[2], h[5], h[7], h[9]
             if index == 0 or sh_type == SHT_SYMTAB:
@@ -276,9 +283,11 @@ def read_object(path, paths):
                     body(index)).hexdigest()
                 # A group is known by its signature, a symbol its header names.
                 form = ("bytes", digest, symbols[sh_info][:2] if sh_type == SHT_GROUP else None)
-            sections[key] = form
-        sections[" symbols"] = ("symbols", tuple(compared_symbols))
-    except (struct.error, IndexError, ValueError) as exc:
+            # The section this one is tied to, whose fate at link time it shares.
+            sections[key] = (form if not sh_flags & SHF_LINK_ORDER else
+                             (*form, ("tied to", keys[h[6]])))
+        sections["\0symbols"] = ("symbols", tuple(compared_symbols))
+    except (struct.error, IndexError, ValueError, OverflowError) as exc:
         raise CannotTell(f"{path}: malformed ELF: {exc}") from exc
     return sections
 
@@ -344,23 +353,24 @@ def target_of(key):
 
 
 def describe(name, left, right):
+    symbols, title = name == "\0symbols", name.replace("\0", "")
     if left[0] == "strings" and right[0] == "strings":
         a, b = left[3], right[3]
         if len(a) != len(b):
-            return f"section {name}: {len(a)} strings against {len(b)}"
+            return f"section {title}: {len(a)} strings against {len(b)}"
         if a == b:
-            return f"section {name}: the same strings, other flags, alignment or element size"
+            return f"section {title}: the same strings, other flags, alignment or element size"
         differing = [i for i in range(len(a)) if a[i] != b[i]]
         first = ", ".join(f"string {i} ({len(a[i])} and {len(b[i])} bytes)"
                           for i in differing[:SHOWN])
-        return f"section {name}: {len(differing)} string(s) differ: {first}"
-    if name == " symbols":
+        return f"section {title}: {len(differing)} string(s) differ: {first}"
+    if symbols:
         only_a = sorted(set(left[1]) - set(right[1]), key=repr)[:SHOWN]
         only_b = sorted(set(right[1]) - set(left[1]), key=repr)[:SHOWN]
         return (f"symbols differ: first only on the left {[s[0] for s in only_a]}, "
                 f"first only on the right {[s[0] for s in only_b]}"
                 if only_a or only_b else "symbols differ in order")
-    return f"section {name} differs"
+    return f"section {title} differs"
 
 
 def compare(a, b, left_paths, right_paths):
@@ -371,7 +381,7 @@ def compare(a, b, left_paths, right_paths):
     problems, kinds = [], set()
     if list(left) != list(right):
         problems.append(f"sections differ in name or order: "
-                        f"{sorted(set(left) ^ set(right)) or 'same names, other order'}")
+                        f"{sorted(n.replace(chr(0), '') for n in set(left) ^ set(right)) or 'same names, other order'}")
         kinds.add("layout")
     for name in left:
         if name in right and left[name] != right[name]:
@@ -409,6 +419,7 @@ def main(argv):
     ap.add_argument("--path", type=parse_path, action="append", default=[],
                     help="LEFT=RIGHT: the folder LEFT of the left build is RIGHT in the right one")
     args = ap.parse_args(argv[1:])
+    sys.stdout.reconfigure(errors="backslashreplace")     # a name need not be valid text
     for side in (0, 1):
         folders = [pair[side] for pair in args.path]
         if len(set(folders)) != len(folders):

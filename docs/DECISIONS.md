@@ -6862,10 +6862,32 @@ fixture, and checked that the printed commands only read.
 | **R-120** | major — a first version took every offset from the string's end: a pointer inside a folder could pass, one before it could be refused | measured from the nearest folder's end; inside a folder, the text reached; tested both ways |
 | **R-121** | major, older — sections of one name were confused in symbols and relocations | a key of its own for each section, and each symbol's rank; tested |
 | **R-122** | minor, older — element size, unterminated strings, loaded `.debug…` sections, machine and flags | compared, or `CANNOT TELL`; tested, the machine and flags excepted |
-| **R-123** | minor — several checks were held by no test | 25 cases written in assembly, one change each. The tool was then altered in 29 ways, one at a time: the tests refuse 27. The two left change no answer in any case built here: a symbol's rank in a relocation (the section's own key already tells), and looking for a folder further into an object's name (a folder is not read after a character of a name anyway) |
+| **R-123** | minor — several checks were held by no test | 25 cases written in assembly, one change each. The tool was then altered in 29 ways, one at a time: the tests refuse 27. *(Its account of the two left was too strong: R-130.)* |
 | **R-124** | minor — `--path` narrower, not said | in the limits above |
 | **R-125** | minor — the mandates disagreed on a difference in headers, compiler or commands, and M3-D step 1.2 did not ask for them | one rule: it stops, the owner decides; step 1.2 asks for all of them |
 | **R-126** | minor — M5's command was in two places; a wrong `generated/` path in M4 step 4 | the whole command in M5; the path corrected |
 | **R-127** | minor — a stale sentence in LOT-05C-B §13.5 | annotated |
+
+### The targeted counter-check of R-120 to R-127
+
+Ordered by the owner on 2026-12-22, with particular attention to false `IDENTICAL` verdicts and to the
+checks on the compiler and the compile commands; made on `f56f864` by another agent, with no part in
+either round. **Nothing blocking, nothing major; R-120 to R-127 confirmed, R-123 in part.** Some thirty
+pairs of assembled objects under two compilers, every byte of three real C++ objects altered in turn, the
+printed commands run on CMake fixtures. **No case was found where ordinary compiler output passes wrongly**, and
+none where the tool passes wrongly what its first version refused, but for one contrived pointer past the
+end of a section. Six minor findings, all treated:
+
+| | Finding | Treatment |
+|---|---|---|
+| **R-128** | the compile commands read *DIFFERENT* for nothing when a tree is reached through a symbolic link, or its path holds a character special to `sed` | the physical path is read as the tree too, both as literal text; checked on a linked tree. A path that a shell has to quote (`[`, a space) still reads *DIFFERENT*, never *same* |
+| **R-129** | *same* could be printed when nothing had been read, a later line alone saying `STOP`; flags kept in response files were not shown | *NOT READ*, on the line itself; `compdb -x`; what these lines do not say is written beside them |
+| **R-130** | R-123's account of the tests was too strong: a symbol's rank does matter for two local symbols of one name; a group's signature and the relocations of loaded `.debug…` sections were held by no test | the three are tested |
+| **R-131** | false `IDENTICAL` still possible on hand-made objects, all older: a section named like the key of another, names that are not UTF-8, the size of a symbol on a string, the section a link-order section is tied to, the ELF type and OS/ABI | each compared; tested, the ELF type and OS/ABI excepted |
+| **R-132** | a corrupt section offset ended in a traceback, status 1 | `CANNOT TELL`, status 2 |
+| **R-133** | the SDK's static libraries, linked into the port, are outside the comparison, and it was not said | said below, and compared by hash beside the comparison |
+
+The object comparison covers what the build **compiles**. What it links ready-made comes from the SDK: the
+static libraries are compared by hash, and the runtime library is the variable the mandates measure.
 
 No anomaly is closed. No launch.
