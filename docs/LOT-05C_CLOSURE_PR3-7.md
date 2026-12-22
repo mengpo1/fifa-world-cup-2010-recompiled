@@ -18,7 +18,7 @@ is marked **REPORTED**.
 | **ready to merge, technically** | yes, in the order 3, 4, 5, 6, 7 (§2), once the owner authorises it |
 | **what a merge does not settle** | no anomaly is closed: `BUG-001` to `BUG-008` and F-042 stay open |
 | **M3-D** | **blocked** by the owner until the official object-code comparison of the M5 build says `IDENTICAL` (§6). None of the five pull requests depends on M3-D's result |
-| **a tool under correction** | `tools/compare_object_code.py` and the command M4 step 5 gives for it come with nº 4. The owner has ordered one or the other corrected (2026-12-22), in a pull request of its own. Merging nº 4 now puts them in the reference branch as they are (§7, decision 2) |
+| **a tool under correction** | `tools/compare_object_code.py` and the command M4 step 5 gives for it come with nº 4. The owner has ordered one or the other corrected (2026-12-22), in a pull request of its own, nº 8 (F-107). Merging nº 4 now puts them in the reference branch as they are (§7, decision 2) |
 
 ## 2. Dependencies and merge order
 
@@ -97,9 +97,9 @@ the **reuse** of a build it does not (row 1).
 
 | | Discrepancy found | Where it is corrected |
 |---|---|---|
-| 1 | **M3-D's step 1.2 would accept the present M5 build despite its `DIFFERENT`.** To reuse a port it requires the run path and the plugin's hash; the verdicts of the two comparisons are only to be "recorded". Step 1.2b and F-104 require both `IDENTICAL` | the comparator's pull request |
-| 2 | F-104's own table and M3-D's step 1.2b say **only an M5 build** serves M3-D; M3-D's header, §1 and step 1.2, the LOT-05C-D dossier, the roadmap and F-104's summary row still said "M5 or M4" | dossier, roadmap and row: here. M3-D: the comparator's pull request (below) |
-| 3 | **M4 and M5 never state the value of `depth_float24_convert_in_pixel_shader`.** The local launcher now turns it on by default (F-101, D-3). M5 is compared with M2-R, whose record mentions no such setting: left to the launcher, two things would differ | the comparator's pull request |
+| 1 | **M3-D's step 1.2 would accept the present M5 build despite its `DIFFERENT`.** To reuse a port it requires the run path and the plugin's hash; the verdicts of the two comparisons are only to be "recorded". Step 1.2b and F-104 require both `IDENTICAL` | pull request nº 8 |
+| 2 | F-104's own table and M3-D's step 1.2b say **only an M5 build** serves M3-D; M3-D's header, §1 and step 1.2, the LOT-05C-D dossier, the roadmap and F-104's summary row still said "M5 or M4" | dossier, roadmap and row: here. M3-D: pull request nº 8 (below) |
+| 3 | **M4 and M5 never state the value of `depth_float24_convert_in_pixel_shader`.** The local launcher now turns it on by default (F-101, D-3). M5 is compared with M2-R, whose record mentions no such setting: left to the launcher, two things would differ | pull request nº 8 |
 | 4 | M6 asks for a look at `/dev/shm` before the first session of the M5 build. M3-D may now be that first session, and does not mention it | the same |
 | 5 | building the SDK locally can meet F-042; neither mandate says what to do then (F-105: one re-run with `--cores 1`) | the same |
 | 6 | M5 still speaks of an open authorisation question, and the mandates' header says none has been run | the same |
@@ -108,7 +108,8 @@ the **reuse** of a build it does not (row 1).
 
 The two mandate files are left alone here: the owner's later mandate on `compare_object_code.py` asks
 its own pull request to update M3-D, M4 and M5. The list above was sent to it.
-That pull request was in preparation when this file was published.
+That pull request is **nº 8** (draft, F-107, stacked on nº 7). At its commit `f56f864` the eight rows are
+corrected in both mandate files; read here, line by line. They take effect when nº 8 is merged.
 
 **Until those corrections are made, F-101, F-104 and the owner's block on M3-D prevail over the
 mandates' wording.**
@@ -154,9 +155,14 @@ intact. The official object comparison says **`DIFFERENT`**: four objects presen
 difference in the seven pairs compared. A wider diagnostic found none in 357 pairs. The owner **refuses
 a waiver** and has ordered the comparator or its instructions corrected.
 
+**The cause, as nº 8 establishes it on synthetic objects**: the mandate's `--under` looked at the
+executable's own folder only, which holds none of the generated code; and two objects of the SDK carry
+its store path in their names, so they could not be paired. Whether the real M5 build is identical is
+**not known** until the owner runs the corrected command.
+
 | Order | Work | State |
 |---|---|---|
-| 1 | the official object comparison again, with the corrected tool or command; no rebuild. With it, the installed headers, the compile commands and the compiler version, which the mandates also ask to compare and the report does not mention | waits for the comparator's pull request |
+| 1 | the official object comparison again, with the corrected tool or command; no rebuild. With it, the installed headers, the compile commands and the compiler version, which the mandates also ask to compare and the report does not mention | the command is in nº 8 (`docs/LOT-05C-B_LOCAL_MANDATES.md`, M5) |
 | 2 | before the first session on any A build: R-42's check that stderr is kept, and M6's look at `/dev/shm` | to do |
 | 3 | **M3-D**: configurations R, S, P, PS | authorised (F-101), **blocked** until 1 says `IDENTICAL` |
 | 4 | M4's build and sessions (`BUG-007`, `BUG-008`, `BUG-001`) | build authorised (F-096, F-104); each launch on the owner's word |
@@ -171,8 +177,8 @@ a waiver** and has ordered the comparator or its instructions corrected.
 | | Decision | When | Recommendation |
 |---|---|---|---|
 | **1** | **Merge nº 3 to nº 7?** | now | **yes**, one by one as in §2. The merges change no SDK path and no local folder |
-| 2 | Merge before or after the comparator's correction? | with 1 | **before**: its correction follows nº 7 and changes files nº 4 and nº 6 bring. Meanwhile the reference branch holds the tool as it is; M3-D stays blocked either way. The other choice is to merge nº 3 and hold nº 4 to nº 7 |
-| 3 | This file's own pull request | after nº 7 | merge it next |
+| 2 | Merge before or after the comparator's correction? | with 1 | **before**: its correction, nº 8, follows nº 7 and changes files nº 4 and nº 6 bring. Meanwhile the reference branch holds the tool as it is; M3-D stays blocked either way. The other choice is to merge nº 3 and hold nº 4 to nº 7 |
+| 3 | Pull requests nº 8, then nº 9 (this file) | after nº 7 | nº 8 once its own CI and review satisfy the owner, then nº 9, which contains it |
 | 4 | C-5: our audio counter 0103 or upstream's | at the migration to v0.15.0 | wait for AUDIO-01, as decided |
 | 5 | When the A-candidate line next moves, and takes option T | after M3-D, macOS and Windows | nothing now |
 | 6 | What M3-D's result changes for `BUG-002`, `BUG-003a`, `BUG-003b` | after M3-D | none is closed before |
@@ -200,7 +206,7 @@ counts, the CI table and the test-run counts, and found them right. Its reserves
 | | Reserve | Treated |
 |---|---|---|
 | **R-105** | R-42's stderr check was placed before M4 only | before any session on an A build (§5, §6) |
-| **R-106** | M3-D's step 1.2 lets a `DIFFERENT` build be reused; "the substance agrees" was too strong | §4, row 1; sent to the comparator's pull request |
+| **R-106** | M3-D's step 1.2 lets a `DIFFERENT` build be reused; "the substance agrees" was too strong | §4, row 1; sent to pull request nº 8 |
 | **R-107** | no wait for CI between two merges | §2, step 6 |
 | **R-108** | nº 4 brings the comparator under correction, unsaid | §1; §7, decision 2 |
 | **R-109** | not every reserve was treated: R-42's check; R-65 to R-69 do not exist | §5 |

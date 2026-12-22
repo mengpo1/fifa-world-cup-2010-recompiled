@@ -6,8 +6,12 @@ configurations R, S, P and PS, **without regeneration of the guest code** (D-4: 
 extended, no regeneration for M3-D). Each launch of the game still rests on the owner's word at the
 time. The dossier is `docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`; this document supersedes its §10.
 **D-5, decided on 2026-12-21 (F-104)**: if no conforming port built against A exists, its build is
-authorised **as M5 or M4, under F-096 and its initial conditions only** — step 1.2b below; M3-D itself
-stays without regeneration.
+authorised **as M5, under F-096 and its initial conditions only** — step 1.2b below (F-104 names M5
+or M4; only M5's build conforms here); M3-D itself stays without regeneration.
+
+**BLOCKED on 2026-12-22 (F-107)**: the M5 build exists, by the owner's report, and its object
+comparison has not said `IDENTICAL` yet. **No step from 1.3 on, and no launch, before that verdict**, given by
+the corrected command of `docs/LOT-05C-B_LOCAL_MANDATES.md`, M4 step 5. The owner refuses a waiver.
 
 The rules common to every local mandate apply (`docs/LOT-05C-B_LOCAL_MANDATES.md`, *Rules common to
 all of them*): the milestone, the current candidate's binaries and generated code, the saves and the
@@ -50,11 +54,11 @@ sent.
   run. **No compilation, no generator.** Checked at run time by step 3.4.
 
 Consequence: M3-D needs **a port already built against the A-candidate SDK** (`$PORTA`). Building one
-is M5's (or M4's) business, under F-096's own condition (the generated code identical,
+is M5's business, under F-096's own condition (the generated code identical,
 `tools/compare_generated_trees.py`); **it is not part of M3-D**. If no such build exists on the
 owner's machine, it is built **as M5** under F-096, which the owner confirmed on
 2026-12-21 still applies to those builds despite F-102's general ban on new regeneration (D-5,
-F-104): step 1.2b. That build is M5's or M4's, **not M3-D's**; it is the only exception, limited to
+F-104): step 1.2b. That build is M5's, **not M3-D's**; it is the only exception, limited to
 the A-candidate and to F-096's initial conditions — **no** extension to A+0107, B or C, and **no**
 substitution of any file in the current candidate.
 
@@ -98,7 +102,9 @@ cloud (the lot's own builds) at those same store paths hash to
 `28163f8ff82d7ae995b93f0ac5b196fa0edcfdfa31549aa96f0e4c611cb7dbf6` (A) and
 `47f512be0fcd9b65f2b386c8b8abfd0daa21b8ec7f3fa9e0005244e1e72717b0` (A+0107); a
 different hash at the same path points to a build that is not bit-reproducible, **not** a reason to
-stop — the plugin that counts is the one built locally and staged in step 2.
+stop — the plugin that counts is the one built locally and staged in step 2. If one of these two SDK
+builds is refused by its own test check, F-105 applies: one re-run by hand with `--cores 1`, if and
+only if it is F-042 as defined there.
 
 ### 1.2 The A port — fingerprints
 
@@ -111,8 +117,11 @@ sha256sum "$PORTA/librexgpu-xenos.so"
 
 **Expected**: the executable's RUNPATH names `$SDKA` (the `8bsjj9ir…` path) and **no other SDK**; the
 staged `librexgpu-xenos.so` has **the same hash as `$SDKA/lib/librexgpu-xenos.so`**. Record also how
-`$PORTA` was made (M4/M5, its `compare_generated_trees.py` verdict, its `compare_object_code.py`
-verdict). **If a conforming `$PORTA` exists, reuse it** and go to step 1.3. **If none exists**, go to
+`$PORTA` was made (M5, its `compare_generated_trees.py` verdict, its `compare_object_code.py --complete`
+verdict: 359 objects, exit status 0 — F-107). **A conforming `$PORTA` is one for which the
+RUNPATH, the plugin's hash, BOTH verdicts, `IDENTICAL`, and what step 1.2b asks at 5 and 6 (headers,
+compiler, compile commands the same; `ldd -r` without an undefined symbol) are established**; a result missing, or any
+other, is a check that fails. **If a conforming `$PORTA` exists, reuse it** and go to step 1.3. **If none exists**, go to
 step 1.2b. **If one exists but a check fails**: stop and report — do not build over it.
 
 ### 1.2b Only if no conforming A port exists — build it as M5, under F-096 (D-5, F-104)
@@ -132,9 +141,10 @@ built for its own purpose under F-096, but it is not `$PORTA`. It is the **only*
 3. configure and build against `$SDKA` (`-Drexglue_DIR=$SDKA/lib/cmake/rexglue`);
 4. **`tools/compare_generated_trees.py`** between the current candidate's `generated/` and the new
    tree's: **`IDENTICAL`** required (the three bookkeeping files set aside by name excepted);
-5. **`tools/compare_object_code.py`** on the objects of `fifawc10`, with both `--path` pairs (the two
-   trees, and the eleven-patch SDK against `$SDKA`), plus the installed headers and the compile
-   commands, as M4 step 5: **`IDENTICAL`** required;
+5. **`tools/compare_object_code.py --complete`** on **every object of the two builds**, with both
+   `--path` pairs (the two trees, and the eleven-patch SDK against `$SDKA`), by the exact command of
+   M4 step 5 (whole, for M5, in that document's M5 section): **`IDENTICAL`** required, on 359 objects; `CANNOT TELL`, or a verdict `WITHIN` one folder, is not it (F-107). The
+   installed headers, the compiler and the compile commands **the same**, by the commands given there;
 6. `ldd -r` on both binaries: no undefined symbol.
 
 **Any unexpected difference at 4, 5 or 6 stops the procedure**: no session, no M3-D; the owner is
@@ -202,6 +212,11 @@ for d in <the existing shader cache folder> <the driver's cache folder>; do
 Repeated at the end (§6) and compared: **unchanged**, or the mandate reports where and why. To keep
 the saves out of reach, each run is given its own copy of the user data (§3.1, `--user_data_root`,
 `src/system/runtime.cpp:32`).
+
+### 1.6 The shared-memory names, if this is the A port's first session
+
+M6's reading before the first session of the M5 build (`docs/LOT-05C-B_LOCAL_MANDATES.md`):
+`ls -l /dev/shm | grep xenia_memory`, read-only, recorded; its rules on what is removed, and by whom, apply.
 
 ## Step 2 — Make `$PORTAD`: A's folder, one file replaced
 
