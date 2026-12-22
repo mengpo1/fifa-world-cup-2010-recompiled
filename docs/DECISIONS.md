@@ -6775,8 +6775,9 @@ else in F-044 stands.
 | **Anything else** | a failure with no overlap in the log, a case of another group, failures in both groups, three failures or more: not F-042, and no re-run on this authorisation |
 | **The record** | every occurrence goes in the table at the end of F-042, with its overlap and what the re-run gave |
 
-The bounds in the last lines are this entry's reading of *"selon les conditions de l'étude"*, written
-down so that it can be corrected. The five occurrences already recorded were judged under F-044 and
+The bounds are this entry's reading of *"selon les conditions de l'étude"*, **confirmed by the owner on
+2026-12-22**: *"Je confirme l'interprétation de F-105 concernant F-042 : un ou deux échecs dans un seul
+groupe, avec preuve de chevauchement pour chaque échec concerné."* The five occurrences already recorded were judged under F-044 and
 are not judged again.
 
 ### What is not done yet
@@ -6786,7 +6787,8 @@ are not judged again.
   Windows validations still rely on the present builds. It will move the store path of each build that
   takes it; it was built on the eleven-patch SDK only, so it is to be built and tested on that line then.
 * **The nine-, ten- and eleven-patch SDKs keep the race**, and so does the A line until then.
-* The comments of `.github/workflows/linux.yml` still describe the rule as F-044 had it. They are left
-  as they are, no workflow change being part of these decisions; this entry prevails.
+* The comments of `.github/workflows/linux.yml` described the rule as F-044 had it. The owner authorised
+  the same day *"la mise en cohérence des seuls commentaires de linux.yml avec F-105, sans modification
+  du comportement du workflow"*: done, comments only.
 
 No merge, no change of an SDK, no regeneration. F-042 stays open.
