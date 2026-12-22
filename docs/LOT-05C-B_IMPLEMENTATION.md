@@ -625,4 +625,4 @@ protected files are untouched, and that 0201 with `true` is the former expressio
 | 9 | minor — R-42's stderr part listed as treated | said to be prepared, the check being the owner's |
 | 10 | minor — the patch-name check accepted either numbering in either folder | each folder takes its own; tests added |
 | 11 | minor — overlapping segments and module names with spaces | ambiguous offsets refused; names read whole; tests added |
-| 12 | minor — M4 step 5 left the object folder as a placeholder | `--under CMakeFiles/fifawc10.dir`, the port's executable |
+| 12 | minor — M4 step 5 left the object folder as a placeholder | `--under CMakeFiles/fifawc10.dir`, the port's executable. **Wrong, corrected on 2026-12-22 (F-107)**: that folder holds none of the generated code; the whole build is compared |

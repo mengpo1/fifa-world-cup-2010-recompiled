@@ -208,6 +208,13 @@ private, post anything to the upstream developers, open a side project, or merge
 
 ## LOT-05C — The graphics, sound and save anomalies  *(the owner's insertion of 2026-12-10, broadened 2026-12-11; all eight anomalies in its scope since LOT-05B's closure, F-090; **LOT-05C-A submitted (F-092), its arbitrages validated (F-093), LOT-05C-B under way (F-094, F-095)**)*
 
+### State on 2026-12-22 — the object comparison of the M5 build (F-107)
+
+| | |
+|---|---|
+| **M5, on the owner's machine** | **built** (reported): generated trees `IDENTICAL`, no undefined symbol. The object comparison answered `DIFFERENT` for a cause that is in the mandate and the tool, both corrected in the cloud; **the owner refuses a waiver** |
+| **next, on the owner's machine** | the corrected command of `docs/LOT-05C-B_LOCAL_MANDATES.md` M4 step 5, on the two existing builds. **M3-D is blocked until it answers `IDENTICAL`** |
+
 ### State on 2026-12-21, evening — LOT-05C-D's arbitrages (F-101)
 
 | | |

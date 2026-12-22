@@ -110,6 +110,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-103 | **F-042 studied, in a lot of its own** (`docs/F-042_TEST_RELIABILITY_STUDY.md`): the race reproduced and its interleaving traced; 4 of 225 CI test runs of the pinned suite failed by it, every one with two of the cases running at once; the test order is drawn at random at each build; a second group, `VFS overwrite …`, has the same defect. Four corrections tried in scratch trees; every one moves a store path, `--cores 1` does not. **Nothing is changed**: no test, patch, candidate, workflow or expected failure. Arbitrages E-1 to E-3: decided in F-105 | **Submitted** (2026-12-21); decided (F-105) |
 | F-104 | **D-5 decided: (a) with conditions.** The owner confirms explicitly that F-096 still applies to the M4/M5 builds despite F-102's general ban on new regeneration — strictly for the A-candidate and under F-096's initial conditions. A port already built against A is looked for first (M3-D step 1.2) and reused if conforming; otherwise built as M5/M4 in a new isolated folder, the current candidate kept whole, generated trees and object code compared, any unexpected difference stopping the procedure for a diagnosis. M3-D itself without regeneration; no extension to A+0107, B or C; no substitution in the current candidate | **Decided** (2026-12-21) by the owner. Recorded in `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` (step 1.2b), the dossier §13 and `docs/LOT-05C-B_LOCAL_MANDATES.md` (M4, M5). F-103 is the F-042 study's |
 | F-105 | **The owner decides F-042's arbitrages E-1 to E-3**: E-1 (b) option T, a temporary folder per test case, for the A-candidate line only, at its next voluntary change, the present builds and store paths kept during the M3-D, macOS and Windows validations; E-2 one manual re-run on the owner's machine with `--cores 1`, in CI the unchanged job re-run by hand; E-3 F-042 covers the `OpenExisting` and `VFS overwrite` groups, with the overlap shown in the log. **Amends arbitrage 13 (F-044) on those points only.** Nothing is applied yet | **Decided** (2026-12-22) by the owner |
+| F-107 | **The comparison of the port's objects is corrected; the owner refuses to waive it** (M5's build). The mandate's `--under CMakeFiles/fifawc10.dir` looked at the executable's own sources (7 pairs) and at none of the 350 objects of the generated code and the hooks; and the two sources of the SDK compiled into the executable have the SDK's store path in their objects' names, so they could not be paired. `tools/compare_object_code.py` gains `--complete`, pairs those two through the declared folder and by name only, and refuses incomplete builds, left-over objects and unjustified or ambiguous `--path`; M4, M5 and M3-D are brought up to date. Reproduced with synthetic objects: 359 a side, 357 paired, 4 alone | **Submitted** (2026-12-22). The verdict on the real builds is the owner's to obtain; **M3-D stays blocked until it is `IDENTICAL`** |
 
 ## F-001 — The reference project changes
 
@@ -6790,3 +6791,58 @@ are not judged again.
   as they are, no workflow change being part of these decisions; this entry prevails.
 
 No merge, no change of an SDK, no regeneration. F-042 stays open.
+
+## F-107 — The object comparison of M4 and M5: what it looked at, and what it could not pair
+
+*F-106 is reserved by the closing dossier of pull requests nº 3 to 7.*
+
+**Date**: 2026-12-22. **The owner's mandate**, after building M5 on their machine: *"Je refuse la
+dérogation au contrôle officiel. Je demande une étude et une correction ciblée du comparateur ou du
+mandat selon la cause établie."* No rebuild of the port, no regeneration, no change of an SDK, no
+private data, no merge.
+
+### What the owner reports (REPORTED, not verified in the cloud)
+
+A's SDK conforming; the build 364/364, status 0; the generated trees `IDENTICAL` on 703 files; the
+mandate's comparison `DIFFERENT`, 4 objects on one side only and 0 of 7 pairs differing; a diagnostic
+comparison over the whole folder, 0 of 357 pairs differing; the unpaired objects `IDENTICAL` once put
+under a common name; no unresolved dynamic symbol; the current candidate and the milestone intact.
+
+### The cause (ESTABLISHED from the pinned sources, and reproduced)
+
+| | |
+|---|---|
+| **7 pairs and not 357: the mandate** | the pinned SDK's `rexglue_setup_target` puts the generated code of the executable in a target of its own, the object library `fifawc10_recomp`, and the game's module is a third, `fifawc10_fifadllzf`, which also compiles `pc/fixes/`. CMake gives each its folder. `CMakeFiles/fifawc10.dir` therefore holds the seven sources of `pc/src/` and two of the SDK, **and none of the generated code**. The mandate said the opposite. The error is the cloud's, introduced while treating a review finding (LOT-05C-B §13.8, nº 12), without a build to check it on |
+| **4 objects on one side: the tool** | `rexglue_configure_target` adds `share/rexglue/windowed_app_main_sdl.cpp` and `rex_app.cpp` of the **SDK** to the executable. CMake names the object of a source outside the project after its absolute path, so these two objects have the SDK's store path in their names: two on the left, two others on the right. `--path` was applied to strings only, and never to names |
+| **the figures** | `pc/CMakeLists.txt` itself, with the SDK's own CMake helpers and templates at the pin, 348 empty generated sources and two synthetic SDK folders: **359** objects a side, **357** names in common, **4** on one side only, and a build of **364** steps. The former command gives `4 object(s) on one side only, 0 of 7 pair(s) differ`; without `--under`, `4 …, 0 of 357`. They are the owner's figures, every one |
+
+**The consequence that matters most**: had the two SDKs' paths not differed, the former command would have
+answered `IDENTICAL` **without having looked at one object of the generated code**. The refusal of a
+waiver is what brought that out.
+
+### What is changed
+
+| | |
+|---|---|
+| **scope** | `--complete`: every object of both build folders, each folder first checked against its own `build.ninja`. An object declared and absent, or present and not declared, is `CANNOT TELL`, **even when both sides are alike in it**. `--under` stays for a diagnosis; it counts what it leaves out and its verdict says `WITHIN … ONLY` |
+| **pairing** | by name only, one to one. A folder declared with `--path` is also read in an object's name, at the one place where CMake writes a source's absolute path; every pair made so is listed. **Contents never pair two objects**: an identical object under another name stays unpaired, and that is tested |
+| **`--path`** | each side's declared folder is read as a neutral mark, instead of rewriting the left as the right: a right build that names the *left* SDK is now a difference. Whole folders only. Relative, equal, doubly declared folders are refused; so is one found in no compared string and no name of its build |
+| **two silent passes found on the way** | a pointer a fixed number of bytes into a string that holds a folder was compared by that number alone, though it reaches other characters on each side: now by its distance from the string's end. A section's alignment was not compared: it is |
+| **kept whole** | every check of code, data, symbols and relocations. One object given as both sides, by a link or a common folder, is refused |
+| **the mandates** | M4 step 5, M5, M3-D steps 1.2 and 1.2b: the exact command, the folders read from each build's cache, the counts expected. Also corrected there, found by the closing dossier's review: M3-D's remaining mentions of an M4 build; its step 1.2, which only *recorded* the two verdicts of a port to be reused and now requires them; the conditions of compilation (headers, compiler, commands), given as commands beside the comparison; 0104 judged against M2's session R, haze and blur apart; the depth setting imposed off in M4 and M5 (F-101, D-3); M6's reading before M3-D when it comes first; the reference to F-105 for a local SDK build; the state of the mandates |
+
+### Limits
+
+* **The verdict on the real builds is not known here.** The owner's diagnosis lets one expect
+  `IDENTICAL` on 359 objects; the corrected tool is also stricter than the one that gave it.
+* `build.ninja` says which objects a build makes, not that each is **up to date** with its sources; that is
+  what the finished build and the comparison of the generated trees say.
+* CMake alters an object's name when the source's path holds some characters (`:` for one) or is very long. Such a
+  name would not be paired: `DIFFERENT`, never a false pass. Nix store paths are not concerned.
+* A pointer into the middle of a string is read without knowing the instruction that uses it; near a
+  string's first byte that can hide which byte is meant, by a few bytes.
+* ELF64 little-endian and Ninja only. macOS (Mach-O) and Windows (COFF) objects are still `CANNOT TELL`:
+  LOT-06 and the Windows job will need their own reader if this check is wanted there.
+* Identical objects are not a validation of the game, and the SDK's runtime is expected to differ.
+
+No anomaly is closed. No launch.

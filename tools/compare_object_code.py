@@ -8,36 +8,59 @@ compiler, its flags, the definitions and on every header the sources include -- 
 installed headers among them, through the precompiled header. This tool answers the second
 question, for two build folders of the port built from identical generated sources:
 
-    compare_object_code.py BUILD_A BUILD_B [--under SUBFOLDER] [--path LEFT=RIGHT ...]
+    compare_object_code.py BUILD_A BUILD_B [--complete | --under SUBFOLDER]
+                           [--path LEFT=RIGHT ...]
 
-It pairs the *.o files of the two folders by their path relative to each (optionally only those
-under SUBFOLDER) and compares, pair by pair, everything the linker takes into the program:
+What it compares, pair by pair, is everything the linker takes into the program:
 
   * every section's bytes -- .text*, .rodata*, .data*, .init_array and the rest -- by name, in
-    order; the sizes of .bss-like sections;
+    order, with its alignment; the sizes of .bss-like sections;
   * every relocation, by place, type, the symbol it names and the target it reaches;
   * the symbol table, entry by entry: name, value, size, type, binding, visibility, section.
 
-The same code built in two folders is not the same bytes: __FILE__ (in the SDK's logging and
-assert macros, and so in the generated code) holds the absolute path of the source, and an inline
-function of an SDK header the path of that header, in the SDK's own store path. Those strings sit
-in the string sections (.rodata.str*), and their lengths move every string after them. So the
-string sections are compared as lists of strings, after replacing, in the left build's strings,
-each LEFT given with --path by its RIGHT (for M4: the two private trees, and the two SDKs); and a
-relocation or symbol that points into a string section is compared by the string it points at,
-not by its offset. Nothing else is rewritten: a path anywhere else is a difference.
+WHICH OBJECTS. The port is several CMake targets, each with a folder of its own: the executable
+(CMakeFiles/fifawc10.dir), the recompiled executable's code (fifawc10_recomp.dir, an object
+library) and the game's module (fifawc10_fifadllzf.dir). --under one of them leaves the others
+out, and the verdict then says how many objects it did not look at. --complete is for a verdict
+on the whole build: every object under both folders, after checking each folder against its own
+build.ninja -- an object the build declares and the folder lacks, or an object in the folder the
+build does not declare, is "cannot tell", even when both sides lack the same one.
+
+HOW THEY ARE PAIRED. By name only, one to one: the path of the object relative to its build
+folder. Contents are never used to pair; two objects without a common name stay unpaired, however
+alike. One thing in a name is not the object's own: CMake names the object of a source that lies
+outside the project after that source's ABSOLUTE path, without its first '/', below
+CMakeFiles/<target>.dir/. Two sources of the SDK are compiled into the port that way, so their
+objects carry the SDK's store path in their names. A folder declared with --path is read there as
+it is in the strings, at that one place in the name. Every pair made so is listed.
+
+WHAT --path MEANS. The same code built in two folders is not the same bytes: __FILE__ (in the
+SDK's logging and assert macros, and so in the generated code) holds the absolute path of the
+source, and an inline function of an SDK header the path of that header, in the SDK's own store
+path. Those strings sit in the string sections (.rodata.str*), and their lengths move every string
+after them. So the string sections are compared as lists of strings, and a relocation or symbol
+that points into one is compared by the string it points at. --path LEFT=RIGHT declares that the
+folder LEFT of the left build plays the part RIGHT plays in the right build. LEFT in the left
+build and RIGHT in the right build are both read as one neutral mark; LEFT on the right, or RIGHT
+on the left, stays what it is and is a difference (a build that used the other's SDK is caught).
+Whole folders only: /a/tree is not read inside /a/tree-two. Nothing else is rewritten: a path in
+any other section is a difference. Both must be absolute; no folder may be declared twice on one
+side; and a declared folder found in neither the compared strings nor the names of its build is
+refused, as a substitution nothing justifies.
 
 What is set aside, because it holds the build's paths or the compiler's identity rather than code:
 the .debug* sections and their relocations, .comment, the raw .strtab (names are compared through
 the symbols), and STT_FILE symbols (the source file's name as the build spelt it).
 
 Verdicts, as the exit status:
-  0  IDENTICAL      every object is on both sides, and every pair is the same, as above
+  0  IDENTICAL      every object looked at is on both sides, and every pair is the same, as above
   1  DIFFERENT      an object is on one side only, or a pair differs: the first few differing
                     sections and symbols are named. A string section that differs is reported by
                     string number and lengths, never by its text (it can hold private paths); if
                     only strings differ, it says so, as a hint that a --path is missing
-  2  cannot tell    a folder is unreadable, holds no object, or an object is not ELF64 little-endian
+  2  cannot tell    a folder is unreadable, holds no object or is not complete (--complete), an
+                    object is not ELF64 little-endian, the two sides are one and the same file, or
+                    a --path is malformed, ambiguous or justified by nothing
 
 ELF64 little-endian only (x86_64 and aarch64 Linux, the builds this project compares). A Mach-O
 (macOS) or COFF (Windows) object is "cannot tell", never "identical".
@@ -46,6 +69,8 @@ ELF64 little-endian only (x86_64 and aarch64 Linux, the builds this project comp
 import argparse
 import bisect
 import hashlib
+import os
+import re
 import struct
 import sys
 from pathlib import Path
@@ -62,31 +87,80 @@ class CannotTell(Exception):
     pass
 
 
+class Paths:
+    """The folders declared for ONE side, each read as a mark. The n-th --path has the same mark
+    on both sides. A mark starts with NUL, which neither a string nor a file name can hold, so a
+    marked text never equals an unmarked one and two different texts never become the same."""
+
+    def __init__(self, folders):
+        self.folders = folders
+        self.in_strings, self.in_names = [0] * len(folders), [0] * len(folders)
+        self.number = {folder: n for n, folder in enumerate(folders)}
+        # Longest first, so that a folder inside another is read as itself, in a single pass.
+        either = b"|".join(re.escape(f) for f in sorted(folders, key=len, reverse=True))
+        self.pattern = re.compile(
+            rb"(?<![A-Za-z0-9_.~+/\x80-\xff-])(?:" + either + rb")(?=/|\Z)") if folders else None
+
+    @staticmethod
+    def mark(number):
+        return b"\0<path %d>" % (number + 1)
+
+    def string(self, text):
+        """(the string with its declared folders marked, whether there was any)"""
+        if not self.pattern:
+            return text, False
+
+        def replace(match):
+            number = self.number[match.group()]
+            self.in_strings[number] += 1
+            return self.mark(number)
+
+        marked, count = self.pattern.subn(replace, text)
+        return marked, count > 0
+
+    def name(self, relative):
+        """The name an object is paired by: a declared folder is marked only where CMake writes
+        the absolute path of a source, right after CMakeFiles/<target>.dir/."""
+        text = os.fsencode(relative)
+        place = re.match(rb"(?:.*?/)?CMakeFiles/[^/]+\.dir(?=/)", text)
+        if self.pattern and place:
+            found = self.pattern.match(text[place.end():])
+            if found:
+                number = self.number[found.group()]
+                self.in_names[number] += 1
+                return text[:place.end()] + b"/" + self.mark(number) + text[
+                    place.end() + found.end():]
+        return text
+
+
 class StringSection:
     """A section of NUL-terminated strings, as a list, with the place of each."""
 
-    def __init__(self, body, substitutions):
-        self.starts, self.strings, at = [], [], 0
+    def __init__(self, body, paths):
+        self.starts, self.ends, self.marked, self.strings, at = [], [], [], [], 0
         for piece in body.split(b"\0")[:-1] if body.endswith(b"\0") else body.split(b"\0"):
             self.starts.append(at)
             at += len(piece) + 1
-            for left, right in substitutions:
-                piece = piece.replace(left, right)
-            self.strings.append(piece)
+            self.ends.append(at)
+            text, marked = paths.string(piece)
+            self.strings.append(text)
+            self.marked.append(marked)
 
     def place(self, offset):
-        """(string number, distance from its start) for an offset into the section: the nearest
-        string start, so that an offset just before a string (a PC-relative addend) names that
-        string and not the end of the one before it, whose length may be a path's."""
-        if not self.starts:
-            return (None, offset)
-        i = bisect.bisect_left(self.starts, offset)
-        candidates = [j for j in (i - 1, i) if 0 <= j < len(self.starts)]
-        best = min(candidates, key=lambda j: (abs(offset - self.starts[j]), -j))
-        return (best, offset - self.starts[best])
+        """What an offset into the section points at: (string number, distance, from where). A
+        string that holds a declared folder has another length on the other side, so inside it
+        the distance is taken from its END, which is after the folder; elsewhere, and at a
+        string's first byte, from its start. An offset just before a string (a PC-relative
+        addend) is so many bytes before the end of the previous one, which says the same."""
+        i = bisect.bisect_right(self.starts, offset) - 1
+        if i < 0:
+            return (None, offset, "start")
+        if self.marked[i] and offset != self.starts[i]:
+            return (i, self.ends[i] - offset, "end")
+        return (i, offset - self.starts[i], "start")
 
 
-def read_object(path, substitutions=()):
+def read_object(path, paths):
     """{section key: comparable form}, from an ELF64 LE object."""
     try:
         data = Path(path).read_bytes()
@@ -110,8 +184,14 @@ def read_object(path, substitutions=()):
             h = headers[index]
             return b"" if h[1] == SHT_NOBITS else data[h[4]:h[4] + h[5]]
 
-        strings = {i: StringSection(body(i), substitutions) for i, h in enumerate(headers)
-                   if i and h[2] & SHF_MERGE and h[2] & SHF_STRINGS and h[9] <= 1}
+        def set_aside(name):
+            return name.startswith(SET_ASIDE_PREFIXES) or name in SET_ASIDE_NAMES
+
+        # Not the debug strings: they are not compared, so a folder found only there is no
+        # reason to declare it.
+        strings = {i: StringSection(body(i), paths) for i, h in enumerate(headers)
+                   if i and h[2] & SHF_MERGE and h[2] & SHF_STRINGS and h[9] <= 1
+                   and not set_aside(names[i])}
 
         def where(section, value):
             """A value in a section: a string place in a string section, else the value."""
@@ -143,10 +223,10 @@ def read_object(path, substitutions=()):
             sh_type, sh_flags, sh_size, sh_info, sh_entsize = h[1], h[2], h[5], h[7], h[9]
             if index == 0 or sh_type == SHT_SYMTAB:
                 continue
-            if name.startswith(SET_ASIDE_PREFIXES) or name in SET_ASIDE_NAMES:
+            if set_aside(name):
                 continue
             if index in strings:
-                form = ("strings", sh_type, sh_flags, tuple(strings[index].strings))
+                form = ("strings", sh_type, sh_flags, tuple(strings[index].strings), h[8])
             elif sh_type in (SHT_RELA, SHT_REL):
                 rela = sh_type == SHT_RELA
                 size = sh_entsize or (24 if rela else 16)
@@ -163,7 +243,7 @@ def read_object(path, substitutions=()):
                     entries.append((r_offset, r_info & 0xFFFFFFFF, sym_name, target))
                 form = ("relocations", sh_type, sh_flags, names[sh_info], tuple(entries))
             else:
-                digest = hashlib.sha256(struct.pack("<IQQ", sh_type, sh_flags, sh_size) +
+                digest = hashlib.sha256(struct.pack("<IQQQ", sh_type, sh_flags, sh_size, h[8]) +
                                         body(index)).hexdigest()
                 form = ("bytes", digest)
             seen[name] = seen.get(name, 0) + 1
@@ -174,15 +254,64 @@ def read_object(path, substitutions=()):
     return sections
 
 
-def objects(folder, under):
+def declared_objects(root):
+    """The *.o the build itself says it makes: the outputs of the build statements of CMake's
+    build.ninja, relative to the build folder."""
+    record = root / "build.ninja"
+    try:
+        text = record.read_text(encoding="utf-8", errors="surrogateescape")
+    except OSError as exc:
+        raise CannotTell(f"--complete needs the build's own record, build.ninja: {exc}") from exc
+    found = set()
+    for line in re.sub(r"\$\r?\n[ \t]*", "", text).splitlines():
+        if not line.startswith("build "):
+            continue
+        # Outputs end at the first ':' that is not escaped; '$' escapes ' ', ':' and itself.
+        outputs = re.match(r"build ((?:\$.|[^:$])*):", line)
+        for word in re.findall(r"(?:\$.|[^ $])+", outputs.group(1)) if outputs else ():
+            name = re.sub(r"\$([ :$])", r"\1", word)
+            if name.endswith(".o") and "${" not in name:
+                found.add(os.path.relpath(root / name, root))
+    if not found:
+        raise CannotTell(f"{record} declares no *.o")
+    return found
+
+
+def objects(folder, under, complete, paths):
+    """({name an object is paired by: its file}, how many objects --under leaves out)"""
     root = Path(folder)
     if not root.is_dir():
         raise CannotTell(f"not a folder: {folder}")
     base = root / under if under else root
-    found = {str(p.relative_to(root)): p for p in base.rglob("*.o") if p.is_file()}
+    everything = {str(p.relative_to(root)): p for p in root.rglob("*.o") if p.is_file()}
+    found = {rel: p for rel, p in everything.items() if base == root or base in p.parents}
     if not found:
         raise CannotTell(f"no *.o under {base}")
-    return found
+    if complete:
+        declared = declared_objects(root)
+        for what, names in (("declared by build.ninja and not in the folder",
+                             declared - set(found)),
+                            ("in the folder and not declared by build.ninja",
+                             set(found) - declared)):
+            if names:
+                raise CannotTell(f"{folder} is not a complete build: {len(names)} object(s) "
+                                 f"{what}, the first: {', '.join(sorted(names)[:SHOWN])}")
+    named = {}
+    for rel, p in sorted(found.items()):
+        key = paths.name(rel)
+        if key in named:
+            raise CannotTell(f"two objects of {folder} have one name to be paired by: {rel}")
+        named[key] = p
+    return named, len(everything) - len(found)
+
+
+def shown(key):
+    return os.fsdecode(key.replace(b"\0", b""))
+
+
+def target_of(key):
+    match = re.match(r"(?:.*?/)?CMakeFiles/[^/]+\.dir(?=/)", shown(key))
+    return match.group() if match else "outside any CMakeFiles/<target>.dir"
 
 
 def describe(name, left, right):
@@ -190,10 +319,12 @@ def describe(name, left, right):
         a, b = left[3], right[3]
         if len(a) != len(b):
             return f"section {name}: {len(a)} strings against {len(b)}"
+        if a == b:
+            return f"section {name}: the same strings, other flags or alignment"
         differing = [i for i in range(len(a)) if a[i] != b[i]]
-        shown = ", ".join(f"string {i} ({len(a[i])} and {len(b[i])} bytes)"
+        first = ", ".join(f"string {i} ({len(a[i])} and {len(b[i])} bytes)"
                           for i in differing[:SHOWN])
-        return f"section {name}: {len(differing)} string(s) differ: {shown}"
+        return f"section {name}: {len(differing)} string(s) differ: {first}"
     if name == " symbols":
         only_a = sorted(set(left[1]) - set(right[1]), key=repr)[:SHOWN]
         only_b = sorted(set(right[1]) - set(left[1]), key=repr)[:SHOWN]
@@ -203,9 +334,11 @@ def describe(name, left, right):
     return f"section {name} differs"
 
 
-def compare(a, b, substitutions):
+def compare(a, b, left_paths, right_paths):
     """(problems, only strings differ) between two objects; no problem when they are the same."""
-    left, right = read_object(a, substitutions), read_object(b)
+    if os.path.samefile(a, b):
+        raise CannotTell(f"both sides are one and the same file: {a}")
+    left, right = read_object(a, left_paths), read_object(b, right_paths)
     problems, kinds = [], set()
     if list(left) != list(right):
         problems.append(f"sections differ in name or order: "
@@ -220,9 +353,18 @@ def compare(a, b, substitutions):
 
 def parse_path(text):
     left, sep, right = text.partition("=")
-    if not sep or not left:
+    if not sep or not left or not right:
         raise argparse.ArgumentTypeError(f"expected LEFT=RIGHT, got {text!r}")
-    return left.encode(), right.encode()
+    pair = []
+    for folder in (left, right):
+        folder = folder.rstrip("/")
+        if not folder.startswith("/") or os.path.normpath(folder) != folder:
+            raise argparse.ArgumentTypeError(
+                f"expected two absolute folders, without '..' or '//', got {text!r}")
+        pair.append(os.fsencode(folder))
+    if pair[0] == pair[1]:
+        raise argparse.ArgumentTypeError(f"the two folders are the same: {text!r}")
+    return tuple(pair)
 
 
 def main(argv):
@@ -230,41 +372,80 @@ def main(argv):
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("left")
     ap.add_argument("right")
-    ap.add_argument("--under", default="", help="compare only the objects under this subfolder")
+    scope = ap.add_mutually_exclusive_group()
+    scope.add_argument("--complete", action="store_true",
+                       help="the whole build, each folder checked against its own build.ninja")
+    scope.add_argument("--under", default="",
+                       help="only the objects under this subfolder; the others are counted")
     ap.add_argument("--path", type=parse_path, action="append", default=[],
-                    help="LEFT=RIGHT: in the left build's strings, read LEFT as RIGHT")
+                    help="LEFT=RIGHT: the folder LEFT of the left build is RIGHT in the right one")
     args = ap.parse_args(argv[1:])
-    # Longest first, so that a folder inside another is replaced before its parent.
-    substitutions = sorted(args.path, key=lambda pair: -len(pair[0]))
+    for side in (0, 1):
+        folders = [pair[side] for pair in args.path]
+        if len(set(folders)) != len(folders):
+            ap.error("a folder is declared by two --path on the same side: ambiguous")
+    left_paths, right_paths = (Paths([pair[side] for pair in args.path]) for side in (0, 1))
     try:
-        left, right = objects(args.left, args.under), objects(args.right, args.under)
-        only = sorted(set(left) ^ set(right))
+        left, left_out = objects(args.left, args.under, args.complete, left_paths)
+        right, right_out = objects(args.right, args.under, args.complete, right_paths)
+        only, pairs = sorted(set(left) ^ set(right)), sorted(set(left) & set(right))
         differing, strings_only = {}, 0
-        for rel in sorted(set(left) & set(right)):
-            problems, just_strings = compare(left[rel], right[rel], substitutions)
+        for key in pairs:
+            problems, just_strings = compare(left[key], right[key], left_paths, right_paths)
             if problems:
-                differing[rel] = problems
+                differing[key] = problems
                 strings_only += just_strings
     except CannotTell as exc:
         print(f"CANNOT TELL: {exc}")
         return 2
-    both = len(set(left) & set(right))
-    for rel in only[:SHOWN]:
-        print(f"only {'left' if rel in left else 'right'}: {rel}")
-    for rel in list(differing)[:SHOWN]:
-        print(f"differs: {rel}")
-        for problem in differing[rel][:SHOWN]:
+
+    if args.under:
+        print(f"scope: only {args.under}; NOT looked at: {left_out} object(s) on the left, "
+              f"{right_out} on the right")
+    else:
+        print("scope: the whole build folder" +
+              (", complete by its own build.ninja on both sides" if args.complete else ""))
+    targets = {}
+    for key in pairs:
+        targets[target_of(key)] = targets.get(target_of(key), 0) + 1
+    for target, count in sorted(targets.items()):
+        print(f"   {count} pair(s) in {target}")
+    unjustified = []
+    for n in range(len(args.path)):
+        counts = [(p.in_strings[n], p.in_names[n]) for p in (left_paths, right_paths)]
+        print(f"--path {n + 1}: found in {counts[0][0]} string(s) and {counts[0][1]} object "
+              f"name(s) on the left, {counts[1][0]} and {counts[1][1]} on the right")
+        if (0, 0) in counts:
+            unjustified.append(n + 1)
+    for key in pairs:
+        if b"\0" in key:
+            print(f"paired through a declared folder: {shown(key)}")
+
+    for key in only[:SHOWN]:
+        print(f"only {'left' if key in left else 'right'}: {shown(key)}")
+    for key in list(differing)[:SHOWN]:
+        print(f"differs: {shown(key)}")
+        for problem in differing[key][:SHOWN]:
             print(f"   {problem}")
     if only or differing:
-        print(f"DIFFERENT: {len(only)} object(s) on one side only, {len(differing)} of {both} "
-              f"pair(s) differ")
+        print(f"DIFFERENT: {len(only)} object(s) on one side only, {len(differing)} of "
+              f"{len(pairs)} pair(s) differ")
         if differing and strings_only == len(differing):
             print("   every differing pair differs in its strings only: if they are the builds' "
                   "folders, give them with --path LEFT=RIGHT")
+        if only:
+            print("   objects are paired by name alone. If a name holds the absolute path of a "
+                  "source outside the project (the SDK's), give that folder with --path")
         return 1
-    print(f"IDENTICAL: {both} object(s), the same code, data, relocations and symbols on both "
-          f"sides (debug information, .comment and file symbols set aside; "
-          f"{len(substitutions)} path substitution(s) in strings)")
+    if unjustified:
+        print(f"CANNOT TELL: nothing in the builds justifies --path "
+              f"{', '.join(map(str, unjustified))}: the folder is in no string and no object "
+              f"name. Correct it, or leave it out")
+        return 2
+    print(f"IDENTICAL: {len(pairs)} object(s), the same code, data, relocations and symbols on "
+          f"both sides (debug information, .comment and file symbols set aside; "
+          f"{len(args.path)} declared path(s))"
+          + (f" -- WITHIN {args.under} ONLY" if args.under else ""))
     return 0
 
 
