@@ -23,6 +23,7 @@ unchecked.
 """
 
 import os
+import platform
 import shutil
 import struct
 import subprocess
@@ -301,6 +302,32 @@ def layout_tests(root):
         check(f"one byte of {what}", ["--complete", *both], 1, "1 of 7", f"differs: {name}",
               needle, right=other)
 
+    # --- a folder is read at one place in a name, and whole ---
+    moved = []
+    for name, sdk in (("moved-left", sdk_l), ("moved-right", sdk_r)):
+        moved.append(root / "moved" / name)
+        for place in ("elsewhere", f"{EXE}/deeper"):
+            folder = moved[-1] / place / str(sdk)[1:]
+            folder.mkdir(parents=True)
+            shutil.copy(left / RECOMP, folder / "x.o")
+    check("a declared folder elsewhere in a name is not read", sdks, 1,
+          "4 object(s) on one side only", left=moved[0], right=moved[1])
+    check("a folder after another character of a name is not read", ["--complete", "--path",
+          f"{root / 'prefixed-l'}={root / 'prefixed'}", *sdks], 1, "fixes/fix.cpp.o", "string(s) differ",
+          left=cmake_build(root / "prefixed-l", sdk_l, {"fixes/fix.cpp":
+              'const char* fix_where() { return "-I" __FILE__; }\n'}),
+          right=cmake_build(root / "prefixed", sdk_r, {"fixes/fix.cpp":
+              'const char* fix_where() { return "-I" __FILE__; }\n'}))
+    odd_l, odd_r = root / "odd $ one", root / "odd $ and two"
+    shutil.copytree(left, odd_l)
+    shutil.copytree(right, odd_r)
+    for folder in (odd_l, odd_r):         # an output whose name build.ninja has to escape
+        shutil.copy(folder / RECOMP, folder / "a $b:c.o")
+        with (folder / "build.ninja").open("a", encoding="utf-8") as f:
+            f.write("build a$ $$b$:c.o $\n    | side.txt: phony\n")
+    check("names that build.ninja escapes", ["--complete", *both], 0, "IDENTICAL: 8",
+          left=odd_l, right=odd_r)
+
     # --- a pointer into a string that holds a folder ---
     for name, tail, code in (("the file's own name", "sizeof(__FILE__) - 8", 0),
                              ("a fixed number of characters", "12", 1)):
@@ -311,6 +338,100 @@ def layout_tests(root):
         check(f"a pointer to {name} within __FILE__", ["--complete", "--path",
               f"{root / f'at-{slug}'}={root / f'at-{slug}-in-a-longer-folder'}", *sdks], code,
               "IDENTICAL" if code == 0 else "fixes/fix.cpp.o", left=one, right=two)
+
+
+ONE, TWO = "/w/one", "/w/a/longer/two"          # declared, in the strings of the objects below
+STRINGS = '.section .rodata.str1.1,"aMS",@progbits,1\n'
+ASSEMBLED = {
+    # name: (left, right or None for the same text with ONE read as TWO, exit status, words)
+    "the same symbols, sections and strings": (
+        STRINGS + f'.asciz "x"\n.asciz "{ONE}/f.c"\n.data\n.globl d\nd: .quad 1\n', None, 0,
+        "IDENTICAL"),
+    "two calls exchanged": (".text\n.globl a\na: .quad f\n.quad g\n.quad f\n",
+                            ".text\n.globl a\na: .quad f\n.quad f\n.quad g\n", 1,
+                            "section .rela.text differs"),
+    "a weak symbol": (".data\n.globl d\nd: .quad 1\n", ".data\n.weak d\nd: .quad 1\n", 1,
+                      "symbols"),
+    "a hidden symbol": (".data\n.globl d\nd: .quad 1\n",
+                        ".data\n.globl d\n.hidden d\nd: .quad 1\n", 1, "symbols"),
+    "a function's symbol": (".data\n.globl d\n.type d,@object\nd: .quad 1\n",
+                            ".data\n.globl d\n.type d,@function\nd: .quad 1\n", 1, "symbols"),
+    "a symbol's value": (".data\n.globl d\nd: .quad 0\n.quad 0\n",
+                         ".data\n.globl d\n.quad 0\nd: .quad 0\n", 1, "symbols"),
+    "a symbol's section": (".data\n.globl d\nd: .quad 0\n.section .data.x,\"aw\"\n.quad 0\n",
+                           ".data\n.quad 0\n.section .data.x,\"aw\"\n.globl d\nd: .quad 0\n",
+                           1, "symbols"),
+    "a section's flags": ('.section .x,"a"\n.quad 0\n', '.section .x,"aw"\n.quad 0\n', 1,
+                          "section .x"),
+    "a section's element size": ('.section .x,"aM",@progbits,8\n.quad 0,0\n',
+                                 '.section .x,"aM",@progbits,16\n.quad 0,0\n', 1, "section .x"),
+    "a section on one side": ('.section .x,"a"\n.quad 0\n', ".data\n", 1, "name or order"),
+    "two sections exchanged": ('.section .x,"a"\n.quad 0\n.section .y,"a"\n.quad 0\n',
+                               '.section .y,"a"\n.quad 0\n.section .x,"a"\n.quad 0\n', 1,
+                               "name or order"),
+    "the size of .bss": (".bss\n.zero 8\n", ".bss\n.zero 16\n", 1, "section .bss"),
+    "two strings exchanged": (STRINGS + '.asciz "ab"\n.asciz "cd"\n',
+                              STRINGS + '.asciz "cd"\n.asciz "ab"\n', 1, "2 string(s) differ"),
+    "the alignment of strings": (STRINGS + '.asciz "ab"\n',
+                                 STRINGS + '.balign 8\n.asciz "ab"\n', 1, "alignment"),
+    "an unterminated string": (STRINGS + '.asciz "abc"\n', STRINGS + '.ascii "abc"\n', 2,
+                               "does not end a string"),
+    "a loaded section with a debug name": ('.section .debug_x,"a"\n.quad 1\n',
+                                           '.section .debug_x,"a"\n.quad 2\n', 1, ".debug_x"),
+    # Two sections of one name, as a compiler makes .text.startup and .group.
+    "which of two sections of one name a pointer reaches": tuple(
+        '.section .r,"a",@progbits,unique,1\nl1: .quad 1\n'
+        '.section .r,"a",@progbits,unique,2\nl2: .quad 2\n'
+        f".data\n.quad {label}\n" for label in ("l1", "l2")) + (1, ".rela.data"),
+    "which of two sections of one name a symbol is in": (
+        '.globl d\n.section .r,"a",@progbits,unique,1\nd: .quad 0\n'
+        '.section .r,"a",@progbits,unique,2\n.quad 0\n',
+        '.globl d\n.section .r,"a",@progbits,unique,1\n.quad 0\n'
+        '.section .r,"a",@progbits,unique,2\nd: .quad 0\n', 1, "symbols"),
+    # Pointers into a string that holds a folder: before it, after it, inside it, and to the
+    # string that follows one that is the folder and nothing else.
+    "a pointer before the folder": (
+        STRINGS + f's: .asciz " in {ONE}/f.c"\n.data\n.quad s+1\n', None, 0, "IDENTICAL"),
+    "a pointer after the folder": (
+        STRINGS + f's: .asciz " in {ONE}/f.c"\n.data\n.quad s+{4 + len(ONE) + 1}\n',
+        STRINGS + f's: .asciz " in {TWO}/f.c"\n.data\n.quad s+{4 + len(TWO) + 1}\n', 0,
+        "IDENTICAL"),
+    "a pointer inside the folder, as far from the end": (
+        STRINGS + f's: .asciz "{ONE}/f.c"\n.data\n.quad s+{len(ONE) - 3}\n',
+        STRINGS + f's: .asciz "{TWO}/f.c"\n.data\n.quad s+{len(TWO) - 3}\n', 1, ".rela.data"),
+    "a pointer inside the folder, as far from the start": (
+        STRINGS + f's: .asciz "{ONE}/f.c"\n.data\n.quad s+4\n', None, 1, ".rela.data"),
+    "a string after one that is the folder": (
+        STRINGS + f'.asciz "{ONE}"\nt: .asciz "next"\n.data\n.quad t\n', None, 0,
+        "IDENTICAL"),
+    # The addend of an x86-64 instruction; elsewhere four bytes back is what it says.
+    "the same, relative to the program counter": (
+        STRINGS + f'.asciz "{ONE}"\nt: .asciz "next"\n.data\n.long t-.-4\n', None,
+        *((0, "IDENTICAL") if platform.machine() == "x86_64" else (1, ".rela.data"))),
+    "a folder whose name begins with the declared one's": (
+        STRINGS + f'.asciz "{ONE}-more/f.c"\n', None, 1, "string(s) differ"),
+}
+
+
+def assembled_tests(root):
+    """One thing at a time, written in assembly so that nothing else can change with it. Needs an
+    assembler that knows `unique` sections: clang's, or GNU as 2.35 and later."""
+    for number, (name, (one, two, code, words)) in enumerate(ASSEMBLED.items()):
+        sides = []
+        for side, text in (("left", one), ("right", two or one.replace(ONE, TWO))):
+            folder = root / str(number) / side
+            folder.mkdir(parents=True)
+            # A string of each side holds its folder, so that --path is always justified.
+            text += '.section .rodata.always,"aMS",@progbits,1\n' + (
+                f'.asciz "{ONE if side == "left" else TWO}/always"\n')
+            (folder / "x.s").write_text(text, encoding="utf-8")
+            r = subprocess.run([cc, "-c", "-o", str(folder / "x.o"), str(folder / "x.s")],
+                               capture_output=True, text=True)
+            if r.returncode != 0:
+                failures.append(f"{name}: the fixture does not assemble: {r.stderr.strip()}")
+            sides.append(str(folder))
+        got, out = run([*sides, "--path", f"{ONE}={TWO}"])
+        expect(name, got, out, code, words)
 
 
 def symtab_size(obj):
@@ -410,6 +531,8 @@ if missing:
 else:
     with tempfile.TemporaryDirectory() as d:
         layout_tests(Path(d).resolve())
+        if cc:
+            assembled_tests(Path(d).resolve() / "assembled")
 
 if failures:
     print(f"FAILED: {len(failures)} case(s)")

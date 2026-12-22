@@ -151,7 +151,7 @@ assumed.
 3. Configure and build as `docs/BUILDING_LINUX.md` §5 with `-Drexglue_DIR=$SDKA/lib/cmake/rexglue`.
 4. **The check that the generated code did not change**:
    ```bash
-   python3 tools/compare_generated_trees.py "$PRIV/generated" "$NEW/generated"
+   python3 tools/compare_generated_trees.py "$PRIV/fifawc10-ours/generated" "$NEW/fifawc10-ours/generated"
    ```
    The expected verdict is `IDENTICAL`: every file the same, the **three** bookkeeping files the
    tool sets aside by name excepted — `codegen.stamp` (rewritten by every run of the generator),
@@ -206,8 +206,8 @@ assumed.
      same "compile commands"     <(cmds "$L") <(cmds "$R")
      test "$(cmds "$L" | wc -l)" -gt 359 && test -n "$(cxx "$L")" || echo "STOP: nothing was read"
      ```
-     Three times *same* is expected. A *DIFFERENT* there is reported with the verdict, and the
-     owner decides: it does not change what the objects say, but it is not what was assumed.
+     Three times *same* is expected. A *DIFFERENT* there **stops the mandate as well**: it is
+     reported with the verdict, and the owner decides what follows.
      **Expected of the objects**: exit status 0, *"complete by its own
      build.ninja on both sides"*, `9 pair(s) in CMakeFiles/fifawc10.dir`, the two other folders
      with 350 pairs between them, **two** lines *"paired through a declared folder"* (the SDK's
@@ -302,12 +302,31 @@ current candidate untouched, `compare_generated_trees.py` and `compare_object_co
 **F-107 (2026-12-22)**: the build exists, and the owner **refuses to waive** the object comparison.
 It is run again on the two **existing** build folders with M4 step 5's command as corrected: no
 rebuild, no regeneration, no SDK rebuilt or replaced (the tool only reads). In that command `$SDKA`
-is the full A-candidate:
+is the full A-candidate, and `$NEW` M5's own tree. **The whole of it, for M5** — `bash`, from the
+root of a checkout of F-107's branch, the first two lines to be filled in:
 ```bash
+PRIV=<the folder that holds the current candidate's fifawc10-ours>
+NEW=<the folder that holds the M5 build's fifawc10-ours>
 SDK11=/nix/store/wdj0wmbh3l62fyc9zcnpin99b95q31p0-rexglue-sdk-0.10.1-eleven
 SDKA=/nix/store/8bsjj9irdrh4zlndr9497f5c55x7yaai-rexglue-sdk-0.10.1-candidate-a
+L="$PRIV/fifawc10-ours/build"    # the current candidate's build folder
+R="$NEW/fifawc10-ours/build"     # the new build's
+tree() { dirname "$(sed -n 's|^CMAKE_HOME_DIRECTORY:INTERNAL=||p' "$1/CMakeCache.txt")"; }
+sdk()  { sed -n 's|^rexglue_DIR:[A-Z]*=\(.*\)/lib/cmake/rexglue/*$|\1|p' "$1/CMakeCache.txt"; }
+if [ "$(sdk "$L")" = "$SDK11" ] && [ "$(sdk "$R")" = "$SDKA" ]; then
+  python3 tools/compare_object_code.py "$L" "$R" --complete \
+    --path "$(tree "$L")=$(tree "$R")" --path "$SDK11=$SDKA"; echo "exit status $?"
+else echo "STOP: one of the two builds was not configured with the SDK expected of it"; fi
+cxx()  { cat "$1"/CMakeFiles/*/CMakeCXXCompiler.cmake | grep -E '^set\(CMAKE_CXX_COMPILER(_VERSION)? '; }
+cmds() { ninja -C "$1" -t compdb | sed -e "s|$(tree "$1")|<tree>|g" -e "s|$(sdk "$1")|<sdk>|g"; }
+same() { if diff -q "$2" "$3" >/dev/null; then echo "$1: same"; else echo "$1: DIFFERENT"; fi; }
+if diff -r "$SDK11/include" "$SDKA/include" >/dev/null; then echo "installed headers: same"; else echo "installed headers: DIFFERENT"; fi
+same "compiler and version" <(cxx "$L") <(cxx "$R")
+same "compile commands"     <(cmds "$L") <(cmds "$R")
+test "$(cmds "$L" | wc -l)" -gt 359 && test -n "$(cxx "$L")" || echo "STOP: nothing was read"
 ```
-(the paths of `nix/candidate-sdk.json`). **M3-D stays blocked until it says `IDENTICAL`.**
+If either tree has another layout, `L` and `R` are its two build folders, the ones that hold
+`build.ninja` (the SDKs are the paths of `nix/candidate-sdk.json`). **M3-D stays blocked until it says `IDENTICAL`.**
 
 As M4, with `rexglue-sdk-candidate-a` and `--expect candidate-a`, in a **third** tree, under the
 authorisation F-096 gave and F-104 confirmed. Then the same scenes as M2's session R, judged the same way, **and compared

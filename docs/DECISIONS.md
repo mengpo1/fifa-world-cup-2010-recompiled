@@ -6827,7 +6827,7 @@ waiver is what brought that out.
 | **scope** | `--complete`: every object of both build folders, each folder first checked against its own `build.ninja`. An object declared and absent, or present and not declared, is `CANNOT TELL`, **even when both sides are alike in it**. `--under` stays for a diagnosis; it counts what it leaves out and its verdict says `WITHIN … ONLY` |
 | **pairing** | by name only, one to one. A folder declared with `--path` is also read in an object's name, at the one place where CMake writes a source's absolute path; every pair made so is listed. **Contents never pair two objects**: an identical object under another name stays unpaired, and that is tested |
 | **`--path`** | each side's declared folder is read as a neutral mark, instead of rewriting the left as the right: a right build that names the *left* SDK is now a difference. Whole folders only. Relative, equal, doubly declared folders are refused; so is one found in no compared string and no name of its build |
-| **two silent passes found on the way** | a pointer a fixed number of bytes into a string that holds a folder was compared by that number alone, though it reaches other characters on each side: now by its distance from the string's end. A section's alignment was not compared: it is |
+| **false passes closed on the way** | none is known to have occurred. A pointer into a string that holds a folder was compared by its distance from the string's start, though past the folder it reaches other characters on each side: now by its distance from the folder's end, and by the text itself inside the folder. Two sections of one name (`.text.startup`, `.group`) were not told apart by a relocation or a symbol. A section's alignment and element size, and the object's machine and flags, were not compared. A section named `.debug…` that is loaded with the program was set aside. A string section that ends without a NUL passed for one that has it: `CANNOT TELL` |
 | **kept whole** | every check of code, data, symbols and relocations. One object given as both sides, by a link or a common folder, is refused |
 | **the mandates** | M4 step 5, M5, M3-D steps 1.2 and 1.2b: the exact command, the folders read from each build's cache, the counts expected. Also corrected there, found by the closing dossier's review: M3-D's remaining mentions of an M4 build; its step 1.2, which only *recorded* the two verdicts of a port to be reused and now requires them; the conditions of compilation (headers, compiler, commands), given as commands beside the comparison; 0104 judged against M2's session R, haze and blur apart; the depth setting imposed off in M4 and M5 (F-101, D-3); M6's reading before M3-D when it comes first; the reference to F-105 for a local SDK build; the state of the mandates |
 
@@ -6839,10 +6839,31 @@ waiver is what brought that out.
   what the finished build and the comparison of the generated trees say.
 * CMake alters an object's name when the source's path holds some characters (`:` for one) or is very long. Such a
   name would not be paired: `DIFFERENT`, never a false pass. Nix store paths are not concerned.
-* A pointer into the middle of a string is read without knowing the instruction that uses it; near a
-  string's first byte that can hide which byte is meant, by a few bytes.
+* On x86-64 a PC-relative pointer is read as the ordinary case, four bytes ahead of its addend. An
+  instruction with an immediate operand is a few bytes off, the same on both sides.
+* `--path` is narrower than it was: a folder glued to a preceding character of a name (`-I/a/tree`) is
+  not read. That can only give `DIFFERENT`; it is named here because it could explain one.
 * ELF64 little-endian and Ninja only. macOS (Mach-O) and Windows (COFF) objects are still `CANNOT TELL`:
   LOT-06 and the Windows job will need their own reader if this check is wanted there.
+* The counts of 7 + 2, 359 and 364 rest on the owner's 348 generated files (F-102, Q-2) and were obtained
+  on empty or synthetic sources, not on the owner's folders, whose object names were not needed.
 * Identical objects are not a validation of the game, and the SDK's runtime is expected to differ.
+
+### The independent review
+
+A separate agent, with no part in writing it, reviewed the change before publication: **favourable
+with reserves, two major and six minor, all treated.** It reproduced the owner's figures on its own
+fixture, and checked that the printed commands only read.
+
+| | Finding | Treatment |
+|---|---|---|
+| **R-120** | major — a first version took every offset from the string's end: a pointer inside a folder could pass, one before it could be refused | measured from the nearest folder's end; inside a folder, the text reached; tested both ways |
+| **R-121** | major, older — sections of one name were confused in symbols and relocations | a key of its own for each section, and each symbol's rank; tested |
+| **R-122** | minor, older — element size, unterminated strings, loaded `.debug…` sections, machine and flags | compared, or `CANNOT TELL`; tested, the machine and flags excepted |
+| **R-123** | minor — several checks were held by no test | 25 cases written in assembly, one change each. The tool was then altered in 29 ways, one at a time: the tests refuse 27. The two left change no answer in any case built here: a symbol's rank in a relocation (the section's own key already tells), and looking for a folder further into an object's name (a folder is not read after a character of a name anyway) |
+| **R-124** | minor — `--path` narrower, not said | in the limits above |
+| **R-125** | minor — the mandates disagreed on a difference in headers, compiler or commands, and M3-D step 1.2 did not ask for them | one rule: it stops, the owner decides; step 1.2 asks for all of them |
+| **R-126** | minor — M5's command was in two places; a wrong `generated/` path in M4 step 4 | the whole command in M5; the path corrected |
+| **R-127** | minor — a stale sentence in LOT-05C-B §13.5 | annotated |
 
 No anomaly is closed. No launch.

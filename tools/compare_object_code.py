@@ -14,8 +14,8 @@ question, for two build folders of the port built from identical generated sourc
 What it compares, pair by pair, is everything the linker takes into the program:
 
   * every section's bytes -- .text*, .rodata*, .data*, .init_array and the rest -- by name, in
-    order, with its alignment; the sizes of .bss-like sections;
-  * every relocation, by place, type, the symbol it names and the target it reaches;
+    order, with its flags, alignment and element size; the sizes of .bss-like sections;
+  * every relocation, by place, type, the very symbol it names and the target it reaches;
   * the symbol table, entry by entry: name, value, size, type, binding, visibility, section.
 
 WHICH OBJECTS. The port is several CMake targets, each with a folder of its own: the executable
@@ -43,13 +43,14 @@ that points into one is compared by the string it points at. --path LEFT=RIGHT d
 folder LEFT of the left build plays the part RIGHT plays in the right build. LEFT in the left
 build and RIGHT in the right build are both read as one neutral mark; LEFT on the right, or RIGHT
 on the left, stays what it is and is a difference (a build that used the other's SDK is caught).
-Whole folders only: /a/tree is not read inside /a/tree-two. Nothing else is rewritten: a path in
+Whole folders only: /a/tree is not read inside /a/tree-two, nor after another name's character
+(-I/a/tree). Nothing else is rewritten: a path in
 any other section is a difference. Both must be absolute; no folder may be declared twice on one
 side; and a declared folder found in neither the compared strings nor the names of its build is
 refused, as a substitution nothing justifies.
 
 What is set aside, because it holds the build's paths or the compiler's identity rather than code:
-the .debug* sections and their relocations, .comment, the raw .strtab (names are compared through
+the .debug* sections that are not loaded, with their relocations, .comment, the raw .strtab (names are compared through
 the symbols), and STT_FILE symbols (the source file's name as the build spelt it).
 
 Verdicts, as the exit status:
@@ -60,7 +61,7 @@ Verdicts, as the exit status:
                     only strings differ, it says so, as a hint that a --path is missing
   2  cannot tell    a folder is unreadable, holds no object or is not complete (--complete), an
                     object is not ELF64 little-endian, the two sides are one and the same file, or
-                    a --path is malformed, ambiguous or justified by nothing
+                    a --path is malformed, ambiguous or justified by nothing, or an object is malformed
 
 ELF64 little-endian only (x86_64 and aarch64 Linux, the builds this project compares). A Mach-O
 (macOS) or COFF (Windows) object is "cannot tell", never "identical".
@@ -77,8 +78,12 @@ from pathlib import Path
 
 SET_ASIDE_PREFIXES = (".debug", ".rela.debug", ".rel.debug", ".zdebug")
 SET_ASIDE_NAMES = {".comment", ".strtab"}
-SHT_SYMTAB, SHT_RELA, SHT_NOBITS, SHT_REL = 2, 4, 8, 9
-SHF_MERGE, SHF_STRINGS = 0x10, 0x20
+SHT_SYMTAB, SHT_RELA, SHT_NOBITS, SHT_REL, SHT_GROUP = 2, 4, 8, 9, 17
+SHF_ALLOC, SHF_MERGE, SHF_STRINGS = 0x2, 0x10, 0x20
+SHN_LORESERVE = 0xFF00
+# x86-64's PC-relative relocations count from the end of their own four bytes, so their addend is
+# the target less 4. (R_X86_64_PC32, PLT32, GOTPCREL, GOTPCRELX, REX_GOTPCRELX.)
+EM_X86_64, X86_64_PC_RELATIVE = 62, {2, 4, 9, 41, 42}
 STT_SECTION, STT_FILE = 3, 4
 SHOWN = 5
 
@@ -106,17 +111,18 @@ class Paths:
         return b"\0<path %d>" % (number + 1)
 
     def string(self, text):
-        """(the string with its declared folders marked, whether there was any)"""
+        """(the string with its declared folders marked, [(start, end) of each in the string])"""
         if not self.pattern:
-            return text, False
+            return text, []
+        spans = []
 
         def replace(match):
             number = self.number[match.group()]
             self.in_strings[number] += 1
+            spans.append(match.span())
             return self.mark(number)
 
-        marked, count = self.pattern.subn(replace, text)
-        return marked, count > 0
+        return self.pattern.sub(replace, text), spans
 
     def name(self, relative):
         """The name an object is paired by: a declared folder is marked only where CMake writes
@@ -137,27 +143,29 @@ class StringSection:
     """A section of NUL-terminated strings, as a list, with the place of each."""
 
     def __init__(self, body, paths):
-        self.starts, self.ends, self.marked, self.strings, at = [], [], [], [], 0
-        for piece in body.split(b"\0")[:-1] if body.endswith(b"\0") else body.split(b"\0"):
+        self.starts, self.raw, self.spans, self.strings, at = [], body.split(b"\0")[:-1], [], [], 0
+        for piece in self.raw:
             self.starts.append(at)
             at += len(piece) + 1
-            self.ends.append(at)
-            text, marked = paths.string(piece)
+            text, spans = paths.string(piece)
             self.strings.append(text)
-            self.marked.append(marked)
+            self.spans.append(spans)
 
     def place(self, offset):
         """What an offset into the section points at: (string number, distance, from where). A
-        string that holds a declared folder has another length on the other side, so inside it
-        the distance is taken from its END, which is after the folder; elsewhere, and at a
-        string's first byte, from its start. An offset just before a string (a PC-relative
-        addend) is so many bytes before the end of the previous one, which says the same."""
+        declared folder has another length on the other side, so past one the distance is taken
+        from its end. A pointer INTO a folder is not neutral: it is the text it reaches."""
         i = bisect.bisect_right(self.starts, offset) - 1
         if i < 0:
-            return (None, offset, "start")
-        if self.marked[i] and offset != self.starts[i]:
-            return (i, self.ends[i] - offset, "end")
-        return (i, offset - self.starts[i], "start")
+            return (None, offset, "before")
+        distance, base, origin = offset - self.starts[i], 0, "start"
+        for n, (start, end) in enumerate(self.spans[i]):
+            if distance <= start:
+                break
+            if distance < end:
+                return (i, self.raw[i][distance:], "inside")
+            base, origin = end, f"after folder {n}"
+        return (i, distance - base, origin)
 
 
 def read_object(path, paths):
@@ -169,6 +177,8 @@ def read_object(path, paths):
     if len(data) < 64 or data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
         raise CannotTell(f"{path} is not an ELF64 little-endian object")
     try:
+        machine, = struct.unpack_from("<H", data, 0x12)
+        flags, = struct.unpack_from("<I", data, 0x30)
         shoff, = struct.unpack_from("<Q", data, 0x28)
         shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, 0x3A)
         headers = [struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * shentsize)
@@ -184,14 +194,27 @@ def read_object(path, paths):
             h = headers[index]
             return b"" if h[1] == SHT_NOBITS else data[h[4]:h[4] + h[5]]
 
-        def set_aside(name):
-            return name.startswith(SET_ASIDE_PREFIXES) or name in SET_ASIDE_NAMES
+        # A name of its own for every section: several can be called .text.startup or .group.
+        keys, seen = [], {}
+        for name in names:
+            seen[name] = seen.get(name, 0) + 1
+            keys.append(name if seen[name] == 1 else f"{name}#{seen[name]}")
+
+        def set_aside(index):
+            """Never a section that is loaded with the program, whatever its name."""
+            h, name = headers[index], names[index]
+            return not h[2] & SHF_ALLOC and (name.startswith(SET_ASIDE_PREFIXES)
+                                             or name in SET_ASIDE_NAMES)
 
         # Not the debug strings: they are not compared, so a folder found only there is no
         # reason to declare it.
-        strings = {i: StringSection(body(i), paths) for i, h in enumerate(headers)
-                   if i and h[2] & SHF_MERGE and h[2] & SHF_STRINGS and h[9] <= 1
-                   and not set_aside(names[i])}
+        strings = {}
+        for i, h in enumerate(headers):
+            if (i and h[2] & SHF_MERGE and h[2] & SHF_STRINGS and h[9] <= 1 and h[5]
+                    and not set_aside(i)):
+                if not body(i).endswith(b"\0"):
+                    raise CannotTell(f"{path}: string section {keys[i]} does not end a string")
+                strings[i] = StringSection(body(i), paths)
 
         def where(section, value):
             """A value in a section: a string place in a string section, else the value."""
@@ -209,24 +232,26 @@ def read_object(path, paths):
             for at in range(h[4], h[4] + h[5], h[9] or 24):
                 st_name, st_info, st_other, st_shndx, st_value, st_size = struct.unpack_from(
                     "<IBBHQQ", data, at)
-                section = names[st_shndx] if 0 < st_shndx < len(names) else st_shndx
+                section = keys[st_shndx] if 0 < st_shndx < SHN_LORESERVE else st_shndx
                 name = section if st_info & 0xF == STT_SECTION else cstr(strtab + st_name)
-                symbols.append((name, st_shndx, st_value))
+                # Its place among the compared symbols says which one it is: local names repeat.
+                symbols.append((name, len(compared_symbols), st_shndx, st_value))
                 if st_info & 0xF != STT_FILE:
                     # In a string section a symbol's size is its string's, compared already.
                     size = None if st_shndx in strings else st_size
                     compared_symbols.append((name, where(st_shndx, st_value), size, st_info,
                                              st_other, section))
 
-        sections, seen = {}, {}
-        for index, (h, name) in enumerate(zip(headers, names)):
+        sections = {" header": ("header", machine, flags)}
+        for index, (h, key) in enumerate(zip(headers, keys)):
             sh_type, sh_flags, sh_size, sh_info, sh_entsize = h[1], h[2], h[5], h[7], h[9]
             if index == 0 or sh_type == SHT_SYMTAB:
                 continue
-            if set_aside(name):
+            if set_aside(index) and not (sh_type in (SHT_RELA, SHT_REL)
+                                         and headers[sh_info][2] & SHF_ALLOC):
                 continue
             if index in strings:
-                form = ("strings", sh_type, sh_flags, tuple(strings[index].strings), h[8])
+                form = ("strings", sh_type, sh_flags, tuple(strings[index].strings), h[8], sh_entsize)
             elif sh_type in (SHT_RELA, SHT_REL):
                 rela = sh_type == SHT_RELA
                 size = sh_entsize or (24 if rela else 16)
@@ -236,18 +261,22 @@ def read_object(path, paths):
                         r_offset, r_info, r_addend = struct.unpack_from("<QQq", data, at)
                     else:
                         (r_offset, r_info), r_addend = struct.unpack_from("<QQ", data, at), 0
-                    sym_name, sym_section, sym_value = symbols[r_info >> 32] if symbols else (
-                        None, 0, 0)
-                    target = (where(sym_section, sym_value + r_addend) if sym_section in strings
-                              else r_addend)
-                    entries.append((r_offset, r_info & 0xFFFFFFFF, sym_name, target))
-                form = ("relocations", sh_type, sh_flags, names[sh_info], tuple(entries))
+                    r_type = r_info & 0xFFFFFFFF
+                    sym_name, sym_rank, sym_section, sym_value = (
+                        symbols[r_info >> 32] if symbols else (None, 0, 0, 0))
+                    target = r_addend
+                    if sym_section in strings:
+                        ahead = 4 if machine == EM_X86_64 and r_type in X86_64_PC_RELATIVE else 0
+                        target = where(sym_section, sym_value + r_addend + ahead)
+                    entries.append((r_offset, r_type, sym_name, sym_rank, target))
+                form = ("relocations", sh_type, sh_flags, keys[sh_info], tuple(entries))
             else:
-                digest = hashlib.sha256(struct.pack("<IQQQ", sh_type, sh_flags, sh_size, h[8]) +
-                                        body(index)).hexdigest()
-                form = ("bytes", digest)
-            seen[name] = seen.get(name, 0) + 1
-            sections[name if seen[name] == 1 else f"{name}#{seen[name]}"] = form
+                digest = hashlib.sha256(
+                    struct.pack("<IQQQQ", sh_type, sh_flags, sh_size, h[8], sh_entsize) +
+                    body(index)).hexdigest()
+                # A group is known by its signature, a symbol its header names.
+                form = ("bytes", digest, symbols[sh_info][:2] if sh_type == SHT_GROUP else None)
+            sections[key] = form
         sections[" symbols"] = ("symbols", tuple(compared_symbols))
     except (struct.error, IndexError, ValueError) as exc:
         raise CannotTell(f"{path}: malformed ELF: {exc}") from exc
@@ -320,7 +349,7 @@ def describe(name, left, right):
         if len(a) != len(b):
             return f"section {name}: {len(a)} strings against {len(b)}"
         if a == b:
-            return f"section {name}: the same strings, other flags or alignment"
+            return f"section {name}: the same strings, other flags, alignment or element size"
         differing = [i for i in range(len(a)) if a[i] != b[i]]
         first = ", ".join(f"string {i} ({len(a[i])} and {len(b[i])} bytes)"
                           for i in differing[:SHOWN])

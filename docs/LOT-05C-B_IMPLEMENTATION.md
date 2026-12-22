@@ -518,7 +518,8 @@ the patch README, the derivation's comments and `check_candidate_a.py`. M4 gains
   compared by the owner on the SDKs actually used;
 * **the compilation conditions** — the same compiler, and the same command lines for the generated
   sources (`compile_commands.json`, each tree's folder replaced);
-* **the objects** — `tools/compare_object_code.py`, new, compares the port's objects pair by pair:
+* **the objects** *(scope and pairing corrected on 2026-12-22, F-107: the whole build, and a declared
+  folder read in the objects' names too)* — `tools/compare_object_code.py`, new, compares the port's objects pair by pair:
   every section's bytes, every relocation by place, type, symbol and target, and the symbol table;
   debug information, `.comment` and file symbols set aside. The review found that `__FILE__` (in
   the SDK's logging and assert macros, which the generated code uses) and inline SDK functions put
