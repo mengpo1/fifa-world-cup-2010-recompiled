@@ -1,0 +1,216 @@
+# LOT-05C — closure file for pull requests nº 3 to nº 7
+
+**2026-12-22. A file for the owner's decision. Nothing is merged, and nothing here authorises a merge.**
+
+The owner's mandate (F-106): check that the mandates M3-D, M4 and M5 agree with F-104 and that the
+name AUDIO-01 is used consistently, then prepare *"un dossier de clôture consolidé des PR 3 à 7"*:
+dependencies and merge order, CI, residual reserves, open decisions, local work left. *"Aucune fusion
+autorisée à ce stade. Aucune modification des SDK actuels. Aucune régénération."*
+
+Everything was done in the cloud, from the repository and GitHub. What comes from the owner's machine
+is marked **REPORTED**.
+
+## 1. Where things stand
+
+| | |
+|---|---|
+| **the five pull requests** | one straight chain, all drafts, no conflict, every head green in CI (§3) |
+| **ready to merge, technically** | yes, in the order 3, 4, 5, 6, 7 (§2), once the owner authorises it |
+| **what a merge does not settle** | no anomaly is closed: `BUG-001` to `BUG-008` and F-042 stay open |
+| **M3-D** | **blocked** by the owner until the official object-code comparison of the M5 build says `IDENTICAL` (§6). None of the five pull requests depends on M3-D's result |
+| **a tool under correction** | `tools/compare_object_code.py` and the command M4 step 5 gives for it come with nº 4. The owner has ordered one or the other corrected (2026-12-22), in a pull request of its own. Merging nº 4 now puts them in the reference branch as they are (§7, decision 2) |
+
+## 2. Dependencies and merge order
+
+Each branch contains the one before it. No commit of the target branch is missing from the chain.
+
+| Order | Pull request | Head | Its base now | Own commits | What it brings |
+|---|---|---|---|---|---|
+| 1 | nº 3, LOT-05C-A | `ccaf5aa` | `lot-00-feasibility` (`baa9949`) | 3 | the study of the SDKs and of the other ports |
+| 2 | nº 4, LOT-05C-B | `8fbd2f1` | nº 3's branch | 5 | the A- and B-candidates, experimental 0201, the local mandates, the comparison tools |
+| 3 | nº 5, LOT-05C-C | `62c48e5` | nº 4's branch | 9 | the local results of 2026-12-14, the C-candidate (v0.15.0), F-102 |
+| 4 | nº 6, LOT-05C-D | `692192a` | nº 5's branch | 10 | patch 0107, the A+0107 variant, the M3-D mandate, F-104 |
+| 5 | nº 7, F-042 | `9298416` | nº 6's branch | 5 | the reliability study and the owner's decisions E-1 to E-3 (F-105); documentation and study scripts only |
+
+**Simulated** in a scratch tree: five merge commits in this order onto `baa9949`. No conflict; after
+each one the tree is exactly that pull request's head, and `check_no_game_data.py` passes.
+
+### The procedure, for the day the owner authorises it
+
+For each pull request, in order:
+
+1. check that its head is still the SHA above, and its CI green (changing a base does not run CI again);
+2. for nº 4 to nº 7, **change its base to `lot-00-feasibility`** once the previous one is merged.
+   Otherwise it would merge into the previous lot's branch and the reference branch would not move;
+3. take it out of draft (GitHub refuses to merge a draft);
+4. merge with **a merge commit**, as for nº 2 (F-090). Not a squash or a rebase: the records cite these
+   commits by SHA, and the next pull request would no longer descend from its base;
+5. check that the tree of `lot-00-feasibility` equals the merged head's;
+6. **wait for the two runs the merge starts, and go on only when both are green.** On F-042, F-105's
+   rule; on anything else, stop and report.
+
+Steps 2 to 4 need GitHub's API. The assistant can do them once the owner's authorisation is given;
+otherwise the owner does them on the site.
+
+The lots' branches are kept, as `lot-05b-linux-stabilisation` was. No force-push at any point.
+
+**Two effects to know before authorising:**
+
+* **Pull request nº 1 moves by itself.** Its head *is* `lot-00-feasibility`, so it will show what is
+  merged, and its CI will run. This happened with nº 2 (F-090). Nobody edits it.
+* **A red run is likely along the way.** Each merge starts two runs (the push, and nº 1). Merging one
+  by one means 52 test runs of the pinned suite. At the 1.8 % measured by the F-042 study, taken as
+  independent, that is about a **61 %** chance of meeting F-042 at least once (23 to 91 % over the
+  study's interval). F-105's rule then applies: read the log, one re-run by hand.
+
+**An alternative**: point nº 4 to nº 7 at `lot-00-feasibility`, then merge nº 7 alone, which contains
+the four others. That is 14 test runs and about 22 % (7 to 47 %), but one merge commit for five lots.
+**Recommended: one by one.** Each lot keeps its own merge and can be reverted by itself, from the last
+one back.
+
+## 3. CI
+
+Read from GitHub on 2026-12-22. Each head has two runs, the push and the pull request.
+
+| Pull request | Head | Runs | Jobs per run | Result |
+|---|---|---|---|---|
+| nº 3 | `ccaf5aa` | 77, 78 | 2 | all green, first attempt |
+| nº 4 | `8fbd2f1` | 85, 86 | 6 | all green, first attempt |
+| nº 5 | `62c48e5` | 113, 114 | 7 | all green, first attempt |
+| nº 6 | `692192a` | 115, 116 | 8 | all green, first attempt |
+| nº 7 | `9298416` | 119, 120 | 8 | all green, first attempt |
+| target | `baa9949` | 71, 72 | 2 | green; nº 71 at its second attempt (F-042, F-091) |
+
+On the way, one F-042 in these five pull requests: run nº 88 of nº 5, on an earlier commit (`a55400b`),
+one re-run, passed. No review comment is open on any of the five.
+
+**What CI does not show**: it builds the SDKs and runs their tests. It never builds the port, starts
+the game or uses a GPU.
+
+## 4. Consistency of the mandates
+
+### M3-D, M4 and M5 against F-104
+
+For a **new** build the substance agrees: the A-candidate only, a new isolated folder, both comparisons
+`IDENTICAL`, a stop on any difference, no regeneration in M3-D, nothing extended to A+0107, B or C. For
+the **reuse** of a build it does not (row 1).
+
+| | Discrepancy found | Where it is corrected |
+|---|---|---|
+| 1 | **M3-D's step 1.2 would accept the present M5 build despite its `DIFFERENT`.** To reuse a port it requires the run path and the plugin's hash; the verdicts of the two comparisons are only to be "recorded". Step 1.2b and F-104 require both `IDENTICAL` | the comparator's pull request |
+| 2 | F-104's own table and M3-D's step 1.2b say **only an M5 build** serves M3-D; M3-D's header, §1 and step 1.2, the LOT-05C-D dossier, the roadmap and F-104's summary row still said "M5 or M4" | dossier, roadmap and row: here. M3-D: the comparator's pull request (below) |
+| 3 | **M4 and M5 never state the value of `depth_float24_convert_in_pixel_shader`.** The local launcher now turns it on by default (F-101, D-3). M5 is compared with M2-R, whose record mentions no such setting: left to the launcher, two things would differ | the comparator's pull request |
+| 4 | M6 asks for a look at `/dev/shm` before the first session of the M5 build. M3-D may now be that first session, and does not mention it | the same |
+| 5 | building the SDK locally can meet F-042; neither mandate says what to do then (F-105: one re-run with `--cores 1`) | the same |
+| 6 | M5 still speaks of an open authorisation question, and the mandates' header says none has been run | the same |
+| 7 | LOT-06 has its own steps named M4 and M5 | the same: "LOT-05C's M4 and M5" where it could be misread |
+| 8 | M5 judges back-port 0104 against M2's session G, whose setting was not shown to take effect (F-098), and predates `BUG-003a` and `BUG-003b` (F-102) | the same |
+
+The two mandate files are left alone here: the owner's later mandate on `compare_object_code.py` asks
+its own pull request to update M3-D, M4 and M5. The list above was sent to it.
+That pull request was in preparation when this file was published.
+
+**Until those corrections are made, F-101, F-104 and the owner's block on M3-D prevail over the
+mandates' wording.**
+
+### AUDIO-01
+
+**Consistent.** Every mention of the owner's former "M8" in F-102, the LOT-05C-C study, the anomaly
+register and the roadmap names it AUDIO-01, or is a quotation explained beside it. LOT-06 keeps its own
+M8, "First match". The state is the same everywhere: prepared locally, session **not yet run**
+(REPORTED, 2026-12-21). The name of the private document is not in the repository.
+
+## 5. Residual reserves
+
+Every numbered reserve of these lots (R-41 to R-104) is recorded as treated in the cloud, **except
+R-42's stderr check, which is the owner's**. R-65 to R-69 are not used. The verdict of every review was
+*favourable with reserves*, but **no final head was reviewed**:
+
+| Pull request | Last state reviewed | What came after |
+|---|---|---|
+| nº 3 | the dossier as submitted (`0597176`) | the corrections of its eighteen findings |
+| nº 4 | the second round, before publication | the treatment of its findings, `8fbd2f1` |
+| nº 5 | `00cb090` | the treatment of R-81 to R-93; the AUDIO-01 clarification |
+| nº 6 | `93bac51` | the treatment of R-70 to R-80; F-104 and the "M5 only" rule |
+| nº 7 | its first commit, `0b2c77f` | the treatment of R-94 to R-104; the `--cores 1` measurement; F-105 |
+
+For nº 5 to nº 7 what came after is documentation only. Reviewing a final state again is the owner's
+to ask, as those dossiers say. What the cloud cannot settle:
+
+| From | What remains |
+|---|---|
+| nº 3 | the links between upstream corrections and our anomalies are hypotheses; only part of the 675 upstream commits was read line by line |
+| nº 4 | the A-candidate's effect in the game is unknown; **R-42**: whether the local surveillance keeps stderr is the owner's check, before the first session on **any** A build (patch 0101 is in all of them), M3-D's included; **R-45**: identical compiled code is the open point of §6; 0104 on Direct3D 12 waits for the Windows validation after LOT-06 |
+| nº 5 | the results of 2026-12-14 are REPORTED; the port has never been built on v0.15.0, and none of our patches applies to it as it is |
+| nº 6 | 0107 has never run in the game; that A's folder with one file replaced behaves as an A+0107 port is inferred, and checked by M3-D's step 3.4; MoltenVK untested |
+| nº 7 | option T is applied nowhere, and was built on the eleven-patch SDK only; the nine-, ten- and eleven-patch SDKs keep the race; the comments of `linux.yml` still describe F-044's rule, F-105 prevails |
+| all | Windows and macOS were never built |
+
+## 6. Local work left, on the owner's machine
+
+**The M5 build is done (REPORTED, 2026-12-22)**: A SDK conforming, 364 of 364 compiled, generated trees
+`IDENTICAL` over 703 files, no unresolved dynamic symbol, the eleven-patch candidate and the milestone
+intact. The official object comparison says **`DIFFERENT`**: four objects present on one side only, no
+difference in the seven pairs compared. A wider diagnostic found none in 357 pairs. The owner **refuses
+a waiver** and has ordered the comparator or its instructions corrected.
+
+| Order | Work | State |
+|---|---|---|
+| 1 | the official object comparison again, with the corrected tool or command; no rebuild. With it, the installed headers, the compile commands and the compiler version, which the mandates also ask to compare and the report does not mention | waits for the comparator's pull request |
+| 2 | before the first session on any A build: R-42's check that stderr is kept, and M6's look at `/dev/shm` | to do |
+| 3 | **M3-D**: configurations R, S, P, PS | authorised (F-101), **blocked** until 1 says `IDENTICAL` |
+| 4 | M4's build and sessions (`BUG-007`, `BUG-008`, `BUG-001`) | build authorised (F-096, F-104); each launch on the owner's word |
+| 5 | M5's sessions, after M4's as the register plans for `BUG-008`; then M6's other steps | each launch on the owner's word |
+| 6 | AUDIO-01 | prepared, not run (REPORTED, 2026-12-21) |
+| 7 | details still missing: the two times of M2-G's `BUG-008` lines; the provenance of 629/734, of "5 outside" and of 627/732; the SDK of the old tree; M7's four answers | when convenient |
+| — | M2-F | postponed, no date |
+| — | the keyboard and gamepad together (`BUG-006`), and Trial 5's revalidation, both handed on by LOT-05B (F-090) | not started |
+
+## 7. Decisions still open
+
+| | Decision | When | Recommendation |
+|---|---|---|---|
+| **1** | **Merge nº 3 to nº 7?** | now | **yes**, one by one as in §2. The merges change no SDK path and no local folder |
+| 2 | Merge before or after the comparator's correction? | with 1 | **before**: its correction follows nº 7 and changes files nº 4 and nº 6 bring. Meanwhile the reference branch holds the tool as it is; M3-D stays blocked either way. The other choice is to merge nº 3 and hold nº 4 to nº 7 |
+| 3 | This file's own pull request | after nº 7 | merge it next |
+| 4 | C-5: our audio counter 0103 or upstream's | at the migration to v0.15.0 | wait for AUDIO-01, as decided |
+| 5 | When the A-candidate line next moves, and takes option T | after M3-D, macOS and Windows | nothing now |
+| 6 | What M3-D's result changes for `BUG-002`, `BUG-003a`, `BUG-003b` | after M3-D | none is closed before |
+| 7 | Whether the local launcher keeps turning the depth setting on by default (*"provisionally"*, D-3) | after M3-D | — |
+| 8 | Pull request nº 1, `lot-00-feasibility` into `main`, which will then carry these five lots | later | outside this file |
+| 9 | The migration to v0.15.0, and the opening of LOT-06 | later | outside this file |
+
+Decided and not reopened: D-1 to D-5, C-1 to C-4, Q-1 to Q-5, E-1 to E-3.
+
+## 8. Limits
+
+* The state of GitHub is that of 2026-12-22. Any new commit on one of the five branches makes §2 and §3
+  to be read again.
+* The 61 % and 22 % assume independent builds and rest on four failures in 225 runs.
+* Nothing local was verified: §6 repeats the owner's report.
+* The reviews of the five lots were not redone here; §5 takes their verdicts from their own
+  records.
+
+## 9. Independent review of this file
+
+A separate agent, read-only, with no part in the writing, checked this file against the history, GitHub,
+the registers and the workflow. **Verdict: favourable with reserves.** It redid the merges, the commit
+counts, the CI table and the test-run counts, and found them right. Its reserves:
+
+| | Reserve | Treated |
+|---|---|---|
+| **R-105** | R-42's stderr check was placed before M4 only | before any session on an A build (§5, §6) |
+| **R-106** | M3-D's step 1.2 lets a `DIFFERENT` build be reused; "the substance agrees" was too strong | §4, row 1; sent to the comparator's pull request |
+| **R-107** | no wait for CI between two merges | §2, step 6 |
+| **R-108** | nº 4 brings the comparator under correction, unsaid | §1; §7, decision 2 |
+| **R-109** | not every reserve was treated: R-42's check; R-65 to R-69 do not exist | §5 |
+| **R-110** | the final heads were not reviewed, unsaid | table in §5 |
+| **R-111** | 61 % and 22 % had no range | §2 |
+| **R-112** | the other comparisons M3-D and M4 ask for were not listed | §6, row 1 |
+| **R-113** | M5's sessions came before M4's | order restored, §6 |
+| **R-114** | items missing: keyboard and gamepad, Trial 5, the launcher's default, nº 1 | §6, §7 |
+| **R-115** | "every head green" while nº 7 was still running | published after its two runs ended (§3) |
+| **R-116** | the fifth merge was simulated on an older head | redone on `9298416`, §2 |
+| **R-117** | who does the GitHub steps was not said | §2 |
+| **R-118** | M5 judges 0104 against a session whose setting is not known to have applied | §4, row 8 |
+| **R-119** | AUDIO-01's state was not dated | §4, §6 |

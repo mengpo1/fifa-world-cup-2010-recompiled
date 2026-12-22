@@ -108,8 +108,9 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-101 | **The owner decides LOT-05C-D's arbitrages**: D-1 (a) M3-D authorised, R, S, P and PS, without regeneration; D-2 (a) A+0107 kept a separate variant, A reproducible until the macOS and Windows validations; D-3 (a) with a reserve — the setting off in the candidates' configuration, the local launcher passing it by default for now, so M3-D imposes the value in each session; D-4 (a) no extension of F-096. M3-C/M3-C2 ran on `candidate-20261208-1715`, identity with A not presumed; `BUG-002`'s confetti measurements reported; LOT-05C-C's C-3 (c) | **Decided** (2026-12-21) by the owner. The executable mandate `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` written, **not run**; a correction of the dossier's first protocol (building the port re-runs the generator) and one new question, **D-5** |
 | F-102 | **The owner's arbitrages and answers on LOT-05C-C.** C-1 (a): v0.15.0 the reference for migration, B kept as comparative reference; C-2 (a): A kept for M4/M5; C-3 (c): the setting, then 0107 — M3-C/M3-C2 favourable (reported), M3-D under LOT-05C-D; C-4 (a): 0201 kept, off, low priority; C-5 deferred to the migration, with the results of AUDIO-01 (the owner's former "M8", `BUG-001`'s audio diagnostic; clarified the same evening). Q-1: three more `BUG-008` occurrences on 2026-12-14; Q-2: old tree `wc2010_pch.h` (364 files, MSR bit), current `fifawc10_pch.h` (348, recursive mutex), R-30 reproduced, R-31 132/132 and 481/481, 629/734 and "5 outside" to be re-attributed, 627/732 to be verified; Q-3: `BUG-003a`/`BUG-003b`; Q-4: H0–H6 ranked; Q-5: every available result recorded. M3-B-G abandoned; M2-F postponed. **F-042**: an independent reliability study in a separate lot; the rule of arbitrage 13 kept meanwhile | **Decided** (2026-12-21) by the owner |
 | F-103 | **F-042 studied, in a lot of its own** (`docs/F-042_TEST_RELIABILITY_STUDY.md`): the race reproduced and its interleaving traced; 4 of 225 CI test runs of the pinned suite failed by it, every one with two of the cases running at once; the test order is drawn at random at each build; a second group, `VFS overwrite …`, has the same defect. Four corrections tried in scratch trees; every one moves a store path, `--cores 1` does not. **Nothing is changed**: no test, patch, candidate, workflow or expected failure. Arbitrages E-1 to E-3: decided in F-105 | **Submitted** (2026-12-21); decided (F-105) |
-| F-104 | **D-5 decided: (a) with conditions.** The owner confirms explicitly that F-096 still applies to the M4/M5 builds despite F-102's general ban on new regeneration — strictly for the A-candidate and under F-096's initial conditions. A port already built against A is looked for first (M3-D step 1.2) and reused if conforming; otherwise built as M5/M4 in a new isolated folder, the current candidate kept whole, generated trees and object code compared, any unexpected difference stopping the procedure for a diagnosis. M3-D itself without regeneration; no extension to A+0107, B or C; no substitution in the current candidate | **Decided** (2026-12-21) by the owner. Recorded in `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` (step 1.2b), the dossier §13 and `docs/LOT-05C-B_LOCAL_MANDATES.md` (M4, M5). F-103 is the F-042 study's |
+| F-104 | **D-5 decided: (a) with conditions.** The owner confirms explicitly that F-096 still applies to the M4/M5 builds despite F-102's general ban on new regeneration — strictly for the A-candidate and under F-096's initial conditions. A port already built against A is looked for first (M3-D step 1.2) and reused if conforming; otherwise built in a new isolated folder (for M3-D **as M5 only**, an M4 build being refused by step 1.2), the current candidate kept whole, generated trees and object code compared, any unexpected difference stopping the procedure for a diagnosis. M3-D itself without regeneration; no extension to A+0107, B or C; no substitution in the current candidate | **Decided** (2026-12-21) by the owner. Recorded in `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` (step 1.2b), the dossier §13 and `docs/LOT-05C-B_LOCAL_MANDATES.md` (M4, M5). F-103 is the F-042 study's |
 | F-105 | **The owner decides F-042's arbitrages E-1 to E-3**: E-1 (b) option T, a temporary folder per test case, for the A-candidate line only, at its next voluntary change, the present builds and store paths kept during the M3-D, macOS and Windows validations; E-2 one manual re-run on the owner's machine with `--cores 1`, in CI the unchanged job re-run by hand; E-3 F-042 covers the `OpenExisting` and `VFS overwrite` groups, with the overlap shown in the log. **Amends arbitrage 13 (F-044) on those points only.** Nothing is applied yet | **Decided** (2026-12-22) by the owner |
+| F-106 | **The closure file of pull requests nº 3 to nº 7** (`docs/LOT-05C_CLOSURE_PR3-7.md`): dependencies, merge order, CI, residual reserves, open decisions, local work left; and the consistency of the mandates M3-D, M4 and M5 with F-104, and of the name AUDIO-01. **Nothing is merged** | **Submitted** (2026-12-22); the merges are the owner's decision |
 
 ## F-001 — The reference project changes
 
@@ -6790,3 +6791,25 @@ are not judged again.
   as they are, no workflow change being part of these decisions; this entry prevails.
 
 No merge, no change of an SDK, no regeneration. F-042 stays open.
+
+## F-106 — The closure file of pull requests nº 3 to nº 7
+
+**Date**: 2026-12-22. **The owner's mandate**: *"Vérifier également la cohérence des mandats M3-D, M4 et
+M5 avec F-104, ainsi que la nomenclature AUDIO-01. Préparer ensuite un dossier de clôture consolidé des
+PR 3 à 7 […] Aucune fusion autorisée à ce stade. Aucune modification des SDK actuels. Aucune
+régénération."*
+
+The file is `docs/LOT-05C_CLOSURE_PR3-7.md`.
+
+**Found**: the five pull requests form one chain that merges without conflict in the order 3, 4, 5, 6, 7.
+AUDIO-01 is used consistently. The mandates have eight discrepancies (§4 of the file). Two could
+spoil a result: M3-D's step 1.2 would let an A port be reused without both comparisons `IDENTICAL`, and
+M4 and M5 do not state the value of `depth_float24_convert_in_pixel_shader`, which the local launcher
+now turns on by default.
+
+**Corrected here**: "M5 or M4" for M3-D's port, in F-104's summary row, the LOT-05C-D dossier (§10, §13)
+and the roadmap: only an M5 build serves M3-D, as F-104's own table says. **Left to the comparator's
+pull request**, which the owner asked to update them: the mandate files themselves.
+
+**Not done, by the mandate**: no merge, no change of an SDK, a patch, a tool or a workflow, no
+regeneration, no launch, no anomaly closed.

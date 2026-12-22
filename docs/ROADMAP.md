@@ -214,7 +214,8 @@ private, post anything to the upstream developers, open a side project, or merge
 |---|---|
 | **decided** | D-1 M3-D authorised (R, S, P, PS), without regeneration; D-2 A+0107 separate, A reproducible until macOS and Windows; D-3 the setting off in the candidates, imposed explicitly in every M3-D session (the local launcher now defaults to on); D-4 no extension of F-096. M3-B-G abandoned; M2-F postponed; 0104 kept in A |
 | **prepared for the owner's machine, not run** | **M3-D**, executable: `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md`. It builds nothing: A+0107's folder is A's with the GPU plugin replaced |
-| **D-5, decided (F-104)** | M3-D needs a port already built against A: reused if one conforms; otherwise built as M5/M4 under F-096, which the owner confirmed still applies (A only, F-096's initial conditions), in a new isolated folder, generated trees and object code compared, stop on any unexpected difference. Nothing waits on the owner for LOT-05C-D but the local runs |
+| **D-5, decided (F-104)** | M3-D needs a port already built against A: reused if one conforms; otherwise built as M5 (an M4 build does not serve M3-D) under F-096, which the owner confirmed still applies (A only, F-096's initial conditions), in a new isolated folder, generated trees and object code compared, stop on any unexpected difference. Nothing waits on the owner for LOT-05C-D but the local runs. **2026-12-22**: the M5 build is reported done; M3-D is blocked by the owner until its official object comparison says `IDENTICAL` |
+| **pull requests nº 3 to nº 7** | closure file submitted: `docs/LOT-05C_CLOSURE_PR3-7.md` (F-106). **Waiting on the owner**: the merges |
 | **the anomalies** | **all open**; `BUG-003` followed as `BUG-003a` (haze) and `BUG-003b` (blur, depth of field) |
 
 ### State on 2026-12-21, later — LOT-05C-D (F-100)
