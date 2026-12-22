@@ -7,7 +7,10 @@ test intermittent, dans un lot distinct. Reproduire la concurrence, étudier l'i
 temporaires, préserver les assertions, tester les exécutions répétées et parallèles, mesurer les
 conséquences sur les dérivations Nix."* Limits: *"Aucune modification de la liste des échecs
 attendus. Aucune relance automatique. Aucune modification des candidats existants sans arbitrage
-complémentaire."* The rule of one manual re-run (F-044) stays in force until the owner decides.
+complémentaire."*
+
+**The owner decided on 2026-12-22 (F-105): E-1 B, E-2 and E-3 as recommended.** The rule now in force
+is written there. Below, §6 is kept as it was submitted.
 
 Everything here was done in the cloud, on the pinned SDK's own sources and on this repository's
 public CI logs. No game data, no launch, no regeneration. The scripts, the option patches and the
@@ -199,6 +202,8 @@ groups (read in their sources). 26 CI runs of them show no failure. The defect e
 decides the migration.
 
 ## 6. Options and arbitrages for the owner
+
+*Decided on 2026-12-22: E-1 B, E-2, E-3 (F-105). Option T is applied nowhere yet.*
 
 **B and C below amend arbitrage 13.** F-044 decided *"Aucun correctif 0012"* and left the race in the
 SDK's tests. They would change that for the A-candidate line only; the ten- and eleven-patch SDKs

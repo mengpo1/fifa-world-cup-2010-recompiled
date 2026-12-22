@@ -1,6 +1,7 @@
 # Scripts, options and figures of the F-042 study
 
-They go with `docs/F-042_TEST_RELIABILITY_STUDY.md`. **The option files are proposals: nothing in
+They go with `docs/F-042_TEST_RELIABILITY_STUDY.md`. **The option files are proposals, option T being the one retained
+for the A-candidate line's next voluntary change (F-105): nothing in
 the build, in `patches/` or in the workflow uses them.** The scripts need a build tree of the pinned
 SDK at `/build/source`, where the Nix sandbox compiles it.
 

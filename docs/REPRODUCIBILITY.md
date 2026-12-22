@@ -128,8 +128,11 @@ suite has a race between test cases that share a temporary file; it failed one C
 thirty-one. Such a build is refused by the test-run check and produces no SDK at all, so it cannot
 put different bytes behind a store path: every hash above comes from a complete, accepted run. The
 remedy is to build again — **once, by hand**, after the log has shown that it is this defect and
-nothing else: the owner's rule (arbitrage 13, F-044). Nothing builds again by itself, the five
-expected failures are not extended to cover it, and no patch is added for it. How often it happens,
+nothing else: the owner's rule (arbitrage 13, F-044, amended by F-105, which says what the log must
+show). On the owner's machine the second build is the same command with `--cores 1`: same store path,
+one test at a time. Nothing builds again by itself, the five expected failures are not extended to
+cover it, and no patch is applied for it today; one is decided for the A-candidate line's next
+voluntary change. How often it happens,
 why, and what each correction would do to the store paths: `docs/F-042_TEST_RELIABILITY_STUDY.md`.
 
 **Which SDK a path is** is never read from its name. `python3 tools/check_sdk_variant.py --sdk PATH

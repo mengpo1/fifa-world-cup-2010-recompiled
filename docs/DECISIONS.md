@@ -107,8 +107,9 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-100 | **LOT-05C-D — patch 0107, the float24 oDepth halving of upstream `aee7113c` (#794), back-ported alone** (`docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`): the variant A+0107 (`rexglue-sdk-candidate-a-depth`) beside the unchanged A-candidate; A rebuilt (1 698 / 1 689 / 5 / 4), A+0107 `r9jhp92k…` (1 703 / 1 694 / 5 / 4); the installed trees identical but for the GPU module; no shader cache to invalidate | **Done in the cloud** (2026-12-21); independent review favourable with reserves, R-57 to R-64 treated; CI green on `1c4aef6`. Nothing run in the game |
 | F-101 | **The owner decides LOT-05C-D's arbitrages**: D-1 (a) M3-D authorised, R, S, P and PS, without regeneration; D-2 (a) A+0107 kept a separate variant, A reproducible until the macOS and Windows validations; D-3 (a) with a reserve — the setting off in the candidates' configuration, the local launcher passing it by default for now, so M3-D imposes the value in each session; D-4 (a) no extension of F-096. M3-C/M3-C2 ran on `candidate-20261208-1715`, identity with A not presumed; `BUG-002`'s confetti measurements reported; LOT-05C-C's C-3 (c) | **Decided** (2026-12-21) by the owner. The executable mandate `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` written, **not run**; a correction of the dossier's first protocol (building the port re-runs the generator) and one new question, **D-5** |
 | F-102 | **The owner's arbitrages and answers on LOT-05C-C.** C-1 (a): v0.15.0 the reference for migration, B kept as comparative reference; C-2 (a): A kept for M4/M5; C-3 (c): the setting, then 0107 — M3-C/M3-C2 favourable (reported), M3-D under LOT-05C-D; C-4 (a): 0201 kept, off, low priority; C-5 deferred to the migration, with the results of AUDIO-01 (the owner's former "M8", `BUG-001`'s audio diagnostic; clarified the same evening). Q-1: three more `BUG-008` occurrences on 2026-12-14; Q-2: old tree `wc2010_pch.h` (364 files, MSR bit), current `fifawc10_pch.h` (348, recursive mutex), R-30 reproduced, R-31 132/132 and 481/481, 629/734 and "5 outside" to be re-attributed, 627/732 to be verified; Q-3: `BUG-003a`/`BUG-003b`; Q-4: H0–H6 ranked; Q-5: every available result recorded. M3-B-G abandoned; M2-F postponed. **F-042**: an independent reliability study in a separate lot; the rule of arbitrage 13 kept meanwhile | **Decided** (2026-12-21) by the owner |
-| F-103 | **F-042 studied, in a lot of its own** (`docs/F-042_TEST_RELIABILITY_STUDY.md`): the race reproduced and its interleaving traced; 4 of 225 CI test runs of the pinned suite failed by it, every one with two of the cases running at once; the test order is drawn at random at each build; a second group, `VFS overwrite …`, has the same defect. Four corrections tried in scratch trees; every one moves a store path, `--cores 1` does not. **Nothing is changed**: no test, patch, candidate, workflow or expected failure. Arbitrages E-1 to E-3 are the owner's | **Submitted** (2026-12-21) |
+| F-103 | **F-042 studied, in a lot of its own** (`docs/F-042_TEST_RELIABILITY_STUDY.md`): the race reproduced and its interleaving traced; 4 of 225 CI test runs of the pinned suite failed by it, every one with two of the cases running at once; the test order is drawn at random at each build; a second group, `VFS overwrite …`, has the same defect. Four corrections tried in scratch trees; every one moves a store path, `--cores 1` does not. **Nothing is changed**: no test, patch, candidate, workflow or expected failure. Arbitrages E-1 to E-3: decided in F-105 | **Submitted** (2026-12-21); decided (F-105) |
 | F-104 | **D-5 decided: (a) with conditions.** The owner confirms explicitly that F-096 still applies to the M4/M5 builds despite F-102's general ban on new regeneration — strictly for the A-candidate and under F-096's initial conditions. A port already built against A is looked for first (M3-D step 1.2) and reused if conforming; otherwise built as M5/M4 in a new isolated folder, the current candidate kept whole, generated trees and object code compared, any unexpected difference stopping the procedure for a diagnosis. M3-D itself without regeneration; no extension to A+0107, B or C; no substitution in the current candidate | **Decided** (2026-12-21) by the owner. Recorded in `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` (step 1.2b), the dossier §13 and `docs/LOT-05C-B_LOCAL_MANDATES.md` (M4, M5). F-103 is the F-042 study's |
+| F-105 | **The owner decides F-042's arbitrages E-1 to E-3**: E-1 (b) option T, a temporary folder per test case, for the A-candidate line only, at its next voluntary change, the present builds and store paths kept during the M3-D, macOS and Windows validations; E-2 one manual re-run on the owner's machine with `--cores 1`, in CI the unchanged job re-run by hand; E-3 F-042 covers the `OpenExisting` and `VFS overwrite` groups, with the overlap shown in the log. **Amends arbitrage 13 (F-044) on those points only.** Nothing is applied yet | **Decided** (2026-12-22) by the owner |
 
 ## F-001 — The reference project changes
 
@@ -1547,7 +1548,10 @@ and the eleven-patch SDK have both shown it. The owner is told of the count each
 (F-103). It counts 4 failures in 225 CI test runs, traces the interleaving this entry could only
 infer, and finds a second pair of cases with the same defect, which the rule of F-044 does not
 cover. It also corrects the row of 2026-12-12 above: of the earlier occurrences read from CI, run nº 28
-failed at lines 114–115 but nº 45 at line 110. The rule is unchanged until the owner decides.*
+failed at lines 114–115 but nº 45 at line 110.*
+
+*2026-12-22: the owner decided. The definition of F-042 and the re-run are now those of **F-105**, which
+includes the `VFS overwrite …` pair and requires an overlap in the log.*
 
 ## F-043 — Arbitrage 10 is amended and closed: nothing is sent upstream
 
@@ -1621,6 +1625,9 @@ run**: *"Attends ma confirmation de disponibilité avant les opérations sur ma 
 | 13 | *"conserver le SDK à onze correctifs. Aucun correctif 0012, aucune modification des échecs attendus, aucune relance automatique. Autoriser une seule relance manuelle en cas de réapparition isolée du défaut F-042."* | **decides the arbitrage F-042 left open** | closed; the rule is below |
 
 ### Arbitrage 13: what is done when F-042 shows again
+
+*Amended on 2026-12-22 by F-105: what counts as F-042, the local re-run made with `--cores 1`, and a
+correction planned for the A-candidate line. The rest of this section stands.*
 
 | | |
 |---|---|
@@ -6737,3 +6744,49 @@ limitée au candidat A et aux conditions initiales de F-096."*
 
 Numbering: F-103 is reserved by the F-042 reliability study (its own branch); this entry takes F-104.
 
+## F-105 — F-042: the owner decides E-1 to E-3, and arbitrage 13 is amended
+
+**Date**: 2026-12-22. **The owner**:
+
+> E-1 : B — Validé. Retenir la correction T par isolation des dossiers temporaires, pour la ligne du
+> candidat A uniquement, lors de sa prochaine évolution volontaire. Préserver les constructions
+> actuelles et leurs chemins Nix pendant les validations M3-D, macOS et Windows.
+>
+> E-2 : Validé. Autoriser une unique relance manuelle locale avec --cores 1 après identification
+> formelle de F-042. En CI, conserver la relance manuelle du job inchangé.
+>
+> E-3 : Validé. Étendre la reconnaissance de F-042 aux groupes OpenExisting et VFS overwrite selon les
+> conditions de l'étude, avec preuve de chevauchement dans le journal.
+>
+> Conserver les autres conditions de F-044. Aucune relance automatique. Aucune modification des échecs
+> attendus. Aucun affaiblissement des assertions.
+
+### The rule now in force
+
+It replaces F-044's definition of an isolated F-042 and its wording on the local command. Everything
+else in F-044 stands.
+
+| | |
+|---|---|
+| **What is F-042** | an SDK build refused by its test-run check, where **all** of this holds: the unexpected failures are **one or two cases of one group**, `OpenExisting …` (five cases) or `VFS overwrite …` (two); the log **shows an overlap** involving each failed case; the five expected failures are all present; nothing else differs |
+| **What shows an overlap** | in the log of that build, the `Start` line of one case of the group comes before the result line of another case of the same group that started earlier. The order of the lines is enough. In CI, `docs/f042/ci_overlaps.py` reads it |
+| **The re-run** | **one**, by hand, after the log is read. In CI: the failed job, unchanged. On the owner's machine: the same build with `--cores 1`, which keeps the store path and runs one test at a time |
+| **If the re-run is refused** | no other one; the build is reported as failed and the owner decides |
+| **Anything else** | a failure with no overlap in the log, a case of another group, failures in both groups, three failures or more: not F-042, and no re-run on this authorisation |
+| **The record** | every occurrence goes in the table at the end of F-042, with its overlap and what the re-run gave |
+
+The bounds in the last lines are this entry's reading of *"selon les conditions de l'étude"*, written
+down so that it can be corrected. The five occurrences already recorded were judged under F-044 and
+are not judged again.
+
+### What is not done yet
+
+* **Option T is applied nowhere.** It stays a proposal in `docs/f042/`. It becomes a patch of the
+  A-candidate line when the owner next has that line changed, and not while M3-D or the macOS or
+  Windows validations still rely on the present builds. It will move the store path of each build that
+  takes it; it was built on the eleven-patch SDK only, so it is to be built and tested on that line then.
+* **The nine-, ten- and eleven-patch SDKs keep the race**, and so does the A line until then.
+* The comments of `.github/workflows/linux.yml` still describe the rule as F-044 had it. They are left
+  as they are, no workflow change being part of these decisions; this entry prevails.
+
+No merge, no change of an SDK, no regeneration. F-042 stays open.
