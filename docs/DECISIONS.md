@@ -46,7 +46,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-039 | **The four reserves of the independent review, R-12 to R-15, are treated** in the rebuild tool: confined writes, no run on an unprotected milestone, a continued tree verified again, four verdicts | **Treated** (2026-12-07) on the owner's mandate; tested with the real bubblewrap on synthetic data, never run on the milestone. **Taken as treated by the owner after review of the code (F-044); their operational validation is still to be done** |
 | F-040 | **Arbitrages 7 to 12 are decided** by the owner: tag, garbage-collection root, Windows CI before LOT-07, defects sent upstream after verification, ten-patch hash compared, reproducibility check kept informative | **Decided** (2026-12-07); carried out as far as this side reaches — the tag is **not published**, for a stated reason. **Arbitrage 10 was amended and closed the same day by F-043**: nothing is sent upstream. All of them validated again by F-044, which places arbitrage 9 after LOT-06 |
 | F-041 | **The order of the Linux validation, and what follows it**: the ten-patch rebuild, the eleven-patch candidate, the module-load trial first, then the campaign with the owner; LOT-06 next; the SDK's tests are not a validation of the game | **Decided** (2026-12-07) by the owner; nothing of it has been run |
-| F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07). Observed three times in two days (a fourth on 2026-12-12, below), each time in isolation: in CI on 2026-12-07, on the owner's machine on 2026-12-08 (F-048), and in CI again that day; the one re-run passed both times it was made. **Arbitrage 13 is decided (F-044)**: nothing is changed, nothing retries by itself, and one re-run by hand is allowed for an isolated reappearance · **A fourth** occurrence, in CI on 2026-12-12 (run nº 71, attempt 1, `sdk-ten`, commit `baa9949`): isolated, re-run once on the owner's side, **passed** (F-091) · **A fifth**, in CI on 2026-12-21 (run nº 88, attempt 1, `candidate-a (candidate-a-diag)`, commit `a55400b`): isolated, re-run once, **passed** (occurrence table at the end of F-042) · **2026-12-21**: a reliability study is decided in a separate lot; the rule of one manual re-run stays meanwhile (F-102) |
+| F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07). Observed three times in two days (a fourth on 2026-12-12, below), each time in isolation: in CI on 2026-12-07, on the owner's machine on 2026-12-08 (F-048), and in CI again that day; the one re-run passed both times it was made. **Arbitrage 13 is decided (F-044)**: nothing is changed, nothing retries by itself, and one re-run by hand is allowed for an isolated reappearance · **A fourth** occurrence, in CI on 2026-12-12 (run nº 71, attempt 1, `sdk-ten`, commit `baa9949`): isolated, re-run once on the owner's side, **passed** (F-091) · **A fifth**, in CI on 2026-12-21 (run nº 88, attempt 1, `candidate-a (candidate-a-diag)`, commit `a55400b`): isolated, re-run once, **passed** (occurrence table at the end of F-042) · **A sixth**, in CI on 2026-12-22 (run nº 127, attempt 1, `candidate-a (candidate-a)`, commit `41640a8`): isolated, re-run once, **passed** (same table) · **2026-12-21**: a reliability study is decided in a separate lot; the rule of one manual re-run stays meanwhile (F-102) |
 | F-043 | **Arbitrage 10 is amended and closed**: neither upstream is contacted; the report is kept as internal documentation, with no external publication; this is not a condition of LOT-05B's closure | **Decided** (2026-12-07) by the owner; closed, and confirmed by F-044 |
 | F-044 | **The arbitrages 7 to 13 are validated, the reserves R-12 to R-15 are taken as treated after review of the code, and the order of closure is set**: eight operations, the first seven on the owner's machine and none before the owner confirms availability; LOT-06 is the absolute priority once LOT-05B is closed | **Decided** (2026-12-07) by the owner. Recorded. The tag of arbitrage 7 is still not published: its push was refused a second time, and the owner moved its publication to the session on the owner's machine. **The operations began on 2026-12-08: F-045** |
 | F-045 | **Operations 1 to 3 are done on the owner's machine; the first rebuild of the real milestone (operation 4) stopped in the instrument**, not on a difference: the tool prepared the link `pc/generated` and not the folder it leads to, and the real generator stopped on it | **Recorded** (2026-12-08). The tool is corrected and its tests now write where the real generator writes. Run again with the corrected tool the same day: **F-046**. The milestone is untouched |
@@ -1545,6 +1545,7 @@ and the eleven-patch SDK have both shown it. The owner is told of the count each
 | 2026-12-08 | CI, job `checks` (the eleven-patch SDK), `push` run | `c007576`, a commit that changes one line of documentation | the same case again: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, the four named skips, 1 672 passed where 1 673 are expected. The `pull_request` run of the same commit passed the same job | **one, by hand, after the log was read: passed** — the failed job run again, once (arbitrage 13) |
 | 2026-12-12 | CI, job `sdk-ten` (the ten-patch SDK), `push` run nº 71, run id 49022489306, attempt 1 | `baa9949`, the commit that closes LOT-05B (F-090) | the same case: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, the four named skips, **1 667 passed where 1 668 are expected**. This time the case stopped at `filesystem_test.cpp:110`, `REQUIRE( reader != nullptr )`, where the earlier occurrences failed at lines 114–115; the log shows it started **about 5.6 ms before** another case of the same file, *OpenExisting kGenericAll grants both directions*, which passed. The `pull_request` run of the same commit, nº 72, passed the same job. Read on 2026-12-13 from the job's public log, independently of the owner's own reading (F-091) | **one, by hand, on the owner's side** — attempt 2 of run nº 71, started 2026-12-13 07:48 UTC, the failed job only: **passed** (`OK: 1677 tests, 1668 passed, 5 failed as expected, 4 skipped`; the ten-patch SDK's store path is the recorded one; the content-hash step succeeded). No second re-run was made (F-091) |
 | 2026-12-21 | CI, job `candidate-a (candidate-a-diag)` (the A-candidate's diagnostic build), `pull_request` run nº 88, run id 50815064400, attempt 1 | `a55400b`, LOT-05C-C (F-099), which changes neither the A-candidate's derivation nor its patches | the same case: *OpenExisting write-only handle writes at the requested offset* (`bytes_read == 0`, expected 7) — one unexpected failure, the five expected ones all present, nothing else different (1 683 passed against 1 684); the same job passed at its first attempt in the `push` run nº 87 on the same commit. **The first occurrence on an A-candidate build** | **one** re-run of the failed job, by arbitrage 13, after the log was read: attempt 2 **passed**, and every job of run nº 88 is green |
+| 2026-12-22 | CI, job `candidate-a (candidate-a)` (the full A-candidate), `pull_request` run nº 127, run id 51169477936, attempt 1 | `41640a8`, pull request nº 9 (F-106), which changes no SDK build | the same case: *OpenExisting write-only handle writes at the requested offset* (`filesystem_test.cpp:114` and `:115`, `bytes_read == 0`, expected 7) — one unexpected failure, the five expected ones all present, the four named skips, nothing else different (1 688 passed against 1 689). **The overlap, as F-105 requires**: case 147 of the same group, *OpenExisting read+write handle retains read access*, starts before the result line of case 145, the failed one. The same job passed in runs nº 125 and nº 126 on the same commit. **The first occurrence judged under F-105**; read by two threads of the project | **one** re-run of the failed job, by F-105, after the log was read: attempt 2 **passed** (1 698 tests, 1 689 passed, 5 failed as expected, 4 skipped; the A-candidate's recorded store path), and every job of run nº 127 is green |
 
 *2026-12-21: the reliability study the owner asked for is `docs/F-042_TEST_RELIABILITY_STUDY.md`
 (F-103). It counts 4 failures in 225 CI test runs, traces the interleaving this entry could only
@@ -6777,8 +6778,9 @@ else in F-044 stands.
 | **Anything else** | a failure with no overlap in the log, a case of another group, failures in both groups, three failures or more: not F-042, and no re-run on this authorisation |
 | **The record** | every occurrence goes in the table at the end of F-042, with its overlap and what the re-run gave |
 
-The bounds in the last lines are this entry's reading of *"selon les conditions de l'étude"*, written
-down so that it can be corrected. The five occurrences already recorded were judged under F-044 and
+The bounds are this entry's reading of *"selon les conditions de l'étude"*, **confirmed by the owner on
+2026-12-22**: *"Je confirme l'interprétation de F-105 concernant F-042 : un ou deux échecs dans un seul
+groupe, avec preuve de chevauchement pour chaque échec concerné."* The five occurrences already recorded were judged under F-044 and
 are not judged again.
 
 ### What is not done yet
@@ -6788,8 +6790,9 @@ are not judged again.
   Windows validations still rely on the present builds. It will move the store path of each build that
   takes it; it was built on the eleven-patch SDK only, so it is to be built and tested on that line then.
 * **The nine-, ten- and eleven-patch SDKs keep the race**, and so does the A line until then.
-* The comments of `.github/workflows/linux.yml` still describe the rule as F-044 had it. They are left
-  as they are, no workflow change being part of these decisions; this entry prevails.
+* The comments of `.github/workflows/linux.yml` described the rule as F-044 had it. The owner authorised
+  the same day *"la mise en cohérence des seuls commentaires de linux.yml avec F-105, sans modification
+  du comportement du workflow"*: done, comments only.
 
 No merge, no change of an SDK, no regeneration. F-042 stays open.
 
@@ -6817,7 +6820,7 @@ regeneration, no launch, no anomaly closed.
 
 ## F-107 — The object comparison of M4 and M5: what it looked at, and what it could not pair
 
-*F-106 is reserved by the closing dossier of pull requests nº 3 to 7.*
+*F-106 is the closing dossier of pull requests nº 3 to 7.*
 
 **Date**: 2026-12-22. **The owner's mandate**, after building M5 on their machine: *"Je refuse la
 dérogation au contrôle officiel. Je demande une étude et une correction ciblée du comparateur ou du
@@ -6883,10 +6886,32 @@ fixture, and checked that the printed commands only read.
 | **R-120** | major — a first version took every offset from the string's end: a pointer inside a folder could pass, one before it could be refused | measured from the nearest folder's end; inside a folder, the text reached; tested both ways |
 | **R-121** | major, older — sections of one name were confused in symbols and relocations | a key of its own for each section, and each symbol's rank; tested |
 | **R-122** | minor, older — element size, unterminated strings, loaded `.debug…` sections, machine and flags | compared, or `CANNOT TELL`; tested, the machine and flags excepted |
-| **R-123** | minor — several checks were held by no test | 25 cases written in assembly, one change each. The tool was then altered in 29 ways, one at a time: the tests refuse 27. The two left change no answer in any case built here: a symbol's rank in a relocation (the section's own key already tells), and looking for a folder further into an object's name (a folder is not read after a character of a name anyway) |
+| **R-123** | minor — several checks were held by no test | 25 cases written in assembly, one change each. The tool was then altered in 29 ways, one at a time: the tests refuse 27. *(Its account of the two left was too strong: R-130.)* |
 | **R-124** | minor — `--path` narrower, not said | in the limits above |
 | **R-125** | minor — the mandates disagreed on a difference in headers, compiler or commands, and M3-D step 1.2 did not ask for them | one rule: it stops, the owner decides; step 1.2 asks for all of them |
 | **R-126** | minor — M5's command was in two places; a wrong `generated/` path in M4 step 4 | the whole command in M5; the path corrected |
 | **R-127** | minor — a stale sentence in LOT-05C-B §13.5 | annotated |
+
+### The targeted counter-check of R-120 to R-127
+
+Ordered by the owner on 2026-12-22, with particular attention to false `IDENTICAL` verdicts and to the
+checks on the compiler and the compile commands; made on `f56f864` by another agent, with no part in
+either round. **Nothing blocking, nothing major; R-120 to R-127 confirmed, R-123 in part.** Some thirty
+pairs of assembled objects under two compilers, every byte of three real C++ objects altered in turn, the
+printed commands run on CMake fixtures. **No case was found where ordinary compiler output passes wrongly**, and
+none where the tool passes wrongly what its first version refused, but for one contrived pointer past the
+end of a section. Six minor findings, all treated:
+
+| | Finding | Treatment |
+|---|---|---|
+| **R-128** | the compile commands read *DIFFERENT* for nothing when a tree is reached through a symbolic link, or its path holds a character special to `sed` | the physical path is read as the tree too, both as literal text; checked on a linked tree. A path that a shell has to quote (`[`, a space) still reads *DIFFERENT*, never *same* |
+| **R-129** | *same* could be printed when nothing had been read, a later line alone saying `STOP`; flags kept in response files were not shown | *NOT READ*, on the line itself; `compdb -x`; what these lines do not say is written beside them |
+| **R-130** | R-123's account of the tests was too strong: a symbol's rank does matter for two local symbols of one name; a group's signature and the relocations of loaded `.debug…` sections were held by no test | the three are tested |
+| **R-131** | false `IDENTICAL` still possible on hand-made objects, all older: a section named like the key of another, names that are not UTF-8, the size of a symbol on a string, the section a link-order section is tied to, the ELF type and OS/ABI | each compared; tested, the ELF type and OS/ABI excepted |
+| **R-132** | a corrupt section offset ended in a traceback, status 1 | `CANNOT TELL`, status 2 |
+| **R-133** | the SDK's static libraries, linked into the port, are outside the comparison, and it was not said | said below, and compared by hash beside the comparison |
+
+The object comparison covers what the build **compiles**. What it links ready-made comes from the SDK: the
+static libraries are compared by hash, and the runtime library is the variable the mandates measure.
 
 No anomaly is closed. No launch.

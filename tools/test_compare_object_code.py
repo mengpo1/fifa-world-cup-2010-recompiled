@@ -388,6 +388,24 @@ ASSEMBLED = {
         '.section .r,"a",@progbits,unique,2\n.quad 0\n',
         '.globl d\n.section .r,"a",@progbits,unique,1\n.quad 0\n'
         '.section .r,"a",@progbits,unique,2\nd: .quad 0\n', 1, "symbols"),
+    "a section really named like the key of a second one": tuple(
+        '.section .r,"a",@progbits,unique,1\n.quad 1\n.section .r,"a",@progbits,unique,2\n'
+        f'.quad {n}\n.section ".r#2","a"\n.quad 3\n' for n in (2, 9)) + (1, "section .r#2"),
+    "names that are not text": (".data\n.globl bad1\nbad1: .quad 1\n",
+                                ".data\n.globl bad2\nbad2: .quad 1\n", 1, "symbols"),
+    "the size of a symbol on a string": (
+        STRINGS + '.globl s\ns: .asciz "abcdef"\n.size s,7\n',
+        STRINGS + '.globl s\ns: .asciz "abcdef"\n.size s,3\n', 1, "symbols"),
+    "the section another is tied to": tuple(
+        '.section .t1,"a"\nl1: .quad 1\n.section .t2,"a"\nl2: .quad 2\n'
+        f'.section .m,"ao",@progbits,{label}\n.quad 0\n' for label in (".t1", ".t2")) + (
+        1, "section .m"),
+    "the signature of a group": tuple(
+        f'.weak a\n.weak b\n.section .g,"aG",@progbits,{label},comdat\na:\nb: .quad 0\n'
+        for label in "ab") + (1, "section .group"),
+    "a relocation of a loaded section with a debug name": tuple(
+        f'.data\n.quad f\n.quad g\n.section .debug_x,"a"\n.quad {label}\n'
+        for label in "fg") + (1, ".rela.debug_x"),
     # Pointers into a string that holds a folder: before it, after it, inside it, and to the
     # string that follows one that is the folder and nothing else.
     "a pointer before the folder": (
@@ -412,6 +430,14 @@ ASSEMBLED = {
         STRINGS + f'.asciz "{ONE}-more/f.c"\n', None, 1, "string(s) differ"),
 }
 
+if platform.machine() == "x86_64":
+    # Two local symbols of one name (SAME_NAME below makes them so): which one is meant.
+    ASSEMBLED["which of two local symbols of one name"] = tuple(
+        '.section .tdata,"awT",@progbits\nzz1: .long 1\nzz2: .long 2\n'
+        f".data\n.long {label}@tpoff\n" for label in ("zz1", "zz2")) + (1, ".rela.data")
+# Names no assembler writes, put in the finished objects.
+SAME_NAME = {b"\0zz2\0": b"\0zz1\0", b"\0bad1\0": b"\0bad\xff\0", b"\0bad2\0": b"\0bad\xfe\0"}
+
 
 def assembled_tests(root):
     """One thing at a time, written in assembly so that nothing else can change with it. Needs an
@@ -429,6 +455,11 @@ def assembled_tests(root):
                                capture_output=True, text=True)
             if r.returncode != 0:
                 failures.append(f"{name}: the fixture does not assemble: {r.stderr.strip()}")
+            else:
+                data = (folder / "x.o").read_bytes()
+                for old, new in SAME_NAME.items():
+                    data = data.replace(old, new)
+                (folder / "x.o").write_bytes(data)
             sides.append(str(folder))
         got, out = run([*sides, "--path", f"{ONE}={TWO}"])
         expect(name, got, out, code, words)

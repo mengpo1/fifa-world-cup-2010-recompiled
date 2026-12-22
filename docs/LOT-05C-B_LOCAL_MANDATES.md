@@ -196,18 +196,24 @@ assumed.
      else echo "STOP: one of the two builds was not configured with the SDK expected of it"; fi
      ```
      and, in the same shell, the **conditions** of the two points above, which also only read (`bash`;
-     `ninja -t compdb` prints the commands a build would run and runs none):
+     `ninja -t compdb -x` prints the commands a build would run and runs none):
      ```bash
      cxx()  { cat "$1"/CMakeFiles/*/CMakeCXXCompiler.cmake | grep -E '^set\(CMAKE_CXX_COMPILER(_VERSION)? '; }
-     cmds() { ninja -C "$1" -t compdb | sed -e "s|$(tree "$1")|<tree>|g" -e "s|$(sdk "$1")|<sdk>|g"; }
-     same() { if diff -q "$2" "$3" >/dev/null; then echo "$1: same"; else echo "$1: DIFFERENT"; fi; }
-     if diff -r "$SDK11/include" "$SDKA/include" >/dev/null; then echo "installed headers: same"; else echo "installed headers: DIFFERENT"; fi
-     same "compiler and version" <(cxx "$L") <(cxx "$R")
-     same "compile commands"     <(cmds "$L") <(cmds "$R")
-     test "$(cmds "$L" | wc -l)" -gt 359 && test -n "$(cxx "$L")" || echo "STOP: nothing was read"
+     lit()  { printf '%s' "$1" | sed 's/[][\.*^$|]/\\&/g'; }      # a path, as literal text for sed
+     cmds() { ninja -C "$1" -t compdb -x | sed -e "s|$(lit "$(cd "$(tree "$1")" && pwd -P)")|<tree>|g" \
+                -e "s|$(lit "$(tree "$1")")|<tree>|g" -e "s|$(lit "$(sdk "$1")")|<sdk>|g"; }
+     sums() { (cd "$1" && find . -type f -name "$2" -exec sha256sum {} + | sort -k2); }
+     same() { if [ -z "$2" ] || [ -z "$3" ]; then echo "$1: NOT READ"
+              elif [ "$2" = "$3" ]; then echo "$1: same"; else echo "$1: DIFFERENT"; fi; }
+     same "installed headers"     "$(sums "$SDK11/include" '*')" "$(sums "$SDKA/include" '*')"
+     same "SDK static libraries"  "$(sums "$SDK11/lib" '*.a')"   "$(sums "$SDKA/lib" '*.a')"
+     same "compiler and version"  "$(cxx "$L")"  "$(cxx "$R")"
+     same "compile commands"      "$(cmds "$L")" "$(cmds "$R")"
      ```
-     Three times *same* is expected. A *DIFFERENT* there **stops the mandate as well**: it is
-     reported with the verdict, and the owner decides what follows.
+     Four times *same* is expected. A *DIFFERENT* or a *NOT READ* there **stops the mandate as well**:
+     it is reported with the verdict, and the owner decides what follows. These lines describe the
+     build folder as it is **configured now**; that its objects were made so is what the finished
+     build says, and what the comparison of the objects itself checks.
      **Expected of the objects**: exit status 0, *"complete by its own
      build.ninja on both sides"*, `9 pair(s) in CMakeFiles/fifawc10.dir`, the two other folders
      with 350 pairs between them, **two** lines *"paired through a declared folder"* (the SDK's
@@ -318,12 +324,16 @@ if [ "$(sdk "$L")" = "$SDK11" ] && [ "$(sdk "$R")" = "$SDKA" ]; then
     --path "$(tree "$L")=$(tree "$R")" --path "$SDK11=$SDKA"; echo "exit status $?"
 else echo "STOP: one of the two builds was not configured with the SDK expected of it"; fi
 cxx()  { cat "$1"/CMakeFiles/*/CMakeCXXCompiler.cmake | grep -E '^set\(CMAKE_CXX_COMPILER(_VERSION)? '; }
-cmds() { ninja -C "$1" -t compdb | sed -e "s|$(tree "$1")|<tree>|g" -e "s|$(sdk "$1")|<sdk>|g"; }
-same() { if diff -q "$2" "$3" >/dev/null; then echo "$1: same"; else echo "$1: DIFFERENT"; fi; }
-if diff -r "$SDK11/include" "$SDKA/include" >/dev/null; then echo "installed headers: same"; else echo "installed headers: DIFFERENT"; fi
-same "compiler and version" <(cxx "$L") <(cxx "$R")
-same "compile commands"     <(cmds "$L") <(cmds "$R")
-test "$(cmds "$L" | wc -l)" -gt 359 && test -n "$(cxx "$L")" || echo "STOP: nothing was read"
+lit()  { printf '%s' "$1" | sed 's/[][\.*^$|]/\\&/g'; }      # a path, as literal text for sed
+cmds() { ninja -C "$1" -t compdb -x | sed -e "s|$(lit "$(cd "$(tree "$1")" && pwd -P)")|<tree>|g" \
+           -e "s|$(lit "$(tree "$1")")|<tree>|g" -e "s|$(lit "$(sdk "$1")")|<sdk>|g"; }
+sums() { (cd "$1" && find . -type f -name "$2" -exec sha256sum {} + | sort -k2); }
+same() { if [ -z "$2" ] || [ -z "$3" ]; then echo "$1: NOT READ"
+         elif [ "$2" = "$3" ]; then echo "$1: same"; else echo "$1: DIFFERENT"; fi; }
+same "installed headers"     "$(sums "$SDK11/include" '*')" "$(sums "$SDKA/include" '*')"
+same "SDK static libraries"  "$(sums "$SDK11/lib" '*.a')"   "$(sums "$SDKA/lib" '*.a')"
+same "compiler and version"  "$(cxx "$L")"  "$(cxx "$R")"
+same "compile commands"      "$(cmds "$L")" "$(cmds "$R")"
 ```
 If either tree has another layout, `L` and `R` are its two build folders, the ones that hold
 `build.ninja` (the SDKs are the paths of `nix/candidate-sdk.json`). **M3-D stays blocked until it says `IDENTICAL`.**
