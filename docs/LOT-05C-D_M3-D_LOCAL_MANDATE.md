@@ -1,6 +1,7 @@
 # LOT-05C-D — Local mandate M3-D: the setting and patch 0107, compared on one build
 
-**Prepared 2026-12-21, in the cloud. NOT run.** It runs on the **owner's machine**, by the owner;
+**Prepared 2026-12-21, in the cloud. Begun by the owner: session R-W is run (reported on 2026-12-23,
+below).** It runs on the **owner's machine**, by the owner;
 nothing here is run from the cloud. **Authorised by the owner on 2026-12-21 (F-101, D-1)**: the four
 configurations R, S, P and PS, **without regeneration of the guest code** (D-4: F-096 is not
 extended, no regeneration for M3-D). Each launch of the game still rests on the owner's word at the
@@ -9,9 +10,17 @@ time. The dossier is `docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`; this document 
 authorised **as M5, under F-096 and its initial conditions only** — step 1.2b below (F-104 names M5
 or M4; only M5's build conforms here); M3-D itself stays without regeneration.
 
-**BLOCKED on 2026-12-22 (F-107)**: the M5 build exists, by the owner's report, and its object
-comparison has not said `IDENTICAL` yet. **No step from 1.3 on, and no launch, before that verdict**, given by
-the corrected command of `docs/LOT-05C-B_LOCAL_MANDATES.md`, M4 step 5. The owner refuses a waiver.
+**The block of 2026-12-22 (F-107) is met, by the owner's report of 2026-12-23, not verified in the
+cloud**: the M5 build's object comparison says `IDENTICAL` on 359 objects, and the headers, static
+libraries, compiler and compile commands are the same. No waiver was given. Also reported: A+0107's SDK
+built, `$PORTAD` prepared, only the graphics plugin differing from `$PORTA` over 389 files compared;
+session **R-W run** on the A-candidate, nine private captures. M5's block, run again as corrected since,
+confirms R-134 and R-135.
+
+**R-W, first results (REPORTED on 2026-12-23, not verified in the cloud)**: the depth storage defect is
+reproduced, 189 pixels out of 189 agreeing; the conversion is confirmed off in the nine captures (§4.1);
+blur and haze are reproduced, as §2 expects of R. **Still to do for R**: a further pass, for the confetti and
+the missing scenes. S, P and PS are not reported: no comparison exists yet, and §7's table is not filled.
 
 The rules common to every local mandate apply (`docs/LOT-05C-B_LOCAL_MANDATES.md`, *Rules common to
 all of them*): the milestone, the current candidate's binaries and generated code, the saves and the

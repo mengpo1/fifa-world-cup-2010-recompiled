@@ -1,8 +1,8 @@
-# LOT-05C-B — The local mandates, prepared and NOT run
+# LOT-05C-B — The local mandates, prepared in the cloud, run by the owner only
 
-**Prepared 2026-12-13** (F-093 to F-095). **State on 2026-12-22, as the owner reports it, not
-verified in the cloud**: M1, M7, M2 (sessions R and G), M3-A and M3-B-R have been run (F-098); **M5 is built** and
-waits for its object comparison (F-107); M4 and M6 have not been run. *M4 and M5 here are LOT-05C's
+**Prepared 2026-12-13** (F-093 to F-095). **State on 2026-12-23, as the owner reports it, not
+verified in the cloud**: M1, M7, M2 (sessions R and G), M3-A and M3-B-R have been run (F-098); **M5 is built**
+and its object comparison says `IDENTICAL` (F-107); its scenes are not reported; M4 and M6 have not been run. *M4 and M5 here are LOT-05C's
 mandates, not LOT-06's milestones of the same names.*
 
 Every mandate below runs on the **owner's machine**, and none was run from the cloud: the cloud environment of this lot has no copy of the game, no
@@ -349,8 +349,14 @@ same "compiler and version"  "$(got cxx "$L")"  "$(got cxx "$R")"
 same "compile commands"      "$(got cmds "$L")" "$(got cmds "$R")"
 ```
 If either tree has another layout, `L` and `R` are its two build folders, the ones that hold
-`build.ninja` (the SDKs are the paths of `nix/candidate-sdk.json`). **M3-D stays blocked until it says `IDENTICAL`, on 359
-objects, and the four lines after it say *same*.**
+`build.ninja` (the SDKs are the paths of `nix/candidate-sdk.json`). **M3-D requires `IDENTICAL`, on 359
+objects, and the four lines after it saying *same*.**
+
+**Result, REPORTED by the owner on 2026-12-23, not verified in the cloud**: at `23b5ba9`, `IDENTICAL` on
+359 objects, status 0, and the four checks the same, none *NOT READ*. The block above, whose last lines
+were corrected after that (R-134, R-135), was then **run again complete, as `513d04a` prints it, with the
+same verdict** (REPORTED the same day): R-134 and R-135 are confirmed, and the owner lifts M5's local
+reserve (F-107). The comparator is the same in both.
 
 As M4, with `rexglue-sdk-candidate-a` and `--expect candidate-a`, in a **third** tree, under the
 authorisation F-096 gave and F-104 confirmed. Then the same scenes as M2's session R, judged the same way, **and compared

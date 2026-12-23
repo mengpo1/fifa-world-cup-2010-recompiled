@@ -37,7 +37,7 @@
 | the pin | `bd833a2ab69d305f99ddf57418fc38ffec8af93d` (v0.10.1); the A-candidate = pin + 11 + `0101–0106` |
 | A-candidate | `rexglue-sdk-candidate-a`, **`/nix/store/8bsjj9irdrh4zlndr9497f5c55x7yaai-rexglue-sdk-0.10.1-candidate-a`** — the path LOT-05C-C recorded, **unchanged** and now recorded in `nix/candidate-sdk.json` (`candidate_a`) |
 | **A+0107** | `rexglue-sdk-candidate-a-depth`, `nix/rexglue-sdk-candidate-a-depth.nix`, patch `patches/rexglue-sdk-candidate-a-depth/0107-halve-shader-written-float24-depth-on-vulkan.patch` — **this lot** |
-| **local mandate M3-D** | `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` — authorised (F-101), **not run** |
+| **local mandate M3-D** | `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` — authorised (F-101); session R-W run by the owner, first results in the mandate (reported on 2026-12-23, not verified in the cloud), the rest not reported |
 | decisions | F-100 (this lot), **F-101** (the owner's arbitrages D-1 to D-4, 2026-12-21 evening) |
 
 ---

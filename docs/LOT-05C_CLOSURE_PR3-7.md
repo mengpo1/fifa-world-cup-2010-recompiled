@@ -3,7 +3,7 @@
 *First published for nº 3 to nº 7; nº 8 and nº 9 (this file) added on the owner's instruction of
 2026-12-23. The file keeps its name, which other documents cite.*
 
-**2026-12-22, updated 2026-12-23. A file for the owner's decision. Nothing is merged, and nothing here authorises a merge.**
+**2026-12-22, last updated 2026-12-23 (definitive closure prepared). A file for the owner's decision. Nothing is merged, and nothing here authorises a merge.**
 
 The owner's mandate (F-106): check that the mandates M3-D, M4 and M5 agree with F-104 and that the
 name AUDIO-01 is used consistently, then prepare *"un dossier de clôture consolidé des PR 3 à 7"*:
@@ -20,7 +20,7 @@ is marked **REPORTED**.
 | **the five pull requests** | one straight chain, continued by nº 8 and nº 9: all drafts, no conflict, every head green in CI (§3) |
 | **ready to merge, technically** | yes, in the order **3, 4, 5, 6, 7, 8, 9** (§2). **Not authorised at this stage** (the owner, 2026-12-22 and 2026-12-23) |
 | **what a merge does not settle** | no anomaly is closed: `BUG-001` to `BUG-008` and F-042 stay open |
-| **M3-D** | **blocked** by the owner until the official object-code comparison of the M5 build says `IDENTICAL` (§6). None of the five pull requests depends on M3-D's result |
+| **M5 and M3-D** | the official comparison of the M5 build says **`IDENTICAL`** (REPORTED, §6), the condition the owner had set on M3-D. The owner has **lifted M5's local reserve**. M3-D has begun; first results of one run (§6). None of the pull requests depends on it |
 | **a tool under correction** | `tools/compare_object_code.py` and the command M4 step 5 gives for it come with nº 4. The owner has ordered one or the other corrected (2026-12-22), in a pull request of its own, nº 8 (F-107). Merging nº 4 now puts them in the reference branch as they are (§7, decision 2) |
 
 ## 2. Dependencies and merge order
@@ -34,7 +34,7 @@ Each branch contains the one before it. No commit of the target branch is missin
 | 3 | nº 5, LOT-05C-C | `62c48e5` | nº 4's branch | 9 | the local results of 2026-12-14, the C-candidate (v0.15.0), F-102 |
 | 4 | nº 6, LOT-05C-D | `692192a` | nº 5's branch | 10 | patch 0107, the A+0107 variant, the M3-D mandate, F-104 |
 | 5 | nº 7, F-042 | `1d81dfa` | nº 6's branch | 6 | the reliability study and the owner's decisions E-1 to E-3 (F-105); documentation, study scripts, and the comments of `linux.yml` |
-| 6 | nº 8, the comparator | `513d04a` | nº 7's branch | 5 | `compare_object_code.py` corrected, its tests, the mandates M3-D, M4 and M5 (F-107) |
+| 6 | nº 8, the comparator | `9291a4f` | nº 7's branch | 6 | `compare_object_code.py` corrected, its tests, the mandates M3-D, M4 and M5 (F-107) |
 | 7 | nº 9, this file | its last commit | nº 8's branch | — | this file, F-106, the sixth F-042 occurrence |
 
 **Simulated** in a scratch tree: seven merge commits in this order onto `baa9949`. No conflict; after
@@ -56,6 +56,23 @@ For each pull request, in order:
 
 Steps 2 to 4 need GitHub's API. The assistant can do them once the owner's authorisation is given;
 otherwise the owner does them on the site.
+
+**The sheet for that day.** The starting point is `baa9949` on `lot-00-feasibility`. After each merge the
+tree of that branch must be the one given:
+
+| Pull request | Head expected, in full | Tree after the merge |
+|---|---|---|
+| nº 3 | `ccaf5aa670e187742799eb8956465d965a95f350` | `db3a3d191ebb` |
+| nº 4 | `8fbd2f111b4f2db06c7b97862b7a77e295826925` | `a9dce0f62204` |
+| nº 5 | `62c48e521612481ed3b0e7ab25bee574e8f965e2` | `05220b47d827` |
+| nº 6 | `692192a72f8036348f26cc05f576bec8172ce342` | `366607baaeba` |
+| nº 7 | `1d81dfa83ea6c9682262777181670e9720b0e510` | `b1f91609061e` |
+| nº 8 | `9291a4f5d091a6cd95adc4747cb20e5419cc77ab` | `beb15a2f69a3` |
+| nº 9 | the head named in its description | that head's tree |
+
+After the last one: the tag `first-playable-match-linux-20261207` still on `1f5f9fe`, `main` still at
+`498d18a`, no backup reference on the remote, nº 3 to nº 9 shown as merged by GitHub, nº 1 not edited. The
+merges and their SHAs are then recorded in `docs/DECISIONS.md`, as F-090 did.
 
 The lots' branches are kept, as `lot-05b-linux-stabilisation` was. No force-push at any point.
 
@@ -85,8 +102,8 @@ Read from GitHub on 2026-12-22. Each head has two runs, the push and the pull re
 | nº 5 | `62c48e5` | 113, 114 | 7 | all green, first attempt |
 | nº 6 | `692192a` | 115, 116 | 8 | all green, first attempt |
 | nº 7 | `1d81dfa` | 128, 129 | 8 | all green, first attempt |
-| nº 8 | `513d04a` | 134, 135 | 8 | all green, first attempt |
-| nº 9 | `6a46591` | 132, 133 | 8 | all green, first attempt; the present update has its own runs, reported on the pull request |
+| nº 8 | `9291a4f` | 138, 139 | 8 | all green, first attempt |
+| nº 9 | `232e5b6` | 136, 137 | 8 | all green, first attempt; the present update has its own runs, reported on the pull request |
 | target | `baa9949` | 71, 72 | 2 | green; nº 71 at its second attempt (F-042, F-091) |
 
 On the way, one F-042 in these five pull requests: run nº 88 of nº 5, on an earlier commit (`a55400b`),
@@ -157,7 +174,7 @@ to ask, as those dossiers say. What the cloud cannot settle:
 | nº 5 | the results of 2026-12-14 are REPORTED; the port has never been built on v0.15.0, and none of our patches applies to it as it is |
 | nº 6 | 0107 has never run in the game; that A's folder with one file replaced behaves as an A+0107 port is inferred, and checked by M3-D's step 3.4; MoltenVK untested |
 | nº 7 | option T is applied nowhere, and was built on the eleven-patch SDK only; the nine-, ten- and eleven-patch SDKs keep the race |
-| nº 8 | R-136: four alterations of the comparator pass its tests; the verdict on the real builds is not known; the tool reads Linux objects only, not macOS or Windows ones |
+| nº 8 | two harmless alterations of the tool are refused by no test (F-107); the tests of R-137 and R-138 were read by no third party, **a reserve the owner accepts** if CI is green and the tool unchanged (§8); the tool reads Linux objects only, not macOS or Windows ones |
 | all | Windows and macOS were never built |
 
 ## 6. Local work left, on the owner's machine
@@ -170,14 +187,32 @@ a waiver** and has ordered the comparator or its instructions corrected.
 
 **The cause, as nº 8 establishes it on synthetic objects**: the mandate's `--under` looked at the
 executable's own folder only, which holds none of the generated code; and two objects of the SDK carry
-its store path in their names, so they could not be paired. Whether the real M5 build is identical is
-**not known** until the owner runs the corrected command.
+its store path in their names, so they could not be paired.
+**The official comparison, run by the owner with the tool of `23b5ba9` (REPORTED, 2026-12-23, not verified
+in the cloud): `IDENTICAL`, 359 objects, exit status 0.** 9 + 328 + 22 pairs in the three folders, exactly
+two of them made through the SDK's declared folder: the figures nº 8 expected. Beside it, all the same:
+
+| Installed headers | Static libraries | Compiler | Compile commands |
+|---|---|---|---|
+| 1 169 files | 17 files | clang 20.1.8 | 374, normalised |
+
+No line said *NOT READ*. So, by this report, the compiled code of the M5 build is that of the current
+candidate. That says nothing about how either behaves in the game.
+
+**Since then (REPORTED)**: the A+0107 SDK is built locally; `$PORTAD` is ready, and over 389 files compared only
+the graphics plugin differs from `$PORTA`; **M3-D's run R-W has been made** on the A-candidate, with nine
+private captures: the depth storage defect is reproduced (189 pixels out of 189 agreeing), the conversion is
+confirmed off in all nine, blur and haze are reproduced. Nothing is compared yet and no anomaly is closed.
+
+**The complete M5 block of `513d04a`, run again read-only (REPORTED)**: the same verdict and the same figures,
+status 0, nothing on stderr, the eight intermediate commands at 0, *NOT READ* for a folder that does not exist,
+the builds intact. **R-134 and R-135 are confirmed; the owner lifts the local reserve on M5.**
 
 | Order | Work | State |
 |---|---|---|
-| 1 | the official object comparison again, with the corrected tool or command; no rebuild. With it, the installed headers, the SDK's static libraries, the compiler and the compile commands, by the commands printed beside it | the command is in nº 8 (`docs/LOT-05C-B_LOCAL_MANDATES.md`, M5) |
-| 2 | before the first session on any A build: R-42's check that stderr is kept, and M6's look at `/dev/shm` | to do |
-| 3 | **M3-D**: configurations R, S, P, PS | authorised (F-101), **blocked** until 1 says `IDENTICAL` |
+| 1 | the M5 block of nº 8 run again, in its present form | **done** (REPORTED): R-134 and R-135 confirmed |
+| 2 | R-42's check that stderr is kept, and M6's look at `/dev/shm`, both due before the first session on an A build | **not stated in the report**: to be confirmed, R-W being that first session |
+| 3 | **M3-D**: configurations R, S, P, PS, two runs each | R-W done, a further pass planned for the confetti and the missing scenes; seven runs left |
 | 4 | M4's build and sessions (`BUG-007`, `BUG-008`, `BUG-001`) | build authorised (F-096, F-104); each launch on the owner's word |
 | 5 | M5's sessions, after M4's as the register plans for `BUG-008`; then M6's other steps | each launch on the owner's word |
 | 6 | AUDIO-01 | prepared, not run (REPORTED, 2026-12-21) |
@@ -190,7 +225,7 @@ its store path in their names, so they could not be paired. Whether the real M5 
 | | Decision | When | Recommendation |
 |---|---|---|---|
 | **1** | **Merge nº 3 to nº 9?** *"Aucune fusion autorisée à ce stade"* (the owner, 2026-12-22, again on 2026-12-23) | when the owner says | one by one as in §2. The merges change no SDK path and no local folder |
-| 2 | Merge before or after the comparator's correction? | with 1 | **before**: its correction, nº 8, follows nº 7 and changes files nº 4 and nº 6 bring. Meanwhile the reference branch holds the tool as it is; M3-D stays blocked either way. The other choice is to merge nº 3 and hold nº 4 to nº 7 |
+| 2 | Merge before or after the comparator's correction? | with 1 | **before**: its correction, nº 8, follows nº 7 and changes files nº 4 and nº 6 bring. Meanwhile the reference branch holds the tool as it is. The other choice is to merge nº 3 and hold nº 4 to nº 7 |
 | 3 | Pull requests nº 8, then nº 9 (this file) | after nº 7 | in that order (§8) |
 | 4 | C-5: our audio counter 0103 or upstream's | at the migration to v0.15.0 | wait for AUDIO-01, as decided |
 | 5 | When the A-candidate line next moves, and takes option T | after M3-D, macOS and Windows | nothing now |
@@ -207,20 +242,22 @@ Prepared on the owner's instruction of 2026-12-22. It is not one of the five; it
 
 | | |
 |---|---|
-| **head** | `513d04a`, documentation only since `23b5ba9`: the tool and its tests are the same in both. It contains nº 7's `1d81dfa`. Base now: nº 7's branch, to be changed to `lot-00-feasibility` like the others |
+| **head** | `9291a4f`. Since `23b5ba9`, the commit the owner used, **the tool is the same, byte for byte**; its tests and the documents changed. It contains nº 7's `1d81dfa`. Base now: nº 7's branch, to be changed to `lot-00-feasibility` like the others |
 | **content** | `tools/compare_object_code.py` and its tests, the mandates M3-D, M4 and M5, F-107. No SDK, patch or workflow change of its own |
-| **CI** | `23b5ba9`: runs 130, 131, 8 jobs each, all green, first attempt. `513d04a`: §3 |
+| **CI** | `23b5ba9`: runs 130, 131, 8 jobs each, all green, first attempt. `513d04a`: runs 134, 135, the same. `9291a4f`: §3 |
 | **reviews** | independent, favourable with reserves, R-120 to R-127 treated. Then the counter-check the owner ordered, on `f56f864`, aimed at false `IDENTICAL` verdicts and at the compiler and compile-command checks: **nothing blocking or major**; R-120 to R-127 confirmed, R-123 in part; six minor findings, R-128 to R-133, treated. Then the **last counter-check** the owner ordered on 2026-12-23, of R-128 to R-133, on `23b5ba9`: **favourable, nothing blocking or major, no unjustified `IDENTICAL` found**. R-130 to R-133 confirmed, R-128 and R-129 in part; three minor findings |
-| **the three findings** | **R-134** (compile commands read *DIFFERENT* for nothing on some paths) and **R-135** (*same* possible when one command failed on both sides): corrected in the mandates' commands, and read again by another agent. **R-136** (four alterations of the tool that its tests do not catch): recorded and left, the owner having asked for no change beyond the necessary |
-| **what stays open** | the verdict on the owner's real builds. **M3-D stays blocked until the official local result is `IDENTICAL`** |
+| **the three findings** | **R-134** (compile commands read *DIFFERENT* for nothing on some paths) and **R-135** (*same* possible when one command failed on both sides): corrected in the mandates' commands, and read again by another agent. **R-136** (four alterations of the tool that its tests do not catch): first recorded and left, then treated on the owner's order, below |
+| **the real builds** | `IDENTICAL`, 359 objects, and the four other checks the same (REPORTED, with `23b5ba9`; §6) |
+| **R-136, taken up again** | on the owner's order of 2026-12-23, tests only: no functional defect was found, so the tool is unchanged. **The four alterations are now refused**, under gcc and clang. **None was equivalent**: one gave a false `IDENTICAL`, one a false `DIFFERENT`, two a traceback in place of the verdict. Independent counter-check of the new tests: **favourable, minor reserves, no defect of the tool**. Its two findings on coverage, R-137 and R-138, have their own tests, written after it and read by no third party. **The owner accepts that reserve** (2026-12-23) on two conditions: CI green (§3), and the tool kept identical (checked: the same file in `23b5ba9`, `513d04a`, `9291a4f` and here) |
 
 **Merged after nº 7** in the scratch tree: no conflict, tree identical to its head. Then comes nº 9, this
 file, which contains nº 8. Merging these two adds 28 test runs of the pinned suite to the 52 of §2.
 
-The block to run is that of `docs/LOT-05C-B_LOCAL_MANDATES.md`, section M5, **at `513d04a` or later**.
+The block to run is that of `docs/LOT-05C-B_LOCAL_MANDATES.md`, section M5, **at `513d04a` or later** (`9291a4f` prints the same commands).
 **Expected: `IDENTICAL` on 359 objects, then *same* four times** (headers, static libraries, compiler,
-compile commands). The object comparison itself has not changed since `23b5ba9`: a verdict obtained with
-that commit stands, and only the four other checks would be run again.
+compile commands). The object comparison itself has not changed since `23b5ba9`: the
+owner's verdict, obtained with that commit, stands. The owner has since run the whole block of
+`513d04a`, with the same verdict: R-134 and R-135 are confirmed (REPORTED).
 
 ## 9. Limits
 
