@@ -21,7 +21,12 @@ tested as SDKs; the verifications and trials on the owner's machine are **prepar
 **Since the review of 2026-12-13 (F-097)**: M1, M7, M2 and M3 are **authorised, in that order**,
 for the owner to run on their machine; an experimental EDRAM patch is prepared outside the
 A-candidate, off by default, not tried; 0104's D3D12 validation is deferred to the Windows
-validation after LOT-06; reserves R-41 to R-46 are treated in the cloud. Nothing is merged.
+validation after LOT-06; reserves R-41 to R-46 are treated in the cloud. Nothing was merged at that date.
+
+**Since 2026-12-23 (F-108)**: LOT-05C-A to LOT-05C-D, the F-042 study, the object comparison and their
+closure file, pull requests **nº 3 to nº 9, are merged into `lot-00-feasibility`** (`71c126f`), CI green.
+**No anomaly is closed**, the reference SDK has not moved, and LOT-06 is not started. LOT-05C goes on with the
+sessions on the owner's machine, M3-D first.
 
 Every lot says what it depends on, what proves it done, and — for a closed one — what it left
 behind. Nothing after LOT-05B starts without the owner's go-ahead.
@@ -206,7 +211,7 @@ studies entered in LOT-05C below.
 modify the milestone, start anything on the owner's machine without the owner, publish anything
 private, post anything to the upstream developers, open a side project, or merge early.
 
-## LOT-05C — The graphics, sound and save anomalies  *(the owner's insertion of 2026-12-10, broadened 2026-12-11; all eight anomalies in its scope since LOT-05B's closure, F-090; **LOT-05C-A submitted (F-092), its arbitrages validated (F-093), LOT-05C-B under way (F-094, F-095)**)*
+## LOT-05C — The graphics, sound and save anomalies  *(the owner's insertion of 2026-12-10, broadened 2026-12-11; all eight anomalies in its scope since LOT-05B's closure, F-090; **LOT-05C-A submitted (F-092), its arbitrages validated (F-093), LOT-05C-B to LOT-05C-D built in the cloud and merged (F-108); the local sessions under way**)*
 
 ### State on 2026-12-23 — the object comparison of the M5 build (F-107)
 
@@ -223,16 +228,16 @@ private, post anything to the upstream developers, open a side project, or merge
 | **decided** | D-1 M3-D authorised (R, S, P, PS), without regeneration; D-2 A+0107 separate, A reproducible until macOS and Windows; D-3 the setting off in the candidates, imposed explicitly in every M3-D session (the local launcher now defaults to on); D-4 no extension of F-096. M3-B-G abandoned; M2-F postponed; 0104 kept in A |
 | **prepared for the owner's machine, not run at that date** | **M3-D**, executable: `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md`. It builds nothing: A+0107's folder is A's with the GPU plugin replaced |
 | **D-5, decided (F-104)** | M3-D needs a port already built against A: reused if one conforms; otherwise built as M5 (an M4 build does not serve M3-D) under F-096, which the owner confirmed still applies (A only, F-096's initial conditions), in a new isolated folder, generated trees and object code compared, stop on any unexpected difference. Nothing waits on the owner for LOT-05C-D but the local runs. |
-| **pull requests nº 3 to nº 9** | closure file submitted: `docs/LOT-05C_CLOSURE_PR3-7.md` (F-106). **Waiting on the owner**: the merges |
+| **pull requests nº 3 to nº 9** | closure file submitted: `docs/LOT-05C_CLOSURE_PR3-7.md` (F-106). **Merged on 2026-12-23** (F-108) |
 | **the anomalies** | **all open**; `BUG-003` followed as `BUG-003a` (haze) and `BUG-003b` (blur, depth of field) |
 
 ### State on 2026-12-21, later — LOT-05C-D (F-100)
 
 | | |
 |---|---|
-| **LOT-05C-D, done in the cloud** | patch **0107** (the float24 oDepth halving of upstream `aee7113c`, that hunk only) and the variant **A+0107** (`rexglue-sdk-candidate-a-depth`) beside the unchanged A-candidate; A rebuilt (1 698 / 1 689 / 5 / 4), A+0107 built on the committed tree (`r9jhp92k…`, 1 703 / 1 694 / 5 / 4), the installed trees identical but for the GPU module; a CI job: `docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`. Its own draft pull request, targeting PR nº 5's branch; PR nº 1, 3, 4 and 5 untouched |
+| **LOT-05C-D, done in the cloud** | patch **0107** (the float24 oDepth halving of upstream `aee7113c`, that hunk only) and the variant **A+0107** (`rexglue-sdk-candidate-a-depth`) beside the unchanged A-candidate; A rebuilt (1 698 / 1 689 / 5 / 4), A+0107 built on the committed tree (`r9jhp92k…`, 1 703 / 1 694 / 5 / 4), the installed trees identical but for the GPU module; a CI job: `docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`. Its own pull request, nº 6, merged (F-108) |
 | **prepared for the owner's machine, not run** | **M3-D**: A, A with the setting, A+0107, A+0107 with the setting, on M3-B-R's scenes — no regeneration needed |
-| **waiting on the owner** | D-1 to D-4 (that dossier §13), and everything listed for LOT-05C-C below |
+| **waiting on the owner at that date** | D-1 to D-4 (that dossier §13; decided since, F-101), and everything listed for LOT-05C-C below |
 | **the anomalies** | **`BUG-001` to `BUG-008` all open** |
 
 ### State on 2026-12-21 — LOT-05C-C (F-098, F-099); the 2026-12-13 state below is kept as it was
@@ -240,7 +245,7 @@ private, post anything to the upstream developers, open a side project, or merge
 | | |
 |---|---|
 | **M1, M7, M2-R, M2-G, M3-A, M3-B-R** | **run by the owner on 2026-12-14** and **reported** on 2026-12-21 — recorded, not verified in the cloud: `docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` |
-| **LOT-05C-C, done in the cloud** | the **C-candidate** SDK (v0.15.0) built and tested in the Nix sandbox (4 904 / 4 890 / 0 / 14), a CI job added; the seventeen patches matched against it; A, B and C compared: `docs/LOT-05C-C_SDK_V0150_STUDY.md`. Its own draft pull request; PR nº 3 and nº 4 untouched |
+| **LOT-05C-C, done in the cloud** | the **C-candidate** SDK (v0.15.0) built and tested in the Nix sandbox (4 904 / 4 890 / 0 / 14), a CI job added; the seventeen patches matched against it; A, B and C compared: `docs/LOT-05C-C_SDK_V0150_STUDY.md`. Its own pull request, nº 5, merged (F-108) |
 | **the owner's decisions (F-102)** | v0.15.0 the reference for migration, B kept for comparison; A kept for M4/M5; the depth lead via the setting then 0107 (LOT-05C-D); 0201 kept, off; C-5 deferred, with the results of AUDIO-01 (`BUG-001`'s audio diagnostic, the owner's former "M8"; prepared locally, not run). `BUG-003` subdivided into `BUG-003a` (haze) and `BUG-003b` (blur, depth of field). M3-B-G abandoned; M2-F postponed. A reliability study of F-042 in a separate lot |
 | **the reliability study of F-042 (F-103)** | done in its own lot, `docs/F-042_TEST_RELIABILITY_STUDY.md`: a study, nothing changed. **Decided by the owner on 2026-12-22 (F-105)**: option T for the A-candidate line at its next voluntary change; one local re-run with `--cores 1`; F-042 extended to `VFS overwrite`, with the overlap shown |
 | **not done, by the mandate** | no migration of the reference SDK, no regeneration, no launch, no merge |
@@ -250,7 +255,7 @@ private, post anything to the upstream developers, open a side project, or merge
 
 | | |
 |---|---|
-| **LOT-05C-A** | the comparative study, `docs/LOT-05C-A_SDK_STUDY.md`, draft pull request nº 3 (F-092) |
+| **LOT-05C-A** | the comparative study, `docs/LOT-05C-A_SDK_STUDY.md`, pull request nº 3 (F-092), merged (F-108) |
 | **the owner's arbitrages** | all ten validated (F-093): diagnostics and two back-ports on the pin, the first fault logged once with the loop kept, `48846eeb` back-ported, an independent v0.14.0 candidate, the settings and capture trials allowed, the generator's corrections deferred, the macOS SDK chosen after the comparison |
 | **LOT-05C-B, done in the cloud** | the **A-candidate** SDK (`patches/rexglue-sdk-candidate-a/`, two variants), built and tested in the cloud; the **B-candidate** SDK (v0.14.0), built and tested in the Nix sandbox (4 522 tests, 4 509 passed, 0 failed, 13 skipped) after two corrections; CI jobs added for all three; the three existing SDK builds unmoved; an independent review, favourable with reserves, all treated (`docs/LOT-05C-B_IMPLEMENTATION.md`) |
 | **LOT-05C-B, prepared for the owner's machine, not run** | M1 the generated-code reads (arbitrage 1); M2 the two graphics settings, **before** any correction; M3 captures; M4–M5 the A-candidate's two builds and sessions; M6 the `/dev/shm` validation; M7 a static read of `sub_82050908` |

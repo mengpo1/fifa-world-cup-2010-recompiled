@@ -261,6 +261,10 @@ it starts the game; the check is the owner's:
    **to stderr only** and then loops like the storm, and check that the line is in the kept file
    after the watch has stopped the dummy.
 
+**Done, REPORTED by the owner on 2026-12-23, not verified in the cloud** (F-108): with such a dummy, the
+line was detected, the dummy stopped and the line kept; stderr was again kept apart during M3-D's R-W. To be
+checked again only if the surveillance changes.
+
 Why stderr matters: patch 0101 writes the first report to stderr **from the signal handler, at the
 moment of the fault**, with a single `write`; the copy in the log is written later, from the GPU
 vsync thread, and is lost if the process dies before that. If step 1 shows stderr is not kept, the
