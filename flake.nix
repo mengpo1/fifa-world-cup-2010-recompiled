@@ -23,6 +23,12 @@
       url = "git+https://github.com/rexglue/rexglue-sdk?rev=54dc932a01b044847f022810a6abbb9d4f8ca4d4&submodules=1&shallow=1";
       flake = false;
     };
+    # LOT-05C-C's C-candidate (docs/LOT-05C-C_SDK_V0150_STUDY.md): the commit the tag v0.15.0
+    # names. Its own input again, so no node of flake.lock that an existing build reads moves.
+    rexglue-src-v0150 = {
+      url = "git+https://github.com/rexglue/rexglue-sdk?rev=0a5135fadf3befbf7782a7417cef68c730c5b443&submodules=1&shallow=1";
+      flake = false;
+    };
   };
 
   outputs =
@@ -31,6 +37,7 @@
       nixpkgs,
       rexglue-src,
       rexglue-src-v0140,
+      rexglue-src-v0150,
     }:
     let
       systems = [ "x86_64-linux" ];
@@ -83,6 +90,12 @@
         # is built against it: re-targeting the port to it ends in a regeneration (stage C6).
         rexglue-sdk-candidate-b = pkgs.callPackage ./nix/rexglue-sdk-candidate-b.nix {
           src = rexglue-src-v0140;
+        };
+        # LOT-05C-C's C-candidate (nix/rexglue-sdk-candidate-c.nix): upstream v0.15.0 as released,
+        # built and tested like the B-candidate and independent of every other build. Not the
+        # default, and nothing of the port is built against it.
+        rexglue-sdk-candidate-c = pkgs.callPackage ./nix/rexglue-sdk-candidate-c.nix {
+          src = rexglue-src-v0150;
         };
         default = self.packages.${pkgs.system}.rexglue-sdk;
       });

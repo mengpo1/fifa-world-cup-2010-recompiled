@@ -46,7 +46,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-039 | **The four reserves of the independent review, R-12 to R-15, are treated** in the rebuild tool: confined writes, no run on an unprotected milestone, a continued tree verified again, four verdicts | **Treated** (2026-12-07) on the owner's mandate; tested with the real bubblewrap on synthetic data, never run on the milestone. **Taken as treated by the owner after review of the code (F-044); their operational validation is still to be done** |
 | F-040 | **Arbitrages 7 to 12 are decided** by the owner: tag, garbage-collection root, Windows CI before LOT-07, defects sent upstream after verification, ten-patch hash compared, reproducibility check kept informative | **Decided** (2026-12-07); carried out as far as this side reaches — the tag is **not published**, for a stated reason. **Arbitrage 10 was amended and closed the same day by F-043**: nothing is sent upstream. All of them validated again by F-044, which places arbitrage 9 after LOT-06 |
 | F-041 | **The order of the Linux validation, and what follows it**: the ten-patch rebuild, the eleven-patch candidate, the module-load trial first, then the campaign with the owner; LOT-06 next; the SDK's tests are not a validation of the game | **Decided** (2026-12-07) by the owner; nothing of it has been run |
-| F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07). Observed three times in two days (a fourth on 2026-12-12, below), each time in isolation: in CI on 2026-12-07, on the owner's machine on 2026-12-08 (F-048), and in CI again that day; the one re-run passed both times it was made. **Arbitrage 13 is decided (F-044)**: nothing is changed, nothing retries by itself, and one re-run by hand is allowed for an isolated reappearance · **A fourth** occurrence, in CI on 2026-12-12 (run nº 71, attempt 1, `sdk-ten`, commit `baa9949`): isolated, re-run once on the owner's side, **passed** (F-091) |
+| F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07). Observed three times in two days (a fourth on 2026-12-12, below), each time in isolation: in CI on 2026-12-07, on the owner's machine on 2026-12-08 (F-048), and in CI again that day; the one re-run passed both times it was made. **Arbitrage 13 is decided (F-044)**: nothing is changed, nothing retries by itself, and one re-run by hand is allowed for an isolated reappearance · **A fourth** occurrence, in CI on 2026-12-12 (run nº 71, attempt 1, `sdk-ten`, commit `baa9949`): isolated, re-run once on the owner's side, **passed** (F-091) · **A fifth**, in CI on 2026-12-21 (run nº 88, attempt 1, `candidate-a (candidate-a-diag)`, commit `a55400b`): isolated, re-run once, **passed** (occurrence table at the end of F-042) · **2026-12-21**: a reliability study is decided in a separate lot; the rule of one manual re-run stays meanwhile (F-102) |
 | F-043 | **Arbitrage 10 is amended and closed**: neither upstream is contacted; the report is kept as internal documentation, with no external publication; this is not a condition of LOT-05B's closure | **Decided** (2026-12-07) by the owner; closed, and confirmed by F-044 |
 | F-044 | **The arbitrages 7 to 13 are validated, the reserves R-12 to R-15 are taken as treated after review of the code, and the order of closure is set**: eight operations, the first seven on the owner's machine and none before the owner confirms availability; LOT-06 is the absolute priority once LOT-05B is closed | **Decided** (2026-12-07) by the owner. Recorded. The tag of arbitrage 7 is still not published: its push was refused a second time, and the owner moved its publication to the session on the owner's machine. **The operations began on 2026-12-08: F-045** |
 | F-045 | **Operations 1 to 3 are done on the owner's machine; the first rebuild of the real milestone (operation 4) stopped in the instrument**, not on a difference: the tool prepared the link `pc/generated` and not the folder it leads to, and the real generator stopped on it | **Recorded** (2026-12-08). The tool is corrected and its tests now write where the real generator writes. Run again with the corrected tool the same day: **F-046**. The milestone is untouched |
@@ -102,6 +102,9 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-095 | **The B-candidate**: upstream v0.14.0 as released, its own flake input and derivation, no patch, its own test figures, measured in the Nix sandbox. Its first sandbox build was refused by its own checks (skips that depend on the user; an install test defeated by absolute install folders), both corrected; the second passed: 4 522 tests, 4 509 passed, 0 failed, 13 skipped. The port on it is **not** built: regeneration for it is not authorised (F-096) | **SDK built and tested** (2026-12-13); the port is not built (F-096) |
 | F-096 | **The owner authorises the regeneration of the guest code for the A-candidate only**: *"Candidat A seulement"* — for its two builds (M4, M5), in new private trees, on the condition that the generated code is found identical to the current candidate's (M4, step 4). **Not** for the B-candidate: its port is not written for now | **Decided** (2026-12-13) by the owner |
 | F-097 | **The owner's decisions and reserves after the independent review of LOT-05C-B** (favourable with reserves; CI runs 79 to 84 and the SDK figures verified by the owner): M1, M7, M2, M3 authorised in that order on the owner's machine; an **experimental** EDRAM patch after camillerobin, separate, off by default, outside the A-candidate, neither launched nor turned on; D3D12 validation of 0104 deferred to the Windows validation after LOT-06; regeneration still for the A-candidate's two variants only, B excluded. Reserves **R-41 to R-46** treated (§ below) | **Decided** (2026-12-13) by the owner; reserves treated in the cloud (R-42's stderr check is the owner's, before M4), PR nº 4 not merged |
+| F-098 | **LOT-05C-C opened, and the local results of 2026-12-14 consolidated as the owner reported them** (`docs/LOT-05C-C_LOCAL_RESULTS_20261214.md`). M1: recursive mutex confirmed; R-30/R-31: provenance (the old port) to be corrected; H6 lowered, open; H3 open; M7: `sub_82050908` a priority hypothesis for `BUG-007`; M2-R/G: no visible difference, gamma's effect undetermined; `BUG-001` reproduced during G; `BUG-007` not reproduced; `BUG-008` *"trois occurrences cumulées"* (not reconciled); M3-A: RenderDoc capture and replay validated; M3-B-R: the depth the title rewrites is read back **doubled** in all 15 captures, the haze and the blur born in passes that read it, the confetti's depth test unable to reject (all **reported**, causation **hypothetical**). **Nothing verified in the cloud but the SDK source** (§5 of that document); **no anomaly closed** | **Recorded** (2026-12-21) |
+| F-099 | **LOT-05C-C — the C-candidate (ReXGlue v0.15.0) built and studied** (`docs/LOT-05C-C_SDK_V0150_STUDY.md`): a new flake input and derivation, no patch, figures measured in the sandbox; the seventeen patches matched against v0.15.0 (none applies; seven historical and three A patches integrated upstream, 0006/0007/0008 still needed, 0101/0102 still needed as diagnostics, 0103 largely covered); 0201 still meaningful, weight lowered; the oDepth halving upstream added after v0.15.0 (`aee7113c`, development only) found missing from every candidate. **No migration, no regeneration, no merge, no existing PR changed**; five arbitrages put to the owner | **Submitted** (2026-12-21); **decided by F-102** |
+| F-102 | **The owner's arbitrages and answers on LOT-05C-C.** C-1 (a): v0.15.0 the reference for migration, B kept as comparative reference; C-2 (a): A kept for M4/M5; C-3 (c): the setting, then 0107 — M3-C/M3-C2 favourable (reported), M3-D under LOT-05C-D; C-4 (a): 0201 kept, off, low priority; C-5 deferred to the migration, with the results of AUDIO-01 (the owner's former "M8", `BUG-001`'s audio diagnostic; clarified the same evening). Q-1: three more `BUG-008` occurrences on 2026-12-14; Q-2: old tree `wc2010_pch.h` (364 files, MSR bit), current `fifawc10_pch.h` (348, recursive mutex), R-30 reproduced, R-31 132/132 and 481/481, 629/734 and "5 outside" to be re-attributed, 627/732 to be verified; Q-3: `BUG-003a`/`BUG-003b`; Q-4: H0–H6 ranked; Q-5: every available result recorded. M3-B-G abandoned; M2-F postponed. **F-042**: an independent reliability study in a separate lot; the rule of arbitrage 13 kept meanwhile | **Decided** (2026-12-21) by the owner |
 
 ## F-001 — The reference project changes
 
@@ -1534,6 +1537,7 @@ and the eleven-patch SDK have both shown it. The owner is told of the count each
 | 2026-12-08 | the owner's machine, the build of the eleven-patch SDK for operation 5 | `01d317b` | the same case: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, nothing else different | **one, by hand, with the owner's agreement, after the log was read: accepted** — the five expected failures and no other (F-048) |
 | 2026-12-08 | CI, job `checks` (the eleven-patch SDK), `push` run | `c007576`, a commit that changes one line of documentation | the same case again: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, the four named skips, 1 672 passed where 1 673 are expected. The `pull_request` run of the same commit passed the same job | **one, by hand, after the log was read: passed** — the failed job run again, once (arbitrage 13) |
 | 2026-12-12 | CI, job `sdk-ten` (the ten-patch SDK), `push` run nº 71, run id 49022489306, attempt 1 | `baa9949`, the commit that closes LOT-05B (F-090) | the same case: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, the four named skips, **1 667 passed where 1 668 are expected**. This time the case stopped at `filesystem_test.cpp:110`, `REQUIRE( reader != nullptr )`, where the earlier occurrences failed at lines 114–115; the log shows it started **about 5.6 ms before** another case of the same file, *OpenExisting kGenericAll grants both directions*, which passed. The `pull_request` run of the same commit, nº 72, passed the same job. Read on 2026-12-13 from the job's public log, independently of the owner's own reading (F-091) | **one, by hand, on the owner's side** — attempt 2 of run nº 71, started 2026-12-13 07:48 UTC, the failed job only: **passed** (`OK: 1677 tests, 1668 passed, 5 failed as expected, 4 skipped`; the ten-patch SDK's store path is the recorded one; the content-hash step succeeded). No second re-run was made (F-091) |
+| 2026-12-21 | CI, job `candidate-a (candidate-a-diag)` (the A-candidate's diagnostic build), `pull_request` run nº 88, run id 50815064400, attempt 1 | `a55400b`, LOT-05C-C (F-099), which changes neither the A-candidate's derivation nor its patches | the same case: *OpenExisting write-only handle writes at the requested offset* (`bytes_read == 0`, expected 7) — one unexpected failure, the five expected ones all present, nothing else different (1 683 passed against 1 684); the same job passed at its first attempt in the `push` run nº 87 on the same commit. **The first occurrence on an A-candidate build** | **one** re-run of the failed job, by arbitrage 13, after the log was read: attempt 2 **passed**, and every job of run nº 88 is green |
 
 ## F-043 — Arbitrage 10 is amended and closed: nothing is sent upstream
 
@@ -6527,4 +6531,82 @@ CMake package; only the runtime libraries differ (`docs/LOT-05C-B_IMPLEMENTATION
 **What this does not show**: none of it has been run with the game. The A-candidate's tests passing
 says nothing about `BUG-001` to `BUG-008`; the experimental setting has not been tried; a
 `DIFFERENT` from step 5 on the owner's machine would stop M4 whatever the cloud found.
+
+## F-098 — LOT-05C-C opened; the local results of 2026-12-14 consolidated as reported
+
+**Date**: 2026-12-21. **The owner's message**: *"Le compte rendu du 21 décembre est incomplet
+concernant les travaux réalisés localement le 14 décembre. Je demande une resynchronisation du
+projet."* — then the mandate LOT-05C-C in five parts: (1) documentary consolidation of ten local
+results, *"Ne pas inventer les détails manquants. Distinguer les résultats rapportés par le
+propriétaire des résultats vérifiés directement dans le cloud"*; (2) the preparation of LOT-05C-C,
+*"exclusivement dans le cloud"*; (3) the weekly watch, with v0.15.0 as its reference (handled
+outside this branch); (4) a new branch and draft PR, an independent review, a detailed report and
+grouped arbitrages, full CI; (5) restrictions: *"Aucune fusion. Aucune modification des PR
+existantes. Aucune migration effective du SDK de référence. Aucune régénération du jeu. Aucune
+utilisation de données privées. Aucune clôture d'anomalie. Aucun lancement du jeu. Aucune
+intervention sur la machine Linux."* The owner then sent the account of the local capture analysis
+M3-B-R of 2026-12-14, to be treated as reported.
+
+**What was done**: `docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` records each result in the owner's
+words, classed REPORTED (established / hypothesis / no detail) and with what is MISSING; it keeps
+M3-B-R's own split between established and hypothetical, and none of its private file names or
+paths. `docs/ANOMALIES.md` and `docs/BUG-007_DIAGNOSIS.md` gain dated notices pointing to it; no
+status changes. The only cloud verification is of the public SDK source: on the Vulkan path the
+pinned SDK does not halve shader-written float24 depth, where the D3D12 path does — a mechanism
+for the doubling M3-B-R measured — its read-back step a hypothesis — and **not** a demonstration
+that it is the cause.
+
+**Not done**: no result was verified on the owner's machine; nothing was inferred where the report
+gives no detail (`BUG-008`'s count, R-30/R-31's tree, H3/H6 ranks — questions Q-1 to Q-5).
+
+## F-099 — LOT-05C-C: the C-candidate, ReXGlue v0.15.0, built and compared
+
+**Date**: 2026-12-21. Part 2 of the mandate of F-098. The dossier is
+`docs/LOT-05C-C_SDK_V0150_STUDY.md`, its annex `docs/lot-05c-c/upstream_commits.md`.
+
+**Built**: flake input `rexglue-src-v0150` (`0a5135fadf3befbf7782a7417cef68c730c5b443`, the tag
+v0.15.0); `nix/rexglue-sdk-candidate-c.nix` (the B-candidate's derivation re-pointed, no patch);
+figures measured in the Nix sandbox (`nix/rexglue-sdk-candidate-c-figures.nix`) and accepted by a second sandbox run of the committed tree (4 904 / 4 890 / 0 / 14), store path `9nniddc2…`;
+`tools/check_sdk_variant.py --expect candidate-c`; a `candidate-c` CI job. The nine-, ten- and
+eleven-patch SDKs, the three A builds and the B-candidate keep their store paths (checked).
+
+**Found**: no one of the seventeen patches applies to v0.15.0 or `development`; integrated upstream
+— 0001–0005, 0009, 0010 (0011 for loading), 0104–0106; still needed — 0006 (guest limiter), 0007
+(overlay), 0008 (saves, no equivalent anywhere); diagnostics still needed — 0101 (in part), 0102;
+0103 largely covered by upstream's underrun statistic. 0201's target line is unchanged upstream.
+v0.15.0 adds the XMA fixes `7e3ecfa5`/`7098dd81`, the jump-table fixes, `8409ef10` (keyboard-only
+keystrokes) and a module system with a section-digest check. The halving of shader-written depth on
+Vulkan is in **no release**: added on `development` by `aee7113c` (2026-12-18).
+
+**Recommended, not decided**: C replaces B as the reference for an eventual migration; A stays the
+working candidate; the depth lead is tested first by the setting the owner's analysis proposes, then
+by a runtime back-port on A. Arbitrages C-1 to C-5 are the owner's.
+
+**Addendum to F-098/F-099, 2026-12-21 evening** (the owner's LOT-05C-D message, as it bears on
+LOT-05C-C): M3-B-G **abandoned** for the scenes studied; M2-F **postponed** without a date; 0104
+**kept** in the A-candidate; the `depth_float24_convert_in_pixel_shader` session run locally as
+M3-C/M3-C2 on `candidate-20261208-1715` (reported; its identity with the A-candidate is to be
+verified locally and not presumed); the rest of that message is LOT-05C-D's. LOT-05C-C's
+arbitrages C-1 to C-5 and questions Q-1 to Q-5 **were still open at that point**; they are answered by
+F-102 below.
+
+## F-102 — The owner's arbitrages and answers on LOT-05C-C
+
+*F-100 and F-101 are LOT-05C-D's (back-port 0107, its own branch and pull request).*
+
+**Date**: 2026-12-21, evening. Recorded in `docs/LOT-05C-C_SDK_V0150_STUDY.md` §13,
+`docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` §7, `docs/ANOMALIES.md` and `docs/BUG-007_DIAGNOSIS.md`.
+
+| | The owner's decision | What it became |
+|---|---|---|
+| C-1 | *"A — v0.15.0 devient la référence de migration. Conserver B comme référence comparative."* | `rexglue-sdk-candidate-c` is the migration reference; `rexglue-sdk-candidate-b` stays, in CI, for comparison. **No migration is made** |
+| C-2 | *"A — Maintenir A pour M4 et M5."* | unchanged mandates M4, M5 |
+| C-3 | *"C — Paramètre puis rétroportage 0107. M3-C et M3-C2 réalisés avec résultats favorables. M3-D conformément aux arbitrages du LOT-05C-D."* | recorded; 0107 and M3-D are LOT-05C-D's |
+| C-4 | *"A — Conserver 0201 désactivé, priorité basse."* | `rexglue-sdk-experimental-edram` kept, default unchanged |
+| C-5 | *"Report — Arbitrage lors de la migration, en tenant compte des résultats du diagnostic M8."* | deferred. **Clarified by the owner, 2026-12-21:** "M8" is the complementary audio diagnostic mandate for `BUG-001`, prepared locally on 2026-12-21, independent of LOT-05C's M1–M7 and of LOT-06's M8 milestone; it is **renamed AUDIO-01** (M8-A → AUDIO-01-A). Its aims: find the origin of the persistent crackle; record only the game's audio stream; measure underruns and overruns; examine the audio queues and execution delays; study the six-channel to stereo downmix; examine the XMA-decoding hypotheses; later, assess upstream fixes #737 and #738. State: protocol and instrumentation prepared locally, **diagnostic session not yet run** (REPORTED). C-5 stays deferred to the migration, AUDIO-01's results deciding between the local counter 0103 and upstream's. LOT-06's nomenclature is unchanged. |
+| Q-1 to Q-5 | three more `BUG-008` occurrences; R-30/R-31 provenance; `BUG-003a`/`BUG-003b`; H0–H6 ranks; all available results | `docs/LOT-05C-C_LOCAL_RESULTS_20261214.md` §7 |
+| M3-B-G, M2-F | abandoned for the scenes studied; postponed without a date | recorded |
+| **F-042 / arbitrage 13** | *"une étude indépendante de fiabilisation du test intermittent, dans un lot distinct […] Reproduire la concurrence, étudier l'isolation des fichiers temporaires, préserver les assertions, tester les exécutions répétées et parallèles, mesurer les conséquences sur les dérivations Nix. Aucune modification de la liste des échecs attendus. Aucune relance automatique. Aucune modification des candidats existants sans arbitrage complémentaire. Maintenir provisoirement la règle actuelle d'une relance manuelle après identification formelle de F-042 isolée."* | the study is a **separate lot**, not this one; the rule of one manual re-run after a formally identified isolated F-042 **stays in force** meanwhile |
+
+**Still forbidden**: merge, effective migration, new regeneration, closing an anomaly.
 
