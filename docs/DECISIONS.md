@@ -110,6 +110,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-103 | **F-042 studied, in a lot of its own** (`docs/F-042_TEST_RELIABILITY_STUDY.md`): the race reproduced and its interleaving traced; 4 of 225 CI test runs of the pinned suite failed by it, every one with two of the cases running at once; the test order is drawn at random at each build; a second group, `VFS overwrite …`, has the same defect. Four corrections tried in scratch trees; every one moves a store path, `--cores 1` does not. **Nothing is changed**: no test, patch, candidate, workflow or expected failure. Arbitrages E-1 to E-3: decided in F-105 | **Submitted** (2026-12-21); decided (F-105) |
 | F-104 | **D-5 decided: (a) with conditions.** The owner confirms explicitly that F-096 still applies to the M4/M5 builds despite F-102's general ban on new regeneration — strictly for the A-candidate and under F-096's initial conditions. A port already built against A is looked for first (M3-D step 1.2) and reused if conforming; otherwise built as M5/M4 in a new isolated folder, the current candidate kept whole, generated trees and object code compared, any unexpected difference stopping the procedure for a diagnosis. M3-D itself without regeneration; no extension to A+0107, B or C; no substitution in the current candidate | **Decided** (2026-12-21) by the owner. Recorded in `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` (step 1.2b), the dossier §13 and `docs/LOT-05C-B_LOCAL_MANDATES.md` (M4, M5). F-103 is the F-042 study's |
 | F-105 | **The owner decides F-042's arbitrages E-1 to E-3**: E-1 (b) option T, a temporary folder per test case, for the A-candidate line only, at its next voluntary change, the present builds and store paths kept during the M3-D, macOS and Windows validations; E-2 one manual re-run on the owner's machine with `--cores 1`, in CI the unchanged job re-run by hand; E-3 F-042 covers the `OpenExisting` and `VFS overwrite` groups, with the overlap shown in the log. **Amends arbitrage 13 (F-044) on those points only.** Nothing is applied yet | **Decided** (2026-12-22) by the owner |
+| F-107 | **The comparison of the port's objects is corrected; the owner refuses to waive it** (M5's build). The mandate's `--under CMakeFiles/fifawc10.dir` looked at the executable's own sources (7 pairs) and at none of the 350 objects of the generated code and the hooks; and the two sources of the SDK compiled into the executable have the SDK's store path in their objects' names, so they could not be paired. `tools/compare_object_code.py` gains `--complete`, pairs those two through the declared folder and by name only, and refuses incomplete builds, left-over objects and unjustified or ambiguous `--path`; M4, M5 and M3-D are brought up to date. Reproduced with synthetic objects: 359 a side, 357 paired, 4 alone | **Submitted** (2026-12-22). **`IDENTICAL` on the owner's real builds, 359 objects** (reported on 2026-12-23, not verified in the cloud); M3-D no longer blocked by it. R-136 treated |
 
 ## F-001 — The reference project changes
 
@@ -6792,3 +6793,165 @@ are not judged again.
   du comportement du workflow"*: done, comments only.
 
 No merge, no change of an SDK, no regeneration. F-042 stays open.
+
+## F-107 — The object comparison of M4 and M5: what it looked at, and what it could not pair
+
+*F-106 is reserved by the closing dossier of pull requests nº 3 to 7.*
+
+**Date**: 2026-12-22. **The owner's mandate**, after building M5 on their machine: *"Je refuse la
+dérogation au contrôle officiel. Je demande une étude et une correction ciblée du comparateur ou du
+mandat selon la cause établie."* No rebuild of the port, no regeneration, no change of an SDK, no
+private data, no merge.
+
+### What the owner reports (REPORTED, not verified in the cloud)
+
+A's SDK conforming; the build 364/364, status 0; the generated trees `IDENTICAL` on 703 files; the
+mandate's comparison `DIFFERENT`, 4 objects on one side only and 0 of 7 pairs differing; a diagnostic
+comparison over the whole folder, 0 of 357 pairs differing; the unpaired objects `IDENTICAL` once put
+under a common name; no unresolved dynamic symbol; the current candidate and the milestone intact.
+
+### The cause (ESTABLISHED from the pinned sources, and reproduced)
+
+| | |
+|---|---|
+| **7 pairs and not 357: the mandate** | the pinned SDK's `rexglue_setup_target` puts the generated code of the executable in a target of its own, the object library `fifawc10_recomp`, and the game's module is a third, `fifawc10_fifadllzf`, which also compiles `pc/fixes/`. CMake gives each its folder. `CMakeFiles/fifawc10.dir` therefore holds the seven sources of `pc/src/` and two of the SDK, **and none of the generated code**. The mandate said the opposite. The error is the cloud's, introduced while treating a review finding (LOT-05C-B §13.8, nº 12), without a build to check it on |
+| **4 objects on one side: the tool** | `rexglue_configure_target` adds `share/rexglue/windowed_app_main_sdl.cpp` and `rex_app.cpp` of the **SDK** to the executable. CMake names the object of a source outside the project after its absolute path, so these two objects have the SDK's store path in their names: two on the left, two others on the right. `--path` was applied to strings only, and never to names |
+| **the figures** | `pc/CMakeLists.txt` itself, with the SDK's own CMake helpers and templates at the pin, 348 empty generated sources and two synthetic SDK folders: **359** objects a side, **357** names in common, **4** on one side only, and a build of **364** steps. The former command gives `4 object(s) on one side only, 0 of 7 pair(s) differ`; without `--under`, `4 …, 0 of 357`. They are the owner's figures, every one |
+
+**The consequence that matters most**: had the two SDKs' paths not differed, the former command would have
+answered `IDENTICAL` **without having looked at one object of the generated code**. The refusal of a
+waiver is what brought that out.
+
+### What is changed
+
+| | |
+|---|---|
+| **scope** | `--complete`: every object of both build folders, each folder first checked against its own `build.ninja`. An object declared and absent, or present and not declared, is `CANNOT TELL`, **even when both sides are alike in it**. `--under` stays for a diagnosis; it counts what it leaves out and its verdict says `WITHIN … ONLY` |
+| **pairing** | by name only, one to one. A folder declared with `--path` is also read in an object's name, at the one place where CMake writes a source's absolute path; every pair made so is listed. **Contents never pair two objects**: an identical object under another name stays unpaired, and that is tested |
+| **`--path`** | each side's declared folder is read as a neutral mark, instead of rewriting the left as the right: a right build that names the *left* SDK is now a difference. Whole folders only. Relative, equal, doubly declared folders are refused; so is one found in no compared string and no name of its build |
+| **false passes closed on the way** | none is known to have occurred. A pointer into a string that holds a folder was compared by its distance from the string's start, though past the folder it reaches other characters on each side: now by its distance from the folder's end, and by the text itself inside the folder. Two sections of one name (`.text.startup`, `.group`) were not told apart by a relocation or a symbol. A section's alignment and element size, and the object's machine and flags, were not compared. A section named `.debug…` that is loaded with the program was set aside. A string section that ends without a NUL passed for one that has it: `CANNOT TELL` |
+| **kept whole** | every check of code, data, symbols and relocations. One object given as both sides, by a link or a common folder, is refused |
+| **the mandates** | M4 step 5, M5, M3-D steps 1.2 and 1.2b: the exact command, the folders read from each build's cache, the counts expected. Also corrected there, found by the closing dossier's review: M3-D's remaining mentions of an M4 build; its step 1.2, which only *recorded* the two verdicts of a port to be reused and now requires them; the conditions of compilation (headers, compiler, commands), given as commands beside the comparison; 0104 judged against M2's session R, haze and blur apart; the depth setting imposed off in M4 and M5 (F-101, D-3); M6's reading before M3-D when it comes first; the reference to F-105 for a local SDK build; the state of the mandates |
+
+### Limits
+
+* **The verdict on the real builds is the owner's report** (`IDENTICAL`, below), not something the cloud
+  verified. *(Until 2026-12-23 this line said that it was not known.)*
+* `build.ninja` says which objects a build makes, not that each is **up to date** with its sources; that is
+  what the finished build and the comparison of the generated trees say.
+* CMake alters an object's name when the source's path holds some characters (`:` for one) or is very long. Such a
+  name would not be paired: `DIFFERENT`, never a false pass. Nix store paths are not concerned.
+* On x86-64 a PC-relative pointer is read as the ordinary case, four bytes ahead of its addend. An
+  instruction with an immediate operand is a few bytes off, the same on both sides.
+* `--path` is narrower than it was: a folder glued to a preceding character of a name (`-I/a/tree`) is
+  not read. That can only give `DIFFERENT`; it is named here because it could explain one.
+* ELF64 little-endian and Ninja only. macOS (Mach-O) and Windows (COFF) objects are still `CANNOT TELL`:
+  LOT-06 and the Windows job will need their own reader if this check is wanted there.
+* The counts of 7 + 2, 359 and 364 rest on the owner's 348 generated files (F-102, Q-2) and were obtained
+  on empty or synthetic sources, not on the owner's folders, whose object names were not needed.
+* Identical objects are not a validation of the game, and the SDK's runtime is expected to differ.
+
+### The independent review
+
+A separate agent, with no part in writing it, reviewed the change before publication: **favourable
+with reserves, two major and six minor, all treated.** It reproduced the owner's figures on its own
+fixture, and checked that the printed commands only read.
+
+| | Finding | Treatment |
+|---|---|---|
+| **R-120** | major — a first version took every offset from the string's end: a pointer inside a folder could pass, one before it could be refused | measured from the nearest folder's end; inside a folder, the text reached; tested both ways |
+| **R-121** | major, older — sections of one name were confused in symbols and relocations | a key of its own for each section, and each symbol's rank; tested |
+| **R-122** | minor, older — element size, unterminated strings, loaded `.debug…` sections, machine and flags | compared, or `CANNOT TELL`; tested, the machine and flags excepted |
+| **R-123** | minor — several checks were held by no test | 25 cases written in assembly, one change each. The tool was then altered in 29 ways, one at a time: the tests refuse 27. *(Its account of the two left was too strong: R-130.)* |
+| **R-124** | minor — `--path` narrower, not said | in the limits above |
+| **R-125** | minor — the mandates disagreed on a difference in headers, compiler or commands, and M3-D step 1.2 did not ask for them | one rule: it stops, the owner decides; step 1.2 asks for all of them |
+| **R-126** | minor — M5's command was in two places; a wrong `generated/` path in M4 step 4 | the whole command in M5; the path corrected |
+| **R-127** | minor — a stale sentence in LOT-05C-B §13.5 | annotated |
+
+### The targeted counter-check of R-120 to R-127
+
+Ordered by the owner on 2026-12-22, with particular attention to false `IDENTICAL` verdicts and to the
+checks on the compiler and the compile commands; made on `f56f864` by another agent, with no part in
+either round. **Nothing blocking, nothing major; R-120 to R-127 confirmed, R-123 in part.** Some thirty
+pairs of assembled objects under two compilers, every byte of three real C++ objects altered in turn, the
+printed commands run on CMake fixtures. **No case was found where ordinary compiler output passes wrongly**, and
+none where the tool passes wrongly what its first version refused, but for one contrived pointer past the
+end of a section. Six minor findings, all treated:
+
+| | Finding | Treatment |
+|---|---|---|
+| **R-128** | the compile commands read *DIFFERENT* for nothing when a tree is reached through a symbolic link, or its path holds a character special to `sed` | the physical path is read as the tree too, both as literal text; checked on a linked tree. A path that a shell has to quote (`[`, a space) still reads *DIFFERENT*, never *same* |
+| **R-129** | *same* could be printed when nothing had been read, a later line alone saying `STOP`; flags kept in response files were not shown | *NOT READ*, on the line itself; `compdb -x`; what these lines do not say is written beside them |
+| **R-130** | R-123's account of the tests was too strong: a symbol's rank does matter for two local symbols of one name; a group's signature and the relocations of loaded `.debug…` sections were held by no test | the three are tested |
+| **R-131** | false `IDENTICAL` still possible on hand-made objects, all older: a section named like the key of another, names that are not UTF-8, the size of a symbol on a string, the section a link-order section is tied to, the ELF type and OS/ABI | each compared; tested, the ELF type and OS/ABI excepted |
+| **R-132** | a corrupt section offset ended in a traceback, status 1 | `CANNOT TELL`, status 2 |
+| **R-133** | the SDK's static libraries, linked into the port, are outside the comparison, and it was not said | said below, and compared by hash beside the comparison |
+
+### The last counter-check, of R-128 to R-133
+
+Ordered by the owner on 2026-12-23, made on `23b5ba9` by a third agent, with no part in the writing.
+**Favourable: nothing blocking, nothing major, no change to the tool needed.** Some 730 generated C++
+programs under clang and gcc, judged against a byte-for-byte reference, and some 244 000 altered bytes in four
+real objects: **no unjustified `IDENTICAL`**. Every object of the build is looked at, or the answer is
+`CANNOT TELL`; 265 891 random names gave no collision. R-130 to R-133 confirmed, R-128 and R-129 in part:
+
+| | Finding | Treatment |
+|---|---|---|
+| **R-134** | minor — *DIFFERENT* on the compile commands for nothing, when the trees are on a path that sorts after `/nix` (`/opt`, `/srv`, `/var`): the listing names, for CMake's own re-run, the first of a sorted list of paths | the `"file"` lines are left out; each compile command names its source |
+| **R-135** | minor — *same* if one command failed on both sides after printing the same thing | a function whose pipeline fails gives *NOT READ*; read again by another agent, each command made to fail in turn: never *same* |
+| **R-136** | minor — four alterations of the tool pass its tests: the size of a string's symbol read raw, the condition that it begins the string, the catch of an overflow (R-132), the output of names that are not text | left as it was and recorded that day; **tested since, on the owner's order: below** |
+
+Only the commands printed in M4 and M5 change; `tools/compare_object_code.py` is the one of `23b5ba9`, so a
+verdict obtained with that commit stands. Also recorded: an object declared only in a file that
+`build.ninja` includes, and absent on both sides, would go unnoticed; CMake's Ninja generator does not write
+such a file for this build, and the expected count of 359 would show it.
+
+### R-136 treated: the four alterations are now refused
+
+Ordered by the owner on 2026-12-23: *"J'autorise une correction ciblée de la couverture des tests des
+quatre mutations restantes"*, without changing the comparator unless a functional defect is shown.
+**None is: `tools/compare_object_code.py` is still, byte for byte, the one of `23b5ba9`.** The four were
+first reproduced as passing the tests of `513d04a` (all four with gcc, three with clang), then refused by
+the new ones with both.
+**None of the four is equivalent**: each changes an answer, so none is excused.
+
+| Alteration | What the altered tool answers wrongly | The test that refuses it |
+|---|---|---|
+| the size of a string's symbol read raw | a false `DIFFERENT`: a symbol as long as a string that holds a declared folder. Clang's own objects already refused it; gcc's did not | such a symbol, in assembly: `IDENTICAL` |
+| the condition that the symbol begins the string | **a false `IDENTICAL`**: two symbols that begin within a string, of two sizes, each as long as its string | such a pair, in assembly: `DIFFERENT` |
+| the catch of an overflow (R-132) | a traceback and status 1, which reads as `DIFFERENT` | the symbol table's offset with its top bit set: `CANNOT TELL`, status 2 |
+| the output of names that are not text | a traceback and status 1 instead of a verdict, where the output takes UTF-8 only | a target's folder whose name is not UTF-8, on both sides, with such an output: `IDENTICAL` |
+
+The earlier record, that the first three had been *"checked to answer rightly"*, was too strong: it held
+for the objects tried then, not for these.
+
+**The targeted counter-check of these tests**, ordered with them, by an agent with no part in writing
+them: **favourable, minor reserves only, no defect of the comparator.** Each expected answer was judged
+right from the objects themselves; the old and the new tests were run against each alteration under both
+compilers, with fifteen variants more. Its two findings on coverage, neighbours of the four, and its
+wording findings (the sentence on clang above, two stale statements on M3-D) are treated:
+
+| | Finding | Treatment |
+|---|---|---|
+| **R-137** | minor — the three other errors caught beside the overflow (a truncated object, a section-name index out of range, a name that never ends) were held by no test | one malformed object for each: `CANNOT TELL`, status 2 |
+| **R-138** | minor — a symbol *longer* than its string could be read as a whole string without a test refusing it | sizes 7 and 9 on a string of 7 bytes: `DIFFERENT` |
+
+Left, and harmless: a symbol that *ends* where its string ends, instead of beginning where it begins, is
+refused by no test; the string and the place are compared in any case. Contrived, and left too: a symbol
+accepted at the first *or second* byte of its string.
+
+### The owner's verdict on the M5 build (REPORTED on 2026-12-23, not verified in the cloud)
+
+| | |
+|---|---|
+| **the object comparison**, at `23b5ba9` | **`IDENTICAL`, 359 objects, exit status 0**: 9 + 328 + 22 pairs, exactly two of them through the SDK's declared folder |
+| **the four checks beside it** | the same: 1 169 installed headers, 17 static libraries, clang 20.1.8, 374 normalised compile commands; no *NOT READ* |
+| **still awaited** | the M5 block run again as `513d04a` prints it, asked for by the owner to confirm R-134 and R-135. The comparator being the same, the object verdict does not depend on it |
+| **M3-D** | A+0107 built and its folder prepared, only the graphics plugin differing from A's over 389 files compared; session **R-W run**, nine private captures under analysis |
+
+The figures are the ones this entry expected: 359 objects, two pairs through a declared folder.
+
+The object comparison covers what the build **compiles**. What it links ready-made comes from the SDK: the
+static libraries are compared by hash, and the runtime library is the variable the mandates measure.
+
+No anomaly is closed. No launch.

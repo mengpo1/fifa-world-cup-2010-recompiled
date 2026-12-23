@@ -208,12 +208,20 @@ private, post anything to the upstream developers, open a side project, or merge
 
 ## LOT-05C — The graphics, sound and save anomalies  *(the owner's insertion of 2026-12-10, broadened 2026-12-11; all eight anomalies in its scope since LOT-05B's closure, F-090; **LOT-05C-A submitted (F-092), its arbitrages validated (F-093), LOT-05C-B under way (F-094, F-095)**)*
 
+### State on 2026-12-23 — the object comparison of the M5 build (F-107)
+
+| | |
+|---|---|
+| **M5, on the owner's machine** | **built** (reported): generated trees `IDENTICAL`, no undefined symbol. The object comparison first answered `DIFFERENT` for a cause that was in the mandate and the tool, both corrected in the cloud, the owner refusing a waiver. **It now answers `IDENTICAL` on 359 objects**, headers, static libraries, compiler and commands the same (reported on 2026-12-23, not verified in the cloud) |
+| **M3-D, on the owner's machine** | no longer blocked by it. A+0107 built, its folder prepared, session R-W run, captures under analysis (reported); no result yet |
+| **next, on the owner's machine** | the M5 block of `docs/LOT-05C-B_LOCAL_MANDATES.md` once more, as corrected since, to confirm R-134 and R-135; the rest of M3-D |
+
 ### State on 2026-12-21, evening — LOT-05C-D's arbitrages (F-101)
 
 | | |
 |---|---|
 | **decided** | D-1 M3-D authorised (R, S, P, PS), without regeneration; D-2 A+0107 separate, A reproducible until macOS and Windows; D-3 the setting off in the candidates, imposed explicitly in every M3-D session (the local launcher now defaults to on); D-4 no extension of F-096. M3-B-G abandoned; M2-F postponed; 0104 kept in A |
-| **prepared for the owner's machine, not run** | **M3-D**, executable: `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md`. It builds nothing: A+0107's folder is A's with the GPU plugin replaced |
+| **prepared for the owner's machine, not run at that date** | **M3-D**, executable: `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md`. It builds nothing: A+0107's folder is A's with the GPU plugin replaced |
 | **D-5, decided (F-104)** | M3-D needs a port already built against A: reused if one conforms; otherwise built as M5/M4 under F-096, which the owner confirmed still applies (A only, F-096's initial conditions), in a new isolated folder, generated trees and object code compared, stop on any unexpected difference. Nothing waits on the owner for LOT-05C-D but the local runs |
 | **the anomalies** | **all open**; `BUG-003` followed as `BUG-003a` (haze) and `BUG-003b` (blur, depth of field) |
 

@@ -1,7 +1,11 @@
-# LOT-05C-B — The local mandates, prepared and NOT run
+# LOT-05C-B — The local mandates, prepared in the cloud, run by the owner only
 
-**Prepared 2026-12-13** (F-093 to F-095). Every mandate below runs on the **owner's machine**, and
-**none of them has been run**: the cloud environment of this lot has no copy of the game, no
+**Prepared 2026-12-13** (F-093 to F-095). **State on 2026-12-23, as the owner reports it, not
+verified in the cloud**: M1, M7, M2 (sessions R and G), M3-A and M3-B-R have been run (F-098); **M5 is built**
+and its object comparison says `IDENTICAL` (F-107); its scenes are not reported; M4 and M6 have not been run. *M4 and M5 here are LOT-05C's
+mandates, not LOT-06's milestones of the same names.*
+
+Every mandate below runs on the **owner's machine**, and none was run from the cloud: the cloud environment of this lot has no copy of the game, no
 generated code, no candidate and no GPU, and the owner's instruction is to prepare these
 verifications, not to carry them out from the cloud. **Each one needs the owner's own go-ahead
 before it starts**; several also need an authorisation the standing instructions reserve to the
@@ -142,10 +146,12 @@ assumed.
    SDKA=$(nix build .#rexglue-sdk-candidate-a-diag --no-link --print-out-paths | tail -1)
    python3 tools/check_sdk_variant.py --sdk "$SDKA" --expect candidate-a-diag
    ```
+   If this SDK build is refused by its own test check, `docs/DECISIONS.md` F-105 says what counts as
+   F-042 and allows then **one** re-run, by hand, with `--cores 1`; any other refusal stops here.
 3. Configure and build as `docs/BUILDING_LINUX.md` §5 with `-Drexglue_DIR=$SDKA/lib/cmake/rexglue`.
 4. **The check that the generated code did not change**:
    ```bash
-   python3 tools/compare_generated_trees.py "$PRIV/generated" "$NEW/generated"
+   python3 tools/compare_generated_trees.py "$PRIV/fifawc10-ours/generated" "$NEW/fifawc10-ours/generated"
    ```
    The expected verdict is `IDENTICAL`: every file the same, the **three** bookkeeping files the
    tool sets aside by name excepted — `codegen.stamp` (rewritten by every run of the generator),
@@ -170,29 +176,76 @@ assumed.
      build runs in, recorded for both trees), and the same command lines for the generated
      sources: compare the two `compile_commands.json` with each tree's own folder replaced by a
      placeholder — only the SDK's store path may differ;
-   - **the compiled code itself**: the objects of the port's executable (`fifawc10`, whose
-     objects CMake puts under `CMakeFiles/fifawc10.dir/` of the build folder: the generated code
-     and the port's own sources, all of which are the same in both trees), pair by pair. The two
-     builds sit in different folders and use different SDK store paths, and `__FILE__` (in the
-     SDK's logging and assert macros, which the generated code uses) and inline SDK functions put
-     those paths into the objects' strings; give both pairs so they are read as the same:
+   - **the compiled code itself** (rewritten on 2026-12-22, F-107: the former command looked at the
+     executable's own folder only, which holds none of the generated code): **every object of the
+     build**, pair by pair. The port is three CMake targets — `fifawc10.dir`, the executable's
+     sources and two of the SDK's (9 objects); `fifawc10_recomp.dir` and `fifawc10_fifadllzf.dir`,
+     the generated code and `pc/fixes/` (350 objects between them) — so no `--under`. The two builds
+     sit in different folders and use different SDK store paths, which are in the objects' strings
+     (`__FILE__`) and, for the SDK's two sources, in the objects' **names**; both pairs of folders
+     are declared, and read from each build's own cache rather than typed. `$SDK11` and `$SDKA` are
+     set above; from the root of a checkout that holds F-107's tool:
      ```bash
-     python3 tools/compare_object_code.py "$PRIV/fifawc10-ours/build" "$NEW/fifawc10-ours/build" \
-       --under CMakeFiles/fifawc10.dir \
-       --path "$PRIV=$NEW" --path "$SDK11=$SDKA"
+     L="$PRIV/fifawc10-ours/build"    # the current candidate's build folder
+     R="$NEW/fifawc10-ours/build"     # the new build's
+     tree() { dirname "$(sed -n 's|^CMAKE_HOME_DIRECTORY:INTERNAL=||p' "$1/CMakeCache.txt")"; }
+     sdk()  { sed -n 's|^rexglue_DIR:[A-Z]*=\(.*\)/lib/cmake/rexglue/*$|\1|p' "$1/CMakeCache.txt"; }
+     if [ "$(sdk "$L")" = "$SDK11" ] && [ "$(sdk "$R")" = "$SDKA" ]; then
+       python3 tools/compare_object_code.py "$L" "$R" --complete \
+         --path "$(tree "$L")=$(tree "$R")" --path "$SDK11=$SDKA"; echo "exit status $?"
+     else echo "STOP: one of the two builds was not configured with the SDK expected of it"; fi
      ```
-     `IDENTICAL` (code, data, relocations and symbols the same, debug information aside, those
-     two paths read as equal in strings and nowhere else) is what lets a session on this candidate
-     be compared with one on the current candidate. `DIFFERENT` **stops the mandate** as step 4
-     does; the sections it names are the answer to send (string sections are named by string
-     number and length, never by their text). If it adds that every pair differs *in its strings
-     only*, a path was probably not given: check the two `--path` values before concluding.
+     and, in the same shell, the **conditions** of the two points above, which also only read (`bash`;
+     `ninja -t compdb -x` prints the commands a build would run and runs none):
+     ```bash
+     # A function whose pipeline fails gives nothing, and nothing is NOT READ.
+     cxx()  ( set -o pipefail; cat "$1"/CMakeFiles/*/CMakeCXXCompiler.cmake | grep -E '^set\(CMAKE_CXX_COMPILER(_VERSION)? ' )
+     lit()  { printf '%s' "$1" | sed 's/[][\.*^$|]/\\&/g'; }      # a path, as literal text for sed
+     # Without the "file" lines: every compile command names its source, and that of CMake's own re-run is
+     # only the first of a sorted list of absolute paths, which depends on where the tree is.
+     cmds() ( set -o pipefail
+              ninja -C "$1" -t compdb -x | grep -v '^ *"file": ' |
+                sed -e "s|$(lit "$(cd "$(tree "$1")" && pwd -P)")|<tree>|g" \
+                    -e "s|$(lit "$(tree "$1")")|<tree>|g" -e "s|$(lit "$(sdk "$1")")|<sdk>|g" )
+     sums() ( set -o pipefail; cd "$1" && find . -type f -name "$2" -exec sha256sum {} + | sort -k2 )
+     got()  { local out; out=$("$@") && printf '%s\n' "$out"; }
+     same() { if [ -z "$2" ] || [ -z "$3" ]; then echo "$1: NOT READ"
+              elif [ "$2" = "$3" ]; then echo "$1: same"; else echo "$1: DIFFERENT"; fi; }
+     same "installed headers"     "$(got sums "$SDK11/include" '*')" "$(got sums "$SDKA/include" '*')"
+     same "SDK static libraries"  "$(got sums "$SDK11/lib" '*.a')"   "$(got sums "$SDKA/lib" '*.a')"
+     same "compiler and version"  "$(got cxx "$L")"  "$(got cxx "$R")"
+     same "compile commands"      "$(got cmds "$L")" "$(got cmds "$R")"
+     ```
+     Four times *same* is expected. A *DIFFERENT* or a *NOT READ* there **stops the mandate as well**:
+     it is reported with the verdict, and the owner decides what follows. These lines describe the
+     build folder as it is **configured now**; that its objects were made so is what the finished
+     build says, and what the comparison of the objects itself checks.
+     Links inside the SDK's folders are not followed by these sums.
+     **Expected of the objects**: exit status 0, *"complete by its own
+     build.ninja on both sides"*, `9 pair(s) in CMakeFiles/fifawc10.dir`, the two other folders
+     with 350 pairs between them, **two** lines *"paired through a declared folder"* (the SDK's
+     `rex_app.cpp.o` and `windowed_app_main_sdl.cpp.o`), and `IDENTICAL: 359 object(s)`. The counts
+     are those of our edition's 348 generated `.cpp`; **other counts are to be reported with the
+     verdict**, not accepted.
+
+     | Verdict | What follows |
+     |---|---|
+     | `IDENTICAL` (0), without the word `WITHIN` | code, data, relocations and symbols are the same in the whole build, debug information aside and the two declared folders read as equal: a session on this candidate can be compared with one on the current candidate |
+     | `DIFFERENT` (1) | **stops the mandate** as step 4 does. The sections it names are the answer to send; string sections are named by string number and length, never by their text. *"In its strings only"*, or objects on one side only, can mean a folder not declared: the owner is told, and nothing is waived |
+     | `CANNOT TELL` (2) | **stops the mandate** too: a build that is not complete, objects its `build.ninja` does not declare, one file on both sides, or a `--path` that nothing in the builds justifies. Its message says which |
+
+     An object's name can hold a private folder when that folder is not declared: read the output
+     before sending it. Renaming, copying or removing an object to make a pair, or a comparison
+     `--under` one folder, is a diagnosis and never this step's verdict.
    Only the runtime library — the SDK's own objects — is expected to differ, and that is the
    variable the mandate measures.
 6. `ldd -r` on both binaries, as §5 there: no undefined symbol.
 
 **Sessions** (each launch on the owner's word): the existing `BUG-007` surveillance (`diag007.sh`)
-on every session.
+on every session. **The depth setting is imposed, off, in every session of M4 and M5** — the local
+launcher now turns it on by default (F-101, D-3), and M2's session R, the reference, ran without it:
+`DEPTH_CONVERT=0` in the environment **and** `--no-depth_float24_convert_in_pixel_shader` on the
+command line, as M3-D §3.3 does.
 
 **Before the first session, check that the surveillance keeps stderr** (reserve R-42).
 `diag007.sh` lives on the owner's machine, not in this repository, so the cloud could not read how
@@ -259,13 +312,58 @@ conforms: an M4 build links the diagnostic variant); M3-D's step 1.2b
 current candidate untouched, `compare_generated_trees.py` and `compare_object_code.py` both
 `IDENTICAL`, any unexpected difference stopping the procedure for a diagnosis.
 
-As M4, with `rexglue-sdk-candidate-a` and `--expect candidate-a`, in a **third** tree. The same
-authorisation question. Then the same scenes as M2's session R, judged the same way, **and compared
+**F-107 (2026-12-22)**: the build exists, and the owner **refuses to waive** the object comparison.
+It is run again on the two **existing** build folders with M4 step 5's command as corrected: no
+rebuild, no regeneration, no SDK rebuilt or replaced (the tool only reads). In that command `$SDKA`
+is the full A-candidate, and `$NEW` M5's own tree. **The whole of it, for M5** — `bash`, from the
+root of a checkout of F-107's branch, the first two lines to be filled in:
+```bash
+PRIV=<the folder that holds the current candidate's fifawc10-ours>
+NEW=<the folder that holds the M5 build's fifawc10-ours>
+SDK11=/nix/store/wdj0wmbh3l62fyc9zcnpin99b95q31p0-rexglue-sdk-0.10.1-eleven
+SDKA=/nix/store/8bsjj9irdrh4zlndr9497f5c55x7yaai-rexglue-sdk-0.10.1-candidate-a
+L="$PRIV/fifawc10-ours/build"    # the current candidate's build folder
+R="$NEW/fifawc10-ours/build"     # the new build's
+tree() { dirname "$(sed -n 's|^CMAKE_HOME_DIRECTORY:INTERNAL=||p' "$1/CMakeCache.txt")"; }
+sdk()  { sed -n 's|^rexglue_DIR:[A-Z]*=\(.*\)/lib/cmake/rexglue/*$|\1|p' "$1/CMakeCache.txt"; }
+if [ "$(sdk "$L")" = "$SDK11" ] && [ "$(sdk "$R")" = "$SDKA" ]; then
+  python3 tools/compare_object_code.py "$L" "$R" --complete \
+    --path "$(tree "$L")=$(tree "$R")" --path "$SDK11=$SDKA"; echo "exit status $?"
+else echo "STOP: one of the two builds was not configured with the SDK expected of it"; fi
+# A function whose pipeline fails gives nothing, and nothing is NOT READ.
+cxx()  ( set -o pipefail; cat "$1"/CMakeFiles/*/CMakeCXXCompiler.cmake | grep -E '^set\(CMAKE_CXX_COMPILER(_VERSION)? ' )
+lit()  { printf '%s' "$1" | sed 's/[][\.*^$|]/\\&/g'; }      # a path, as literal text for sed
+# Without the "file" lines: every compile command names its source, and that of CMake's own re-run is
+# only the first of a sorted list of absolute paths, which depends on where the tree is.
+cmds() ( set -o pipefail
+         ninja -C "$1" -t compdb -x | grep -v '^ *"file": ' |
+           sed -e "s|$(lit "$(cd "$(tree "$1")" && pwd -P)")|<tree>|g" \
+               -e "s|$(lit "$(tree "$1")")|<tree>|g" -e "s|$(lit "$(sdk "$1")")|<sdk>|g" )
+sums() ( set -o pipefail; cd "$1" && find . -type f -name "$2" -exec sha256sum {} + | sort -k2 )
+got()  { local out; out=$("$@") && printf '%s\n' "$out"; }
+same() { if [ -z "$2" ] || [ -z "$3" ]; then echo "$1: NOT READ"
+         elif [ "$2" = "$3" ]; then echo "$1: same"; else echo "$1: DIFFERENT"; fi; }
+same "installed headers"     "$(got sums "$SDK11/include" '*')" "$(got sums "$SDKA/include" '*')"
+same "SDK static libraries"  "$(got sums "$SDK11/lib" '*.a')"   "$(got sums "$SDKA/lib" '*.a')"
+same "compiler and version"  "$(got cxx "$L")"  "$(got cxx "$R")"
+same "compile commands"      "$(got cmds "$L")" "$(got cmds "$R")"
+```
+If either tree has another layout, `L` and `R` are its two build folders, the ones that hold
+`build.ninja` (the SDKs are the paths of `nix/candidate-sdk.json`). **M3-D requires `IDENTICAL`, on 359
+objects, and the four lines after it saying *same*.**
+
+**Result, REPORTED by the owner on 2026-12-23, not verified in the cloud**: at `23b5ba9`, `IDENTICAL` on
+359 objects, status 0, and the four checks the same, none *NOT READ*. The block above, whose last lines
+were corrected after that (R-134, R-135), is still to be run again to confirm them; the comparator is the
+same in both.
+
+As M4, with `rexglue-sdk-candidate-a` and `--expect candidate-a`, in a **third** tree, under the
+authorisation F-096 gave and F-104 confirmed. Then the same scenes as M2's session R, judged the same way, **and compared
 with M2's sessions**:
 
 | Back-port | What a session can show | What it cannot |
 |---|---|---|
-| 0104 (`87bf97d2`) | whether the haze changes on the same scenes, with the setting at its default. Compared with M2's session G. **Vulkan only**: its D3D12 half is validated with the Windows validation after LOT-06 (owner decision of 2026-12-13, F-097) | that the haze is *only* this; anything about D3D12 |
+| 0104 (`87bf97d2`) | whether the haze (`BUG-003a`) and, **judged apart**, the blur and depth of field (`BUG-003b`, F-102) change on the same scenes, with the gamma setting at its default. Compared with M2's session **R**; session G is no yardstick, the effect of its setting having stayed undetermined (F-098). **Vulkan only**: its D3D12 half is validated with the Windows validation after LOT-06 (owner decision of 2026-12-13, F-097) | that the haze is *only* this; anything about D3D12 |
 | 0105 (`4c26323f`) | whether the `BaseHeap::Release failed` lines change in number, and what 0102 says about the ones that remain | the line's absence over one session is not a resolution of `BUG-008` |
 | 0106 (`48846eeb`) | see M6 | — |
 
@@ -273,7 +371,7 @@ with M2's sessions**:
 
 ## M6 — Arbitrage 10: the shared-memory names, with its own validation
 
-**Before the first session of M5**, read-only: `ls -l /dev/shm | grep xenia_memory`. **Names of the
+**Before the first session of the M5 build — M3-D's first, if M3-D comes first** — read-only: `ls -l /dev/shm | grep xenia_memory`. **Names of the
 old form `xenia_memory_<ticks>` are not touched by 0106**: any left by earlier crashes are still
 removed **by hand**, as under arbitrage 15 (b), and that rule stays in force for every build
 without 0106 — the milestone and the current candidate included.
