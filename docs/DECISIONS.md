@@ -6818,6 +6818,12 @@ request nº 8** (F-107), which the owner asked to update them: the mandate files
 **Not done, by the mandate**: no merge, no change of an SDK, a patch, a tool or a workflow, no
 regeneration, no launch, no anomaly closed.
 
+**2026-12-23, the owner**: *"F-042 : Je prends acte de la sixième occurrence. Maintenir F-105 et la
+surveillance des récidives. Ne pas modifier les constructions SDK actuelles."* And, on this file:
+*"Après contre-vérification, actualiser le dossier de clôture et présenter le bilan consolidé des PR 3
+à 9, avec l'ordre exact des fusions et les réserves restantes. Aucune fusion autorisée à ce stade."*
+The file now covers nº 3 to nº 9.
+
 ## F-107 — The object comparison of M4 and M5: what it looked at, and what it could not pair
 
 *F-106 is the closing dossier of pull requests nº 3 to 7.*
@@ -6910,6 +6916,25 @@ end of a section. Six minor findings, all treated:
 | **R-131** | false `IDENTICAL` still possible on hand-made objects, all older: a section named like the key of another, names that are not UTF-8, the size of a symbol on a string, the section a link-order section is tied to, the ELF type and OS/ABI | each compared; tested, the ELF type and OS/ABI excepted |
 | **R-132** | a corrupt section offset ended in a traceback, status 1 | `CANNOT TELL`, status 2 |
 | **R-133** | the SDK's static libraries, linked into the port, are outside the comparison, and it was not said | said below, and compared by hash beside the comparison |
+
+### The last counter-check, of R-128 to R-133
+
+Ordered by the owner on 2026-12-23, made on `23b5ba9` by a third agent, with no part in the writing.
+**Favourable: nothing blocking, nothing major, no change to the tool needed.** Some 730 generated C++
+programs under clang and gcc, judged against a byte-for-byte reference, and some 244 000 altered bytes in four
+real objects: **no unjustified `IDENTICAL`**. Every object of the build is looked at, or the answer is
+`CANNOT TELL`; 265 891 random names gave no collision. R-130 to R-133 confirmed, R-128 and R-129 in part:
+
+| | Finding | Treatment |
+|---|---|---|
+| **R-134** | minor — *DIFFERENT* on the compile commands for nothing, when the trees are on a path that sorts after `/nix` (`/opt`, `/srv`, `/var`): the listing names, for CMake's own re-run, the first of a sorted list of paths | the `"file"` lines are left out; each compile command names its source |
+| **R-135** | minor — *same* if one command failed on both sides after printing the same thing | a function whose pipeline fails gives *NOT READ*; read again by another agent, each command made to fail in turn: never *same* |
+| **R-136** | minor — four alterations of the tool pass its tests: the size of a string's symbol read raw, the condition that it begins the string, the catch of an overflow (R-132), the output of names that are not text | **left as it is, recorded**: the first three were checked to answer rightly; the owner asked for no change beyond the necessary |
+
+Only the commands printed in M4 and M5 change; `tools/compare_object_code.py` is the one of `23b5ba9`, so a
+verdict obtained with that commit stands. Also recorded: an object declared only in a file that
+`build.ninja` includes, and absent on both sides, would go unnoticed; CMake's Ninja generator does not write
+such a file for this build, and the expected count of 359 would show it.
 
 The object comparison covers what the build **compiles**. What it links ready-made comes from the SDK: the
 static libraries are compared by hash, and the runtime library is the variable the mandates measure.

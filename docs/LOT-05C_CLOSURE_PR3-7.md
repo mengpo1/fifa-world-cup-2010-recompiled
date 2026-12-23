@@ -1,6 +1,9 @@
-# LOT-05C — closure file for pull requests nº 3 to nº 7
+# LOT-05C — closure file for pull requests nº 3 to nº 9
 
-**2026-12-22. A file for the owner's decision. Nothing is merged, and nothing here authorises a merge.**
+*First published for nº 3 to nº 7; nº 8 and nº 9 (this file) added on the owner's instruction of
+2026-12-23. The file keeps its name, which other documents cite.*
+
+**2026-12-22, updated 2026-12-23. A file for the owner's decision. Nothing is merged, and nothing here authorises a merge.**
 
 The owner's mandate (F-106): check that the mandates M3-D, M4 and M5 agree with F-104 and that the
 name AUDIO-01 is used consistently, then prepare *"un dossier de clôture consolidé des PR 3 à 7"*:
@@ -14,8 +17,8 @@ is marked **REPORTED**.
 
 | | |
 |---|---|
-| **the five pull requests** | one straight chain, all drafts, no conflict, every head green in CI (§3) |
-| **ready to merge, technically** | yes, in the order 3, 4, 5, 6, 7 (§2). **Not authorised at this stage** (the owner, 2026-12-22) |
+| **the five pull requests** | one straight chain, continued by nº 8 and nº 9: all drafts, no conflict, every head green in CI (§3) |
+| **ready to merge, technically** | yes, in the order **3, 4, 5, 6, 7, 8, 9** (§2). **Not authorised at this stage** (the owner, 2026-12-22 and 2026-12-23) |
 | **what a merge does not settle** | no anomaly is closed: `BUG-001` to `BUG-008` and F-042 stay open |
 | **M3-D** | **blocked** by the owner until the official object-code comparison of the M5 build says `IDENTICAL` (§6). None of the five pull requests depends on M3-D's result |
 | **a tool under correction** | `tools/compare_object_code.py` and the command M4 step 5 gives for it come with nº 4. The owner has ordered one or the other corrected (2026-12-22), in a pull request of its own, nº 8 (F-107). Merging nº 4 now puts them in the reference branch as they are (§7, decision 2) |
@@ -31,8 +34,10 @@ Each branch contains the one before it. No commit of the target branch is missin
 | 3 | nº 5, LOT-05C-C | `62c48e5` | nº 4's branch | 9 | the local results of 2026-12-14, the C-candidate (v0.15.0), F-102 |
 | 4 | nº 6, LOT-05C-D | `692192a` | nº 5's branch | 10 | patch 0107, the A+0107 variant, the M3-D mandate, F-104 |
 | 5 | nº 7, F-042 | `1d81dfa` | nº 6's branch | 6 | the reliability study and the owner's decisions E-1 to E-3 (F-105); documentation, study scripts, and the comments of `linux.yml` |
+| 6 | nº 8, the comparator | `513d04a` | nº 7's branch | 5 | `compare_object_code.py` corrected, its tests, the mandates M3-D, M4 and M5 (F-107) |
+| 7 | nº 9, this file | its last commit | nº 8's branch | — | this file, F-106, the sixth F-042 occurrence |
 
-**Simulated** in a scratch tree: five merge commits in this order onto `baa9949`. No conflict; after
+**Simulated** in a scratch tree: seven merge commits in this order onto `baa9949`. No conflict; after
 each one the tree is exactly that pull request's head, and `check_no_game_data.py` passes.
 
 ### The procedure, for the day the owner authorises it
@@ -40,7 +45,7 @@ each one the tree is exactly that pull request's head, and `check_no_game_data.p
 For each pull request, in order:
 
 1. check that its head is still the SHA above, and its CI green (changing a base does not run CI again);
-2. for nº 4 to nº 7, **change its base to `lot-00-feasibility`** once the previous one is merged.
+2. for nº 4 to nº 9, **change its base to `lot-00-feasibility`** once the previous one is merged.
    Otherwise it would merge into the previous lot's branch and the reference branch would not move;
 3. take it out of draft (GitHub refuses to merge a draft);
 4. merge with **a merge commit**, as for nº 2 (F-090). Not a squash or a rebase: the records cite these
@@ -59,12 +64,13 @@ The lots' branches are kept, as `lot-05b-linux-stabilisation` was. No force-push
 * **Pull request nº 1 moves by itself.** Its head *is* `lot-00-feasibility`, so it will show what is
   merged, and its CI will run. This happened with nº 2 (F-090). Nobody edits it.
 * **A red run is likely along the way.** Each merge starts two runs (the push, and nº 1). Merging one
-  by one means 52 test runs of the pinned suite. At the 1.8 % measured by the F-042 study, taken as
+  by one means 52 test runs of the pinned suite for nº 3 to nº 7, 80 with nº 8 and nº 9. At the 1.8 % measured by the F-042 study, taken as
   independent, that is about a **61 %** chance of meeting F-042 at least once (23 to 91 % over the
-  study's interval). F-105's rule then applies: read the log, one re-run by hand.
+  study's interval), or **77 %** with nº 8 and nº 9 (33 to 97 %). F-105's rule then applies: read the log, one re-run by hand.
 
-**An alternative**: point nº 4 to nº 7 at `lot-00-feasibility`, then merge nº 7 alone, which contains
-the four others. That is 14 test runs and about 22 % (7 to 47 %), but one merge commit for five lots.
+**An alternative**: point nº 4 to nº 9 at `lot-00-feasibility`, then merge nº 9 alone, which contains
+all the others. That is 14 test runs and about 22 % (7 to 47 %), but one merge commit for seven pull
+requests.
 **Recommended: one by one.** Each lot keeps its own merge and can be reverted by itself, from the last
 one back.
 
@@ -79,12 +85,15 @@ Read from GitHub on 2026-12-22. Each head has two runs, the push and the pull re
 | nº 5 | `62c48e5` | 113, 114 | 7 | all green, first attempt |
 | nº 6 | `692192a` | 115, 116 | 8 | all green, first attempt |
 | nº 7 | `1d81dfa` | 128, 129 | 8 | all green, first attempt |
+| nº 8 | `513d04a` | 134, 135 | 8 | all green, first attempt |
+| nº 9 | `6a46591` | 132, 133 | 8 | all green, first attempt; the present update has its own runs, reported on the pull request |
 | target | `baa9949` | 71, 72 | 2 | green; nº 71 at its second attempt (F-042, F-091) |
 
 On the way, one F-042 in these five pull requests: run nº 88 of nº 5, on an earlier commit (`a55400b`),
 one re-run, passed. A sixth occurrence came on
 nº 9 while this file was being prepared: run nº 127 on `41640a8`, in `candidate-a`, identified by F-105's
-rule, one re-run, passed. It is in the table of F-042. No review comment is open on any of the five.
+rule, one re-run, passed. It is in the table of F-042. **The owner took note of it on 2026-12-23**: F-105 is
+kept, recurrences stay watched, and the present SDK builds are not changed. No review comment is open on any of the five.
 
 **What CI does not show**: it builds the SDKs and runs their tests. It never builds the port, starts
 the game or uses a GPU.
@@ -148,6 +157,7 @@ to ask, as those dossiers say. What the cloud cannot settle:
 | nº 5 | the results of 2026-12-14 are REPORTED; the port has never been built on v0.15.0, and none of our patches applies to it as it is |
 | nº 6 | 0107 has never run in the game; that A's folder with one file replaced behaves as an A+0107 port is inferred, and checked by M3-D's step 3.4; MoltenVK untested |
 | nº 7 | option T is applied nowhere, and was built on the eleven-patch SDK only; the nine-, ten- and eleven-patch SDKs keep the race |
+| nº 8 | R-136: four alterations of the comparator pass its tests; the verdict on the real builds is not known; the tool reads Linux objects only, not macOS or Windows ones |
 | all | Windows and macOS were never built |
 
 ## 6. Local work left, on the owner's machine
@@ -179,14 +189,14 @@ its store path in their names, so they could not be paired. Whether the real M5 
 
 | | Decision | When | Recommendation |
 |---|---|---|---|
-| **1** | **Merge nº 3 to nº 7?** *"Aucune fusion autorisée à ce stade"* (the owner, again on 2026-12-22) | when the owner says | one by one as in §2. The merges change no SDK path and no local folder |
+| **1** | **Merge nº 3 to nº 9?** *"Aucune fusion autorisée à ce stade"* (the owner, 2026-12-22, again on 2026-12-23) | when the owner says | one by one as in §2. The merges change no SDK path and no local folder |
 | 2 | Merge before or after the comparator's correction? | with 1 | **before**: its correction, nº 8, follows nº 7 and changes files nº 4 and nº 6 bring. Meanwhile the reference branch holds the tool as it is; M3-D stays blocked either way. The other choice is to merge nº 3 and hold nº 4 to nº 7 |
-| 3 | Pull requests nº 8, then nº 9 (this file) | after nº 7 | in that order (§8). Before nº 8, the owner may want R-128 to R-133 checked by a third party |
+| 3 | Pull requests nº 8, then nº 9 (this file) | after nº 7 | in that order (§8) |
 | 4 | C-5: our audio counter 0103 or upstream's | at the migration to v0.15.0 | wait for AUDIO-01, as decided |
 | 5 | When the A-candidate line next moves, and takes option T | after M3-D, macOS and Windows | nothing now |
 | 6 | What M3-D's result changes for `BUG-002`, `BUG-003a`, `BUG-003b` | after M3-D | none is closed before |
 | 7 | Whether the local launcher keeps turning the depth setting on by default (*"provisionally"*, D-3) | after M3-D | — |
-| 8 | Pull request nº 1, `lot-00-feasibility` into `main`, which will then carry these five lots | later | outside this file |
+| 8 | Pull request nº 1, `lot-00-feasibility` into `main`, which will then carry all of this | later | outside this file |
 | 9 | The migration to v0.15.0, and the opening of LOT-06 | later | outside this file |
 
 Decided and not reopened: D-1 to D-5, C-1 to C-4, Q-1 to Q-5, E-1 to E-3.
@@ -197,24 +207,26 @@ Prepared on the owner's instruction of 2026-12-22. It is not one of the five; it
 
 | | |
 |---|---|
-| **head** | `23b5ba9`, which contains nº 7's `1d81dfa`. Base now: nº 7's branch, to be changed to `lot-00-feasibility` like the others |
+| **head** | `513d04a`, documentation only since `23b5ba9`: the tool and its tests are the same in both. It contains nº 7's `1d81dfa`. Base now: nº 7's branch, to be changed to `lot-00-feasibility` like the others |
 | **content** | `tools/compare_object_code.py` and its tests, the mandates M3-D, M4 and M5, F-107. No SDK, patch or workflow change of its own |
-| **CI** | runs 130, 131, 8 jobs each: all green, first attempt |
-| **reviews** | independent, favourable with reserves, R-120 to R-127 treated. Then the counter-check the owner ordered, on `f56f864`, aimed at false `IDENTICAL` verdicts and at the compiler and compile-command checks: **nothing blocking or major**; R-120 to R-127 confirmed, R-123 in part; six minor findings, R-128 to R-133, treated |
-| **what no third party has checked** | the treatment of R-128 to R-133, which changes the tool and its tests after the counter-check. Its author tested it |
+| **CI** | `23b5ba9`: runs 130, 131, 8 jobs each, all green, first attempt. `513d04a`: §3 |
+| **reviews** | independent, favourable with reserves, R-120 to R-127 treated. Then the counter-check the owner ordered, on `f56f864`, aimed at false `IDENTICAL` verdicts and at the compiler and compile-command checks: **nothing blocking or major**; R-120 to R-127 confirmed, R-123 in part; six minor findings, R-128 to R-133, treated. Then the **last counter-check** the owner ordered on 2026-12-23, of R-128 to R-133, on `23b5ba9`: **favourable, nothing blocking or major, no unjustified `IDENTICAL` found**. R-130 to R-133 confirmed, R-128 and R-129 in part; three minor findings |
+| **the three findings** | **R-134** (compile commands read *DIFFERENT* for nothing on some paths) and **R-135** (*same* possible when one command failed on both sides): corrected in the mandates' commands, and read again by another agent. **R-136** (four alterations of the tool that its tests do not catch): recorded and left, the owner having asked for no change beyond the necessary |
 | **what stays open** | the verdict on the owner's real builds. **M3-D stays blocked until the official local result is `IDENTICAL`** |
 
 **Merged after nº 7** in the scratch tree: no conflict, tree identical to its head. Then comes nº 9, this
 file, which contains nº 8. Merging these two adds 28 test runs of the pinned suite to the 52 of §2.
 
-The object-comparison command has not changed since `f56f864`; the checks printed beside it have. The one
-to run is that of `docs/LOT-05C-B_LOCAL_MANDATES.md`, section M5, **at `23b5ba9` or later**.
+The block to run is that of `docs/LOT-05C-B_LOCAL_MANDATES.md`, section M5, **at `513d04a` or later**.
+**Expected: `IDENTICAL` on 359 objects, then *same* four times** (headers, static libraries, compiler,
+compile commands). The object comparison itself has not changed since `23b5ba9`: a verdict obtained with
+that commit stands, and only the four other checks would be run again.
 
 ## 9. Limits
 
-* The state of GitHub is that of 2026-12-22. Any new commit on one of the five branches makes §2 and §3
+* The state of GitHub is that of 2026-12-23. Any new commit on one of the branches makes §2 and §3
   to be read again.
-* The 61 % and 22 % assume independent builds and rest on four failures in 225 runs.
+* The 61, 77 and 22 % assume independent builds and rest on four failures in 225 runs.
 * Nothing local was verified: §6 repeats the owner's report.
 * The reviews of the five lots were not redone here; §5 takes their verdicts from their own
   records.
