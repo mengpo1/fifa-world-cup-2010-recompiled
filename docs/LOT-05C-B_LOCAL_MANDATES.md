@@ -198,22 +198,29 @@ assumed.
      and, in the same shell, the **conditions** of the two points above, which also only read (`bash`;
      `ninja -t compdb -x` prints the commands a build would run and runs none):
      ```bash
-     cxx()  { cat "$1"/CMakeFiles/*/CMakeCXXCompiler.cmake | grep -E '^set\(CMAKE_CXX_COMPILER(_VERSION)? '; }
+     # A function whose pipeline fails gives nothing, and nothing is NOT READ.
+     cxx()  ( set -o pipefail; cat "$1"/CMakeFiles/*/CMakeCXXCompiler.cmake | grep -E '^set\(CMAKE_CXX_COMPILER(_VERSION)? ' )
      lit()  { printf '%s' "$1" | sed 's/[][\.*^$|]/\\&/g'; }      # a path, as literal text for sed
-     cmds() { ninja -C "$1" -t compdb -x | sed -e "s|$(lit "$(cd "$(tree "$1")" && pwd -P)")|<tree>|g" \
-                -e "s|$(lit "$(tree "$1")")|<tree>|g" -e "s|$(lit "$(sdk "$1")")|<sdk>|g"; }
-     sums() { (cd "$1" && find . -type f -name "$2" -exec sha256sum {} + | sort -k2); }
+     # Without the "file" lines: every compile command names its source, and that of CMake's own re-run is
+     # only the first of a sorted list of absolute paths, which depends on where the tree is.
+     cmds() ( set -o pipefail
+              ninja -C "$1" -t compdb -x | grep -v '^ *"file": ' |
+                sed -e "s|$(lit "$(cd "$(tree "$1")" && pwd -P)")|<tree>|g" \
+                    -e "s|$(lit "$(tree "$1")")|<tree>|g" -e "s|$(lit "$(sdk "$1")")|<sdk>|g" )
+     sums() ( set -o pipefail; cd "$1" && find . -type f -name "$2" -exec sha256sum {} + | sort -k2 )
+     got()  { local out; out=$("$@") && printf '%s\n' "$out"; }
      same() { if [ -z "$2" ] || [ -z "$3" ]; then echo "$1: NOT READ"
               elif [ "$2" = "$3" ]; then echo "$1: same"; else echo "$1: DIFFERENT"; fi; }
-     same "installed headers"     "$(sums "$SDK11/include" '*')" "$(sums "$SDKA/include" '*')"
-     same "SDK static libraries"  "$(sums "$SDK11/lib" '*.a')"   "$(sums "$SDKA/lib" '*.a')"
-     same "compiler and version"  "$(cxx "$L")"  "$(cxx "$R")"
-     same "compile commands"      "$(cmds "$L")" "$(cmds "$R")"
+     same "installed headers"     "$(got sums "$SDK11/include" '*')" "$(got sums "$SDKA/include" '*')"
+     same "SDK static libraries"  "$(got sums "$SDK11/lib" '*.a')"   "$(got sums "$SDKA/lib" '*.a')"
+     same "compiler and version"  "$(got cxx "$L")"  "$(got cxx "$R")"
+     same "compile commands"      "$(got cmds "$L")" "$(got cmds "$R")"
      ```
      Four times *same* is expected. A *DIFFERENT* or a *NOT READ* there **stops the mandate as well**:
      it is reported with the verdict, and the owner decides what follows. These lines describe the
      build folder as it is **configured now**; that its objects were made so is what the finished
      build says, and what the comparison of the objects itself checks.
+     Links inside the SDK's folders are not followed by these sums.
      **Expected of the objects**: exit status 0, *"complete by its own
      build.ninja on both sides"*, `9 pair(s) in CMakeFiles/fifawc10.dir`, the two other folders
      with 350 pairs between them, **two** lines *"paired through a declared folder"* (the SDK's
@@ -323,20 +330,27 @@ if [ "$(sdk "$L")" = "$SDK11" ] && [ "$(sdk "$R")" = "$SDKA" ]; then
   python3 tools/compare_object_code.py "$L" "$R" --complete \
     --path "$(tree "$L")=$(tree "$R")" --path "$SDK11=$SDKA"; echo "exit status $?"
 else echo "STOP: one of the two builds was not configured with the SDK expected of it"; fi
-cxx()  { cat "$1"/CMakeFiles/*/CMakeCXXCompiler.cmake | grep -E '^set\(CMAKE_CXX_COMPILER(_VERSION)? '; }
+# A function whose pipeline fails gives nothing, and nothing is NOT READ.
+cxx()  ( set -o pipefail; cat "$1"/CMakeFiles/*/CMakeCXXCompiler.cmake | grep -E '^set\(CMAKE_CXX_COMPILER(_VERSION)? ' )
 lit()  { printf '%s' "$1" | sed 's/[][\.*^$|]/\\&/g'; }      # a path, as literal text for sed
-cmds() { ninja -C "$1" -t compdb -x | sed -e "s|$(lit "$(cd "$(tree "$1")" && pwd -P)")|<tree>|g" \
-           -e "s|$(lit "$(tree "$1")")|<tree>|g" -e "s|$(lit "$(sdk "$1")")|<sdk>|g"; }
-sums() { (cd "$1" && find . -type f -name "$2" -exec sha256sum {} + | sort -k2); }
+# Without the "file" lines: every compile command names its source, and that of CMake's own re-run is
+# only the first of a sorted list of absolute paths, which depends on where the tree is.
+cmds() ( set -o pipefail
+         ninja -C "$1" -t compdb -x | grep -v '^ *"file": ' |
+           sed -e "s|$(lit "$(cd "$(tree "$1")" && pwd -P)")|<tree>|g" \
+               -e "s|$(lit "$(tree "$1")")|<tree>|g" -e "s|$(lit "$(sdk "$1")")|<sdk>|g" )
+sums() ( set -o pipefail; cd "$1" && find . -type f -name "$2" -exec sha256sum {} + | sort -k2 )
+got()  { local out; out=$("$@") && printf '%s\n' "$out"; }
 same() { if [ -z "$2" ] || [ -z "$3" ]; then echo "$1: NOT READ"
          elif [ "$2" = "$3" ]; then echo "$1: same"; else echo "$1: DIFFERENT"; fi; }
-same "installed headers"     "$(sums "$SDK11/include" '*')" "$(sums "$SDKA/include" '*')"
-same "SDK static libraries"  "$(sums "$SDK11/lib" '*.a')"   "$(sums "$SDKA/lib" '*.a')"
-same "compiler and version"  "$(cxx "$L")"  "$(cxx "$R")"
-same "compile commands"      "$(cmds "$L")" "$(cmds "$R")"
+same "installed headers"     "$(got sums "$SDK11/include" '*')" "$(got sums "$SDKA/include" '*')"
+same "SDK static libraries"  "$(got sums "$SDK11/lib" '*.a')"   "$(got sums "$SDKA/lib" '*.a')"
+same "compiler and version"  "$(got cxx "$L")"  "$(got cxx "$R")"
+same "compile commands"      "$(got cmds "$L")" "$(got cmds "$R")"
 ```
 If either tree has another layout, `L` and `R` are its two build folders, the ones that hold
-`build.ninja` (the SDKs are the paths of `nix/candidate-sdk.json`). **M3-D stays blocked until it says `IDENTICAL`.**
+`build.ninja` (the SDKs are the paths of `nix/candidate-sdk.json`). **M3-D stays blocked until it says `IDENTICAL`, on 359
+objects, and the four lines after it say *same*.**
 
 As M4, with `rexglue-sdk-candidate-a` and `--expect candidate-a`, in a **third** tree, under the
 authorisation F-096 gave and F-104 confirmed. Then the same scenes as M2's session R, judged the same way, **and compared
