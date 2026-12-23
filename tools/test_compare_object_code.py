@@ -50,8 +50,9 @@ HEADER = ("#define SDK_VALUE 4\nint sdk_helper(int);\n"
           "static inline const char* sdk_where(void) { return __FILE__; }\n")
 
 
-def run(args):
-    r = subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True)
+def run(args, **environment):
+    r = subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True,
+                       env={**os.environ, **environment})
     return r.returncode, r.stdout + r.stderr
 
 
@@ -138,7 +139,7 @@ def cmake_build(tree, sdk, changes=None):
     return tree / "build"
 
 
-def flip(obj, prefix, at=0, table=False):
+def flip(obj, prefix, at=0, table=False, bits=1):
     """Changes one byte of the first non-empty section named `prefix...`, or of its header."""
     data = bytearray(obj.read_bytes())
     shoff, = struct.unpack_from("<Q", data, 0x28)
@@ -147,7 +148,7 @@ def flip(obj, prefix, at=0, table=False):
     for i, h in enumerate(headers):
         start = headers[names][4] + h[0]
         if data[start:data.index(0, start)].decode().startswith(prefix) and h[5]:
-            data[(shoff + i * size if table else h[4]) + at] ^= 1
+            data[(shoff + i * size if table else h[4]) + at] ^= bits
             obj.write_bytes(data)
             return
     failures.append(f"the fixture has no section {prefix} in {obj.name}")
@@ -302,6 +303,22 @@ def layout_tests(root):
         check(f"one byte of {what}", ["--complete", *both], 1, "1 of 7", f"differs: {name}",
               needle, right=other)
 
+    # An offset past what a file can hold, the top bit of its eight bytes set (R-132, R-136).
+    other = copy("an-offset-no-file-holds")
+    flip(other / MODULE, ".symtab", 31, table=True, bits=0x80)
+    check("a section's offset that no file can hold", ["--complete", *both], 2,
+          "CANNOT TELL", "malformed ELF", right=other)
+    # The other ways an object can be malformed, each its own error in the reader (R-137).
+    data = (right / MODULE).read_bytes()
+    for what, broken in (
+            ("cut before its section headers", data[:64]),
+            ("whose section names are in no section", data[:0x3E] + b"\xfe\xff" + data[0x40:]),
+            ("whose names never end", names_without_end(data))):
+        other = copy(what.replace(" ", "-"))
+        (other / MODULE).write_bytes(broken)
+        check(f"an object {what}", ["--complete", *both], 2, "CANNOT TELL", "malformed ELF",
+              right=other)
+
     # --- a folder is read at one place in a name, and whole ---
     moved = []
     for name, sdk in (("moved-left", sdk_l), ("moved-right", sdk_r)):
@@ -396,6 +413,16 @@ ASSEMBLED = {
     "the size of a symbol on a string": (
         STRINGS + '.globl s\ns: .asciz "abcdef"\n.size s,7\n',
         STRINGS + '.globl s\ns: .asciz "abcdef"\n.size s,3\n', 1, "symbols"),
+    "the size of a symbol longer than its string": tuple(
+        STRINGS + f'.globl s\ns: .asciz "abcdef"\n.size s,{n}\n' for n in (7, 9)) + (
+        1, "symbols"),
+    # A compiler gives a string's symbol the string's size, which a folder in it changes (R-136).
+    "the size of a symbol on a whole string that holds the folder": (
+        STRINGS + f'.globl s\ns: .asciz "{ONE}/f.c"\n.size s,.-s\n', None, 0, "IDENTICAL"),
+    # As long as the string, but from a place within it: no whole string, so its size counts.
+    "the size of a symbol that begins within a string": tuple(
+        STRINGS + f'.globl s\n.asciz "{folder}/f.c"\n.set s,.-5\n.size s,{len(folder) + 5}\n'
+        for folder in (ONE, TWO)) + (1, "symbols"),
     "the section another is tied to": tuple(
         '.section .t1,"a"\nl1: .quad 1\n.section .t2,"a"\nl2: .quad 2\n'
         f'.section .m,"ao",@progbits,{label}\n.quad 0\n' for label in (".t1", ".t2")) + (
@@ -463,6 +490,14 @@ def assembled_tests(root):
             sides.append(str(folder))
         got, out = run([*sides, "--path", f"{ONE}={TWO}"])
         expect(name, got, out, code, words)
+
+
+def names_without_end(data):
+    """The object with its first section's name starting past the end of the file."""
+    data = bytearray(data)
+    shoff, = struct.unpack_from("<Q", data, 0x28)
+    struct.pack_into("<I", data, shoff, 0xFFFFFFFF)
+    return bytes(data)
 
 
 def symtab_size(obj):
@@ -548,6 +583,19 @@ else:
         expect("a folder without objects cannot be compared", code, out, 2, "no *.o")
         code, out = run([str(left), str(root / "nowhere")])
         expect("a missing folder cannot be compared", code, out, 2, "not a folder")
+
+        # A target's name that is not UTF-8, printed where the output takes UTF-8 only, as in a
+        # terminal: the verdict is still given (R-136).
+        named = []
+        for side, source in (("named-left", left), ("named-right", right)):
+            named.append(root / side)
+            folder = Path(os.fsdecode(os.fsencode(root / side) + b"/CMakeFiles/bad\xff.dir"))
+            folder.mkdir(parents=True)
+            shutil.copy(source / "obj" / "gen" / "gen.o", folder / "gen.o")
+        code, out = run([*map(str, named), *paths(right)], PYTHONIOENCODING="utf-8:strict")
+        expect("a name that is not text is printed, and the verdict given", code, out, 0,
+               "1 pair(s) in CMakeFiles/bad\\udcff.dir")
+        expect("the verdict after a name that is not text", code, out, 0, "IDENTICAL: 1")
 
         foreign = root / "foreign" / "obj" / "gen"
         foreign.mkdir(parents=True)
