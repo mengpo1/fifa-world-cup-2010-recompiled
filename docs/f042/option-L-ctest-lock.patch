@@ -1,0 +1,29 @@
+--- a/tests/unit/CMakeLists.txt
++++ b/tests/unit/CMakeLists.txt
+@@ -82,3 +82,9 @@
+ if(UNIX)
+     include(${CMAKE_CURRENT_LIST_DIR}/platform/named_library_tests.cmake)
+ endif()
++
++# Two groups of cases in these files name their temporary file from a counter in the process, and
++# each case is a process: the cases of one group must not run at the same time.
++set_property(DIRECTORY APPEND PROPERTY TEST_INCLUDE_FILES
++    ${CMAKE_CURRENT_SOURCE_DIR}/shared_temp_file_locks.cmake
++)
+--- a/tests/unit/shared_temp_file_locks.cmake
++++ b/tests/unit/shared_temp_file_locks.cmake
+@@ -0,0 +1,14 @@
++# Read by ctest after the discovered tests (TEST_INCLUDE_FILES).
++set_tests_properties(
++    "unit.OpenExisting read-only handle reads"
++    "unit.OpenExisting read+write handle retains read access"
++    "unit.OpenExisting kGenericAll grants both directions"
++    "unit.OpenExisting write-only handle writes at the requested offset"
++    "unit.OpenExisting failed read reports zero bytes"
++    PROPERTIES RESOURCE_LOCK rexglue_filesystem_test_0
++)
++set_tests_properties(
++    "unit.VFS overwrite truncates in place instead of deleting"
++    "unit.VFS overwrite of a file held open by a reader keeps the file"
++    PROPERTIES RESOURCE_LOCK rexglue_vfs_overwrite_0
++)

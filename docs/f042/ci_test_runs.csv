@@ -1,0 +1,226 @@
+run,attempt,job,tests,open_gap,open_overlap,open_failed,vfs_gap,vfs_overlap,vfs_failed
+1,1,checks,1677,6,,0,171,,0
+2,1,checks,1677,3,,0,168,,0
+3,1,checks,1677,1,kGenericAll grants both directions / read+write handle retains read access,0,3,of a file held open by a reader keeps the file / truncates in place instead of deleting,0
+4,1,checks,1677,10,,0,44,,0
+5,1,checks,1677,1,kGenericAll grants both directions / read+write handle retains read access,0,64,,0
+6,1,checks,1677,18,,0,133,,0
+7,1,checks,1677,14,,0,87,,0
+8,1,checks,1677,3,,0,17,,0
+9,1,checks,1677,15,,0,173,,0
+10,1,checks,1677,16,,0,2,,0
+11,1,checks,1677,3,write-only handle writes at the requested offset / kGenericAll grants both directions,0,81,,0
+12,1,checks,1677,17,,0,6,,0
+13,1,checks,1677,8,,0,17,,0
+14,1,checks,1677,16,,0,122,,0
+15,1,checks,1677,2,write-only handle writes at the requested offset / failed read reports zero bytes,0,98,,0
+16,1,checks,1677,5,,0,81,,0
+17,1,checks,1682,7,,0,31,,0
+18,1,checks,1682,4,failed read reports zero bytes / write-only handle writes at the requested offset,0,76,,0
+19,1,checks,1682,8,,0,64,,0
+20,1,checks,1682,4,,0,177,,0
+21,1,checks,1682,2,read-only handle reads / failed read reports zero bytes,0,22,,0
+22,1,checks,1682,10,,0,141,,0
+23,1,sdk-ten,1677,4,,0,3,of a file held open by a reader keeps the file / truncates in place instead of deleting,0
+24,1,sdk-ten,1677,1,failed read reports zero bytes / read+write handle retains read access,0,13,,0
+25,1,checks,1682,28,,0,141,,0
+25,1,sdk-ten,1677,17,,0,41,,0
+26,1,checks,1682,6,,0,75,,0
+26,1,sdk-ten,1677,1,read+write handle retains read access / read-only handle reads,0,153,,0
+27,1,checks,1682,2,failed read reports zero bytes / read+write handle retains read access,0,31,,0
+27,1,sdk-ten,1677,9,,0,123,,0
+28,1,checks,1682,11,,0,173,,0
+28,1,sdk-ten,1677,3,write-only handle writes at the requested offset / read+write handle retains read access,1,168,,0
+29,1,checks,1682,16,,0,55,,0
+29,1,sdk-ten,1677,2,kGenericAll grants both directions / failed read reports zero bytes,0,9,,0
+30,1,checks,1682,3,,0,29,,0
+30,1,sdk-ten,1677,2,kGenericAll grants both directions / failed read reports zero bytes,0,188,,0
+31,1,checks,1682,10,,0,117,,0
+31,1,sdk-ten,1677,12,,0,167,,0
+32,1,checks,1682,5,,0,104,,0
+32,1,sdk-ten,1677,11,,0,106,,0
+33,1,checks,1682,6,,0,93,,0
+33,1,sdk-ten,1677,2,write-only handle writes at the requested offset / failed read reports zero bytes,0,77,,0
+34,1,checks,1682,7,,0,138,,0
+34,1,sdk-ten,1677,2,read+write handle retains read access / write-only handle writes at the requested offset,0,114,,0
+35,1,checks,1682,12,,0,54,,0
+35,1,sdk-ten,1677,12,,0,12,,0
+36,1,checks,1682,17,,0,19,,0
+36,1,sdk-ten,1677,12,,0,119,,0
+37,1,checks,1682,19,,0,93,,0
+37,1,sdk-ten,1677,8,,0,126,,0
+38,1,checks,1682,1,kGenericAll grants both directions / write-only handle writes at the requested offset + write-only handle writes at the requested offset / read-only handle reads + failed read reports zero bytes / read+write handle retains read access,0,42,,0
+38,1,sdk-ten,1677,11,,0,6,,0
+39,1,checks,1682,5,,0,154,,0
+39,1,sdk-ten,1677,20,,0,25,,0
+40,1,checks,1682,3,read-only handle reads / kGenericAll grants both directions,0,59,,0
+40,1,sdk-ten,1677,5,,0,119,,0
+41,1,checks,1682,4,,0,127,,0
+41,1,sdk-ten,1677,3,write-only handle writes at the requested offset / read-only handle reads,0,76,,0
+42,1,checks,1682,5,,0,14,,0
+42,1,sdk-ten,1677,3,read-only handle reads / read+write handle retains read access,0,44,,0
+43,1,checks,1682,24,,0,194,,0
+43,1,sdk-ten,1677,10,,0,8,,0
+44,1,checks,1682,4,,0,138,,0
+44,1,sdk-ten,1677,15,,0,19,,0
+45,1,checks,1682,2,read-only handle reads / write-only handle writes at the requested offset,1,81,,0
+45,1,sdk-ten,1677,4,,0,39,,0
+45,2,checks,1682,6,,0,120,,0
+45,2,sdk-ten,1677,4,,0,39,,0
+46,1,checks,1682,9,,0,42,,0
+46,1,sdk-ten,1677,1,kGenericAll grants both directions / write-only handle writes at the requested offset,0,2,truncates in place instead of deleting / of a file held open by a reader keeps the file,0
+47,1,checks,1682,11,,0,8,,0
+47,1,sdk-ten,1677,5,,0,55,,0
+48,1,checks,1682,18,,0,38,,0
+48,1,sdk-ten,1677,5,,0,60,,0
+49,1,checks,1682,10,,0,43,,0
+49,1,sdk-ten,1677,33,,0,110,,0
+50,1,checks,1682,3,kGenericAll grants both directions / failed read reports zero bytes,0,2,truncates in place instead of deleting / of a file held open by a reader keeps the file,0
+50,1,sdk-ten,1677,8,,0,43,,0
+51,1,checks,1682,4,,0,60,,0
+51,1,sdk-ten,1677,5,,0,141,,0
+52,1,checks,1682,17,,0,129,,0
+52,1,sdk-ten,1677,2,,0,6,,0
+53,1,checks,1682,8,,0,47,,0
+53,1,sdk-ten,1677,18,,0,6,,0
+54,1,checks,1682,2,kGenericAll grants both directions / write-only handle writes at the requested offset,0,40,,0
+54,1,sdk-ten,1677,8,,0,130,,0
+55,1,checks,1682,8,,0,102,,0
+55,1,sdk-ten,1677,1,write-only handle writes at the requested offset / kGenericAll grants both directions,0,21,,0
+56,1,checks,1682,10,,0,83,,0
+56,1,sdk-ten,1677,2,read+write handle retains read access / write-only handle writes at the requested offset,0,91,,0
+57,1,checks,1682,8,,0,108,,0
+57,1,sdk-ten,1677,16,,0,157,,0
+58,1,checks,1682,5,,0,95,,0
+58,1,sdk-ten,1677,6,,0,78,,0
+59,1,checks,1682,1,read+write handle retains read access / write-only handle writes at the requested offset,0,3,truncates in place instead of deleting / of a file held open by a reader keeps the file,0
+59,1,sdk-ten,1677,5,,0,124,,0
+60,1,checks,1682,14,,0,75,,0
+60,1,sdk-ten,1677,2,kGenericAll grants both directions / read-only handle reads + read-only handle reads / write-only handle writes at the requested offset,0,84,,0
+61,1,checks,1682,15,,0,6,,0
+61,1,sdk-ten,1677,11,,0,160,,0
+62,1,checks,1682,18,,0,50,,0
+62,1,sdk-ten,1677,3,read-only handle reads / write-only handle writes at the requested offset,0,15,,0
+63,1,checks,1682,22,,0,1,of a file held open by a reader keeps the file / truncates in place instead of deleting,0
+63,1,sdk-ten,1677,11,,0,46,,0
+64,1,checks,1682,5,write-only handle writes at the requested offset / read-only handle reads,0,97,,0
+64,1,sdk-ten,1677,24,,0,11,,0
+65,1,checks,1682,22,,0,32,,0
+65,1,sdk-ten,1677,3,,0,47,,0
+66,1,checks,1682,21,,0,80,,0
+66,1,sdk-ten,1677,2,read+write handle retains read access / read-only handle reads,0,4,,0
+67,1,checks,1682,12,,0,143,,0
+67,1,sdk-ten,1677,4,,0,156,,0
+68,1,checks,1682,13,,0,44,,0
+68,1,sdk-ten,1677,6,,0,33,,0
+69,1,checks,1682,22,,0,175,,0
+69,1,sdk-ten,1677,15,,0,129,,0
+70,1,checks,1682,4,,0,186,,0
+70,1,sdk-ten,1677,2,failed read reports zero bytes / kGenericAll grants both directions + kGenericAll grants both directions / write-only handle writes at the requested offset,0,3,,0
+71,1,checks,1682,5,,0,120,,0
+71,1,sdk-ten,1677,2,write-only handle writes at the requested offset / kGenericAll grants both directions,1,33,,0
+71,2,checks,1682,5,,0,120,,0
+71,2,sdk-ten,1677,4,kGenericAll grants both directions / read-only handle reads,0,82,,0
+72,1,checks,1682,36,,0,55,,0
+72,1,sdk-ten,1677,12,,0,101,,0
+73,1,checks,1682,14,,0,75,,0
+73,1,sdk-ten,1677,5,,0,91,,0
+74,1,checks,1682,20,,0,18,,0
+74,1,sdk-ten,1677,5,,0,188,,0
+75,1,checks,1682,6,,0,21,,0
+75,1,sdk-ten,1677,19,,0,72,,0
+76,1,checks,1682,3,read-only handle reads / kGenericAll grants both directions,0,53,,0
+76,1,sdk-ten,1677,24,,0,6,,0
+77,1,checks,1682,17,,0,62,,0
+77,1,sdk-ten,1677,7,,0,131,,0
+78,1,checks,1682,4,,0,28,,0
+78,1,sdk-ten,1677,7,,0,205,,0
+79,1,candidate-a (candidate-a),1693,1,kGenericAll grants both directions / read+write handle retains read access,0,66,,0
+79,1,candidate-a (candidate-a-diag),1691,22,,0,43,,0
+79,1,checks,1682,3,write-only handle writes at the requested offset / kGenericAll grants both directions,0,57,,0
+79,1,sdk-ten,1677,5,,0,98,,0
+80,1,candidate-a (candidate-a),1693,15,,0,120,,0
+80,1,candidate-a (candidate-a-diag),1691,8,,0,199,,0
+80,1,checks,1682,1,kGenericAll grants both directions / read+write handle retains read access,0,63,,0
+80,1,sdk-ten,1677,5,,0,5,,0
+81,1,candidate-a (candidate-a),1693,8,,0,72,,0
+81,1,candidate-a (candidate-a-diag),1691,10,,0,29,,0
+81,1,checks,1682,4,,0,95,,0
+81,1,sdk-ten,1677,21,,0,37,,0
+82,1,candidate-a (candidate-a),1693,1,write-only handle writes at the requested offset / read-only handle reads,0,143,,0
+82,1,candidate-a (candidate-a-diag),1691,20,,0,63,,0
+82,1,checks,1682,2,read+write handle retains read access / kGenericAll grants both directions,0,2,truncates in place instead of deleting / of a file held open by a reader keeps the file,0
+82,1,sdk-ten,1677,15,,0,98,,0
+83,1,candidate-a (candidate-a),1693,2,failed read reports zero bytes / kGenericAll grants both directions,0,59,,0
+83,1,candidate-a (candidate-a-diag),1691,1,failed read reports zero bytes / read-only handle reads,0,48,,0
+83,1,checks,1682,1,kGenericAll grants both directions / failed read reports zero bytes,0,103,,0
+83,1,sdk-ten,1677,6,,0,54,,0
+84,1,candidate-a (candidate-a),1693,25,,0,59,,0
+84,1,candidate-a (candidate-a-diag),1691,3,read-only handle reads / failed read reports zero bytes,0,60,,0
+84,1,checks,1682,7,,0,16,,0
+84,1,sdk-ten,1677,26,,0,15,,0
+85,1,candidate-a (candidate-a),1698,26,,0,88,,0
+85,1,candidate-a (candidate-a-diag),1693,18,,0,109,,0
+85,1,candidate-a (experimental-edram),1699,30,,0,57,,0
+85,1,checks,1682,35,,0,159,,0
+85,1,sdk-ten,1677,1,write-only handle writes at the requested offset / failed read reports zero bytes,0,69,,0
+86,1,candidate-a (candidate-a),1698,12,,0,127,,0
+86,1,candidate-a (candidate-a-diag),1693,13,,0,77,,0
+86,1,candidate-a (experimental-edram),1699,5,,0,13,,0
+86,1,checks,1682,10,,0,148,,0
+86,1,sdk-ten,1677,25,,0,34,,0
+87,1,candidate-a (candidate-a),1698,8,,0,34,,0
+87,1,candidate-a (candidate-a-diag),1693,5,,0,41,,0
+87,1,candidate-a (experimental-edram),1699,3,kGenericAll grants both directions / read+write handle retains read access,0,125,,0
+87,1,checks,1682,8,,0,91,,0
+87,1,sdk-ten,1677,5,,0,166,,0
+88,1,candidate-a (candidate-a),1698,5,,0,19,,0
+88,1,candidate-a (candidate-a-diag),1693,2,write-only handle writes at the requested offset / read-only handle reads,1,15,,0
+88,1,candidate-a (experimental-edram),1699,5,,0,20,,0
+88,1,checks,1682,3,,0,63,,0
+88,1,sdk-ten,1677,10,,0,65,,0
+88,2,candidate-a (candidate-a),1698,5,,0,19,,0
+88,2,candidate-a (candidate-a-diag),1693,4,read-only handle reads / kGenericAll grants both directions,0,51,,0
+88,2,candidate-a (experimental-edram),1699,5,,0,20,,0
+88,2,checks,1682,3,,0,63,,0
+88,2,sdk-ten,1677,10,,0,65,,0
+89,1,candidate-a (candidate-a),1698,3,,0,19,,0
+89,1,candidate-a (candidate-a-diag),1693,1,write-only handle writes at the requested offset / failed read reports zero bytes,0,85,,0
+89,1,candidate-a (experimental-edram),1699,5,,0,80,,0
+89,1,candidate-a-depth,1698,38,,0,111,,0
+89,1,candidate-a-depth,1703,12,,0,15,,0
+89,1,checks,1682,6,,0,19,,0
+89,1,sdk-ten,1677,4,read+write handle retains read access / failed read reports zero bytes,0,97,,0
+90,1,candidate-a (candidate-a),1698,4,,0,15,,0
+90,1,candidate-a (candidate-a-diag),1693,7,,0,114,,0
+90,1,candidate-a (experimental-edram),1699,13,,0,117,,0
+90,1,candidate-a-depth,1698,13,,0,15,,0
+90,1,candidate-a-depth,1703,10,,0,153,,0
+90,1,checks,1682,25,,0,126,,0
+90,1,sdk-ten,1677,4,,0,111,,0
+91,1,candidate-a (candidate-a),1698,1,kGenericAll grants both directions / failed read reports zero bytes,0,72,,0
+91,1,candidate-a (candidate-a-diag),1693,15,,0,9,,0
+91,1,candidate-a (experimental-edram),1699,5,,0,4,,0
+91,1,candidate-a-depth,1698,13,,0,114,,0
+91,1,candidate-a-depth,1703,2,write-only handle writes at the requested offset / failed read reports zero bytes,0,147,,0
+91,1,checks,1682,3,,0,148,,0
+91,1,sdk-ten,1677,8,,0,111,,0
+92,1,candidate-a (candidate-a),1698,33,,0,170,,0
+92,1,candidate-a (candidate-a-diag),1693,10,,0,75,,0
+92,1,candidate-a (experimental-edram),1699,1,read+write handle retains read access / failed read reports zero bytes,0,54,,0
+92,1,candidate-a-depth,1698,1,,0,64,,0
+92,1,candidate-a-depth,1703,5,,0,54,,0
+92,1,checks,1682,2,write-only handle writes at the requested offset / read-only handle reads,0,84,,0
+92,1,sdk-ten,1677,6,,0,91,,0
+93,1,candidate-a (candidate-a),1698,1,read+write handle retains read access / failed read reports zero bytes,0,31,,0
+93,1,candidate-a (candidate-a-diag),1693,22,,0,134,,0
+93,1,candidate-a (experimental-edram),1699,7,,0,26,,0
+93,1,checks,1682,3,,0,70,,0
+93,1,sdk-ten,1677,1,read-only handle reads / kGenericAll grants both directions,0,165,,0
+94,1,candidate-a (candidate-a),1698,6,,0,56,,0
+94,1,candidate-a (candidate-a-diag),1693,3,failed read reports zero bytes / kGenericAll grants both directions,0,107,,0
+94,1,candidate-a (experimental-edram),1699,14,,0,107,,0
+94,1,checks,1682,4,write-only handle writes at the requested offset / failed read reports zero bytes,0,68,,0
+94,1,sdk-ten,1677,4,,0,71,,0
+96,1,candidate-a (candidate-a-diag),1693,6,,0,196,,0
+96,1,candidate-a (experimental-edram),1699,6,,0,44,,0
