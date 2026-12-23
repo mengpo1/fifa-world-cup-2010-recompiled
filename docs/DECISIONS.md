@@ -46,7 +46,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-039 | **The four reserves of the independent review, R-12 to R-15, are treated** in the rebuild tool: confined writes, no run on an unprotected milestone, a continued tree verified again, four verdicts | **Treated** (2026-12-07) on the owner's mandate; tested with the real bubblewrap on synthetic data, never run on the milestone. **Taken as treated by the owner after review of the code (F-044); their operational validation is still to be done** |
 | F-040 | **Arbitrages 7 to 12 are decided** by the owner: tag, garbage-collection root, Windows CI before LOT-07, defects sent upstream after verification, ten-patch hash compared, reproducibility check kept informative | **Decided** (2026-12-07); carried out as far as this side reaches — the tag is **not published**, for a stated reason. **Arbitrage 10 was amended and closed the same day by F-043**: nothing is sent upstream. All of them validated again by F-044, which places arbitrage 9 after LOT-06 |
 | F-041 | **The order of the Linux validation, and what follows it**: the ten-patch rebuild, the eleven-patch candidate, the module-load trial first, then the campaign with the owner; LOT-06 next; the SDK's tests are not a validation of the game | **Decided** (2026-12-07) by the owner; nothing of it has been run |
-| F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07). Observed three times in two days (a fourth on 2026-12-12, below), each time in isolation: in CI on 2026-12-07, on the owner's machine on 2026-12-08 (F-048), and in CI again that day; the one re-run passed both times it was made. **Arbitrage 13 is decided (F-044)**: nothing is changed, nothing retries by itself, and one re-run by hand is allowed for an isolated reappearance · **A fourth** occurrence, in CI on 2026-12-12 (run nº 71, attempt 1, `sdk-ten`, commit `baa9949`): isolated, re-run once on the owner's side, **passed** (F-091) · **A fifth**, in CI on 2026-12-21 (run nº 88, attempt 1, `candidate-a (candidate-a-diag)`, commit `a55400b`): isolated, re-run once, **passed** (occurrence table at the end of F-042) · **2026-12-21**: a reliability study is decided in a separate lot; the rule of one manual re-run stays meanwhile (F-102) |
+| F-042 | **A sixth test of the pinned SDK fails now and then**: a race between test cases that share one temporary file. It is named, understood, and **not** added to the expected failures; no SDK derivation is changed for it | **Recorded** (2026-12-07). Observed three times in two days (a fourth on 2026-12-12, below), each time in isolation: in CI on 2026-12-07, on the owner's machine on 2026-12-08 (F-048), and in CI again that day; the one re-run passed both times it was made. **Arbitrage 13 is decided (F-044)**: nothing is changed, nothing retries by itself, and one re-run by hand is allowed for an isolated reappearance · **A fourth** occurrence, in CI on 2026-12-12 (run nº 71, attempt 1, `sdk-ten`, commit `baa9949`): isolated, re-run once on the owner's side, **passed** (F-091) · **A fifth**, in CI on 2026-12-21 (run nº 88, attempt 1, `candidate-a (candidate-a-diag)`, commit `a55400b`): isolated, re-run once, **passed** (occurrence table at the end of F-042) · **A sixth**, in CI on 2026-12-22 (run nº 127, attempt 1, `candidate-a (candidate-a)`, commit `41640a8`): isolated, re-run once, **passed** (same table) · **2026-12-21**: a reliability study is decided in a separate lot; the rule of one manual re-run stays meanwhile (F-102) |
 | F-043 | **Arbitrage 10 is amended and closed**: neither upstream is contacted; the report is kept as internal documentation, with no external publication; this is not a condition of LOT-05B's closure | **Decided** (2026-12-07) by the owner; closed, and confirmed by F-044 |
 | F-044 | **The arbitrages 7 to 13 are validated, the reserves R-12 to R-15 are taken as treated after review of the code, and the order of closure is set**: eight operations, the first seven on the owner's machine and none before the owner confirms availability; LOT-06 is the absolute priority once LOT-05B is closed | **Decided** (2026-12-07) by the owner. Recorded. The tag of arbitrage 7 is still not published: its push was refused a second time, and the owner moved its publication to the session on the owner's machine. **The operations began on 2026-12-08: F-045** |
 | F-045 | **Operations 1 to 3 are done on the owner's machine; the first rebuild of the real milestone (operation 4) stopped in the instrument**, not on a difference: the tool prepared the link `pc/generated` and not the folder it leads to, and the real generator stopped on it | **Recorded** (2026-12-08). The tool is corrected and its tests now write where the real generator writes. Run again with the corrected tool the same day: **F-046**. The milestone is untouched |
@@ -108,8 +108,9 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-101 | **The owner decides LOT-05C-D's arbitrages**: D-1 (a) M3-D authorised, R, S, P and PS, without regeneration; D-2 (a) A+0107 kept a separate variant, A reproducible until the macOS and Windows validations; D-3 (a) with a reserve — the setting off in the candidates' configuration, the local launcher passing it by default for now, so M3-D imposes the value in each session; D-4 (a) no extension of F-096. M3-C/M3-C2 ran on `candidate-20261208-1715`, identity with A not presumed; `BUG-002`'s confetti measurements reported; LOT-05C-C's C-3 (c) | **Decided** (2026-12-21) by the owner. The executable mandate `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` written, **not run**; a correction of the dossier's first protocol (building the port re-runs the generator) and one new question, **D-5** |
 | F-102 | **The owner's arbitrages and answers on LOT-05C-C.** C-1 (a): v0.15.0 the reference for migration, B kept as comparative reference; C-2 (a): A kept for M4/M5; C-3 (c): the setting, then 0107 — M3-C/M3-C2 favourable (reported), M3-D under LOT-05C-D; C-4 (a): 0201 kept, off, low priority; C-5 deferred to the migration, with the results of AUDIO-01 (the owner's former "M8", `BUG-001`'s audio diagnostic; clarified the same evening). Q-1: three more `BUG-008` occurrences on 2026-12-14; Q-2: old tree `wc2010_pch.h` (364 files, MSR bit), current `fifawc10_pch.h` (348, recursive mutex), R-30 reproduced, R-31 132/132 and 481/481, 629/734 and "5 outside" to be re-attributed, 627/732 to be verified; Q-3: `BUG-003a`/`BUG-003b`; Q-4: H0–H6 ranked; Q-5: every available result recorded. M3-B-G abandoned; M2-F postponed. **F-042**: an independent reliability study in a separate lot; the rule of arbitrage 13 kept meanwhile | **Decided** (2026-12-21) by the owner |
 | F-103 | **F-042 studied, in a lot of its own** (`docs/F-042_TEST_RELIABILITY_STUDY.md`): the race reproduced and its interleaving traced; 4 of 225 CI test runs of the pinned suite failed by it, every one with two of the cases running at once; the test order is drawn at random at each build; a second group, `VFS overwrite …`, has the same defect. Four corrections tried in scratch trees; every one moves a store path, `--cores 1` does not. **Nothing is changed**: no test, patch, candidate, workflow or expected failure. Arbitrages E-1 to E-3: decided in F-105 | **Submitted** (2026-12-21); decided (F-105) |
-| F-104 | **D-5 decided: (a) with conditions.** The owner confirms explicitly that F-096 still applies to the M4/M5 builds despite F-102's general ban on new regeneration — strictly for the A-candidate and under F-096's initial conditions. A port already built against A is looked for first (M3-D step 1.2) and reused if conforming; otherwise built as M5/M4 in a new isolated folder, the current candidate kept whole, generated trees and object code compared, any unexpected difference stopping the procedure for a diagnosis. M3-D itself without regeneration; no extension to A+0107, B or C; no substitution in the current candidate | **Decided** (2026-12-21) by the owner. Recorded in `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` (step 1.2b), the dossier §13 and `docs/LOT-05C-B_LOCAL_MANDATES.md` (M4, M5). F-103 is the F-042 study's |
+| F-104 | **D-5 decided: (a) with conditions.** The owner confirms explicitly that F-096 still applies to the M4/M5 builds despite F-102's general ban on new regeneration — strictly for the A-candidate and under F-096's initial conditions. A port already built against A is looked for first (M3-D step 1.2) and reused if conforming; otherwise built in a new isolated folder (for M3-D **as M5 only**, an M4 build being refused by step 1.2), the current candidate kept whole, generated trees and object code compared, any unexpected difference stopping the procedure for a diagnosis. M3-D itself without regeneration; no extension to A+0107, B or C; no substitution in the current candidate | **Decided** (2026-12-21) by the owner. Recorded in `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` (step 1.2b), the dossier §13 and `docs/LOT-05C-B_LOCAL_MANDATES.md` (M4, M5). F-103 is the F-042 study's |
 | F-105 | **The owner decides F-042's arbitrages E-1 to E-3**: E-1 (b) option T, a temporary folder per test case, for the A-candidate line only, at its next voluntary change, the present builds and store paths kept during the M3-D, macOS and Windows validations; E-2 one manual re-run on the owner's machine with `--cores 1`, in CI the unchanged job re-run by hand; E-3 F-042 covers the `OpenExisting` and `VFS overwrite` groups, with the overlap shown in the log. **Amends arbitrage 13 (F-044) on those points only.** Nothing is applied yet | **Decided** (2026-12-22) by the owner |
+| F-106 | **The closure file of pull requests nº 3 to nº 7** (`docs/LOT-05C_CLOSURE_PR3-7.md`): dependencies, merge order, CI, residual reserves, open decisions, local work left; and the consistency of the mandates M3-D, M4 and M5 with F-104, and of the name AUDIO-01. **Nothing is merged** | **Submitted** (2026-12-22); the merges are the owner's decision |
 | F-107 | **The comparison of the port's objects is corrected; the owner refuses to waive it** (M5's build). The mandate's `--under CMakeFiles/fifawc10.dir` looked at the executable's own sources (7 pairs) and at none of the 350 objects of the generated code and the hooks; and the two sources of the SDK compiled into the executable have the SDK's store path in their objects' names, so they could not be paired. `tools/compare_object_code.py` gains `--complete`, pairs those two through the declared folder and by name only, and refuses incomplete builds, left-over objects and unjustified or ambiguous `--path`; M4, M5 and M3-D are brought up to date. Reproduced with synthetic objects: 359 a side, 357 paired, 4 alone | **Submitted** (2026-12-22). **`IDENTICAL` on the owner's real builds, 359 objects** (reported on 2026-12-23, not verified in the cloud); M3-D no longer blocked by it. R-136 treated |
 
 ## F-001 — The reference project changes
@@ -1544,6 +1545,7 @@ and the eleven-patch SDK have both shown it. The owner is told of the count each
 | 2026-12-08 | CI, job `checks` (the eleven-patch SDK), `push` run | `c007576`, a commit that changes one line of documentation | the same case again: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, the four named skips, 1 672 passed where 1 673 are expected. The `pull_request` run of the same commit passed the same job | **one, by hand, after the log was read: passed** — the failed job run again, once (arbitrage 13) |
 | 2026-12-12 | CI, job `sdk-ten` (the ten-patch SDK), `push` run nº 71, run id 49022489306, attempt 1 | `baa9949`, the commit that closes LOT-05B (F-090) | the same case: *OpenExisting write-only handle writes at the requested offset* — one unexpected failure, the five expected ones all present, the four named skips, **1 667 passed where 1 668 are expected**. This time the case stopped at `filesystem_test.cpp:110`, `REQUIRE( reader != nullptr )`, where the earlier occurrences failed at lines 114–115; the log shows it started **about 5.6 ms before** another case of the same file, *OpenExisting kGenericAll grants both directions*, which passed. The `pull_request` run of the same commit, nº 72, passed the same job. Read on 2026-12-13 from the job's public log, independently of the owner's own reading (F-091) | **one, by hand, on the owner's side** — attempt 2 of run nº 71, started 2026-12-13 07:48 UTC, the failed job only: **passed** (`OK: 1677 tests, 1668 passed, 5 failed as expected, 4 skipped`; the ten-patch SDK's store path is the recorded one; the content-hash step succeeded). No second re-run was made (F-091) |
 | 2026-12-21 | CI, job `candidate-a (candidate-a-diag)` (the A-candidate's diagnostic build), `pull_request` run nº 88, run id 50815064400, attempt 1 | `a55400b`, LOT-05C-C (F-099), which changes neither the A-candidate's derivation nor its patches | the same case: *OpenExisting write-only handle writes at the requested offset* (`bytes_read == 0`, expected 7) — one unexpected failure, the five expected ones all present, nothing else different (1 683 passed against 1 684); the same job passed at its first attempt in the `push` run nº 87 on the same commit. **The first occurrence on an A-candidate build** | **one** re-run of the failed job, by arbitrage 13, after the log was read: attempt 2 **passed**, and every job of run nº 88 is green |
+| 2026-12-22 | CI, job `candidate-a (candidate-a)` (the full A-candidate), `pull_request` run nº 127, run id 51169477936, attempt 1 | `41640a8`, pull request nº 9 (F-106), which changes no SDK build | the same case: *OpenExisting write-only handle writes at the requested offset* (`filesystem_test.cpp:114` and `:115`, `bytes_read == 0`, expected 7) — one unexpected failure, the five expected ones all present, the four named skips, nothing else different (1 688 passed against 1 689). **The overlap, as F-105 requires**: case 147 of the same group, *OpenExisting read+write handle retains read access*, starts before the result line of case 145, the failed one. The same job passed in runs nº 125 and nº 126 on the same commit. **The first occurrence judged under F-105**; read by two threads of the project | **one** re-run of the failed job, by F-105, after the log was read: attempt 2 **passed** (1 698 tests, 1 689 passed, 5 failed as expected, 4 skipped; the A-candidate's recorded store path), and every job of run nº 127 is green |
 
 *2026-12-21: the reliability study the owner asked for is `docs/F-042_TEST_RELIABILITY_STUDY.md`
 (F-103). It counts 4 failures in 225 CI test runs, traces the interleaving this entry could only
@@ -6794,9 +6796,48 @@ are not judged again.
 
 No merge, no change of an SDK, no regeneration. F-042 stays open.
 
+## F-106 — The closure file of pull requests nº 3 to nº 7
+
+**Date**: 2026-12-22. **The owner's mandate**: *"Vérifier également la cohérence des mandats M3-D, M4 et
+M5 avec F-104, ainsi que la nomenclature AUDIO-01. Préparer ensuite un dossier de clôture consolidé des
+PR 3 à 7 […] Aucune fusion autorisée à ce stade. Aucune modification des SDK actuels. Aucune
+régénération."*
+
+The file is `docs/LOT-05C_CLOSURE_PR3-7.md`.
+
+**Found**: the five pull requests form one chain that merges without conflict in the order 3, 4, 5, 6, 7.
+AUDIO-01 is used consistently. The mandates have eight discrepancies (§4 of the file). Two could
+spoil a result: M3-D's step 1.2 would let an A port be reused without both comparisons `IDENTICAL`, and
+M4 and M5 do not state the value of `depth_float24_convert_in_pixel_shader`, which the local launcher
+now turns on by default.
+
+**Corrected here**: "M5 or M4" for M3-D's port, in F-104's summary row, the LOT-05C-D dossier (§10, §13)
+and the roadmap: only an M5 build serves M3-D, as F-104's own table says. **Left to pull
+request nº 8** (F-107), which the owner asked to update them: the mandate files themselves, corrected there.
+
+**Not done, by the mandate**: no merge, no change of an SDK, a patch, a tool or a workflow, no
+regeneration, no launch, no anomaly closed.
+
+**2026-12-23, the owner**: *"F-042 : Je prends acte de la sixième occurrence. Maintenir F-105 et la
+surveillance des récidives. Ne pas modifier les constructions SDK actuelles."* And, on this file:
+*"Après contre-vérification, actualiser le dossier de clôture et présenter le bilan consolidé des PR 3
+à 9, avec l'ordre exact des fusions et les réserves restantes. Aucune fusion autorisée à ce stade."*
+The file now covers nº 3 to nº 9.
+
+**2026-12-23, evening, the owner's local results** (REPORTED, not verified in the cloud): with the tool of
+`23b5ba9`, the official comparison of the M5 build says `IDENTICAL` on 359 objects, exit status 0, and the
+headers, static libraries, compiler and compile commands are the same. The A+0107 SDK and `$PORTAD` are
+ready, and M3-D's run R-W has been made, with nine captures. Figures in the closure file,
+§6. The owner orders the definitive closure of nº 3 to nº 9 **prepared**: *"Aucune fusion avant mon
+autorisation explicite. Aucune modification des SDK. Aucune régénération."* F-105 and its re-run rule stay.
+
+**2026-12-23, later, the owner**: the M5 block run again confirms R-134 and R-135; *"La réserve locale M5 est
+levée"*; the residual reserve on R-137 and R-138 is accepted, on conditions (F-107). *"Présenter les SHA
+définitifs, les résultats CI et l'ordre de fusion final. Aucune fusion encore autorisée."*
+
 ## F-107 — The object comparison of M4 and M5: what it looked at, and what it could not pair
 
-*F-106 is reserved by the closing dossier of pull requests nº 3 to 7.*
+*F-106 is the closing dossier of pull requests nº 3 to 7.*
 
 **Date**: 2026-12-22. **The owner's mandate**, after building M5 on their machine: *"Je refuse la
 dérogation au contrôle officiel. Je demande une étude et une correction ciblée du comparateur ou du
@@ -6946,10 +6987,25 @@ accepted at the first *or second* byte of its string.
 |---|---|
 | **the object comparison**, at `23b5ba9` | **`IDENTICAL`, 359 objects, exit status 0**: 9 + 328 + 22 pairs, exactly two of them through the SDK's declared folder |
 | **the four checks beside it** | the same: 1 169 installed headers, 17 static libraries, clang 20.1.8, 374 normalised compile commands; no *NOT READ* |
-| **still awaited** | the M5 block run again as `513d04a` prints it, asked for by the owner to confirm R-134 and R-135. The comparator being the same, the object verdict does not depend on it |
-| **M3-D** | A+0107 built and its folder prepared, only the graphics plugin differing from A's over 389 files compared; session **R-W run**, nine private captures under analysis |
+| **the M5 block as `513d04a` prints it** | run read-only on the real builds the same evening: the same verdict, below. **R-134 and R-135 are confirmed**, within what these checks cover |
+| **M3-D** | A+0107 built and its folder prepared, only the graphics plugin differing from A's over 389 files compared; session **R-W run**, nine private captures: first results below |
 
 The figures are the ones this entry expected: 359 objects, two pairs through a declared folder.
+
+**The complete block of `513d04a`, on the real builds (REPORTED on 2026-12-23, not verified in the
+cloud)**: `IDENTICAL: 359 object(s)`, 9 + 328 + 22, two pairs through the SDK's paths, status 0, nothing on
+stderr; *installed headers: same* (1 169), *SDK static libraries: same* (17), *compiler and version: same*,
+*compile commands: same* (374). The eight intermediate commands returned 0; a folder that does not exist
+gave *NOT READ*, as it should; the builds were left intact. **The owner lifts the local reserve on M5.**
+
+**R-137 and R-138**: their tests were written after the counter-check, so no third party read them. The owner
+**accepts that residual reserve**, on two conditions: CI green, and the comparator kept identical. Both are
+checked in the closure file, §8.
+
+**M3-D, session R-W, on the A-candidate (REPORTED, first results)**: the depth storage defect is
+reproduced, *"189 pixels sur 189 concordants"*; the conversion is confirmed **off** in the nine captures;
+blur and haze are reproduced. A further pass is planned for the confetti and the missing scenes. This is the
+reference configuration alone: nothing is compared yet, and no cause is settled by it.
 
 The object comparison covers what the build **compiles**. What it links ready-made comes from the SDK: the
 static libraries are compared by hash, and the runtime library is the variable the mandates measure.

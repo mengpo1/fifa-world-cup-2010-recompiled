@@ -354,8 +354,9 @@ objects, and the four lines after it saying *same*.**
 
 **Result, REPORTED by the owner on 2026-12-23, not verified in the cloud**: at `23b5ba9`, `IDENTICAL` on
 359 objects, status 0, and the four checks the same, none *NOT READ*. The block above, whose last lines
-were corrected after that (R-134, R-135), is still to be run again to confirm them; the comparator is the
-same in both.
+were corrected after that (R-134, R-135), was then **run again complete, as `513d04a` prints it, with the
+same verdict** (REPORTED the same day): R-134 and R-135 are confirmed, and the owner lifts M5's local
+reserve (F-107). The comparator is the same in both.
 
 As M4, with `rexglue-sdk-candidate-a` and `--expect candidate-a`, in a **third** tree, under the
 authorisation F-096 gave and F-104 confirmed. Then the same scenes as M2's session R, judged the same way, **and compared

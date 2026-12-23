@@ -875,3 +875,14 @@ critical.**
 LOT-06's M8), has its protocol and instrumentation prepared locally; **its session has not been run**
 (REPORTED, 2026-12-21; F-102, C-5). Its results are to inform the choice between the local counter 0103
 and upstream's at the migration. **Open.**
+
+## M3-D, session R-W, 2026-12-23 — reported, NOT verified in the cloud; no status changes (F-107)
+
+The reference configuration (the A-candidate, conversion off), nine private captures. One configuration of
+four: it reproduces, it compares nothing.
+
+| Anomaly | What R-W adds (REPORTED) |
+|---|---|
+| `BUG-003a`, `BUG-003b` | haze and blur **reproduced** on the A-candidate, with the depth storage defect (189 pixels out of 189 agreeing), conversion confirmed off in the nine captures. Causation stays a **HYPOTHESIS** until S, P and PS are compared. **Open** |
+| `BUG-002` | nothing yet: the confetti are left to a further pass. **Open** |
+| the others | not mentioned in the report. **Open** |

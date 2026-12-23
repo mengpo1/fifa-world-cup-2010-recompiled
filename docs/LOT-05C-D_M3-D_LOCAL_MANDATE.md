@@ -14,8 +14,13 @@ or M4; only M5's build conforms here); M3-D itself stays without regeneration.
 cloud**: the M5 build's object comparison says `IDENTICAL` on 359 objects, and the headers, static
 libraries, compiler and compile commands are the same. No waiver was given. Also reported: A+0107's SDK
 built, `$PORTAD` prepared, only the graphics plugin differing from `$PORTA` over 389 files compared;
-session **R-W run**, its nine private captures under analysis. No result of M3-D is recorded here yet. Still
-awaited: M5's block run again as corrected since, to confirm R-134 and R-135.
+session **R-W run** on the A-candidate, nine private captures. M5's block, run again as corrected since,
+confirms R-134 and R-135.
+
+**R-W, first results (REPORTED on 2026-12-23, not verified in the cloud)**: the depth storage defect is
+reproduced, 189 pixels out of 189 agreeing; the conversion is confirmed off in the nine captures (§4.1);
+blur and haze are reproduced, as §2 expects of R. **Still to do for R**: a further pass, for the confetti and
+the missing scenes. S, P and PS are not reported: no comparison exists yet, and §7's table is not filled.
 
 The rules common to every local mandate apply (`docs/LOT-05C-B_LOCAL_MANDATES.md`, *Rules common to
 all of them*): the milestone, the current candidate's binaries and generated code, the saves and the

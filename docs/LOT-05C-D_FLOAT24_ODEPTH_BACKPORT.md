@@ -37,7 +37,7 @@
 | the pin | `bd833a2ab69d305f99ddf57418fc38ffec8af93d` (v0.10.1); the A-candidate = pin + 11 + `0101–0106` |
 | A-candidate | `rexglue-sdk-candidate-a`, **`/nix/store/8bsjj9irdrh4zlndr9497f5c55x7yaai-rexglue-sdk-0.10.1-candidate-a`** — the path LOT-05C-C recorded, **unchanged** and now recorded in `nix/candidate-sdk.json` (`candidate_a`) |
 | **A+0107** | `rexglue-sdk-candidate-a-depth`, `nix/rexglue-sdk-candidate-a-depth.nix`, patch `patches/rexglue-sdk-candidate-a-depth/0107-halve-shader-written-float24-depth-on-vulkan.patch` — **this lot** |
-| **local mandate M3-D** | `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` — authorised (F-101); session R-W run by the owner (reported on 2026-12-23, not verified in the cloud), the rest not reported |
+| **local mandate M3-D** | `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` — authorised (F-101); session R-W run by the owner, first results in the mandate (reported on 2026-12-23, not verified in the cloud), the rest not reported |
 | decisions | F-100 (this lot), **F-101** (the owner's arbitrages D-1 to D-4, 2026-12-21 evening) |
 
 ---
@@ -359,8 +359,9 @@ the plugin is loaded from the executable's folder (`src/system/gpu_plugin_loader
 shows A and A+0107 differ **in code and data** in that file alone (ESTABLISHED); that A's folder
 with that one file replaced runs as an A+0107 port is **inferred** from the source and the dynamic
 loader (the plugin reuses the `librexruntime.so` already loaded from A, identical in code), and checked
-at run time by the mandate's step 3.4. M3-D therefore requires a port **already built against A** (M4/M5, under F-096's own
-condition); if none exists, it is built as M5/M4 under F-096 (D-5, F-104, mandate step 1.2b).
+at run time by the mandate's step 3.4. M3-D therefore requires a port **already built against A** (LOT-05C's M5, under F-096's own
+condition; an M4 build links the diagnostic variant and does not serve); if none exists, it is built as
+M5 under F-096 (D-5, F-104, mandate step 1.2b).
 
 The launcher now passes the setting **by default** (owner, D-3): every session states it, twice and
 in agreement (`DEPTH_CONVERT` and the explicit flag), and the capture shows which value was in force.
@@ -423,7 +424,7 @@ generator. The owner chose **(a), with conditions**: F-096 is explicitly confirm
 the M4/M5 builds despite F-102's general ban on new regeneration, **strictly limited to the
 A-candidate and to F-096's initial conditions**. Before any build, the existence of a port already
 built against A is checked locally (mandate step 1.2); a conforming one is **reused**; otherwise the
-build is made as M5 or M4, in a **new isolated folder**, the current candidate kept whole, with the
+build is made, for M3-D as M5 only (mandate step 1.2b), in a **new isolated folder**, the current candidate kept whole, with the
 generated trees and the object code compared as planned, and **any unexpected difference stops the
 procedure** for a diagnosis (mandate step 1.2b). M3-D itself stays without regeneration; no extension
 of F-096 to A+0107, B or C; no substitution in the current candidate.

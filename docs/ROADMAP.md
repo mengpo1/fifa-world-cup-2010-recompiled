@@ -213,8 +213,8 @@ private, post anything to the upstream developers, open a side project, or merge
 | | |
 |---|---|
 | **M5, on the owner's machine** | **built** (reported): generated trees `IDENTICAL`, no undefined symbol. The object comparison first answered `DIFFERENT` for a cause that was in the mandate and the tool, both corrected in the cloud, the owner refusing a waiver. **It now answers `IDENTICAL` on 359 objects**, headers, static libraries, compiler and commands the same (reported on 2026-12-23, not verified in the cloud) |
-| **M3-D, on the owner's machine** | no longer blocked by it. A+0107 built, its folder prepared, session R-W run, captures under analysis (reported); no result yet |
-| **next, on the owner's machine** | the M5 block of `docs/LOT-05C-B_LOCAL_MANDATES.md` once more, as corrected since, to confirm R-134 and R-135; the rest of M3-D |
+| **M3-D, on the owner's machine** | no longer blocked by it. A+0107 built, its folder prepared, session R-W run on the A-candidate (reported): depth storage defect, blur and haze reproduced, conversion confirmed off in nine captures. Nothing compared yet |
+| **next, on the owner's machine** | M3-D: a further pass of R for the confetti and the missing scenes, then the other runs. The M5 block run again confirmed R-134 and R-135; **M5's local reserve is lifted** (reported) |
 
 ### State on 2026-12-21, evening — LOT-05C-D's arbitrages (F-101)
 
@@ -222,7 +222,8 @@ private, post anything to the upstream developers, open a side project, or merge
 |---|---|
 | **decided** | D-1 M3-D authorised (R, S, P, PS), without regeneration; D-2 A+0107 separate, A reproducible until macOS and Windows; D-3 the setting off in the candidates, imposed explicitly in every M3-D session (the local launcher now defaults to on); D-4 no extension of F-096. M3-B-G abandoned; M2-F postponed; 0104 kept in A |
 | **prepared for the owner's machine, not run at that date** | **M3-D**, executable: `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md`. It builds nothing: A+0107's folder is A's with the GPU plugin replaced |
-| **D-5, decided (F-104)** | M3-D needs a port already built against A: reused if one conforms; otherwise built as M5/M4 under F-096, which the owner confirmed still applies (A only, F-096's initial conditions), in a new isolated folder, generated trees and object code compared, stop on any unexpected difference. Nothing waits on the owner for LOT-05C-D but the local runs |
+| **D-5, decided (F-104)** | M3-D needs a port already built against A: reused if one conforms; otherwise built as M5 (an M4 build does not serve M3-D) under F-096, which the owner confirmed still applies (A only, F-096's initial conditions), in a new isolated folder, generated trees and object code compared, stop on any unexpected difference. Nothing waits on the owner for LOT-05C-D but the local runs. |
+| **pull requests nº 3 to nº 9** | closure file submitted: `docs/LOT-05C_CLOSURE_PR3-7.md` (F-106). **Waiting on the owner**: the merges |
 | **the anomalies** | **all open**; `BUG-003` followed as `BUG-003a` (haze) and `BUG-003b` (blur, depth of field) |
 
 ### State on 2026-12-21, later — LOT-05C-D (F-100)
