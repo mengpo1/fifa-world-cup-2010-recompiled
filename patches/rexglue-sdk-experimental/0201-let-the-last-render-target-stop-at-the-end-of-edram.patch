@@ -1,0 +1,112 @@
+EXPERIMENTAL, outside the A-candidate (LOT-05C, owner decision of 2026-12-13): an init-only
+setting, edram_wrap_render_targets, that lets the EDRAM range of the last render target of a draw
+stop at the end of EDRAM instead of wrapping round to the base of the first one. Its default, true,
+is the SDK's behaviour, so the patch changes nothing unless the setting is turned off; it is not to
+be turned off before the owner authorises it. Idea from camillerobin/wc10-recomp-android's vendored
+SDK (BSD 3-Clause); not upstream. Adds one test of the pure end-of-range function.
+
+diff --git a/src/graphics/pipeline/render_target/cache.cpp b/src/graphics/pipeline/render_target/cache.cpp
+index 953c5fd4..ff081395 100644
+--- a/src/graphics/pipeline/render_target/cache.cpp
++++ b/src/graphics/pipeline/render_target/cache.cpp
+@@ -28,6 +28,15 @@
+ #include <rex/logging.h>
+ #include <rex/math.h>
+ 
++#include "edram_wrap.h"
++
++// EXPERIMENTAL (patch 0201 of the 2010 FIFA World Cup port, LOT-05C; see edram_wrap.h). true is
++// the SDK's behaviour, and the default: nothing changes unless it is set to false.
++REXCVAR_DEFINE_BOOL(edram_wrap_render_targets, true, "GPU",
++                    "Let the used range of the last render target wrap round the end of EDRAM to "
++                    "the base of the first one (experimental: false stops it at the end of EDRAM)")
++    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
++
+ REXCVAR_DEFINE_BOOL(mrt_edram_used_range_clamp_to_min, true, "GPU",
+                     "Clamp MRT EDRAM used range to minimum");
+ 
+@@ -654,7 +663,9 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
+                                             rt_max_distance_tiles_at_64bpp >> (rt_is_64bpp ^ 1)),
+                                    ((i + 1 < edram_bases_sorted_count)
+                                         ? edram_bases_sorted[i + 1].first
+-                                        : (xenos::kEdramTileCount + edram_bases_sorted[0].first)) -
++                                        : LastRenderTargetEndTiles(
++                                              edram_bases_sorted[0].first,
++                                              REXCVAR_GET(edram_wrap_render_targets))) -
+                                        rt_base);
+   }
+ 
+diff --git a/src/graphics/pipeline/render_target/edram_wrap.h b/src/graphics/pipeline/render_target/edram_wrap.h
+new file mode 100644
+index 00000000..a39bba32
+--- /dev/null
++++ b/src/graphics/pipeline/render_target/edram_wrap.h
+@@ -0,0 +1,28 @@
++/**
++ * Where the EDRAM range of the last render target of a draw may end.
++ *
++ * EXPERIMENTAL, added by the 2010 FIFA World Cup port, LOT-05C, as patch 0201 (outside the
++ * A-candidate). The idea is camillerobin/wc10-recomp-android's (their vendored SDK's
++ * `edram_wrap_render_targets`, BSD 3-Clause), which on the same edition of the game reported black
++ * half-time, replay and training-ground screens fixed by turning the wrap off. It is not upstream.
++ *
++ * With wrapping (the SDK's behaviour, and the default of the setting), the last render target may
++ * extend past the end of EDRAM round to the base of the first one; without it, it stops at the end
++ * of EDRAM, so a draw whose extent is overestimated does not claim the tiles of a render target at
++ * the start of EDRAM.
++ */
++
++#pragma once
++
++#include <cstdint>
++
++#include <rex/graphics/xenos.h>
++
++namespace rex::graphics {
++
++/** The exclusive end, in tiles, of the range the last render target may use. */
++constexpr uint32_t LastRenderTargetEndTiles(uint32_t first_base_tiles, bool wrap) {
++  return wrap ? xenos::kEdramTileCount + first_base_tiles : xenos::kEdramTileCount;
++}
++
++}  // namespace rex::graphics
+diff --git a/tests/unit/CMakeLists.txt b/tests/unit/CMakeLists.txt
+index 25627577..a3f14953 100644
+--- a/tests/unit/CMakeLists.txt
++++ b/tests/unit/CMakeLists.txt
+@@ -18,6 +18,7 @@ add_executable(unit_tests
+     system/function_dispatcher_test.cpp
+     input/input_assignment_test.cpp
+     codegen/codegen_writer_test.cpp
++    graphics/edram_wrap_test.cpp
+     codegen/output_partition_test.cpp
+     codegen/output_stamp_test.cpp
+ )
+diff --git a/tests/unit/graphics/edram_wrap_test.cpp b/tests/unit/graphics/edram_wrap_test.cpp
+new file mode 100644
+index 00000000..409dae0a
+--- /dev/null
++++ b/tests/unit/graphics/edram_wrap_test.cpp
+@@ -0,0 +1,22 @@
++/**
++ * @file        edram_wrap_test.cpp
++ * @brief       The end of the last render target's EDRAM range, with and without wrapping.
++ *              EXPERIMENTAL patch 0201 of the 2010 FIFA World Cup port, LOT-05C.
++ *              The setting's default (true, the SDK's behaviour) is checked on the source by
++ *              tools/check_candidate_a.py experimental, as unit_tests does not link the GPU library.
++ * @license     BSD 3-Clause License
++ */
++
++#include <catch2/catch_test_macros.hpp>
++
++#include "graphics/pipeline/render_target/edram_wrap.h"
++
++TEST_CASE("edram wrap: with wrapping the last render target may reach the first one's base",
++          "[graphics][edram_wrap]") {
++  using rex::graphics::LastRenderTargetEndTiles;
++  using rex::graphics::xenos::kEdramTileCount;
++  CHECK(LastRenderTargetEndTiles(0, true) == kEdramTileCount);
++  CHECK(LastRenderTargetEndTiles(675, true) == kEdramTileCount + 675);
++  CHECK(LastRenderTargetEndTiles(0, false) == kEdramTileCount);
++  CHECK(LastRenderTargetEndTiles(675, false) == kEdramTileCount);  // stops at the end of EDRAM
++}

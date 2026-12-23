@@ -1,0 +1,485 @@
+Back-port of upstream ReXGlue 48846eeb (v0.11.0, Tom Clay, BSD 3-Clause): remove shared
+memory names left behind by dead processes. Declared in a private header instead of the public
+rex/memory/virtual_memory.h, because this version's matching public header is in the generated
+code's include closure. Windows keeps its old naming. Narrower than upstream (reserve R-43): only
+the exact form <prefix><pid>_<16 lowercase hex digits> is recognised, a name is removed only when
+its process is known to be dead (kill gives ESRCH; any other answer keeps it), and a refused
+removal stops nothing. PID namespaces and PID reuse limit what "dead" means: see the header.
+Adds five tests (LOT-05C, arbitrage 10).
+
+diff --git a/src/core/CMakeLists.txt b/src/core/CMakeLists.txt
+index 1ddafd08..0b52dddc 100644
+--- a/src/core/CMakeLists.txt
++++ b/src/core/CMakeLists.txt
+@@ -12,6 +12,7 @@ add_library(rexcore OBJECT
+     filesystem.cpp
+     filesystem_wildcard.cpp
+     hash.cpp
++    stale_file_mappings.cpp
+     logging.cpp
+     memory.cpp
+     mutex.cpp
+diff --git a/src/core/stale_file_mappings.cpp b/src/core/stale_file_mappings.cpp
+new file mode 100644
+index 00000000..a44f9bd6
+--- /dev/null
++++ b/src/core/stale_file_mappings.cpp
+@@ -0,0 +1,118 @@
++/**
++ * Back-port of upstream ReXGlue 48846eeb (v0.11.0, BSD 3-Clause) by the 2010 FIFA World Cup port,
++ * LOT-05C. See stale_file_mappings.h.
++ */
++
++#include "stale_file_mappings.h"
++
++#include <charconv>
++#include <cerrno>
++#include <filesystem>
++#include <random>
++#include <system_error>
++
++#include <fmt/format.h>
++
++#include <rex/platform.h>
++
++#if REX_PLATFORM_WIN32
++#include <process.h>
++#else
++#include <signal.h>
++#include <sys/mman.h>
++#include <unistd.h>
++#endif
++
++namespace rex::memory {
++
++std::string CreateFileMappingName(std::string_view prefix) {
++  std::random_device random;
++#if REX_PLATFORM_WIN32
++  const int process_id = _getpid();
++#else
++  const int process_id = static_cast<int>(getpid());
++#endif
++  return fmt::format("{}{}_{:08x}{:08x}", prefix, process_id, random(), random());
++}
++
++bool ParseFileMappingName(std::string_view name, std::string_view prefix, int* process_id) {
++  if (!name.starts_with(prefix)) {
++    return false;
++  }
++  name.remove_prefix(prefix.size());
++  const size_t underscore = name.find('_');
++  if (underscore == std::string_view::npos || underscore == 0 || underscore > 10) {
++    return false;
++  }
++  const std::string_view digits = name.substr(0, underscore);
++  if (digits[0] == '0') {
++    return false;  // CreateFileMappingName never writes a leading zero
++  }
++  for (const char c : digits) {
++    if (c < '0' || c > '9') {
++      return false;
++    }
++  }
++  int value = 0;
++  const auto parsed = std::from_chars(digits.data(), digits.data() + digits.size(), value);
++  if (parsed.ec != std::errc() || parsed.ptr != digits.data() + digits.size() || value <= 0) {
++    return false;
++  }
++  const std::string_view hex = name.substr(underscore + 1);
++  if (hex.size() != 16) {
++    return false;
++  }
++  for (const char c : hex) {
++    if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) {
++      return false;
++    }
++  }
++  if (process_id) {
++    *process_id = value;
++  }
++  return true;
++}
++
++size_t RemoveStaleFileMappingsIn(const std::filesystem::path& folder, std::string_view prefix,
++                                 ProcessProbe probe, NameRemover remove) {
++  size_t removed = 0;
++  std::error_code error;
++  std::filesystem::directory_iterator it(folder, error);
++  for (; !error && it != std::filesystem::directory_iterator(); it.increment(error)) {
++    const std::string name = it->path().filename().string();
++    int process_id = 0;
++    if (!ParseFileMappingName(name, prefix, &process_id)) {
++      continue;
++    }
++    if (probe(process_id) != ProcessState::kDead) {
++      continue;
++    }
++    if (remove(folder, name) == 0) {
++      ++removed;
++    }
++  }
++  return removed;
++}
++
++ProcessState ClassifyKill(int result, int error) {
++  if (result == 0) {
++    return ProcessState::kAlive;
++  }
++  return error == ESRCH ? ProcessState::kDead : ProcessState::kUnknown;
++}
++
++void RemoveStaleFileMappings([[maybe_unused]] std::string_view prefix) {
++#if REX_PLATFORM_LINUX && !REX_PLATFORM_ANDROID
++  RemoveStaleFileMappingsIn(
++      "/dev/shm", prefix,
++      [](int process_id) {
++        const int result = kill(process_id, 0);
++        return ClassifyKill(result, result == 0 ? 0 : errno);
++      },
++      [](const std::filesystem::path&, const std::string& name) {
++        return shm_unlink(("/" + name).c_str()) == 0 ? 0 : errno;
++      });
++#endif
++}
++
++}  // namespace rex::memory
+diff --git a/src/core/stale_file_mappings.h b/src/core/stale_file_mappings.h
+new file mode 100644
+index 00000000..adadeb51
+--- /dev/null
++++ b/src/core/stale_file_mappings.h
+@@ -0,0 +1,70 @@
++/**
++ * Shared memory names left in /dev/shm by processes that died without closing their mapping.
++ *
++ * Back-port of upstream ReXGlue 48846eeb (v0.11.0, "fix(memory): remove shared memory names left
++ * behind by dead processes", BSD 3-Clause, the same licence as this SDK) by the 2010 FIFA World Cup
++ * port, LOT-05C (arbitrage 10 of the owner). Upstream declares these two functions in the public
++ * header rex/memory/virtual_memory.h; at this SDK version the matching header (rex/memory/utils.h)
++ * is one the generated code includes, so they are declared here, privately, instead: nothing the
++ * generated code sees changes.
++ *
++ * At this version the backing object of the guest address space is named
++ * "xenia_memory_<host ticks>" and is unlinked only when the Memory object is destroyed, so a process
++ * that ends any other way leaves it behind. With this back-port its name carries the process id,
++ * and at start-up the names of that exact form whose process no longer exists are removed. Names of
++ * the old form, which carry no process id, and names of any other form are never touched.
++ */
++
++#pragma once
++
++#include <string>
++#include <string_view>
++
++#include <cstddef>
++#include <filesystem>
++
++namespace rex::memory {
++
++/** "<prefix><decimal pid>_<16 lowercase hex digits>". */
++std::string CreateFileMappingName(std::string_view prefix);
++
++/**
++ * True, with the process id in `*process_id`, only when `name` is exactly what
++ * CreateFileMappingName(prefix) makes: the prefix, a decimal process id greater than zero with no
++ * sign and no leading zero, an underscore, and exactly 16 lowercase hexadecimal digits, then
++ * nothing. Every other name is not this SDK's and is never removed.
++ */
++bool ParseFileMappingName(std::string_view name, std::string_view prefix, int* process_id);
++
++/** What can be said of a process id. Only kDead lets a name be removed. */
++enum class ProcessState { kAlive, kDead, kUnknown };
++using ProcessProbe = ProcessState (*)(int process_id);
++
++/**
++ * What kill(pid, 0) said, as a ProcessState: a result of 0 is alive; -1 with ESRCH is dead; -1 with
++ * anything else (EPERM: a process of another user; EINVAL) is unknown, so the name is kept.
++ */
++ProcessState ClassifyKill(int result, int error);
++/** Removes one name; returns 0, or the errno of the failure. */
++using NameRemover = int (*)(const std::filesystem::path& folder, const std::string& name);
++
++/**
++ * Removes, in `folder`, every name ParseFileMappingName accepts whose process `probe` says is
++ * dead. A name whose removal fails (for instance EACCES, a name of another user) is left as it is
++ * and the others are still examined. Returns how many names were removed. Never throws.
++ */
++size_t RemoveStaleFileMappingsIn(const std::filesystem::path& folder, std::string_view prefix,
++                                 ProcessProbe probe, NameRemover remove);
++
++/**
++ * Linux only: RemoveStaleFileMappingsIn("/dev/shm", prefix) with kill(pid, 0) as the probe --
++ * ESRCH is dead, success is alive, anything else (EPERM: a process of another user) is unknown and
++ * keeps the name -- and shm_unlink as the remover. Elsewhere it does nothing.
++ *
++ * Limits: a process id is read in this process's PID namespace, so a live process of another
++ * namespace can look dead and lose its name; and a dead process whose id has been reused by a live
++ * one keeps its name until that one ends. Neither harms this process.
++ */
++void RemoveStaleFileMappings(std::string_view prefix);
++
++}  // namespace rex::memory
+diff --git a/src/system/xmemory.cpp b/src/system/xmemory.cpp
+index 1b3dc73d..e6ff6bad 100644
+--- a/src/system/xmemory.cpp
++++ b/src/system/xmemory.cpp
+@@ -19,6 +19,8 @@
+ 
+ #include <fmt/format.h>
+ 
++#include "../core/stale_file_mappings.h"
++
+ #include <rex/assert.h>
+ #include <rex/chrono/clock.h>
+ #include <rex/cvar.h>
+@@ -132,7 +134,14 @@ Memory::~Memory() {
+ }
+ 
+ bool Memory::Initialize() {
++#if REX_PLATFORM_WIN32
+   file_name_ = fmt::format("xenia_memory_{}", chrono::Clock::QueryHostTickCount());
++#else
++  // Back-port of upstream 48846eeb (LOT-05C of the port): the name carries the process id, and the
++  // names left behind by processes that no longer exist are removed first.
++  rex::memory::RemoveStaleFileMappings("xenia_memory_");
++  file_name_ = rex::memory::CreateFileMappingName("xenia_memory_");
++#endif
+ 
+   // Create main page file-backed mapping. This is all reserved but
+   // uncommitted (so it shouldn't expand page file).
+diff --git a/tests/unit/CMakeLists.txt b/tests/unit/CMakeLists.txt
+index 25627577..82d193f2 100644
+--- a/tests/unit/CMakeLists.txt
++++ b/tests/unit/CMakeLists.txt
+@@ -15,6 +15,7 @@ add_executable(unit_tests
+     ppc/stack_test.cpp
+     system/guest_path_test.cpp
+     system/achievement_manager_test.cpp
++    memory/stale_file_mappings_test.cpp
+     system/function_dispatcher_test.cpp
+     input/input_assignment_test.cpp
+     codegen/codegen_writer_test.cpp
+diff --git a/tests/unit/memory/stale_file_mappings_test.cpp b/tests/unit/memory/stale_file_mappings_test.cpp
+new file mode 100644
+index 00000000..88039175
+--- /dev/null
++++ b/tests/unit/memory/stale_file_mappings_test.cpp
+@@ -0,0 +1,218 @@
++/**
++ * @file        stale_file_mappings_test.cpp
++ * @brief       The names of shared memory objects left behind by dead processes. Adapted from the
++ *              test of upstream ReXGlue 48846eeb (BSD 3-Clause) by the 2010 FIFA World Cup port,
++ *              LOT-05C, with the cases this port needs: the old name form, which carries no process
++ *              id, is never touched.
++ * @license     BSD 3-Clause License
++ */
++
++#include <catch2/catch_test_macros.hpp>
++
++#include <cerrno>
++#include <filesystem>
++#include <fstream>
++#include <random>
++#include <string>
++
++#include <fmt/format.h>
++
++#include <rex/memory/utils.h>
++#include <rex/platform.h>
++
++#include "core/stale_file_mappings.h"
++
++#if REX_PLATFORM_LINUX && !REX_PLATFORM_ANDROID
++#include <fcntl.h>
++#include <sys/mman.h>
++#include <sys/wait.h>
++#include <unistd.h>
++
++namespace {
++
++unsigned ReapedProcessID() {
++  const pid_t child = fork();
++  if (child == 0) {
++    _exit(0);
++  }
++  int status = 0;
++  waitpid(child, &status, 0);
++  return static_cast<unsigned>(child);
++}
++
++bool Exists(const std::string& name) {
++  const int fd = shm_open(("/" + name).c_str(), O_RDONLY, 0);
++  if (fd < 0) {
++    return false;
++  }
++  close(fd);
++  return true;
++}
++
++bool Create(const std::string& name) {
++  const int fd = shm_open(("/" + name).c_str(), O_RDWR | O_CREAT | O_EXCL, 0600);
++  if (fd < 0) {
++    return false;
++  }
++  close(fd);
++  return true;
++}
++
++void Remove(const std::string& name) { shm_unlink(("/" + name).c_str()); }
++
++}  // namespace
++
++TEST_CASE("stale file mappings: a new name puts the process id after the prefix",
++          "[memory][file_mapping]") {
++  const std::string name = rex::memory::CreateFileMappingName("rex_name_test_");
++  CHECK(name.starts_with(fmt::format("rex_name_test_{}_", static_cast<int>(getpid()))));
++  CHECK(name.size() == fmt::format("rex_name_test_{}_", static_cast<int>(getpid())).size() + 16);
++  CHECK(name != rex::memory::CreateFileMappingName("rex_name_test_"));
++  int process_id = 0;
++  CHECK(rex::memory::ParseFileMappingName(name, "rex_name_test_", &process_id));
++  CHECK(process_id == static_cast<int>(getpid()));
++}
++
++TEST_CASE("stale file mappings: only the names of dead processes are removed",
++          "[memory][file_mapping]") {
++  const std::string prefix =
++      fmt::format("rex_stale_test_{:08x}_", static_cast<unsigned>(std::random_device{}()));
++  const std::string dead = fmt::format("{}{}_{:016x}", prefix, ReapedProcessID(), 0x0123456789abcdefull);
++  // A dead process, but a name of another form: not this SDK's, kept.
++  const std::string dead_malformed = fmt::format("{}{}_dead", prefix, ReapedProcessID());
++  const std::string live = rex::memory::CreateFileMappingName(prefix);
++  const std::string other = fmt::format("rex_other_test_{}_x", ReapedProcessID());
++  // The form this SDK used until now: host ticks, no process id, no underscore after the digits.
++  const std::string old_form = fmt::format("{}{}", prefix, 123456789012ull);
++  // A process id too large to be one, and a process that exists but may not be ours (pid 1).
++  const std::string too_large = fmt::format("{}99999999999999999999_x", prefix);
++  const std::string init = fmt::format("{}1_{:016x}", prefix, 0xfedcba9876543210ull);
++  const std::string no_digits = fmt::format("{}_x", prefix);
++
++  for (const auto* name : {&dead, &dead_malformed, &live, &other, &old_form, &too_large, &init, &no_digits}) {
++    REQUIRE(Create(*name));
++  }
++
++  rex::memory::RemoveStaleFileMappings(prefix);
++
++  CHECK_FALSE(Exists(dead));
++  CHECK(Exists(dead_malformed));
++  CHECK(Exists(live));
++  CHECK(Exists(other));
++  CHECK(Exists(old_form));
++  CHECK(Exists(too_large));
++  CHECK(Exists(init));
++  CHECK(Exists(no_digits));
++
++  for (const auto* name : {&dead, &dead_malformed, &live, &other, &old_form, &too_large, &init, &no_digits}) {
++    Remove(*name);
++  }
++}
++
++#endif
++
++namespace {
++
++using rex::memory::ProcessState;
++
++ProcessState Probe(int process_id) {
++  switch (process_id) {
++    case 100:
++      return ProcessState::kAlive;
++    case 200:
++      return ProcessState::kUnknown;  // kill() said EPERM: a process of another user
++    default:
++      return ProcessState::kDead;
++  }
++}
++
++// Refuses the first name it is asked to remove, whichever it is (the order of a directory listing
++// is unspecified), as a name of another user would be refused, and removes the others. So when two
++// names are removed, at least two removals were attempted after a refusal.
++std::string g_refused;
++int RefuseFirst(const std::filesystem::path& folder, const std::string& name) {
++  if (g_refused.empty()) {
++    g_refused = name;
++    return EACCES;
++  }
++  std::error_code error;
++  return std::filesystem::remove(folder / name, error) ? 0 : ENOENT;
++}
++
++}  // namespace
++
++TEST_CASE("stale file mappings: only the exact form of a name is recognised",
++          "[memory][file_mapping]") {
++  const std::string p = "xenia_memory_";
++  int pid = 0;
++  CHECK(rex::memory::ParseFileMappingName(p + "4242_0123456789abcdef", p, &pid));
++  CHECK(pid == 4242);
++  for (const char* tail : {
++           "4242_0123456789ABCDEF",    // uppercase
++           "4242_0123456789abcde",     // 15 digits
++           "4242_0123456789abcdef0",   // 17 digits
++           "4242_0123456789abcdeg",    // not hexadecimal
++           "4242_0123456789abcdef.x",  // something after
++           "04242_0123456789abcdef",   // a leading zero
++           "0_0123456789abcdef",       // pid 0
++           "-1_0123456789abcdef",      // a sign
++           "+42_0123456789abcdef",     // a sign
++           "99999999999_0123456789abcdef",  // too large for a pid
++           "_0123456789abcdef",        // no pid
++           "4242",                     // no underscore
++           "4242_",                    // nothing after it
++           "123456789012",             // the pin's old form: host ticks
++           "42 _0123456789abcdef",     // a space
++       }) {
++    INFO(tail);
++    CHECK_FALSE(rex::memory::ParseFileMappingName(p + tail, p, &pid));
++  }
++  CHECK_FALSE(rex::memory::ParseFileMappingName("other_4242_0123456789abcdef", p, &pid));
++}
++
++TEST_CASE("stale file mappings: live and unknown processes keep their names, and a refused removal stops nothing",
++          "[memory][file_mapping]") {
++  const std::filesystem::path folder =
++      std::filesystem::temp_directory_path() /
++      fmt::format("rex_stale_folder_{:08x}", static_cast<unsigned>(std::random_device{}()));
++  std::filesystem::create_directories(folder);
++  const std::string p = "xenia_memory_";
++  const std::string hex = "_0123456789abcdef";
++  const std::string live = p + "100" + hex;
++  const std::string unknown = p + "200" + hex;
++  const std::string dead_a = p + "300" + hex;
++  const std::string dead_b = p + "400" + hex;
++  const std::string dead_c = p + "500" + hex;
++  const std::string malformed = p + "600_dead";
++  for (const auto* name : {&live, &unknown, &dead_a, &dead_b, &dead_c, &malformed}) {
++    std::ofstream(folder / *name).put('x');
++  }
++
++  g_refused.clear();
++  const size_t removed = rex::memory::RemoveStaleFileMappingsIn(folder, p, &Probe, &RefuseFirst);
++
++  // Only dead names were offered for removal; the first was refused, the two others removed.
++  CHECK(removed == 2);
++  CHECK(std::filesystem::exists(folder / live));
++  CHECK(std::filesystem::exists(folder / unknown));
++  CHECK(std::filesystem::exists(folder / malformed));
++  REQUIRE((g_refused == dead_a || g_refused == dead_b || g_refused == dead_c));
++  for (const auto* name : {&dead_a, &dead_b, &dead_c}) {
++    INFO(*name);
++    CHECK(std::filesystem::exists(folder / *name) == (*name == g_refused));
++  }
++
++  // A folder that does not exist is not an error.
++  CHECK(rex::memory::RemoveStaleFileMappingsIn(folder / "absent", p, &Probe, &RefuseFirst) == 0);
++  std::filesystem::remove_all(folder);
++}
++
++TEST_CASE("stale file mappings: only ESRCH from kill makes a process dead",
++          "[memory][file_mapping]") {
++  using rex::memory::ClassifyKill;
++  using rex::memory::ProcessState;
++  CHECK(ClassifyKill(0, 0) == ProcessState::kAlive);
++  CHECK(ClassifyKill(-1, ESRCH) == ProcessState::kDead);
++  CHECK(ClassifyKill(-1, EPERM) == ProcessState::kUnknown);  // a process of another user
++  CHECK(ClassifyKill(-1, EINVAL) == ProcessState::kUnknown);
++}
