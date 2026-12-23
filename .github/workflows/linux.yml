@@ -98,6 +98,19 @@ jobs:
       - name: The A-candidate leaves the eleven-patch SDK where it was
         run: python3 tools/check_candidate_a.py evaluate
 
+      # LOT-05C-D's patch 0107, the float24 oDepth halving back-ported from upstream aee7113c,
+      # kept outside the A-candidate's own patch list (nix/rexglue-sdk-candidate-a-depth.nix): it
+      # is held to the A-candidate's rule, then to a narrower one -- the three files of the
+      # back-port and nothing else -- and adding it must not move the A-candidate's store path.
+      - name: Patch 0107 touches only the SDK's runtime and tests
+        run: python3 tools/check_candidate_a.py patches --dir patches/rexglue-sdk-candidate-a-depth
+
+      - name: Patch 0107 is the narrow back-port, and nothing more of aee7113c
+        run: python3 tools/check_depth_fix.py patch
+
+      - name: A+0107 leaves the A-candidate where it was
+        run: python3 tools/check_depth_fix.py evaluate
+
       # The derivation's own checkPhase runs ctest and then tools/check_ctest.py against
       # the console log, the JUnit report and ctest's exit code: 1 682 tests, 1 673 passed,
       # the five known upstream failures by name, 4 skipped. Any other outcome fails here.
@@ -261,6 +274,36 @@ jobs:
 
       - name: What was built is that variant, by its own record
         run: python3 tools/check_sdk_variant.py --sdk result-candidate --expect ${{ matrix.variant }}
+
+  # LOT-05C-D: the A-candidate and A+0107 built side by side. A+0107's checkPhase runs the
+  # A-candidate's checks, then requires the five tests 0107 adds by name; its source is checked for
+  # the halving before anything is compiled. The two installed trees are then compared file by
+  # file: only the Xenos GPU module and the build's own records may differ, so the code generator,
+  # the runtime, the headers and the templates are shown untouched by 0107. The same rule as above:
+  # no retry in this workflow; one re-run by hand for F-042 alone.
+  candidate-a-depth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: The A-candidate builds, and its test run is complete
+        run: nix build .#rexglue-sdk-candidate-a -L --out-link result-candidate-a
+
+      - name: A+0107 builds, and its test run is complete
+        run: nix build .#rexglue-sdk-candidate-a-depth -L --out-link result-candidate-a-depth
+
+      - name: Each is what it should be, by its own record
+        run: |
+          python3 tools/check_sdk_variant.py --sdk result-candidate-a --expect candidate-a
+          python3 tools/check_sdk_variant.py --sdk result-candidate-a-depth --expect candidate-a-depth
+
+      - name: A and A+0107 install the same files except the GPU module and the records
+        run: python3 tools/check_depth_fix.py installed --base result-candidate-a --variant result-candidate-a-depth
 
   # LOT-05C's B-candidate: upstream ReXGlue v0.14.0 as released, independent of the pin and of
   # the A-candidate (docs/LOT-05C-B_IMPLEMENTATION.md §6). Its checkPhase checks its own test run

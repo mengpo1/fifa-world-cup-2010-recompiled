@@ -208,6 +208,24 @@ private, post anything to the upstream developers, open a side project, or merge
 
 ## LOT-05C — The graphics, sound and save anomalies  *(the owner's insertion of 2026-12-10, broadened 2026-12-11; all eight anomalies in its scope since LOT-05B's closure, F-090; **LOT-05C-A submitted (F-092), its arbitrages validated (F-093), LOT-05C-B under way (F-094, F-095)**)*
 
+### State on 2026-12-21, evening — LOT-05C-D's arbitrages (F-101)
+
+| | |
+|---|---|
+| **decided** | D-1 M3-D authorised (R, S, P, PS), without regeneration; D-2 A+0107 separate, A reproducible until macOS and Windows; D-3 the setting off in the candidates, imposed explicitly in every M3-D session (the local launcher now defaults to on); D-4 no extension of F-096. M3-B-G abandoned; M2-F postponed; 0104 kept in A |
+| **prepared for the owner's machine, not run** | **M3-D**, executable: `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md`. It builds nothing: A+0107's folder is A's with the GPU plugin replaced |
+| **D-5, decided (F-104)** | M3-D needs a port already built against A: reused if one conforms; otherwise built as M5/M4 under F-096, which the owner confirmed still applies (A only, F-096's initial conditions), in a new isolated folder, generated trees and object code compared, stop on any unexpected difference. Nothing waits on the owner for LOT-05C-D but the local runs |
+| **the anomalies** | **all open**; `BUG-003` followed as `BUG-003a` (haze) and `BUG-003b` (blur, depth of field) |
+
+### State on 2026-12-21, later — LOT-05C-D (F-100)
+
+| | |
+|---|---|
+| **LOT-05C-D, done in the cloud** | patch **0107** (the float24 oDepth halving of upstream `aee7113c`, that hunk only) and the variant **A+0107** (`rexglue-sdk-candidate-a-depth`) beside the unchanged A-candidate; A rebuilt (1 698 / 1 689 / 5 / 4), A+0107 built on the committed tree (`r9jhp92k…`, 1 703 / 1 694 / 5 / 4), the installed trees identical but for the GPU module; a CI job: `docs/LOT-05C-D_FLOAT24_ODEPTH_BACKPORT.md`. Its own draft pull request, targeting PR nº 5's branch; PR nº 1, 3, 4 and 5 untouched |
+| **prepared for the owner's machine, not run** | **M3-D**: A, A with the setting, A+0107, A+0107 with the setting, on M3-B-R's scenes — no regeneration needed |
+| **waiting on the owner** | D-1 to D-4 (that dossier §13), and everything listed for LOT-05C-C below |
+| **the anomalies** | **`BUG-001` to `BUG-008` all open** |
+
 ### State on 2026-12-21 — LOT-05C-C (F-098, F-099); the 2026-12-13 state below is kept as it was
 
 | | |

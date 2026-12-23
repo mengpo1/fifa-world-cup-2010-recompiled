@@ -1,0 +1,326 @@
+Back-port of the float24 oDepth halving of upstream ReXGlue aee7113c (#794, 2026-12-18, Rien G,
+co-authored by Tom; BSD 3-Clause), and of that hunk only: on host render targets, a pixel shader
+that writes depth (oDepth) to a float24 (D24FS8) target has its depth scaled from guest 0...1 to
+host 0...0.5, as the viewport already does for every other depth. The Direct3D 12 translator has
+done the same since before the pin (CompletePixelShader_DSV_DepthTo24Bit); the Vulkan one had not.
+An `else` of the float24 conversion branch, so it never runs with depth_float24_convert_in_pixel_shader's
+conversion (no double conversion). Upstream's test is adapted to the pin's API in a test program of
+its own, with four more cases. LOT-05C-D, patch 0107, outside the A-candidate's own patch list.
+
+diff --git a/src/graphics/pipeline/shader/spirv_translator_rb.cpp b/src/graphics/pipeline/shader/spirv_translator_rb.cpp
+index 765c1417..e94614b1 100644
+--- a/src/graphics/pipeline/shader/spirv_translator_rb.cpp
++++ b/src/graphics/pipeline/shader/spirv_translator_rb.cpp
+@@ -1402,6 +1402,22 @@ void SpirvShaderTranslator::CompleteFragmentShaderInMain() {
+       depth = SpirvShaderTranslator::Depth20e4To32(*builder_, depth_float24, 0, true, false,
+                                                    ext_inst_glsl_std_450_);
+       builder_->createStore(depth, output_fragment_depth_);
++    } else if (current_shader().writes_depth()) {
++      // Float24 oDepth is scaled 0...1 to host 0...0.5, viewport scaling skips oDepth.
++      // Back-ported from upstream aee7113c (#794); the Direct3D 12 path has done the same since
++      // before the pin (DxbcShaderTranslator::CompletePixelShader_DSV_DepthTo24Bit).
++      spv::Id depth = builder_->createLoad(output_fragment_depth_, spv::NoPrecision);
++      spv::Id depth_is_float24 = builder_->createBinOp(
++          spv::OpINotEqual, type_bool_,
++          builder_->createBinOp(spv::OpBitwiseAnd, type_uint_, main_system_constant_flags_,
++                                builder_->makeUintConstant(kSysFlag_DepthFloat24)),
++          const_uint_0_);
++      builder_->createStore(builder_->createTriOp(spv::OpSelect, type_float_, depth_is_float24,
++                                                  builder_->createNoContractionBinOp(
++                                                      spv::OpFMul, type_float_, depth,
++                                                      builder_->makeFloatConstant(0.5f)),
++                                                  depth),
++                            output_fragment_depth_);
+     }
+   }
+ 
+diff --git a/tests/unit/CMakeLists.txt b/tests/unit/CMakeLists.txt
+index 21ff946a..e7083662 100644
+--- a/tests/unit/CMakeLists.txt
++++ b/tests/unit/CMakeLists.txt
+@@ -86,3 +86,58 @@ catch_discover_tests(unit_tests
+ if(UNIX)
+     include(${CMAKE_CURRENT_LIST_DIR}/platform/named_library_tests.cmake)
+ endif()
++
++# Patch 0107 of the 2010 FIFA World Cup port (LOT-05C-D): SPIR-V translations of small pixel
++# shaders, to check the float24 oDepth halving back-ported from upstream aee7113c. rexgpu-xenos is
++# a plugin with hidden symbols that nothing links, so the translator's own sources are compiled
++# into a test program of their own; unit_tests is left as it was.
++if(REXGLUE_USE_VULKAN)
++    set(REXGLUE_GRAPHICS_DIR ${PROJECT_SOURCE_DIR}/src/graphics)
++    add_executable(spirv_translator_tests
++        graphics/spirv_float24_odepth_test.cpp
++        ${REXGLUE_GRAPHICS_DIR}/flags.cpp
++        ${REXGLUE_GRAPHICS_DIR}/format/ucode.cpp
++        ${REXGLUE_GRAPHICS_DIR}/util/draw.cpp
++        ${REXGLUE_GRAPHICS_DIR}/registers.cpp
++        ${REXGLUE_GRAPHICS_DIR}/pipeline/shader/shader.cpp
++        ${REXGLUE_GRAPHICS_DIR}/pipeline/shader/translator.cpp
++        ${REXGLUE_GRAPHICS_DIR}/pipeline/shader/translator_disasm.cpp
++        ${REXGLUE_GRAPHICS_DIR}/pipeline/shader/spirv_builder.cpp
++        ${REXGLUE_GRAPHICS_DIR}/pipeline/shader/spirv.cpp
++        ${REXGLUE_GRAPHICS_DIR}/pipeline/shader/spirv_translator.cpp
++        ${REXGLUE_GRAPHICS_DIR}/pipeline/shader/spirv_translator_alu.cpp
++        ${REXGLUE_GRAPHICS_DIR}/pipeline/shader/spirv_translator_fetch.cpp
++        ${REXGLUE_GRAPHICS_DIR}/pipeline/shader/spirv_translator_memexport.cpp
++        ${REXGLUE_GRAPHICS_DIR}/pipeline/shader/spirv_translator_rb.cpp
++    )
++    target_include_directories(spirv_translator_tests PRIVATE
++        ${PROJECT_SOURCE_DIR}/include
++        ${PROJECT_SOURCE_DIR}/src
++        ${CMAKE_CURRENT_SOURCE_DIR}
++        ${PROJECT_SOURCE_DIR}/thirdparty/renderdoc
++    )
++    target_compile_options(spirv_translator_tests PRIVATE -Wno-unused-variable)
++    target_link_libraries(spirv_translator_tests PRIVATE
++        rexruntime
++        xxHash::xxhash
++        Vulkan::Headers
++        glslang::SPIRV
++        glslang
++        Catch2::Catch2WithMain
++    )
++    set_target_properties(spirv_translator_tests PROPERTIES
++        RUNTIME_OUTPUT_DIRECTORY $<TARGET_FILE_DIR:rexruntime>
++    )
++    if(UNIX AND NOT APPLE)
++        set_target_properties(spirv_translator_tests PROPERTIES
++            INSTALL_RPATH "$ORIGIN"
++            BUILD_WITH_INSTALL_RPATH ON
++        )
++    endif()
++    catch_discover_tests(spirv_translator_tests
++        TEST_PREFIX "unit."
++        PROPERTIES
++            LABELS "unit"
++            TIMEOUT 60
++    )
++endif()
+diff --git a/tests/unit/graphics/spirv_float24_odepth_test.cpp b/tests/unit/graphics/spirv_float24_odepth_test.cpp
+new file mode 100644
+index 00000000..c5242bdd
+--- /dev/null
++++ b/tests/unit/graphics/spirv_float24_odepth_test.cpp
+@@ -0,0 +1,221 @@
++/**
++ * @file        spirv_float24_odepth_test.cpp
++ * @brief       SPIR-V translations of small pixel shaders: shader-written (oDepth) float24 depth
++ *              is halved on host render targets, once, and only for float24.
++ *              Patch 0107 of the 2010 FIFA World Cup port, LOT-05C-D: the test is adapted from
++ *              upstream ReXGlue aee7113c (#794), tests/unit/gpu/spirv_translator_test.cpp,
++ *              "Host render targets halve an exported float24 depth as the viewport does".
++ * @license     BSD 3-Clause License
++ */
++
++#include <catch2/catch_test_macros.hpp>
++
++#include <array>
++#include <bit>
++#include <cstdint>
++#include <cstring>
++#include <optional>
++#include <set>
++#include <unordered_map>
++#include <vector>
++
++#include <rex/graphics/format/ucode.h>
++#include <rex/graphics/pipeline/shader/spirv.h>
++#include <rex/graphics/pipeline/shader/spirv_translator.h>
++#include <rex/string/buffer.h>
++
++namespace {
++
++using rex::graphics::SpirvShader;
++using rex::graphics::SpirvShaderTranslator;
++using DepthStencilMode = SpirvShaderTranslator::Modification::DepthStencilMode;
++
++constexpr uint32_t kExecEnd = uint32_t(rex::graphics::ucode::ControlFlowOpcode::kExecEnd);
++constexpr uint32_t kMax = uint32_t(rex::graphics::ucode::AluVectorOpcode::kMax);
++constexpr uint32_t kPSDepth = uint32_t(rex::graphics::ucode::ExportRegister::kPSDepth);
++constexpr uint32_t kPSColor0 = uint32_t(rex::graphics::ucode::ExportRegister::kPSColor0);
++
++/**
++ * A pixel shader of one exec_end with one ALU instruction, `max export.mask, r0, r0`, as upstream's
++ * test builds it. With kPSDepth and mask x it is `max oDepth.x, r0, r0`.
++ */
++std::array<uint32_t, 6> ExportShader(uint32_t export_register, uint32_t mask) {
++  std::array<uint32_t, 6> ucode{};
++  ucode[0] = 1 | (1 << 12);
++  ucode[1] = kExecEnd << 12;
++  ucode[3] = export_register | (1 << 15) | (mask << 16);
++  ucode[5] = (kMax << 24) | (uint32_t{0b111} << 29);
++  return ucode;
++}
++
++/** Translates a pixel shader with all features on and the given depth/stencil mode. */
++std::vector<uint32_t> TranslatePixel(const std::array<uint32_t, 6>& ucode,
++                                     DepthStencilMode depth_stencil_mode,
++                                     bool edram_fragment_shader_interlock = false) {
++  SpirvShaderTranslator::Features features(true);
++  // With the fragment shader interlock, 2x MSAA is emulated as 4x.
++  const bool native_2x = !edram_fragment_shader_interlock;
++  SpirvShaderTranslator translator(features, native_2x, native_2x,
++                                   edram_fragment_shader_interlock);
++  SpirvShader shader(rex::graphics::xenos::ShaderType::kPixel, 1, ucode.data(), ucode.size(),
++                     std::endian::native);
++  rex::string::StringBuffer disassembly;
++  shader.AnalyzeUcode(disassembly);
++  const uint32_t register_count = shader.GetDynamicAddressableRegisterCount(2);
++  SpirvShaderTranslator::Modification modification(
++      translator.GetDefaultPixelShaderModification(register_count));
++  modification.pixel.depth_stencil_mode = depth_stencil_mode;
++  rex::graphics::Shader::Translation* translation =
++      shader.GetOrCreateTranslation(modification.value);
++  REQUIRE(translator.TranslateAnalyzedShader(*translation));
++  const std::vector<uint8_t>& binary = translation->translated_binary();
++  std::vector<uint32_t> words(binary.size() / sizeof(uint32_t));
++  std::memcpy(words.data(), binary.data(), words.size() * sizeof(uint32_t));
++  return words;
++}
++
++/** What a module does with the FragDepth built-in, read from its words. */
++struct FragDepthUse {
++  bool declared = false;
++  // The halving: the last store to FragDepth is OpSelect(c, OpFMul(d, 0.5), d).
++  bool last_store_selects_half = false;
++  // The halving's condition is (flags & mask) != 0 with this constant mask.
++  std::optional<uint32_t> condition_mask;
++  // Every OpSelect(c, OpFMul(d, 0.5), d) in the module, wherever it is stored.
++  int half_selects = 0;
++};
++
++FragDepthUse ReadFragDepth(const std::vector<uint32_t>& words) {
++  constexpr uint32_t kOpConstant = 43;
++  constexpr uint32_t kOpDecorate = 71;
++  constexpr uint32_t kOpStore = 62;
++  constexpr uint32_t kOpFMul = 133;
++  constexpr uint32_t kOpSelect = 169;
++  constexpr uint32_t kOpINotEqual = 171;
++  constexpr uint32_t kOpBitwiseAnd = 199;
++  constexpr uint32_t kDecorationBuiltIn = 11;
++  constexpr uint32_t kBuiltInFragDepth = 22;
++
++  std::set<uint32_t> frag_depth;
++  std::unordered_map<uint32_t, uint32_t> constant_bits;
++  std::unordered_map<uint32_t, std::array<uint32_t, 2>> fmuls, not_equals, ands;
++  std::unordered_map<uint32_t, std::array<uint32_t, 3>> selects;
++  uint32_t stored = 0;
++  for (size_t i = 5; i < words.size() && (words[i] >> 16); i += words[i] >> 16) {
++    const uint32_t opcode = words[i] & 0xFFFF;
++    const uint32_t count = words[i] >> 16;
++    if (opcode == kOpDecorate && count == 4 && words[i + 2] == kDecorationBuiltIn &&
++        words[i + 3] == kBuiltInFragDepth) {
++      frag_depth.insert(words[i + 1]);
++    } else if (opcode == kOpConstant && count == 4) {
++      constant_bits[words[i + 2]] = words[i + 3];
++    } else if (opcode == kOpFMul && count == 5) {
++      fmuls[words[i + 2]] = {words[i + 3], words[i + 4]};
++    } else if (opcode == kOpINotEqual && count == 5) {
++      not_equals[words[i + 2]] = {words[i + 3], words[i + 4]};
++    } else if (opcode == kOpBitwiseAnd && count == 5) {
++      ands[words[i + 2]] = {words[i + 3], words[i + 4]};
++    } else if (opcode == kOpSelect && count == 6) {
++      selects[words[i + 2]] = {words[i + 3], words[i + 4], words[i + 5]};
++    } else if (opcode == kOpStore && frag_depth.contains(words[i + 1])) {
++      stored = words[i + 2];
++    }
++  }
++
++  const uint32_t half = std::bit_cast<uint32_t>(0.5f);
++  auto is_half_select = [&](const std::array<uint32_t, 3>& select) {
++    const auto fmul = fmuls.find(select[1]);
++    if (fmul == fmuls.end() || fmul->second[0] != select[2]) {
++      return false;
++    }
++    const auto factor = constant_bits.find(fmul->second[1]);
++    return factor != constant_bits.end() && factor->second == half;
++  };
++
++  FragDepthUse use;
++  use.declared = !frag_depth.empty();
++  for (const auto& [id, select] : selects) {
++    use.half_selects += is_half_select(select) ? 1 : 0;
++  }
++  const auto select = selects.find(stored);
++  if (select == selects.end() || !is_half_select(select->second)) {
++    return use;
++  }
++  use.last_store_selects_half = true;
++  // The condition: OpINotEqual(OpBitwiseAnd(flags, mask), 0), the mask a constant.
++  const auto not_equal = not_equals.find(select->second[0]);
++  if (not_equal == not_equals.end()) {
++    return use;
++  }
++  const auto zero = constant_bits.find(not_equal->second[1]);
++  const auto and_op = ands.find(not_equal->second[0]);
++  if (zero == constant_bits.end() || zero->second != 0 || and_op == ands.end()) {
++    return use;
++  }
++  const auto mask = constant_bits.find(and_op->second[1]);
++  if (mask != constant_bits.end() && !constant_bits.contains(and_op->second[0])) {
++    use.condition_mask = mask->second;
++  }
++  return use;
++}
++
++}  // namespace
++
++TEST_CASE("float24 odepth: host render targets halve an exported float24 depth as the viewport does",
++          "[graphics][spirv][float24_odepth]") {
++  // Upstream's test, on the pin's API: `max oDepth.x, r0, r0` with the default modification.
++  const FragDepthUse use =
++      ReadFragDepth(TranslatePixel(ExportShader(kPSDepth, 0b0001), DepthStencilMode::kNoModifiers));
++  CHECK(use.declared);
++  CHECK(use.last_store_selects_half);
++  CHECK(use.half_selects == 1);
++}
++
++TEST_CASE("float24 odepth: the halving depends on the float24 depth flag alone",
++          "[graphics][spirv][float24_odepth]") {
++  // The other depth format, D24S8 (unorm24), leaves the flag clear and takes the written depth
++  // unchanged: the select's other operand is the depth itself. Both modes without conversion in
++  // the pixel shader halve.
++  for (DepthStencilMode mode : {DepthStencilMode::kNoModifiers, DepthStencilMode::kEarlyHint}) {
++    const FragDepthUse use = ReadFragDepth(TranslatePixel(ExportShader(kPSDepth, 0b0001), mode));
++    CHECK(use.last_store_selects_half);
++    REQUIRE(use.condition_mask.has_value());
++    CHECK(*use.condition_mask == uint32_t(SpirvShaderTranslator::kSysFlag_DepthFloat24));
++  }
++}
++
++TEST_CASE("float24 odepth: with conversion in the pixel shader the written depth is not halved twice",
++          "[graphics][spirv][float24_odepth]") {
++  // depth_float24_convert_in_pixel_shader selects these modes: the conversion already writes the
++  // host [0, 0.5] value, and the halving must not be added on top of it.
++  for (DepthStencilMode mode :
++       {DepthStencilMode::kFloat24Truncating, DepthStencilMode::kFloat24Rounding}) {
++    const FragDepthUse use = ReadFragDepth(TranslatePixel(ExportShader(kPSDepth, 0b0001), mode));
++    CHECK(use.declared);
++    CHECK_FALSE(use.last_store_selects_half);
++    CHECK(use.half_selects == 0);
++  }
++}
++
++TEST_CASE("float24 odepth: a shader that does not write depth is not changed",
++          "[graphics][spirv][float24_odepth]") {
++  // `max oC0, r0, r0`: no depth output at all without conversion, and no halving with it.
++  const FragDepthUse plain = ReadFragDepth(
++      TranslatePixel(ExportShader(kPSColor0, 0b1111), DepthStencilMode::kNoModifiers));
++  CHECK_FALSE(plain.declared);
++  CHECK(plain.half_selects == 0);
++  const FragDepthUse converted = ReadFragDepth(
++      TranslatePixel(ExportShader(kPSColor0, 0b1111), DepthStencilMode::kFloat24Truncating));
++  CHECK(converted.declared);
++  CHECK(converted.half_selects == 0);
++}
++
++TEST_CASE("float24 odepth: the fragment shader interlock path is not changed",
++          "[graphics][spirv][float24_odepth]") {
++  // With the fragment shader interlock there are no host depth render targets: depth goes to the
++  // EDRAM buffer as guest float24, and nothing is halved.
++  const FragDepthUse use = ReadFragDepth(
++      TranslatePixel(ExportShader(kPSDepth, 0b0001), DepthStencilMode::kNoModifiers, true));
++  CHECK_FALSE(use.last_store_selects_half);
++  CHECK(use.half_selects == 0);
++}
