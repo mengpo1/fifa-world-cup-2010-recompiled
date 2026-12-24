@@ -7139,6 +7139,7 @@ SDK's source brought, and which the protocols use:
 |---|---|
 | the folder given to `--user_data_root` is the saves folder itself | the protocols copy `userdata/saves`. M3-D's mandate copies the whole `userdata`: **R-139**, below |
 | closing the window gives the title no notice, but a completed write is not lost | the launches of `BUG-005` compare *match completed*, *match left* and *no match* |
+| Trial 4 had three completed matches and one settings write | a completed match may not be sufficient: the protocol says so |
 | the title may also save through its profile, a route that no record has looked at | a read of the logs already kept comes first, with no launch |
 | an idle device always holds player one's slot | unplugging player one's pad sends the title no notice, with or without the keyboard |
 | the keys are read by position, and a held Shift silences the keys bound without it | the protocol names the AZERTY positions, and tests that case |
@@ -7146,6 +7147,9 @@ SDK's source brought, and which the protocols use:
 **Trial 5 and `BUG-005`.** The follow-up notes had joined Trial 5's revalidation to `BUG-005`. In the registers
 Trial 5 is *sound and commentary* (`BUG-001`). The protocol follows the register; **Trial 5's revalidation is not
 covered and stays owed**.
+
+**Independent counter-review**: favourable with reserves, R-140 to R-152, all treated (§4 of that document); the
+corrected text was not read again by a third party.
 
 ### 5. M3-D: the further pass R-W2 (REPORTED, not verified in the cloud)
 
@@ -7159,8 +7163,8 @@ folder for the saves folder itself (`pc/src/fifawc10_app.h:45`), so the copied s
 in `saves/`. **If the commands were followed as written**, the game started R-W and R-W2 without the profile and
 saves, and wrote new ones in the copy. Read in the source, not observed.
 
-* The originals are not exposed, and the four configurations are treated alike: **the comparison between them is
-  not affected**, provided all four are run the same way.
+* The originals are not exposed. **No effect is expected on the depth comparison** if the four configurations are
+  run alike. R has had two passes on one folder: note how many each of the others gets.
 * **Recommendation: change nothing in M3-D while it is under way.** Say in the definitive report whether the game
   asked for a profile. The mandate carries a note; its commands are unchanged.
 

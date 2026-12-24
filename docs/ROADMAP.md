@@ -346,10 +346,10 @@ maintenant."*
 build and no comparison has begun. **The owner validated its inscription on 2026-12-12** and
 repeated: *"Ne pas commencer cette étude maintenant."*
 
-### Keyboard/gamepad coexistence — entered on the owner's instruction of 2026-12-12, NOT STARTED
+### Keyboard/gamepad coexistence — entered on the owner's instruction of 2026-12-12, PROTOCOL WRITTEN, NO SESSION RUN
 
 > **2026-12-24 (F-109)**: the protocol for both points below is written, `docs/LOT-05C_PROTOCOLS_BUG-005_BUG-006.md` §3.
-> No session has been run.
+> No session has been run. The text below is that of 2026-12-12.
 
 *"Prévoir dans LOT-05C la vérification de la coexistence clavier/manette."* `BUG-006` is requalified
 as a **default-configuration defect within the scope actually tested** and stays **open until its

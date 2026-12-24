@@ -40,27 +40,41 @@ candidate's folder; `$EXP` is a **new** private folder, one per protocol. No pat
 **To check before the first launch.** `diag007.sh` and the launcher are not in this repository and the cloud has
 not read them. Confirm that they start `$CAND`, pass the arguments below through, allow a session long enough for
 the run, and keep stderr in a file (R-42). If `diag007.sh`'s own check of the saves looks at the originals, it must
-find them unchanged. A changed instrument is tried on a dummy process first (rule 9).
+find them unchanged. It comes from Trial 6's script, whose keyboard sessions **refused to start with a gamepad
+connected**, and experiment E1 was ended by its deadline at 1 502 s: check that it accepts `--mnk_mode` with a pad, and
+for how long. `BUG-006`'s sessions may be split into parts, each a launch of its own. A changed instrument is tried on a dummy process first (rule 9).
 
 ### 1.1 Preparation (no launch)
 
-```bash
-mkdir "$EXP" && mkdir "$EXP/log" "$EXP/drv" "$EXP/snap"     # $EXP must not exist yet
-cp -a "$CAND/userdata/saves" "$EXP/saves"
-cp -a "$CAND/userdata/cache" "$EXP/cache"
-```
-
-The functions used below. They were tried in the cloud on made-up folders only: a file rewritten, a folder
-renamed, a label used twice, an empty folder.
+Use `bash` in every terminal. Save the functions below in a file **outside `$CAND`**, for example `fn.sh`, and load
+them in **each** terminal used: `export CAND=… EXP=… && . fn.sh`. Both paths must be absolute: the game changes its
+working folder, so a relative one would land in the candidate's own folder. The functions were tried in the
+cloud on made-up folders only.
 
 ```bash
 listing() (  # listing <folder>: path, size, write time, sha256 of every file; also the empty folders
-  cd "$1" || exit 1
+  cd -- "$1" || exit 1
   find . -type d -empty -printf '%P/\tempty folder\n' | sort
   find . -type f -print0 | sort -z | while IFS= read -r -d '' f; do
     printf '%s\t%s\t%s\n' "${f#./}" "$(stat -c '%s	%y' "$f")" "$(sha256sum < "$f" | cut -c1-64)"
   done
 )
+prepare() (  # new $EXP, real copies checked against the originals; stops at the first thing out of place
+  case "$EXP" in /*) ;; *) echo "STOP: EXP is not an absolute path"; exit 1;; esac
+  case "$CAND" in /*) ;; *) echo "STOP: CAND is not an absolute path"; exit 1;; esac
+  test ! -e "$EXP" || { echo "STOP: $EXP exists already"; exit 1; }
+  for d in saves cache; do
+    test -d "$CAND/userdata/$d" || { echo "STOP: no $d folder"; exit 1; }
+    test -z "$(find "$CAND/userdata/$d" -type l | head -1)" || { echo "STOP: $d is or holds a link"; exit 1; }
+  done
+  mkdir "$EXP" && mkdir "$EXP/log" "$EXP/drv" "$EXP/snap" &&
+  cp -a "$CAND/userdata/cache" "$EXP/cache" && fresh_saves && echo "ready"
+)
+fresh_saves() {  # a new copy of the original saves; the one in use, if any, is moved aside
+  if [ -e "$EXP/saves" ]; then mv "$EXP/saves" "$EXP/saves-$(date +%Y%m%d-%H%M%S)" || return 1; fi
+  cp -a "$CAND/userdata/saves" "$EXP/saves" &&
+  listing "$CAND/userdata/saves" | cmp - <(listing "$EXP/saves") && echo "saves copied"
+}
 shot() {     # shot <label>: a private copy and its listing, refused if the label exists or the copy differs
   test ! -e "$EXP/snap/$1" || { echo "STOP: $1 exists already"; return 1; }
   mkdir -p "$EXP/snap" && listing "$EXP/saves" > "$EXP/snap/$1.tsv" &&
@@ -80,6 +94,8 @@ watch_saves() {  # watch_saves <run>: one line per change seen, polled every sec
   done
 }
 ```
+
+Then, once: `prepare`. It must end with `ready`; on `STOP`, or anything else, no launch.
 
 References that must not move, taken before the first session and again after the last:
 
@@ -122,9 +138,16 @@ confirms it, because the configuration is applied before logging starts (F-077).
 | **HYPOTHESIS**, to test | the title writes its settings when a match is **completed**, not when it is left, so a change is lost only if the session ends before such a moment |
 | **NOT KNOWN** | what the original does on a console. The owner's ruling holds: no malfunction is concluded until that is established (F-071) |
 
-**The original's behaviour: what a public search gave.** Nothing on this title. The printed manual of a *later*
-game of the series (2014, Xbox 360) says that it *"uses an autosave feature to automatically save your progress
-and settings"*; that is another game and is **not** transposed. Three references are within the owner's reach and
+**What speaks against the hypothesis in its simple form** (ESTABLISHED, F-069): Trial 4 had **three** completed
+matches and **one** settings write. The save device was also mounted at 19:08:23, about 50 s before the second
+kick-off was announced, and that mount wrote nothing; it may follow the end of the first match, whose time was never
+announced. After the third match the window was closed about ten seconds after the final whistle, too early to tell.
+So a completed match **may not be sufficient**.
+
+**The original's behaviour: what a public search gave.** Nothing on this title. The manual of a *later* game of the
+series (2014 FIFA World Cup Brazil, Xbox 360) says that it *"uses an autosave feature to automatically save your
+progress and settings changes throughout the game"* (public copy, manualsonline.com, read 2026-12-24). That is
+another game and is **not** transposed. Three references are within the owner's reach and
 settle more than any session here:
 
 1. the title's **own words**: any notice about automatic saving shown at start-up or on leaving the settings screen;
@@ -156,11 +179,13 @@ screen before a match)? The same screen is used throughout.
 ### 2.3 The launches
 
 Two settings only, those of B-bis: **difficulty (D)** and **match time (T)**. Before L1, choose for each launch a
-pair of values in which **both differ from the previous launch's**, and write them down; for L3, T is the shortest
-the game offers. If the title asks whether to save, note its **exact words** and answer *no*, except in L1.
+pair of values and write them down. **No value of D or T is used twice** in the four pairs, and none equals the
+starting values: otherwise an old value found again could pass for a new one. If the game offers too few levels of D,
+T alone must follow the rule, and D is then not used to conclude. For L3, T is the shortest the game offers. If the title asks whether to save, note its **exact words** and answer *no*, except in L1.
 
 For every launch: `shot <run>-before`; start the game; `watch_saves <run>` in another terminal; play; close;
-stop the watch; `shot <run>-after`. The first act in the game is always to **read D and T and write them
+**wait for the process to end**; stop the watch;
+`shot <run>-after`. The first act in the game is always to **read D and T and write them
 down before changing anything**.
 
 | Run | Read first | Then | Close |
@@ -183,6 +208,8 @@ A void launch is resumed from its `<run>-before` copy, on the owner's word only,
 mv "$EXP/saves" "$EXP/void-<run>" && cp -a "$EXP/snap/<run>-before" "$EXP/saves"
 ```
 
+The new attempt takes a **new name** (`L3b`) for its copies, log and stderr. The same if a `shot` stops half-way.
+
 ### 2.4 What to compare
 
 ```bash
@@ -191,7 +218,8 @@ diff "$EXP/snap/<run>-before.tsv" "$EXP/snap/<run>-after.tsv" && echo "nothing w
 
 Three outcomes are kept apart: **nothing written**; **written, and the next launch shows the new values**;
 **written, and the next launch shows the old ones**. The listing covers the whole root, so a write outside
-`WCSettings0` shows too. The watch gives the write's time to about one second; two writes within one second show
+`WCSettings0` shows too; an achievement unlocked in a match, for one, writes under `achievements/`. Below, *writes*
+means that **`WCSettings0` changed**; any other file is reported apart. The watch gives the write's time to about one second; two writes within one second show
 as one. Where two settings files are compared, only the number of differing bytes is noted
 (`cmp -l <a> <b> | wc -l`), never their content. A differing file does **not** prove that a setting changed in
 it: the read-back does.
@@ -201,11 +229,13 @@ it: the read-back does.
 | Outcome | Reading |
 |---|---|
 | L2 and L4 write nothing; **L3 writes and pair 3 is read in L4** | consistent with the hypothesis: on the paths tried, a change is lost when the session ends without a completed match. Whether that is the original's behaviour is decided by §2.1's references |
-| L3 writes, but L4 shows the **old** values | the title's own write does not carry the change. That points to a defect more strongly than anything recorded so far. Stop, keep the files, report |
-| L3 writes **nothing** | the unasked write of Trials 4 and 7 was not reproduced under these conditions. Report; one repetition on the owner's word |
-| L2 or L4 **writes** | contradicts B-bis. Record the moment and the screen; look for what differs from B-bis |
+| L3 writes, but L4 shows the **old** values | the title's own write did not carry the change. Stop, keep the files, report. To be weighed against §2.1's references before the word defect is used |
+| only **one** of the two settings is found again | the two are treated apart; each is reported on its own |
+| L5 shows neither pair 3 nor pair 4 | the values come from somewhere not foreseen here. Stop, report |
+| L3 writes **nothing** | a completed match is not sufficient, as Trial 4 already suggested. What else Trials 4 and 7 had is NOT KNOWN. Report; one repetition on the owner's word |
+| L2 or L4 **writes** | not seen in B-bis, which differs from both (it left one match and entered another). Record the moment and the screen |
 | a value is found again with **nothing** written under `$EXP/saves` | the value is kept elsewhere, or the copy was not the folder in use. Check that the originals are unchanged, then stop |
-| the title itself announces an automatic save, and L2 or L3 does not persist | the title's own statement is contradicted: evidence for a defect of the port |
+| the title itself announces an automatic save, and L2 or L3 does not persist | the port does not do what the title announces. The strongest case for a defect these launches can give; the ruling is the owner's |
 
 **Limits.** One launch per case: an outcome is an observation, not a rate. Two settings are tested, not all.
 Competition progress is not tested. The close path is not modified, so whether a notice given to the title at closing
@@ -261,14 +291,20 @@ the same place on a **French AZERTY** keyboard: use it if that is the owner's la
 
 ### 3.3 The sessions
 
-One change per session. A fresh copy of the saves is used for each: `$EXP/saves` is moved aside and copied again
-from `$CAND`. **Nothing is saved in the game.** The game must be in the foreground, with F4 closed.
+One change per session. Each starts from a fresh copy of the saves: run `fresh_saves` before it. **Nothing is saved in the game.** The game must be in the foreground, with F4 closed.
 
 | Session | `<MNK>` | Gamepad | Purpose |
 |---|---|---|---|
 | **A** | `--no-mnk_mode` | connected throughout, then the unplug test last | the reference: what each command does |
 | **B** | `--mnk_mode` | **absent**, then plugged in last | each key on its own |
 | **C** | `--mnk_mode` | connected from the start | both together |
+
+**Before session B**, check that the default keys are in force; both commands must print nothing:
+
+```bash
+grep -nE 'keybind_|mnk_|deadzone|vibration' "$CAND/userdata/fifawc10.toml"
+env | grep -E '^REX_(KEYBIND|MNK)_'
+```
 
 **Session A.** In each of these places: a menu, a long list, a match in attack, a match in defence, a set piece, the
 pause menu. Press each command on the pad and write what it does, or *no visible effect*. This is the sheet B and C
@@ -282,16 +318,18 @@ are compared with. Last, in a menu: unplug the pad, wait 10 seconds, plug it in,
 3. `W` held, then Shift + Up pressed, then released: the player should stop, then start again.
 4. `W` and `D` together: a diagonal. `A` and `D` together: no sideways movement.
 5. A direction **held** in a long list, on the left stick keys and on the D-pad keys: does it repeat, as on the pad?
-6. `W` held while the window loses the focus and gets it back: the player should be stopped. Release, press again: it
-   should answer.
+6. `W` held while the window loses the focus; **release it while the window is away**, then come back: the player should
+   be stopped. Press again: it should answer. (A key still held on return may start again through the system's own
+   key repeat; that would not be a fault.)
 7. Last, in a menu: plug the pad in. Do both answer, without a restart?
 
-**Session C.** The expected column is a **reading of the source, not a result**:
+**Session C.** The expected column is a **reading of the source, not a result**. It holds **if the title reads the
+state**; where key events would give something else, the row says so:
 
 | # | Action | Expected |
 |---|---|---|
 | 1 | each of the 24 commands, on the pad and then on the keyboard | the same effect |
-| 2 | A held on the pad, then on the keyboard; release one | still held until both are released |
+| 2 | A held on the pad, then on the keyboard; release one | still held until both are released. *Key events*: a release is sent as soon as **one** is released |
 | 3 | in a menu, A on both at the same moment, ten times; the same with Down | one step each time if the title reads the state; possibly two if it reads key events |
 | 4 | movement on the pad, action on the keyboard; then the reverse | both take effect |
 | 5 | left stick, same direction on both | full deflection |
@@ -300,10 +338,10 @@ are compared with. Last, in a menu: unplug the pad, wait 10 seconds, plug it in,
 | 8 | `W` on the keyboard, pad to the right | a diagonal |
 | 9 | trigger half pressed on the pad, then the same trigger on the keyboard | full, back to half when the key is released |
 | 10 | pad untouched on the table, keyboard alone, one minute | the keyboard drives normally; a worn stick could add a drift, also present in A |
-| 11 | a pad button **and** a key held, focus lost and regained | the pad's button is active again; the key is not |
-| 12 | F4 opened, pointer over it, both devices tried; F4 closed (never *Save to config*) | the game receives nothing while the overlay takes the mouse; both answer after |
+| 11 | a pad button **and** a key held, focus lost and regained | the pad's button is active again; the key, released while away, is not |
+| 12 | F4 opened, pointer over it, both devices tried; F4 closed (never *Save to config*) | the game receives nothing while the overlay takes the mouse; both answer after. *Key events*: the **keyboard** still reaches the game with F4 open, the pad does not |
 | 13 | an action that makes the pad vibrate, played on the keyboard | the pad vibrates |
-| 14 | pad unplugged in the middle of a movement; keyboard; pad plugged in | the movement stops, the keyboard goes on, the pad answers again |
+| 14 | pad unplugged in the middle of a movement; keyboard; pad plugged in | the movement stops, the keyboard goes on, the pad answers again. *Key events*: no release is sent for the lost pad, so its direction may look **stuck** |
 
 For the times of unplugging and plugging, on the machine:
 `grep -nE 'SDL OnControllerDevice(Added|Removed)' "$EXP/log/<run>.log"`. The lines hold the pad's identifier: do not
@@ -318,6 +356,7 @@ send them as they are.
 | a command with *no visible effect* on the pad too | **not verifiable** in this title at those places. Not counted as a success |
 | in C, everything as expected | the coexistence is **observed to follow the source**, for one pad |
 | in C, a difference from the expected column | recorded as seen. The same action is tried in A and B before anything is attributed to the merge |
+| in B step 5, the pad repeats and the keyboard does not | expected **if** the title reads key events: the SDK repeats them for the pad only (`src/input/sdl/sdl_input_driver.cpp:447–466`, `src/input/mnk/mnk_input_driver.cpp:607–629`). A limit of the emulation, listed on its own |
 | in C #3, two steps | the title reads key events. An effect of using both at once, to weigh in the choice below |
 | after unplugging, the title shows nothing in A **and** C | expected from the idle device. Not caused by the keyboard emulation; reported to the owner as a separate observation |
 
@@ -349,3 +388,31 @@ mouse stays off (`mnk_mouse` false).
 | close confirmed; void? | | | |
 
 And once: the keyboard's layout; the pad's type; originals, configuration and build unchanged.
+
+---
+
+## 4. Independent counter-review
+
+A separate agent, read-only, with no part in the writing, checked the first version (`12aee0b`) against the SDK's
+source, the port and the registers, and ran the functions on made-up folders. **Verdict: favourable with reserves**;
+nothing blocking for a document, two majors to fix before any launch. It confirmed the keys and positions, the merge,
+the idle device, the vibration, the command line and R-139. All its reserves are treated in this version, **which it
+has not read again**.
+
+| | Reserve | Treated |
+|---|---|---|
+| **R-140** (major) | the preparation could copy a link and expose the originals, nest a copy, or take a relative path | `prepare` and `fresh_saves`, §1.1 |
+| **R-141** (major) | a value used twice could pass for a change that persisted | §2.3 |
+| **R-142** (major) | Trial 4's evidence against the hypothesis was left out | §2.1, §2.5 |
+| **R-143** (major) | session C's expectations assumed that the title reads the state | §3.3, §3.4 |
+| **R-144** | the focus test depends on the system's key repeat | §3.3, B step 6 and C #11 |
+| **R-145** | outcomes missing: one setting only, neither pair, another file written | §2.4, §2.5 |
+| **R-146** | some readings were too strong for the owner's ruling (F-071) | §2.5 |
+| **R-147** | steps missing for a run by hand | §1.1, §2.3, §3.3 |
+| **R-148** | the surveillance script may refuse a pad with the keyboard, or stop at its deadline | §1 |
+| **R-149** | the default keys were assumed | §3.3 |
+| **R-150** | the 2014 manual's sentence was cut | §2.1, read again at the source |
+| **R-151** | R-139 said "not affected" too firmly | F-109 §6 and M3-D's note |
+| **R-152** | the roadmap still read "not started" without qualification | reworded |
+
+**Not checked by anyone in the cloud**: `diag007.sh`, the launcher, the owner's folders and logs, the game.

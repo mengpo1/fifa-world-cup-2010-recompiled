@@ -263,7 +263,8 @@ for c in R S P PS; do cp -a "$PORTA/userdata" "$EXP/user-$c"; done   # the user 
   untouched while `$PORTA/userdata` changes, §6), report it.
 * **Note of 2026-12-24 (R-139, F-109), the commands being unchanged**: `--user_data_root` expects the **saves** folder,
   so with the copy made above the game does not see the copied saves, which sit in `user-<cfg>/saves`. Same for the
-  four configurations, so the comparison holds: **keep all four alike**, and report whether a profile was asked for.
+  four configurations, so no effect is expected on the comparison: **keep all four alike**, and report the number of
+  passes of each and whether a profile was asked for.
 * Driver cache, so that the existing one is neither used nor written, and each configuration warms
   its own: Mesa `MESA_SHADER_CACHE_DIR="$EXP/drv/<cfg>"`; NVIDIA `__GL_SHADER_DISK_CACHE_PATH="$EXP/drv/<cfg>"`
   (driver behaviour — not read in the cloud; check which applies with `vulkaninfo --summary`, kept
