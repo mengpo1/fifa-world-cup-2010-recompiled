@@ -7148,8 +7148,9 @@ SDK's source brought, and which the protocols use:
 Trial 5 is *sound and commentary* (`BUG-001`). The protocol follows the register; **Trial 5's revalidation is not
 covered and stays owed**.
 
-**Independent counter-review**: favourable with reserves, R-140 to R-152, all treated (§4 of that document); the
-corrected text was not read again by a third party.
+**Independent counter-review**: favourable with reserves, R-140 to R-152. **Second reading**, ordered by the owner, of
+R-139 to R-152 as corrected: favourable with reserves, R-153 to R-159. All are treated (§4 of that document); the
+last corrections, those of R-153 to R-159, were not read again by a third party.
 
 ### 5. M3-D: the further pass R-W2 (REPORTED, not verified in the cloud)
 

@@ -19,8 +19,8 @@ confirms R-134 and R-135.
 
 **R-W, first results (REPORTED on 2026-12-23, not verified in the cloud)**: the depth storage defect is
 reproduced, 189 pixels out of 189 agreeing; the conversion is confirmed off in the nine captures (§4.1);
-blur and haze are reproduced, as §2 expects of R. **Still to do for R**: a further pass, for the confetti and
-the missing scenes. S, P and PS are not reported: no comparison exists yet, and §7's table is not filled.
+blur and haze are reproduced, as §2 expects of R. The further pass, for the confetti and the missing scenes, is
+R-W2, below; R-M is still to run. S, P and PS are not reported: no comparison exists yet, and §7's table is not filled.
 
 **R-W2, the further pass of R, is done (REPORTED on 2026-12-24, not verified in the cloud; F-109)**: 989 seconds, 37
 captures, 11 of them with the confetti, the ten selected replays finished. The interpretation and the SPIR-V check
@@ -228,7 +228,7 @@ for d in <the existing shader cache folder> <the driver's cache folder>; do
 ```
 
 Repeated at the end (§6) and compared: **unchanged**, or the mandate reports where and why. To keep
-the saves out of reach, each run is given its own copy of the user data (§3.1, `--user_data_root`,
+the saves out of reach, each configuration is given its own copy of the user data (§3.1, `--user_data_root`,
 `src/system/runtime.cpp:32`).
 
 ### 1.6 The shared-memory names, if this is the A port's first session
@@ -260,21 +260,27 @@ data, the copy stays on the same machine; nothing leaves.
 ```bash
 mkdir -p "$EXP"/cache/{R,S,P,PS} "$EXP"/drv/{R,S,P,PS} "$EXP"/log
 # the user data, one real copy each; R-W2 made and used user-R-b, which R-M takes up again: do not remake it
-find "$PORTA/userdata/saves" -type l                          # must print nothing; otherwise stop
-for c in S P PS; do
-  if [ -e "$EXP/user-$c" ]; then echo "user-$c exists: not copied again"
-  else cp -a "$PORTA/userdata" "$EXP/user-$c"; fi
-  diff -r "$PORTA/userdata/saves" "$EXP/user-$c/saves" && echo "user-$c: saves as the original"
-done
+if [ -L "$PORTA/userdata" ] || [ -n "$(find "$PORTA/userdata/saves" -type l)" ]; then
+  echo "STOP: userdata or its saves are, or hold, a link: nothing copied"
+else
+  for c in S P PS; do
+    if [ -L "$EXP/user-$c" ] || [ -L "$EXP/user-$c/saves" ]; then echo "STOP: user-$c is a link"; continue; fi
+    if [ -e "$EXP/user-$c" ]; then echo "user-$c exists: not copied again"
+    else cp -a "$PORTA/userdata" "$EXP/user-$c"; fi
+    diff -r "$PORTA/userdata/saves" "$EXP/user-$c/saves" && echo "user-$c: saves as the original"
+  done
+fi
+find "$EXP/user-R-b" -maxdepth 1 -type l        # R-W2's folder, before R-M: must print neither it nor its saves
 ```
 
-The last line must appear for S, P and PS **before each one's run W**; if it does not, stop. (After its run W, a
+*saves as the original* must appear for S, P and PS **before each one's run W**; if it does not, or on `STOP`,
+no launch. (After its run W, a
 configuration's saves may differ: the title writes there.)
 
 * SDK cache: `--cache_root="$EXP/cache/<cfg>"` (`src/system/runtime.cpp:34`).
 * User data: `--user_data_root="$EXP/user-<cfg>/saves"` (`src/system/runtime.cpp:32`), and
   `"$EXP/user-R-b/saves"` for R: **the `saves` folder itself**, not the one above it, so that no run
-  writes the A port's saves or configuration. If the port does not honour it (the folder stays
+  writes the A port's saves. If the port does not honour it (the folder stays
   untouched while `$PORTA/userdata` changes, §6), report it.
 * **Corrected on 2026-12-24 (R-139, F-109 §6)**: this mandate first gave `"$EXP/user-<cfg>"`, one level too high, and
   the game did not see the copied saves. R-W ran that way; R-W2 did not.
@@ -341,8 +347,9 @@ env -u REX_DEPTH_FLOAT24_CONVERT_IN_PIXEL_SHADER -u REX_RENDER_TARGET_PATH_VULKA
 grep -nE 'User data:|XamContentAggregateCreateEnumerator.* added [0-9]+ items' "$EXP/log/<cfg>-<run>.log"
 ```
 
-**Expected**: `User data:` ends in `user-<cfg>/saves` (`user-R-b/saves` for R), and saves are found; R-W2's log shows
-that root and two saves (REPORTED). Anything else: stop.
+**Expected**: `User data:` ends in `user-<cfg>/saves` (`user-R-b/saves` for R), and **at least one** line has a
+non-zero count (others may say 0; the lines come only once the title asks). R-W2's log shows that root and two saves
+(REPORTED); the first start of S, P and PS should find as many as were copied. Anything else: stop.
 
 For S, P and PS, run **M** is the same line, without RenderDoc, with `W` replaced by `M` in the two file names
 (`--log_file="$EXP/log/<cfg>-M.log"`, `2> "$EXP/log/<cfg>-M.stderr"`); the cache and user-data
@@ -359,6 +366,8 @@ default can still switch to `fsi` by itself, with a warning, on a device missing
 must print nothing; otherwise the run is on `fsi` and **does not count** for M3-D.
 
 ### 3.4 The libraries actually loaded — R and P, once each
+
+For R: in R-W2 if it was done there, otherwise in R-M.
 
 While the game runs (any scene), from another terminal:
 
