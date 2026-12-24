@@ -224,7 +224,7 @@ private, post anything to the upstream developers, open a side project, or merge
 | **M3-D** | first in order. The further pass of R (R-W2) is done (reported): 989 s, 37 captures, 11 with the confetti, ten replays. **R-W2 is R's reference**, R-W a historical observation: the mandate's user data folder is corrected (R-139). Interpretation and SPIR-V check to come; **no conclusion before the owner's definitive report** |
 | **M4** | second. Its build is confirmed as authorised, on the diagnostic A-candidate only; no automatic launch |
 | **`BUG-005`, `BUG-006`** | protocols written: `docs/LOT-05C_PROTOCOLS_BUG-005_BUG-006.md`. **Not run**; they come after M5 and M6 |
-| **still owed, with no protocol** | Trial 5's revalidation (sound and commentary, `BUG-001`) |
+| **Trial 5's revalidation** (sound and commentary, `BUG-001`) | protocol written (F-110): `docs/LOT-05C_PROTOCOL_TRIAL-5_SOUND.md`. **Not run.** **Proposed**: its reference taken in M4's sessions; the revalidation itself waits for a sound correction, **not authorised** |
 
 ### State on 2026-12-23 — the object comparison of the M5 build (F-107)
 
