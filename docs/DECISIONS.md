@@ -114,6 +114,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-107 | **The comparison of the port's objects is corrected; the owner refuses to waive it** (M5's build). The mandate's `--under CMakeFiles/fifawc10.dir` looked at the executable's own sources (7 pairs) and at none of the 350 objects of the generated code and the hooks; and the two sources of the SDK compiled into the executable have the SDK's store path in their objects' names, so they could not be paired. `tools/compare_object_code.py` gains `--complete`, pairs those two through the declared folder and by name only, and refuses incomplete builds, left-over objects and unjustified or ambiguous `--path`; M4, M5 and M3-D are brought up to date. Reproduced with synthetic objects: 359 a side, 357 paired, 4 alone | **Submitted** (2026-12-22). **`IDENTICAL` on the owner's real builds, 359 objects** (reported on 2026-12-23, not verified in the cloud); M3-D no longer blocked by it. R-136 treated; **merged** (F-108) |
 | F-108 | **Pull requests nº 3 to nº 9 are merged into `lot-00-feasibility`**, one by one, each with a merge commit, on the owner's explicit authorisation and at the exact heads it names; every tree is the merged head's, every CI run before and after is green at its first attempt, and F-042 did not occur. R-42's stderr check and the look at `/dev/shm` before M3-D's first session are done (reported). **No anomaly is closed**; no SDK migration, no regeneration, no launch, LOT-06 not started | **Merged** (2026-12-23); this record was merged as pull request nº 10 on 2026-12-24 (F-109) |
 | F-109 | **The owner's arbitrages of 2026-12-24**: pull request nº 10 merged (`0d21ae4`); the order of the remaining work validated, M3-D first, then M4, AUDIO-01 where it fits; F-096 and F-104 **confirmed again for M4's local build**, on the diagnostic A-candidate only, as a limited exception to the ban of 2026-12-23 on regeneration, with no automatic launch; M3-D's further pass R-W2 done (reported), **no conclusion before the owner's definitive report**; the protocols for `BUG-005` and `BUG-006` written (`docs/LOT-05C_PROTOCOLS_BUG-005_BUG-006.md`), nothing run. **All the anomalies stay open; neither the migration nor LOT-06 is authorised** | **Decided** (2026-12-24) by the owner; the protocols are submitted |
+| F-110 | **The protocol for Trial 5's revalidation is written** (`docs/LOT-05C_PROTOCOL_TRIAL-5_SOUND.md`), on the owner's authorisation: the technical diagnosis of the crackle, the perceptive validation of the sound and the functional validation of the commentary get a verdict each; the reference is proposed inside M4's three sessions, with no launch added, and arranged with AUDIO-01, whose text the cloud has not read. **Nothing was run, no XMA fix back-ported, no SDK changed, no anomaly closed**; Trial 5's unfavourable result stands. **R-170**: 0103's line of session totals is never written when the window is closed | **Submitted** (2026-12-24) |
 
 ## F-001 — The reference project changes
 
@@ -7171,3 +7172,38 @@ saves, and wrote new ones in the copy. Read in the source, not observed.
 ### 7. What does not change
 
 *"Toutes les anomalies restent ouvertes. Aucune migration ni implémentation de LOT-06 autorisée à ce stade."*
+
+## F-110 — The protocol for Trial 5's revalidation: sound and commentary
+
+**Date**: 2026-12-24. **The owner**: *"Essai 5 — rédaction autorisée. Préparer le protocole de revalidation du son et des
+commentaires dans une PR documentaire distincte. L'articuler avec AUDIO-01 pour éviter les sessions redondantes.
+Distinguer le diagnostic technique des grésillements, la validation perceptive du son et la validation fonctionnelle
+des commentaires. Aucun lancement, aucun rétroportage XMA, aucune modification du SDK et aucune clôture d'anomalie."*
+
+The protocol is `docs/LOT-05C_PROTOCOL_TRIAL-5_SOUND.md`. What it settles, as a proposal:
+
+| Point | Proposal |
+|---|---|
+| three verdicts, none standing for another | **T** technical (AUDIO-01, and 0103's counter), **P** perceptive (the owner's ear, graded by scene), **C** commentary (event by event) |
+| no build carries a sound correction yet | so there are two stages: a **reference** now, a **revalidation** on a corrected build later, not authorised |
+| no session played twice | the reference sits in M4's three sessions; AUDIO-01 may share them on three conditions, which the owner alone can check |
+| the ear before the counter | the sheet is finished before any log is read |
+
+**AUDIO-01's text is not in the repository.** The protocol relies only on what F-102 (C-5) records of it.
+
+### Reserve R-170 — 0103's totals are not written when the window is closed
+
+M4's mandate announces an `[audio-underrun] session totals` line *at shutdown*. Read in the source at the pin: that line is
+written by `AudioSystem::Shutdown`, and closing the window goes through `TerminateTitle` then `std::_Exit(0)`
+(`src/ui/rex_app.cpp:525–538`), which never calls it. **A normal close therefore writes no totals.** Read in the source, not
+observed: M4 has not been run. Nothing is lost but the last seconds, since each periodic line carries the running totals. The
+patch is **not changed**; M4's table carries the note, and the protocol reads the last periodic line instead.
+
+**Independent counter-review**: favourable with reserves, R-171 to R-187, all treated (§10 of the protocol); the corrected
+text was not read again by a third party.
+
+**For the owner**: the three questions of the protocol's §9.
+
+### What does not change
+
+Trial 5 keeps its unfavourable result (F-052, F-064). `BUG-001` and all the other anomalies stay **open**.

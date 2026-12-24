@@ -62,6 +62,9 @@ and the listings measured.
 
 ## BUG-001 — Audio crackle during the 3D scenes
 
+> **2026-12-24 (F-110)**: a local protocol is written for the sound and the commentary,
+> `docs/LOT-05C_PROTOCOL_TRIAL-5_SOUND.md`; the diagnosis of the cause stays AUDIO-01's. Neither is run. **Open.**
+
 **Observed by the owner**, 2026-12-09, during Trial 1 on the eleven-patch candidate, in their own
 words: *"Le son grésille dès que la 3D arrive"*; and of the commentary, *"Présent, intelligible dans
 la bonne langgue mais grésillements"*. The menus' music they judged *"Présente et correcte"*; the

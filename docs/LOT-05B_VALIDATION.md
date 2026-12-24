@@ -631,6 +631,9 @@ counted as **not passed**. Its **revalidation is scheduled after LOT-05C**, when
 revalidate against — and `BUG-001`'s known variation between runs (F-061) is why that revalidation
 will need more than one session to mean anything.
 
+> **2026-12-24 (F-110)**: the protocol of that revalidation is written, `docs/LOT-05C_PROTOCOL_TRIAL-5_SOUND.md`. Not run;
+> the unfavourable result above stands.
+
 ## 8. Trial 6 — keyboard and gamepad
 
 **Question.** Does every control do what the table says, on both devices?

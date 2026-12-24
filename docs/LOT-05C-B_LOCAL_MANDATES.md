@@ -283,6 +283,11 @@ What the diagnostics add, and where to read it:
 | heap release (0102) | the log, `[heap-release]` after each `BaseHeap::Release failed …` line | the region the address falls in, its state, the guest thread and `lr`, and the host call chain by module + offset |
 | audio silence (0103) | the log, `[audio-underrun]` warnings at most every 5 s, and `[audio-underrun] session totals` at shutdown | how many chunks of silence were spliced into playback after the first real buffer |
 
+> **Note of 2026-12-24 (R-170, F-110)**: closing the window leaves through `_Exit`, so the `session totals` line is **not
+> written** then, and its absence means nothing. Read the running totals at the end of the last `[audio-underrun] last …` line.
+> **Proposed to the owner**: the same three sessions carry the listening sheets of `docs/LOT-05C_PROTOCOL_TRIAL-5_SOUND.md`,
+> with no argument added.
+
 **Three sessions at least** for `BUG-001` (it varies); **absence of a `BUG-007` storm proves
 nothing** (2 occurrences in 20 starts). If a storm comes, the `[unclaimed-fault]` block is the
 evidence the whole lot was built for: keep the log whole, send the block's lines.
