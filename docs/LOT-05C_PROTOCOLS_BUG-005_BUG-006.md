@@ -120,7 +120,10 @@ env -u REX_MNK_MODE -u REX_MNK_PASSTHROUGH -u REX_MNK_MOUSE -u REX_USER_DATA_ROO
 
 `<MNK>` is `--no-mnk_mode` in all of `BUG-005`'s launches and as stated per session for `BUG-006`. A value on the
 command line outranks the environment and the configuration file (ESTABLISHED, `src/core/cvar.cpp`). No log line
-confirms it, because the configuration is applied before logging starts (F-077).
+confirms `mnk_mode`, because the configuration is applied before logging starts (F-077).
+
+The folder really in use **is** logged. After each start, on the machine only (the line holds a private path):
+`grep -n 'User data:' "$EXP/log/<run>.log"` must end in the folder given above; otherwise stop.
 
 ---
 
@@ -412,7 +415,7 @@ has not read again**.
 | **R-148** | the surveillance script may refuse a pad with the keyboard, or stop at its deadline | §1 |
 | **R-149** | the default keys were assumed | §3.3 |
 | **R-150** | the 2014 manual's sentence was cut | §2.1, read again at the source |
-| **R-151** | R-139 said "not affected" too firmly | F-109 §6 and M3-D's note |
+| **R-151** | R-139 said "not affected" too firmly | F-109 §6 and M3-D's note; then replaced on the owner's correction of the same day: R-W2 already used the right folder |
 | **R-152** | the roadmap still read "not started" without qualification | reworded |
 
 **Not checked by anyone in the cloud**: `diag007.sh`, the launcher, the owner's folders and logs, the game.
