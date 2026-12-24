@@ -110,8 +110,9 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-103 | **F-042 studied, in a lot of its own** (`docs/F-042_TEST_RELIABILITY_STUDY.md`): the race reproduced and its interleaving traced; 4 of 225 CI test runs of the pinned suite failed by it, every one with two of the cases running at once; the test order is drawn at random at each build; a second group, `VFS overwrite …`, has the same defect. Four corrections tried in scratch trees; every one moves a store path, `--cores 1` does not. **Nothing is changed**: no test, patch, candidate, workflow or expected failure. Arbitrages E-1 to E-3: decided in F-105 | **Submitted** (2026-12-21); decided (F-105) |
 | F-104 | **D-5 decided: (a) with conditions.** The owner confirms explicitly that F-096 still applies to the M4/M5 builds despite F-102's general ban on new regeneration — strictly for the A-candidate and under F-096's initial conditions. A port already built against A is looked for first (M3-D step 1.2) and reused if conforming; otherwise built in a new isolated folder (for M3-D **as M5 only**, an M4 build being refused by step 1.2), the current candidate kept whole, generated trees and object code compared, any unexpected difference stopping the procedure for a diagnosis. M3-D itself without regeneration; no extension to A+0107, B or C; no substitution in the current candidate | **Decided** (2026-12-21) by the owner. Recorded in `docs/LOT-05C-D_M3-D_LOCAL_MANDATE.md` (step 1.2b), the dossier §13 and `docs/LOT-05C-B_LOCAL_MANDATES.md` (M4, M5). F-103 is the F-042 study's |
 | F-105 | **The owner decides F-042's arbitrages E-1 to E-3**: E-1 (b) option T, a temporary folder per test case, for the A-candidate line only, at its next voluntary change, the present builds and store paths kept during the M3-D, macOS and Windows validations; E-2 one manual re-run on the owner's machine with `--cores 1`, in CI the unchanged job re-run by hand; E-3 F-042 covers the `OpenExisting` and `VFS overwrite` groups, with the overlap shown in the log. **Amends arbitrage 13 (F-044) on those points only.** Nothing is applied yet | **Decided** (2026-12-22) by the owner |
-| F-106 | **The closure file of pull requests nº 3 to nº 7** (`docs/LOT-05C_CLOSURE_PR3-7.md`): dependencies, merge order, CI, residual reserves, open decisions, local work left; and the consistency of the mandates M3-D, M4 and M5 with F-104, and of the name AUDIO-01. **Nothing is merged** | **Submitted** (2026-12-22); the merges are the owner's decision |
-| F-107 | **The comparison of the port's objects is corrected; the owner refuses to waive it** (M5's build). The mandate's `--under CMakeFiles/fifawc10.dir` looked at the executable's own sources (7 pairs) and at none of the 350 objects of the generated code and the hooks; and the two sources of the SDK compiled into the executable have the SDK's store path in their objects' names, so they could not be paired. `tools/compare_object_code.py` gains `--complete`, pairs those two through the declared folder and by name only, and refuses incomplete builds, left-over objects and unjustified or ambiguous `--path`; M4, M5 and M3-D are brought up to date. Reproduced with synthetic objects: 359 a side, 357 paired, 4 alone | **Submitted** (2026-12-22). **`IDENTICAL` on the owner's real builds, 359 objects** (reported on 2026-12-23, not verified in the cloud); M3-D no longer blocked by it. R-136 treated |
+| F-106 | **The closure file of pull requests nº 3 to nº 7**, later extended to nº 9 (`docs/LOT-05C_CLOSURE_PR3-7.md`): dependencies, merge order, CI, residual reserves, open decisions, local work left; and the consistency of the mandates M3-D, M4 and M5 with F-104, and of the name AUDIO-01. *Nothing was merged by it* | **Submitted** (2026-12-22); **authorised and merged on 2026-12-23: F-108** |
+| F-107 | **The comparison of the port's objects is corrected; the owner refuses to waive it** (M5's build). The mandate's `--under CMakeFiles/fifawc10.dir` looked at the executable's own sources (7 pairs) and at none of the 350 objects of the generated code and the hooks; and the two sources of the SDK compiled into the executable have the SDK's store path in their objects' names, so they could not be paired. `tools/compare_object_code.py` gains `--complete`, pairs those two through the declared folder and by name only, and refuses incomplete builds, left-over objects and unjustified or ambiguous `--path`; M4, M5 and M3-D are brought up to date. Reproduced with synthetic objects: 359 a side, 357 paired, 4 alone | **Submitted** (2026-12-22). **`IDENTICAL` on the owner's real builds, 359 objects** (reported on 2026-12-23, not verified in the cloud); M3-D no longer blocked by it. R-136 treated; **merged** (F-108) |
+| F-108 | **Pull requests nº 3 to nº 9 are merged into `lot-00-feasibility`**, one by one, each with a merge commit, on the owner's explicit authorisation and at the exact heads it names; every tree is the merged head's, every CI run before and after is green at its first attempt, and F-042 did not occur. R-42's stderr check and the look at `/dev/shm` before M3-D's first session are done (reported). **No anomaly is closed**; no SDK migration, no regeneration, no launch, LOT-06 not started | **Merged** (2026-12-23); this record is submitted in a pull request of its own |
 
 ## F-001 — The reference project changes
 
@@ -7011,3 +7012,80 @@ The object comparison covers what the build **compiles**. What it links ready-ma
 static libraries are compared by hash, and the runtime library is the variable the mandates measure.
 
 No anomaly is closed. No launch.
+
+---
+
+## F-108 — Pull requests nº 3 to nº 9 are merged; what stays open
+
+**Date**: 2026-12-23. **The owner**: *"J'autorise explicitement les sept fusions successives dans l'ordre
+suivant"*, nº 3 to nº 9 at the heads below, on conditions: full SHAs checked against the closure file, each
+base changed in turn to `lot-00-feasibility`, merge commits, *"Aucun squash ni rebase. Aucune suppression de
+branche."*, CI checked before and after each merge, F-105 applied strictly, a stop on any conflict,
+unexpected difference or failure outside F-105. Taking the pull requests out of draft was authorised with it.
+
+### 1. The seven merges
+
+Times are UTC. Each merge commit has two parents: the previous row's merge, then the head.
+
+| | Head | Merge commit | Merged at | Commits brought | Tree | CI after |
+|---|---|---|---|---|---|---|
+| nº 3 | `ccaf5aa670e187742799eb8956465d965a95f350` | `cf653099d95ca6d7c5c632d2104f09ded697325d` | 21:11:51 | 3 | `db3a3d191ebb` | 142, 143 |
+| nº 4 | `8fbd2f111b4f2db06c7b97862b7a77e295826925` | `cfd37db044b84ade0a6b5bbacbbaed3c14699cd3` | 21:25:52 | 5 | `a9dce0f62204` | 144, 145 |
+| nº 5 | `62c48e521612481ed3b0e7ab25bee574e8f965e2` | `9f5bdd1bf691ec98bda6f093a6077cce9747d86b` | 21:44:36 | 9 | `05220b47d827` | 146, 147 |
+| nº 6 | `692192a72f8036348f26cc05f576bec8172ce342` | `65b6ab282a2c2578b19a35122b33b1e52b6c21a2` | 21:59:28 | 10 | `366607baaeba` | 148, 149 |
+| nº 7 | `1d81dfa83ea6c9682262777181670e9720b0e510` | `8358e9a09dfc21bcde47a3f9de3d58d99bfb3880` | 22:23:56 | 6 | `b1f91609061e` | 150, 151 |
+| nº 8 | `9291a4f5d091a6cd95adc4747cb20e5419cc77ab` | `8ee52736e0f11baf559c1ed88c53b70f92040e43` | 22:47:17 | 6 | `beb15a2f69a3` | 152, 153 |
+| nº 9 | `38583925e2bdae4964aa1dc16d0a358b390fd7b5` | `71c126f99d856a11796a2b9c5b94375437aacc4e` | 23:09:43 | 5 | `a64ff942893e` | 154, 155 |
+
+* **Before each merge**, read from GitHub: the head, unchanged; its two runs, green (nº 9: runs 140 and
+  141); the previous merge's two runs, green; no conflict. Nothing was merged while a run was going.
+* **After each**: the tree is the head's, byte for byte, and the one the closure file expected.
+* **CI after**: fourteen runs, 142 to 155, **all green at their first attempt**. They ran the pinned suite
+  80 times. **F-042 did not occur**, where about 77 % had been estimated; that changes nothing in F-042,
+  which stays open, nor in F-105.
+* The final CI of `lot-00-feasibility` is runs 154 and 155 on `71c126f`, eight jobs each.
+
+### 2. The remote after the merges, read back
+
+| Reference | State |
+|---|---|
+| `lot-00-feasibility` | `71c126f`, from `baa9949`: 51 commits, the 44 of the seven pull requests and the 7 merges |
+| `main` | `498d18a`, unchanged |
+| the tag `first-playable-match-linux-20261207` | still on `1f5f9fe` |
+| the seven branches | all kept, none deleted |
+| pull request nº 1 | open, draft, not edited. Its head is `lot-00-feasibility`, so it shows the merges |
+| backup references | none on the remote |
+
+**The reference SDK has not moved**: `nix/rexglue-sdk.nix`, the eleven patches of `patches/rexglue-sdk` and
+the three checks its derivation reads are the same as at `baa9949`. The candidates stand beside it.
+
+### 3. Local checks (REPORTED by the owner on 2026-12-23, not verified in the cloud)
+
+| | |
+|---|---|
+| **R-42**, stderr kept | checked with a dummy process that writes a `[unclaimed-fault]` line: detected, interrupted, and the line kept. That stderr is kept apart was confirmed again during session R-W. **The owner's part of R-42 is done** |
+| **`/dev/shm`** | looked at while M3-D was prepared, before R-W: no `xenia_memory` name. That is M6's first reading (M3-D §1.6); **M6's other steps are not run** |
+
+### 4. The registers, read for consistency
+
+The entries F-001 to F-108 each have one row and one section. The reserves run to R-138; R-65 to R-69 were
+never used. The eight anomalies are open in `docs/ANOMALIES.md`, in the roadmap and here. What had gone stale
+with the merges is brought up to date: the rows F-106 and F-107, the roadmap's head and its LOT-05C rows, the
+closure file, R-42 and `/dev/shm` in the two mandates. Dated statements are left as they were written.
+
+### 5. What stays open
+
+**The anomalies, all of them**: `BUG-001` (audio crackle), `BUG-002` (confetti), `BUG-003a` (haze) and
+`BUG-003b` (blur), `BUG-004` (`rmcsave:`), `BUG-005` (settings), `BUG-006` (keyboard), `BUG-007` (access
+violation storm, critical), `BUG-008` (refused heap releases); and F-042, in the SDK's tests.
+
+| Work left | Where |
+|---|---|
+| M3-D: a further pass of R (confetti, missing scenes), then the seven other runs | the owner's machine |
+| M4's build and sessions; M5's sessions; M6's other steps | the owner's machine, each launch on the owner's word |
+| AUDIO-01 | prepared, not run |
+| the missing details of the 2026-12-14 results; keyboard and gamepad together; Trial 5's revalidation | as the closure file lists them, §6 |
+| option T for F-042, at the A line's next voluntary change; the migration to v0.15.0; C-5; pull request nº 1; LOT-06 | the owner's decisions, none started |
+
+**Not done, by the mandate**: no anomaly closed, no SDK migration, no regeneration, no launch of the game, no
+start of LOT-06, no branch deleted, no force-push, pull request nº 1 not edited.

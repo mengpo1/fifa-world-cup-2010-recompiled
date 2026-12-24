@@ -3,6 +3,10 @@
 *First published for nº 3 to nº 7; nº 8 and nº 9 (this file) added on the owner's instruction of
 2026-12-23. The file keeps its name, which other documents cite.*
 
+> **Merged on 2026-12-23, on the owner's explicit authorisation: the seven merge commits, the CI and what
+> stays open are in `docs/DECISIONS.md`, F-108.** The text below is the file the owner decided on, kept as it
+> was, but for §6 row 2.
+
 **2026-12-22, last updated 2026-12-23 (definitive closure prepared). A file for the owner's decision. Nothing is merged, and nothing here authorises a merge.**
 
 The owner's mandate (F-106): check that the mandates M3-D, M4 and M5 agree with F-104 and that the
@@ -211,7 +215,7 @@ the builds intact. **R-134 and R-135 are confirmed; the owner lifts the local re
 | Order | Work | State |
 |---|---|---|
 | 1 | the M5 block of nº 8 run again, in its present form | **done** (REPORTED): R-134 and R-135 confirmed |
-| 2 | R-42's check that stderr is kept, and M6's look at `/dev/shm`, both due before the first session on an A build | **not stated in the report**: to be confirmed, R-W being that first session |
+| 2 | R-42's check that stderr is kept, and M6's look at `/dev/shm`, both due before the first session on an A build | **done** (REPORTED, 2026-12-23, after the merges were authorised): stderr kept, checked with a dummy and again in R-W; no `xenia_memory` name before R-W (F-108) |
 | 3 | **M3-D**: configurations R, S, P, PS, two runs each | R-W done, a further pass planned for the confetti and the missing scenes; seven runs left |
 | 4 | M4's build and sessions (`BUG-007`, `BUG-008`, `BUG-001`) | build authorised (F-096, F-104); each launch on the owner's word |
 | 5 | M5's sessions, after M4's as the register plans for `BUG-008`; then M6's other steps | each launch on the owner's word |

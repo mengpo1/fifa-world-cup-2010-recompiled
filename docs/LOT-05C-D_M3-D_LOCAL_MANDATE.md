@@ -227,6 +227,9 @@ the saves out of reach, each run is given its own copy of the user data (§3.1, 
 M6's reading before the first session of the M5 build (`docs/LOT-05C-B_LOCAL_MANDATES.md`):
 `ls -l /dev/shm | grep xenia_memory`, read-only, recorded; its rules on what is removed, and by whom, apply.
 
+**Done before R-W, REPORTED on 2026-12-23** (F-108): no `xenia_memory` name present. R-42's check of stderr
+(§1.4, 4) is done too, with a dummy process and again during R-W.
+
 ## Step 2 — Make `$PORTAD`: A's folder, one file replaced
 
 ```bash
