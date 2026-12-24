@@ -28,6 +28,10 @@ closure file, pull requests **nº 3 to nº 9, are merged into `lot-00-feasibilit
 **No anomaly is closed**, the reference SDK has not moved, and LOT-06 is not started. LOT-05C goes on with the
 sessions on the owner's machine, M3-D first.
 
+**Since 2026-12-24 (F-109)**: pull request nº 10 is merged (`0d21ae4`). **The order is validated**: M3-D, then M4,
+AUDIO-01 where it fits, M5's sessions and the rest of M6, the protocols of `BUG-006` and `BUG-005`, then the choice
+of corrections and the migration, then LOT-06. The last two are **not authorised at this stage**.
+
 Every lot says what it depends on, what proves it done, and — for a closed one — what it left
 behind. Nothing after LOT-05B starts without the owner's go-ahead.
 
@@ -213,6 +217,15 @@ private, post anything to the upstream developers, open a side project, or merge
 
 ## LOT-05C — The graphics, sound and save anomalies  *(the owner's insertion of 2026-12-10, broadened 2026-12-11; all eight anomalies in its scope since LOT-05B's closure, F-090; **LOT-05C-A submitted (F-092), its arbitrages validated (F-093), LOT-05C-B to LOT-05C-D built in the cloud and merged (F-108); the local sessions under way**)*
 
+### State on 2026-12-24 — the order validated, two protocols written (F-109)
+
+| | |
+|---|---|
+| **M3-D** | first in order. The further pass of R (R-W2) is done (reported): 989 s, 37 captures, 11 with the confetti, ten replays. **R-W2 is R's reference**, R-W a historical observation: the mandate's user data folder is corrected (R-139). Interpretation and SPIR-V check to come; **no conclusion before the owner's definitive report** |
+| **M4** | second. Its build is confirmed as authorised, on the diagnostic A-candidate only; no automatic launch |
+| **`BUG-005`, `BUG-006`** | protocols written: `docs/LOT-05C_PROTOCOLS_BUG-005_BUG-006.md`. **Not run**; they come after M5 and M6 |
+| **still owed, with no protocol** | Trial 5's revalidation (sound and commentary, `BUG-001`) |
+
 ### State on 2026-12-23 — the object comparison of the M5 build (F-107)
 
 | | |
@@ -333,7 +346,10 @@ maintenant."*
 build and no comparison has begun. **The owner validated its inscription on 2026-12-12** and
 repeated: *"Ne pas commencer cette étude maintenant."*
 
-### Keyboard/gamepad coexistence — entered on the owner's instruction of 2026-12-12, NOT STARTED
+### Keyboard/gamepad coexistence — entered on the owner's instruction of 2026-12-12, PROTOCOL WRITTEN, NO SESSION RUN
+
+> **2026-12-24 (F-109)**: the protocol for both points below is written, `docs/LOT-05C_PROTOCOLS_BUG-005_BUG-006.md` §3.
+> No session has been run. The text below is that of 2026-12-12.
 
 *"Prévoir dans LOT-05C la vérification de la coexistence clavier/manette."* `BUG-006` is requalified
 as a **default-configuration defect within the scope actually tested** and stays **open until its
