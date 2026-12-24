@@ -22,6 +22,10 @@ reproduced, 189 pixels out of 189 agreeing; the conversion is confirmed off in t
 blur and haze are reproduced, as §2 expects of R. **Still to do for R**: a further pass, for the confetti and
 the missing scenes. S, P and PS are not reported: no comparison exists yet, and §7's table is not filled.
 
+**R-W2, the further pass of R, is done (REPORTED on 2026-12-24, not verified in the cloud; F-109)**: 989 seconds, 37
+captures, 11 of them with the confetti, the ten selected replays finished. The interpretation and the SPIR-V check
+(§4.1) remain. **No conclusion is drawn before the owner's definitive report.**
+
 The rules common to every local mandate apply (`docs/LOT-05C-B_LOCAL_MANDATES.md`, *Rules common to
 all of them*): the milestone, the current candidate's binaries and generated code, the saves and the
 **existing shader caches are never touched**; the configuration is given on the **command line of one
@@ -257,6 +261,9 @@ for c in R S P PS; do cp -a "$PORTA/userdata" "$EXP/user-$c"; done   # the user 
 * User data: `--user_data_root="$EXP/user-<cfg>"` (`src/system/runtime.cpp:32`), so that no run
   writes the A port's saves or configuration. If the port does not honour it (the folder stays
   untouched while `$PORTA/userdata` changes, §6), report it.
+* **Note of 2026-12-24 (R-139, F-109), the commands being unchanged**: `--user_data_root` expects the **saves** folder,
+  so with the copy made above the game does not see the copied saves, which sit in `user-<cfg>/saves`. Same for the
+  four configurations, so the comparison holds: **keep all four alike**, and report whether a profile was asked for.
 * Driver cache, so that the existing one is neither used nor written, and each configuration warms
   its own: Mesa `MESA_SHADER_CACHE_DIR="$EXP/drv/<cfg>"`; NVIDIA `__GL_SHADER_DISK_CACHE_PATH="$EXP/drv/<cfg>"`
   (driver behaviour — not read in the cloud; check which applies with `vulkaninfo --summary`, kept

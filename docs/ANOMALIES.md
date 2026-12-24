@@ -249,6 +249,8 @@ nine runs took*, the owner's caution of F-064 unchanged.
 
 ## BUG-005 — Settings changed in session are not persisted
 
+> **2026-12-24 (F-109)**: a local protocol is written, `docs/LOT-05C_PROTOCOLS_BUG-005_BUG-006.md` §2. Not run. **Open.**
+
 **Created on the owner's instruction, 2026-12-11** (F-063): *"Créer BUG-005 : absence de persistance
 des modifications de réglages effectuées en cours de session."*
 
@@ -347,6 +349,9 @@ of them; the loss here is of writes that were never attempted on disk.
 ---
 
 ## BUG-006 — The keyboard does not respond  *(provisional)*
+
+> **2026-12-24 (F-109)**: a local protocol is written, `docs/LOT-05C_PROTOCOLS_BUG-005_BUG-006.md` §3, for the check
+> of every key and for the keyboard and gamepad together. Not run. **Open.**
 
 **Created on the owner's instruction, 2026-12-11** (F-064): *"Créer BUG-006 : absence de réponse du
 clavier observée lors de l'essai 0. Statut provisoire, à confirmer lors de l'essai 6."*
@@ -886,3 +891,14 @@ four: it reproduces, it compares nothing.
 | `BUG-003a`, `BUG-003b` | haze and blur **reproduced** on the A-candidate, with the depth storage defect (189 pixels out of 189 agreeing), conversion confirmed off in the nine captures. Causation stays a **HYPOTHESIS** until S, P and PS are compared. **Open** |
 | `BUG-002` | nothing yet: the confetti are left to a further pass. **Open** |
 | the others | not mentioned in the report. **Open** |
+
+## 2026-12-24 — protocols and M3-D's further pass; no status changes (F-109)
+
+*"Toutes les anomalies restent ouvertes."* (the owner)
+
+| Anomaly | What is new |
+|---|---|
+| `BUG-002`, `BUG-003a`, `BUG-003b` | M3-D's further pass R-W2 is done (**REPORTED**): 989 s, 37 captures, 11 with the confetti, ten replays. Interpretation and SPIR-V check to come; nothing is concluded before the owner's definitive report. **Open** |
+| `BUG-005` | protocol written, not run. Read in the source: closing the window gives the title no notice, and a write the title has completed is not lost by the exit. That explains no loss by itself. **Open** |
+| `BUG-006` | protocol written, not run. **Open** |
+| the others | unchanged. **Open** |

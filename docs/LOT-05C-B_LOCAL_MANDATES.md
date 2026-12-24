@@ -128,6 +128,10 @@ unchanged.**
 
 ## M4 — The diagnostic variant of the A-candidate
 
+> **Confirmed again by the owner on 2026-12-24 (F-109)**: this **build** is authorised under F-096 and F-104, on the
+> **diagnostic A-candidate only**, in an isolated folder, under the conditions below. It is a limited exception to the
+> ban of 2026-12-23 on regeneration. *"Aucun lancement automatique."* It comes after M3-D.
+
 **Authorisation given by the owner on 2026-12-13 (F-096), for the A-candidate only, on the condition
 of step 4 below**; each launch of the game still needs the owner's word. Building the port against
 another SDK **runs the code generator again** — the build's own rule re-runs it and writes its bookkeeping

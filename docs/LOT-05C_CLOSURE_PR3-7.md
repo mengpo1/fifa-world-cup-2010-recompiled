@@ -212,6 +212,11 @@ confirmed off in all nine, blur and haze are reproduced. Nothing is compared yet
 status 0, nothing on stderr, the eight intermediate commands at 0, *NOT READ* for a folder that does not exist,
 the builds intact. **R-134 and R-135 are confirmed; the owner lifts the local reserve on M5.**
 
+> **Since then (F-109, 2026-12-24)**: the owner validated the order of what is left: M3-D, M4, AUDIO-01 where it fits,
+> M5's sessions and the rest of M6, then the protocols of `BUG-006` and `BUG-005`, now written
+> (`docs/LOT-05C_PROTOCOLS_BUG-005_BUG-006.md`) and not run. M3-D's further pass is done (REPORTED), its report to
+> come. M4's build is confirmed as authorised. The table below is kept as it was.
+
 | Order | Work | State |
 |---|---|---|
 | 1 | the M5 block of nº 8 run again, in its present form | **done** (REPORTED): R-134 and R-135 confirmed |

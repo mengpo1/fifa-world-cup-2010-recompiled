@@ -112,7 +112,8 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-105 | **The owner decides F-042's arbitrages E-1 to E-3**: E-1 (b) option T, a temporary folder per test case, for the A-candidate line only, at its next voluntary change, the present builds and store paths kept during the M3-D, macOS and Windows validations; E-2 one manual re-run on the owner's machine with `--cores 1`, in CI the unchanged job re-run by hand; E-3 F-042 covers the `OpenExisting` and `VFS overwrite` groups, with the overlap shown in the log. **Amends arbitrage 13 (F-044) on those points only.** Nothing is applied yet | **Decided** (2026-12-22) by the owner |
 | F-106 | **The closure file of pull requests nº 3 to nº 7**, later extended to nº 9 (`docs/LOT-05C_CLOSURE_PR3-7.md`): dependencies, merge order, CI, residual reserves, open decisions, local work left; and the consistency of the mandates M3-D, M4 and M5 with F-104, and of the name AUDIO-01. *Nothing was merged by it* | **Submitted** (2026-12-22); **authorised and merged on 2026-12-23: F-108** |
 | F-107 | **The comparison of the port's objects is corrected; the owner refuses to waive it** (M5's build). The mandate's `--under CMakeFiles/fifawc10.dir` looked at the executable's own sources (7 pairs) and at none of the 350 objects of the generated code and the hooks; and the two sources of the SDK compiled into the executable have the SDK's store path in their objects' names, so they could not be paired. `tools/compare_object_code.py` gains `--complete`, pairs those two through the declared folder and by name only, and refuses incomplete builds, left-over objects and unjustified or ambiguous `--path`; M4, M5 and M3-D are brought up to date. Reproduced with synthetic objects: 359 a side, 357 paired, 4 alone | **Submitted** (2026-12-22). **`IDENTICAL` on the owner's real builds, 359 objects** (reported on 2026-12-23, not verified in the cloud); M3-D no longer blocked by it. R-136 treated; **merged** (F-108) |
-| F-108 | **Pull requests nº 3 to nº 9 are merged into `lot-00-feasibility`**, one by one, each with a merge commit, on the owner's explicit authorisation and at the exact heads it names; every tree is the merged head's, every CI run before and after is green at its first attempt, and F-042 did not occur. R-42's stderr check and the look at `/dev/shm` before M3-D's first session are done (reported). **No anomaly is closed**; no SDK migration, no regeneration, no launch, LOT-06 not started | **Merged** (2026-12-23); this record is submitted in a pull request of its own |
+| F-108 | **Pull requests nº 3 to nº 9 are merged into `lot-00-feasibility`**, one by one, each with a merge commit, on the owner's explicit authorisation and at the exact heads it names; every tree is the merged head's, every CI run before and after is green at its first attempt, and F-042 did not occur. R-42's stderr check and the look at `/dev/shm` before M3-D's first session are done (reported). **No anomaly is closed**; no SDK migration, no regeneration, no launch, LOT-06 not started | **Merged** (2026-12-23); this record was merged as pull request nº 10 on 2026-12-24 (F-109) |
+| F-109 | **The owner's arbitrages of 2026-12-24**: pull request nº 10 merged (`0d21ae4`); the order of the remaining work validated, M3-D first, then M4, AUDIO-01 where it fits; F-096 and F-104 **confirmed again for M4's local build**, on the diagnostic A-candidate only, as a limited exception to the ban of 2026-12-23 on regeneration, with no automatic launch; M3-D's further pass R-W2 done (reported), **no conclusion before the owner's definitive report**; the protocols for `BUG-005` and `BUG-006` written (`docs/LOT-05C_PROTOCOLS_BUG-005_BUG-006.md`), nothing run. **All the anomalies stay open; neither the migration nor LOT-06 is authorised** | **Decided** (2026-12-24) by the owner; the protocols are submitted |
 
 ## F-001 — The reference project changes
 
@@ -7089,3 +7090,80 @@ violation storm, critical), `BUG-008` (refused heap releases); and F-042, in the
 
 **Not done, by the mandate**: no anomaly closed, no SDK migration, no regeneration, no launch of the game, no
 start of LOT-06, no branch deleted, no force-push, pull request nº 1 not edited.
+
+## F-109 — The owner's arbitrages of 2026-12-24, and the protocols for `BUG-005` and `BUG-006`
+
+**Date**: 2026-12-24. The owner's message opens with *"Je valide les arbitrages suivants"* and has five points.
+
+### 1. Pull request nº 10
+
+*"Fusion autorisée sur la tête 8d08da0ccb68c91209cb151fd6ce1b6c83798442, par commit de fusion, après
+vérification du SHA et de la CI."* Merged into `lot-00-feasibility` as
+`0d21ae471708b41d55bb3c465be4a28f8d1ebda9`; its tree is the head's. The CI of that merge is runs 158 and 159.
+
+### 2. The order of the remaining work
+
+*"Ordre proposé validé. Terminer M3-D en priorité, puis M4. AUDIO-01 pourra s'intercaler selon les
+disponibilités locales."*
+
+| Order | Work | Where |
+|---|---|---|
+| 1 | M3-D: configuration R finished, then S, P and PS | the owner's machine |
+| 2 | M4, build then sessions | the owner's machine |
+| 3 | AUDIO-01; may be placed earlier when the machine is free | the owner's machine |
+| 4 | M5's sessions, and the rest of M6 | the owner's machine |
+| 5 | the protocols of `BUG-006` and `BUG-005`: written now, run at this point | cloud, then the owner's machine |
+| 6 | the choice of corrections, then the migration to v0.15.0 | **not authorised at this stage** |
+| 7 | LOT-06 | **not authorised at this stage** |
+
+### 3. M4: F-096 and F-104 confirmed again
+
+*"Je reconfirme explicitement F-096 et F-104 pour la construction locale de M4, exclusivement sur le candidat A
+diagnostic, dans un dossier isolé et sous les conditions initiales de conformité. Cette autorisation constitue une
+exception limitée à ma consigne du 23 décembre. Aucun lancement automatique."*
+
+So M4's build, which runs the code generator again, is allowed; the ban on regeneration of 2026-12-23 stands for
+everything else. The conditions are those of M4's steps 1 to 6 (`docs/LOT-05C-B_LOCAL_MANDATES.md`): a new
+folder, the diagnostic SDK identified, generated trees and object code `IDENTICAL`, a stop on any other verdict.
+Building authorises no session: each launch still needs the owner's word.
+
+### 4. The two protocols
+
+*"Autorisation de rédiger dès maintenant les protocoles BUG-005 et BUG-006 dans une nouvelle PR documentaire en
+brouillon. Prévoir une contre-revue indépendante. Aucun lancement, aucune modification du SDK."*
+
+They are in `docs/LOT-05C_PROTOCOLS_BUG-005_BUG-006.md`. **Nothing was run, no SDK was changed.** What reading the
+SDK's source brought, and which the protocols use:
+
+| Point | Consequence |
+|---|---|
+| the folder given to `--user_data_root` is the saves folder itself | the protocols copy `userdata/saves`. M3-D's mandate copies the whole `userdata`: **R-139**, below |
+| closing the window gives the title no notice, but a completed write is not lost | the launches of `BUG-005` compare *match completed*, *match left* and *no match* |
+| the title may also save through its profile, a route that no record has looked at | a read of the logs already kept comes first, with no launch |
+| an idle device always holds player one's slot | unplugging player one's pad sends the title no notice, with or without the keyboard |
+| the keys are read by position, and a held Shift silences the keys bound without it | the protocol names the AZERTY positions, and tests that case |
+
+**Trial 5 and `BUG-005`.** The follow-up notes had joined Trial 5's revalidation to `BUG-005`. In the registers
+Trial 5 is *sound and commentary* (`BUG-001`). The protocol follows the register; **Trial 5's revalidation is not
+covered and stays owed**.
+
+### 5. M3-D: the further pass R-W2 (REPORTED, not verified in the cloud)
+
+989 seconds, 37 captures, 11 of them with the confetti; the ten replays selected are done. **The interpretation and
+the SPIR-V check remain to be done.** *"Attendre le rapport définitif avant toute conclusion."* None is drawn here.
+
+### 6. Reserve R-139 — the user data given to M3-D's sessions
+
+M3-D's mandate (§3.1, §3.3) copies `$PORTA/userdata` and passes that copy to `--user_data_root`. The SDK takes that
+folder for the saves folder itself (`pc/src/fifawc10_app.h:45`), so the copied saves sit one level too deep,
+in `saves/`. **If the commands were followed as written**, the game started R-W and R-W2 without the profile and
+saves, and wrote new ones in the copy. Read in the source, not observed.
+
+* The originals are not exposed, and the four configurations are treated alike: **the comparison between them is
+  not affected**, provided all four are run the same way.
+* **Recommendation: change nothing in M3-D while it is under way.** Say in the definitive report whether the game
+  asked for a profile. The mandate carries a note; its commands are unchanged.
+
+### 7. What does not change
+
+*"Toutes les anomalies restent ouvertes. Aucune migration ni implémentation de LOT-06 autorisée à ce stade."*
