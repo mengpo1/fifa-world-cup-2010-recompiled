@@ -1,0 +1,348 @@
+# The Linux leg: the checks that need no copy of the game.
+#
+# It never has the game, so it cannot generate or build the port itself. What it can prove
+# is that the pinned SDK with this project's patches builds and passes its own tests on
+# Linux, that nothing from a copy of the game is tracked, and that the tools parse.
+name: linux
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Nothing from the game is in the repository
+        run: python3 tools/check_no_game_data.py
+
+      - name: The Python tools parse
+        run: python3 -m compileall -q tools
+
+      # tools/test_rebuild_milestone.py confines what it starts with the real bubblewrap and
+      # fails, rather than skip, where there is none (reserves R-12 and R-13). So the runner
+      # gets one, and this step shows that it confines here before any test relies on it: a
+      # command inside must run, and must not be able to write outside. Hosted runners restrict
+      # unprivileged user namespaces through AppArmor, with an exception for the system's own
+      # bubblewrap; the restriction is lifted only if the first attempt fails, and the step
+      # says so.
+      - name: Bubblewrap confines on this runner
+        run: |
+          command -v bwrap >/dev/null || { sudo apt-get update -q; sudo apt-get install -y -q bubblewrap; }
+          bwrap --version
+          if ! bwrap --ro-bind / / true 2>/dev/null; then
+            echo "::notice::unprivileged user namespaces are restricted here; lifting the AppArmor restriction for this job"
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          bwrap --ro-bind / / true
+          if bwrap --ro-bind / / touch "$PWD/written-through-the-confinement" 2>/dev/null; then
+            echo "::error::bubblewrap let a command write outside: nothing below may rely on it"
+            exit 1
+          fi
+          test ! -e written-through-the-confinement
+
+      # Every tools/test_*.py, found on disk rather than listed here by hand. The runner
+      # fails if a test file is in no list, if a listed one is missing, if one announces a
+      # skip, or if one does not end by stating a pass (tools/run_tool_tests.py).
+      - name: The tools' own tests, none omitted
+        run: python3 tools/run_tool_tests.py
+
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: The flake inputs match flake.lock
+        run: nix flake metadata --no-update-lock-file
+
+      # docs/REPRODUCIBILITY.md names two bubblewraps for the rebuild: the machine's own when
+      # it has one, and otherwise the one of the nixpkgs revision flake.lock pins. The tests
+      # above ran with the runner's own; this runs the rebuild tool's again with the pinned
+      # one, so that both documented commands are exercised before the owner needs them.
+      # Measured here on 2026-12-07: the runner's AppArmor policy lets /usr/bin/bwrap create a
+      # user namespace and refuses one to a bubblewrap from the Nix store ("setting up uid
+      # map: Permission denied"). The restriction is lifted for this job only when that
+      # happens, and the step says so; the tests themselves are what show the confinement.
+      - name: The rebuild tool's tests again, with the pinned bubblewrap
+        run: |
+          bwrap="$(nix build --inputs-from . nixpkgs#bubblewrap --no-link --print-out-paths)/bin/bwrap"
+          "$bwrap" --version
+          if ! "$bwrap" --ro-bind / / true 2>/dev/null; then
+            echo "::notice::a bubblewrap that is not the system's own is refused a user namespace here; lifting the AppArmor restriction for this job"
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          "$bwrap" --ro-bind / / true
+          WC2010_TEST_BWRAP="$bwrap" python3 tools/test_rebuild_milestone.py
+
+      # The first playable match was built against the ten-patch SDK and its binaries name
+      # that store path. Evaluating is enough to know whether it has moved: the path is
+      # derived from the inputs, and nothing has to be built to compare it.
+      - name: The two reference SDK builds still evaluate to their recorded store paths
+        run: python3 tools/check_sdk_variant.py --evaluate
+
+      # LOT-05C's A-candidate (docs/LOT-05C-B_IMPLEMENTATION.md): its six patches touch only the
+      # SDK's runtime sources and tests, never an installed header, a template or the code
+      # generator, so the game's generated text cannot change (whether the compiled objects are
+      # the same is checked on the owner's machine, M4 step 5); and the eleven-patch SDK the
+      # current Linux candidate was built with has not moved. The experimental patch 0201,
+      # outside the A-candidate (F-097), is held to the same rule.
+      - name: The A-candidate's patches touch only the SDK's runtime and tests
+        run: python3 tools/check_candidate_a.py patches
+
+      - name: The experimental patch touches only the SDK's runtime and tests
+        run: python3 tools/check_candidate_a.py patches --dir patches/rexglue-sdk-experimental
+
+      - name: The A-candidate leaves the eleven-patch SDK where it was
+        run: python3 tools/check_candidate_a.py evaluate
+
+      # LOT-05C-D's patch 0107, the float24 oDepth halving back-ported from upstream aee7113c,
+      # kept outside the A-candidate's own patch list (nix/rexglue-sdk-candidate-a-depth.nix): it
+      # is held to the A-candidate's rule, then to a narrower one -- the three files of the
+      # back-port and nothing else -- and adding it must not move the A-candidate's store path.
+      - name: Patch 0107 touches only the SDK's runtime and tests
+        run: python3 tools/check_candidate_a.py patches --dir patches/rexglue-sdk-candidate-a-depth
+
+      - name: Patch 0107 is the narrow back-port, and nothing more of aee7113c
+        run: python3 tools/check_depth_fix.py patch
+
+      - name: A+0107 leaves the A-candidate where it was
+        run: python3 tools/check_depth_fix.py evaluate
+
+      # The derivation's own checkPhase runs ctest and then tools/check_ctest.py against
+      # the console log, the JUnit report and ctest's exit code: 1 682 tests, 1 673 passed,
+      # the five known upstream failures by name, 4 skipped. Any other outcome fails here.
+      # It then runs tools/check_test_verdicts.py: the five tests patch 0011 adds must be
+      # present and Passed by name, and the skipped tests must be exactly the four named.
+      # Before compiling anything it runs tools/check_vertex_fetch_sync.py on the patched
+      # tree: the invariant of patch 0010, read from the structure of both command processors.
+      #
+      # This step can also fail with nothing changed: the pinned SDK's own tests have a race
+      # (docs/DECISIONS.md F-042). By the owner's decisions (arbitrage 13, F-044, amended by
+      # F-105) nothing here retries, the expected failures are not extended and no patch is
+      # added to this SDK. It is F-042 when the unexpected failures are one or two cases of ONE
+      # group, "OpenExisting ..." or "VFS overwrite ...", the log shows each of them running at
+      # the same time as another case of its group, and nothing else differs. The job is then
+      # run again ONCE, unchanged, by hand, and the occurrence is recorded in F-042.
+      # A second refusal, or any other failure, is reported and is the owner's to decide.
+      - name: The pinned SDK builds on Linux, and its test run is complete
+        run: nix build .#rexglue-sdk -L
+
+      - name: What was built is the eleven-patch SDK, by its own record
+        run: python3 tools/check_sdk_variant.py --sdk result --expect eleven
+
+      # The store path says which derivation was built; the content hash says which bytes came
+      # out of it. docs/REPRODUCIBILITY.md records, on one line with the store path, the hash
+      # measured where that document was written. This step prints the hash of the SDK built
+      # on this runner beside it.
+      # It reports and does not gate, and stays so for now by the owner's decision of
+      # 2026-12-07 (arbitrage 12, F-040). Whether the SDK is the same on two machines is a
+      # measurement to record (F-036), not a property this repository requires yet. What
+      # does fail is a hash that cannot be read: a comparison that silently did not happen.
+      # When the store path has moved since the document was written there is nothing to
+      # compare, and the step says so.
+      - name: The content hash of the SDK built here, beside the one recorded
+        run: |
+          path="$(readlink -f result)"
+          here="$(nix path-info --json "$path" | grep -o '"narHash": *"sha256-[^"]*"' | head -1 | grep -o 'sha256-[^"]*')" || true
+          recorded="$(grep -F "\`$path\`" docs/REPRODUCIBILITY.md | grep -o 'sha256-[A-Za-z0-9+/=]*' | head -1)" || true
+          echo "store path : $path"
+          echo "built here : ${here:-could not be read}"
+          echo "recorded   : ${recorded:-none for this store path}"
+          if [ -z "$here" ]; then
+            echo "::error::the content hash of the SDK built here could not be read"
+            exit 1
+          elif [ -z "$recorded" ]; then
+            echo "::notice::docs/REPRODUCIBILITY.md records no hash for this store path: nothing to compare"
+          elif [ "$here" = "$recorded" ]; then
+            echo "::notice::SAME: the SDK built on this runner has the bytes recorded on another machine"
+          else
+            echo "::warning::DIFFERENT: the SDK built on this runner does not have the bytes recorded on another machine"
+          fi
+
+      # The same check the build made, made again here on the record the build installed, so
+      # that the names are in this file and a build that stopped checking them is noticed.
+      - name: The tests of patch 0011 ran and passed, and no skip is unnamed
+        run: |
+          python3 tools/check_test_verdicts.py \
+            --verdicts result/share/rexglue-sdk/test-verdicts.txt \
+            --count ppc.=1462 --count unit.=220 \
+            --require-passed "unit.LoadNamed turns a library name into one path beside the executable" \
+            --require-passed "unit.LoadNamed loads from the folder of the executable with no LD_LIBRARY_PATH" \
+            --require-passed "unit.LoadNamed refuses a name it cannot place beside the executable" \
+            --require-passed "unit.LoadNamed refuses a library only LD_LIBRARY_PATH can reach" \
+            --require-passed "unit.LoadNamed prefers the folder of the executable to LD_LIBRARY_PATH" \
+            --expect-skipped "unit.BitStream Write 16-bit value" \
+            --expect-skipped "unit.BitStream Write byte-aligned" \
+            --expect-skipped "unit.BitStream Write non-byte-aligned" \
+            --expect-skipped "unit.BitStream Write preserves surrounding bits"
+
+      # The installed geometry: the runtime in the SDK, a host executable and its module
+      # somewhere else, LD_LIBRARY_PATH unset. A stand-in for the game, with no game in it.
+      - name: A consumer of the installed SDK loads its module from the folder of its executable
+        run: nix build .#checks.x86_64-linux.sdk-consumer-loads-a-module -L --no-link
+
+      - name: The build carries the Vulkan backend and the fetch fix
+        run: |
+          grep -q 'fetch_constant_word_3_signed' \
+            patches/rexglue-sdk/0009-spirv-fetch-exp-adjust-word.patch
+          # At this SDK version the Xenos backend is one module carrying both renderers;
+          # v0.11.0 is the version that splits it into -vulkan and -null. So the check is
+          # that the module is there and that the runtime really links Vulkan.
+          test -f result/lib/librexgpu-xenos.so
+          test "$(nm -D --defined-only result/lib/librexruntime.so | grep -ci vulkan)" -gt 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sdk-test-verdicts
+          path: |
+            result/share/rexglue-sdk/test-verdicts.txt
+            result/share/rexglue-sdk/patch-set.txt
+          if-no-files-found: ignore
+
+  # The ten-patch SDK is the one the binaries of the first playable match name by store path.
+  # The job above evaluates it and does not build it; this one builds it from nothing, on a
+  # machine that is not the owner's, and prints the content hash of what came out beside the
+  # one docs/REPRODUCIBILITY.md records (arbitrage 11, F-040). Like the step above for the
+  # eleven-patch SDK it reports and does not gate (arbitrage 12): what fails here is a build
+  # that fails, an SDK that is not the ten-patch one by its own record, or a hash that cannot
+  # be read. The owner's half of the comparison is one command on their machine.
+  sdk-ten:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      # Its checkPhase is the one the milestone's SDK went through: ctest, then
+      # tools/check_ctest.py -- 1 677 tests, 1 668 passed, the five known failures, 4 skipped.
+      # The rule of arbitrage 13 (F-105) applies here as above: no retry in this workflow; one
+      # re-run by hand when the failure is the race of F-042 and nothing else.
+      - name: The ten-patch SDK, the milestone's, builds from nothing
+        run: nix build .#rexglue-sdk-ten -L --out-link result-ten
+
+      - name: What was built is the ten-patch SDK, by its own record
+        run: python3 tools/check_sdk_variant.py --sdk result-ten --expect ten
+
+      - name: The content hash of the ten-patch SDK built here, beside the one recorded
+        run: |
+          path="$(readlink -f result-ten)"
+          here="$(nix path-info --json "$path" | grep -o '"narHash": *"sha256-[^"]*"' | head -1 | grep -o 'sha256-[^"]*')" || true
+          recorded="$(grep -F "\`$path\`" docs/REPRODUCIBILITY.md | grep -o 'sha256-[A-Za-z0-9+/=]*' | head -1)" || true
+          echo "store path : $path"
+          echo "built here : ${here:-could not be read}"
+          echo "recorded   : ${recorded:-none for this store path}"
+          if [ -z "$here" ]; then
+            echo "::error::the content hash of the SDK built here could not be read"
+            exit 1
+          elif [ -z "$recorded" ]; then
+            echo "::notice::docs/REPRODUCIBILITY.md records no hash for this store path: nothing to compare"
+          elif [ "$here" = "$recorded" ]; then
+            echo "::notice::SAME: the ten-patch SDK built on this runner has the bytes recorded on another machine"
+          else
+            echo "::warning::DIFFERENT: the ten-patch SDK built on this runner does not have the bytes recorded on another machine"
+          fi
+
+  # LOT-05C's A-candidate, in its two variants (docs/LOT-05C-B_IMPLEMENTATION.md), and the
+  # experimental build outside it (the full A-candidate plus 0201, whose setting defaults to the
+  # SDK's behaviour; F-097). Each
+  # derivation checks its patched source before compiling, the symbols of the signal-handler
+  # code after compiling, and its own test run against expected figures: the eleven-patch
+  # figures plus the tests the candidate adds, each required by name. None is used by the
+  # port until the owner builds a candidate with it on their machine. The rule of arbitrage 13
+  # (F-105) applies here as above: no retry in this workflow; one re-run by hand for F-042 alone.
+  candidate-a:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [candidate-a-diag, candidate-a, experimental-edram]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: The A-candidate builds, and its test run is complete
+        run: nix build .#rexglue-sdk-${{ matrix.variant }} -L --out-link result-candidate
+
+      - name: What was built is that variant, by its own record
+        run: python3 tools/check_sdk_variant.py --sdk result-candidate --expect ${{ matrix.variant }}
+
+  # LOT-05C-D: the A-candidate and A+0107 built side by side. A+0107's checkPhase runs the
+  # A-candidate's checks, then requires the five tests 0107 adds by name; its source is checked for
+  # the halving before anything is compiled. The two installed trees are then compared file by
+  # file: only the Xenos GPU module and the build's own records may differ, so the code generator,
+  # the runtime, the headers and the templates are shown untouched by 0107. The same rule as above:
+  # no retry in this workflow; one re-run by hand for F-042 alone.
+  candidate-a-depth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: The A-candidate builds, and its test run is complete
+        run: nix build .#rexglue-sdk-candidate-a -L --out-link result-candidate-a
+
+      - name: A+0107 builds, and its test run is complete
+        run: nix build .#rexglue-sdk-candidate-a-depth -L --out-link result-candidate-a-depth
+
+      - name: Each is what it should be, by its own record
+        run: |
+          python3 tools/check_sdk_variant.py --sdk result-candidate-a --expect candidate-a
+          python3 tools/check_sdk_variant.py --sdk result-candidate-a-depth --expect candidate-a-depth
+
+      - name: A and A+0107 install the same files except the GPU module and the records
+        run: python3 tools/check_depth_fix.py installed --base result-candidate-a --variant result-candidate-a-depth
+
+  # LOT-05C's B-candidate: upstream ReXGlue v0.14.0 as released, independent of the pin and of
+  # the A-candidate (docs/LOT-05C-B_IMPLEMENTATION.md §6). Its checkPhase checks its own test run
+  # against figures measured on that release (nix/rexglue-sdk-candidate-b-figures.nix). The
+  # same rule as above: no retry in this workflow.
+  candidate-b:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: ReXGlue v0.14.0 builds, and its test run is complete
+        run: nix build .#rexglue-sdk-candidate-b -L --out-link result-candidate-b
+
+      - name: What was built is the B-candidate, by its own record
+        run: python3 tools/check_sdk_variant.py --sdk result-candidate-b --expect candidate-b
+
+  # LOT-05C-C's C-candidate: upstream ReXGlue v0.15.0 as released, independent of the pin and of
+  # the A- and B-candidates (docs/LOT-05C-C_SDK_V0150_STUDY.md §9). Its checkPhase checks its own
+  # test run against figures measured on that release (nix/rexglue-sdk-candidate-c-figures.nix).
+  # Nothing of the port is built against it. The same rule as above: no retry in this workflow.
+  candidate-c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: ReXGlue v0.15.0 builds, and its test run is complete
+        run: nix build .#rexglue-sdk-candidate-c -L --out-link result-candidate-c
+
+      - name: What was built is the C-candidate, by its own record
+        run: python3 tools/check_sdk_variant.py --sdk result-candidate-c --expect candidate-c

@@ -1,0 +1,523 @@
+diff --git a/include/rex/platform/dynlib.h b/include/rex/platform/dynlib.h
+--- a/include/rex/platform/dynlib.h
++++ b/include/rex/platform/dynlib.h
+@@ -6,6 +6,7 @@
+ 
+ #include <cstdint>
+ #include <filesystem>
++#include <string_view>
+ 
+ #include <rex/platform.h>
+ 
+@@ -31,6 +32,12 @@ class DynamicLibrary {
+   DynamicLibrary& operator=(DynamicLibrary&& other) noexcept;
+ 
+   bool Load(const std::filesystem::path& path, SymbolResolution mode = SymbolResolution::kLazy);
++
++  // Loads a library *target* by its name -- "project_module", the way the generated module
++  // registry names a recompiled module -- rather than a file. NamedLibraryPath says what that
++  // name becomes on each platform, and that is the only thing handed to the loader: nothing
++  // else is tried after it. Load is not changed, so no caller of it changes behaviour.
++  bool LoadNamed(std::string_view name, SymbolResolution mode = SymbolResolution::kLazy);
+   void Close();
+   explicit operator bool() const { return handle_ != nullptr; }
+ 
+@@ -45,6 +52,21 @@ class DynamicLibrary {
+   void* handle_ = nullptr;
+ };
+ 
++// What LoadNamed hands to the platform loader for the library target `name`.
++//
++// Linux and macOS: one absolute path, <folder of the executable>/lib<name>.so (lib<name>.dylib
++// on macOS). That is where rexglue_configure_module_target puts a recompiled module and where
++// the GPU plugin loader already looks for its own library. dlopen is given that path and
++// nothing else, so LD_LIBRARY_PATH, DYLD_LIBRARY_PATH, the current directory and the system
++// library folders play no part in which file is opened. An empty path means there is no such
++// place -- the name is empty, holds a directory separator, or the executable's folder is
++// unknown -- and LoadNamed then refuses without calling the loader.
++//
++// Windows: the bare name, unchanged. LoadLibrary completes it with .dll and searches the
++// application's folder first, which is the behaviour the recompiled-module loader has always
++// relied on there; this function leaves it exactly as it was.
++std::filesystem::path NamedLibraryPath(std::string_view name);
++
+ namespace lib_names {
+ 
+ #if REX_PLATFORM_WIN32
+diff --git a/src/core/dynlib_posix.cpp b/src/core/dynlib_posix.cpp
+--- a/src/core/dynlib_posix.cpp
++++ b/src/core/dynlib_posix.cpp
+@@ -5,6 +5,10 @@ static_assert(REX_PLATFORM_LINUX || REX_PLATFORM_MAC, "This file is POSIX-only")
+ 
+ #include <dlfcn.h>
+ 
++#include <string>
++
++#include <rex/filesystem.h>
++
+ namespace rex::platform {
+ 
+ DynamicLibrary::~DynamicLibrary() {
+@@ -31,6 +35,37 @@ bool DynamicLibrary::Load(const std::filesystem::path& path, SymbolResolution mo
+   return handle_ != nullptr;
+ }
+ 
++std::filesystem::path NamedLibraryPath(std::string_view name) {
++  if (name.empty() || name.find('/') != std::string_view::npos) {
++    return {};
++  }
++  const std::filesystem::path folder = rex::filesystem::GetExecutableFolder();
++  if (folder.empty()) {
++    return {};
++  }
++#if REX_PLATFORM_MAC
++  constexpr std::string_view kExtension = ".dylib";
++#else
++  constexpr std::string_view kExtension = ".so";
++#endif
++  std::string file_name = "lib";
++  file_name += name;
++  file_name += kExtension;
++  return folder / file_name;
++}
++
++bool DynamicLibrary::LoadNamed(std::string_view name, SymbolResolution mode) {
++  Close();
++  const std::filesystem::path path = NamedLibraryPath(name);
++  // A name with no directory in front of it would send dlopen through LD_LIBRARY_PATH and the
++  // system folders, which is the ambient search this function exists to avoid. So an empty
++  // path is a refusal, never a fallback.
++  if (path.empty()) {
++    return false;
++  }
++  return Load(path, mode);
++}
++
+ void DynamicLibrary::Close() {
+   if (handle_) {
+     dlclose(handle_);
+diff --git a/src/core/dynlib_win.cpp b/src/core/dynlib_win.cpp
+--- a/src/core/dynlib_win.cpp
++++ b/src/core/dynlib_win.cpp
+@@ -31,6 +31,16 @@ bool DynamicLibrary::Load(const std::filesystem::path& path, SymbolResolution /*
+   return handle_ != nullptr;
+ }
+ 
++std::filesystem::path NamedLibraryPath(std::string_view name) {
++  // Unchanged on Windows: LoadLibrary completes a bare name with .dll and searches the
++  // application's folder first.
++  return std::filesystem::path(name);
++}
++
++bool DynamicLibrary::LoadNamed(std::string_view name, SymbolResolution mode) {
++  return Load(NamedLibraryPath(name), mode);
++}
++
+ void DynamicLibrary::Close() {
+   if (handle_) {
+     FreeLibrary(static_cast<HMODULE>(handle_));
+diff --git a/src/system/kernel_state.cpp b/src/system/kernel_state.cpp
+--- a/src/system/kernel_state.cpp
++++ b/src/system/kernel_state.cpp
+@@ -759,9 +759,11 @@ object_ref<UserModule> KernelState::LoadUserModule(const std::string_view raw_na
+     }
+ 
+     rex::platform::DynamicLibrary library_local;
+-    if (!library_local.Load(std::filesystem::path(recomp->shared_lib_name),
+-                            rex::platform::SymbolResolution::kImmediate)) {
+-      REXSYS_ERROR("Failed to load shared library for module '{}'", recomp->pe_name);
++    if (!library_local.LoadNamed(recomp->shared_lib_name,
++                                 rex::platform::SymbolResolution::kImmediate)) {
++      REXSYS_ERROR("Failed to load shared library for module '{}' (looked for '{}')",
++                   recomp->pe_name,
++                   rex::platform::NamedLibraryPath(recomp->shared_lib_name).string());
+     } else {
+       auto register_func = reinterpret_cast<runtime::FunctionDispatcher::RegisterFn>(
+           library_local.GetRawSymbol("ReXModule_Register"));
+diff --git a/tests/unit/CMakeLists.txt b/tests/unit/CMakeLists.txt
+--- a/tests/unit/CMakeLists.txt
++++ b/tests/unit/CMakeLists.txt
+@@ -76,3 +76,9 @@ catch_discover_tests(unit_tests
+         LABELS "unit"
+         TIMEOUT 60
+ )
++
++# DynamicLibrary::LoadNamed against the real loader: a probe program, three fixture libraries
++# and five CTest cases. POSIX only -- the reason is in the included file.
++if(UNIX)
++    include(${CMAKE_CURRENT_LIST_DIR}/platform/named_library_tests.cmake)
++endif()
+diff --git a/tests/unit/platform/named_library_fixture.cpp b/tests/unit/platform/named_library_fixture.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/platform/named_library_fixture.cpp
+@@ -0,0 +1,12 @@
++// A library that exists only to be found, or not found, by DynamicLibrary::LoadNamed.
++//
++// It is built several times with a different REX_NAMED_LIBRARY_FIXTURE_ID, so that a test can
++// tell which *file* the loader opened and not merely that some file was opened.
++
++#ifndef REX_NAMED_LIBRARY_FIXTURE_ID
++#error REX_NAMED_LIBRARY_FIXTURE_ID is set by tests/unit/CMakeLists.txt
++#endif
++
++extern "C" __attribute__((visibility("default"))) int rex_named_library_fixture_id() {
++  return REX_NAMED_LIBRARY_FIXTURE_ID;
++}
+diff --git a/tests/unit/platform/named_library_probe.cpp b/tests/unit/platform/named_library_probe.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/platform/named_library_probe.cpp
+@@ -0,0 +1,252 @@
++// Tests DynamicLibrary::LoadNamed against the real dynamic loader.
++//
++// This is a program of its own, not a Catch2 case in unit_tests, because what it tests is a
++// property of a *process*: where its executable is, what its environment holds, what its
++// current directory is. Each CTest case below starts it afresh with one of those arranged
++// (tests/unit/CMakeLists.txt), and it exits 0 only if every check of that case held.
++//
++// The loader's ambient search -- LD_LIBRARY_PATH on Linux, DYLD_LIBRARY_PATH on macOS -- is the
++// thing LoadNamed must not depend on. So the two cases that set it first prove, with a plain
++// dlopen of the bare file name, that the ambient search *would* have reached the other file.
++// A case that could not establish that fails: it does not pass for want of a hazard.
++
++#include <dlfcn.h>
++
++#include <cstdio>
++#include <cstdlib>
++#include <filesystem>
++#include <string>
++#include <string_view>
++#include <system_error>
++
++#include <rex/filesystem.h>
++#include <rex/platform.h>
++#include <rex/platform/dynlib.h>
++
++namespace {
++
++using rex::platform::DynamicLibrary;
++using rex::platform::NamedLibraryPath;
++using rex::platform::SymbolResolution;
++
++constexpr const char* kIdSymbol = "rex_named_library_fixture_id";
++constexpr int kIdBeside = 1;     // the fixture built next to this program
++constexpr int kIdElsewhere = 2;  // the fixtures built in the "elsewhere" folder
++
++#if REX_PLATFORM_MAC
++constexpr std::string_view kExtension = ".dylib";
++constexpr const char* kAmbientVariable = "DYLD_LIBRARY_PATH";
++#else
++constexpr std::string_view kExtension = ".so";
++constexpr const char* kAmbientVariable = "LD_LIBRARY_PATH";
++#endif
++
++int g_failed = 0;
++
++void Check(bool ok, const std::string& what) {
++  std::printf("%s  %s\n", ok ? "ok  " : "FAIL", what.c_str());
++  if (!ok) {
++    ++g_failed;
++  }
++}
++
++std::string FileName(std::string_view name) {
++  std::string file_name = "lib";
++  file_name += name;
++  file_name += kExtension;
++  return file_name;
++}
++
++bool SameFile(const std::filesystem::path& a, const std::filesystem::path& b) {
++  std::error_code ec;
++  const bool same = std::filesystem::equivalent(a, b, ec);
++  return same && !ec;
++}
++
++using IdFn = int (*)();
++
++// The file a loaded library came from, as the loader itself reports it.
++std::filesystem::path FileOf(const DynamicLibrary& library) {
++  void* symbol = library.GetRawSymbol(kIdSymbol);
++  Dl_info info{};
++  if (!symbol || dladdr(symbol, &info) == 0 || !info.dli_fname) {
++    return {};
++  }
++  return info.dli_fname;
++}
++
++int IdOf(const DynamicLibrary& library) {
++  auto fn = library.GetSymbol<IdFn>(kIdSymbol);
++  return fn ? fn() : -1;
++}
++
++// What a bare-name dlopen reaches: the id of the library, or -1 if nothing was found.
++int AmbientId(const std::string& file_name) {
++  void* handle = dlopen(file_name.c_str(), RTLD_NOW);
++  if (!handle) {
++    return -1;
++  }
++  auto fn = reinterpret_cast<IdFn>(dlsym(handle, kIdSymbol));
++  const int id = fn ? fn() : -1;
++  dlclose(handle);
++  return id;
++}
++
++bool AmbientIsUnset() {
++  return std::getenv("LD_LIBRARY_PATH") == nullptr && std::getenv("DYLD_LIBRARY_PATH") == nullptr;
++}
++
++bool AmbientIs(const std::filesystem::path& folder) {
++  const char* value = std::getenv(kAmbientVariable);
++  return value != nullptr && SameFile(value, folder);
++}
++
++// --- the cases ---
++
++// What a name becomes, with nothing loaded at all.
++void CaseShape() {
++  const std::filesystem::path folder = rex::filesystem::GetExecutableFolder();
++  Check(!folder.empty() && folder.is_absolute(), "the folder of the executable is known: " + folder.string());
++
++  const std::filesystem::path path = NamedLibraryPath("project_module");
++  Check(path.is_absolute(), "a name becomes an absolute path: " + path.string());
++  Check(path == folder / FileName("project_module"),
++        "and that path is <folder of the executable>/" + FileName("project_module"));
++  Check(path.parent_path() == folder, "its folder is the folder of the executable, and no other");
++
++  Check(NamedLibraryPath("").empty(), "an empty name has no path");
++  Check(NamedLibraryPath("sub/project_module").empty(), "a name with a directory in it has no path");
++  Check(NamedLibraryPath("/tmp/project_module").empty(), "an absolute path is not a name");
++  Check(NamedLibraryPath("../project_module").empty(), "a name that climbs out of the folder has no path");
++}
++
++// The real load, from the folder of the executable, with no ambient search path at all.
++void CaseBeside(const std::string& name, const std::filesystem::path& expected_folder) {
++  Check(AmbientIsUnset(), "LD_LIBRARY_PATH and DYLD_LIBRARY_PATH are not set in this process");
++
++  const std::filesystem::path folder = rex::filesystem::GetExecutableFolder();
++  Check(SameFile(folder, expected_folder),
++        "this program runs from the folder the build put it in: " + folder.string());
++  std::error_code ec;
++  Check(!SameFile(std::filesystem::current_path(ec), folder),
++        "the current directory is somewhere else, so it cannot be what finds the library");
++
++  const std::filesystem::path expected = folder / FileName(name);
++  Check(std::filesystem::exists(expected, ec), "the library is beside the executable: " + expected.string());
++  DynamicLibrary library;
++  Check(library.LoadNamed(name, SymbolResolution::kImmediate), "LoadNamed(\"" + name + "\") loads it");
++  Check(static_cast<bool>(library), "the library object holds a handle");
++  Check(IdOf(library) == kIdBeside, "its code runs, and it is the copy built beside the executable");
++  Check(SameFile(FileOf(library), expected),
++        "the loader reports the file it opened as " + expected.string());
++
++  // The default mode is the lazy one; it must find the same file.
++  DynamicLibrary lazy;
++  Check(lazy.LoadNamed(name), "LoadNamed with the default symbol resolution loads it too");
++  Check(SameFile(FileOf(lazy), expected), "from the same file");
++}
++
++// Refusals. None of these may fall back to anything.
++void CaseAbsent(const std::string& present, const std::string& absent) {
++  Check(AmbientIsUnset(), "LD_LIBRARY_PATH and DYLD_LIBRARY_PATH are not set in this process");
++
++  DynamicLibrary library;
++  Check(!library.LoadNamed(absent, SymbolResolution::kImmediate),
++        "a name with no file beside the executable is refused: " + absent);
++  Check(!static_cast<bool>(library), "and the library object stays empty");
++
++  Check(!library.LoadNamed("", SymbolResolution::kImmediate), "an empty name is refused");
++  Check(!library.LoadNamed("sub/" + present, SymbolResolution::kImmediate),
++        "a name with a directory in it is refused");
++
++  // The decorated file name is not a name either: lib<name>.so would become liblib<name>.so.so.
++  Check(!library.LoadNamed(FileName(present), SymbolResolution::kImmediate),
++        "the file name of an existing library is not accepted in place of its name");
++
++  // The full path of a library that does exist is still not a name.
++  const std::filesystem::path real = NamedLibraryPath(present);
++  std::error_code ec;
++  Check(std::filesystem::exists(real, ec), "(the library used for the next check exists: " + real.string() + ")");
++  Check(!library.LoadNamed(real.string(), SymbolResolution::kImmediate),
++        "the full path of an existing library is refused as a name");
++
++  // A refusal empties an object that held a library, as Load does on failure.
++  Check(library.LoadNamed(present, SymbolResolution::kImmediate), "(a library is loaded first)");
++  Check(!library.LoadNamed(absent, SymbolResolution::kImmediate), "then a refused name");
++  Check(!static_cast<bool>(library), "leaves the object empty rather than holding the earlier library");
++}
++
++// A library that only the ambient search can reach is not loaded.
++void CaseAmbientOnly(const std::string& name, const std::filesystem::path& elsewhere) {
++  Check(AmbientIs(elsewhere), std::string(kAmbientVariable) + " names the other folder: " + elsewhere.string());
++
++  std::error_code ec;
++  Check(std::filesystem::exists(elsewhere / FileName(name), ec), "the library exists in the other folder");
++  Check(!std::filesystem::exists(NamedLibraryPath(name), ec), "and does not exist beside the executable");
++
++  // The hazard is real: the loader's own search finds it.
++  Check(AmbientId(FileName(name)) == kIdElsewhere,
++        "a bare-name dlopen does find it through " + std::string(kAmbientVariable));
++
++  DynamicLibrary library;
++  Check(!library.LoadNamed(name, SymbolResolution::kImmediate), "LoadNamed(\"" + name + "\") refuses it all the same");
++  Check(!static_cast<bool>(library), "and the library object stays empty");
++}
++
++// When both folders hold a library of that name, the one beside the executable is the one loaded.
++void CaseShadow(const std::string& name, const std::filesystem::path& elsewhere) {
++  Check(AmbientIs(elsewhere), std::string(kAmbientVariable) + " names the other folder: " + elsewhere.string());
++
++  const std::filesystem::path beside = NamedLibraryPath(name);
++  std::error_code ec;
++  Check(std::filesystem::exists(beside, ec), "one copy is beside the executable");
++  Check(std::filesystem::exists(elsewhere / FileName(name), ec), "another copy is in the other folder");
++  Check(!SameFile(beside, elsewhere / FileName(name)), "and they are two different files");
++
++  // The hazard is real: the loader's own search prefers the other copy.
++  Check(AmbientId(FileName(name)) == kIdElsewhere,
++        "a bare-name dlopen opens the copy in the other folder, through " + std::string(kAmbientVariable));
++
++  DynamicLibrary library;
++  Check(library.LoadNamed(name, SymbolResolution::kImmediate), "LoadNamed(\"" + name + "\") loads a library");
++  Check(IdOf(library) == kIdBeside, "and it is the copy beside the executable");
++  Check(SameFile(FileOf(library), beside), "the loader reports the file it opened as " + beside.string());
++}
++
++int Usage() {
++  std::fprintf(stderr,
++               "usage: named_library_probe shape\n"
++               "       named_library_probe beside <name> <expected folder>\n"
++               "       named_library_probe absent <present name> <absent name>\n"
++               "       named_library_probe ambient-only <name> <other folder>\n"
++               "       named_library_probe shadow <name> <other folder>\n");
++  return 2;
++}
++
++}  // namespace
++
++int main(int argc, char** argv) {
++  if (argc < 2) {
++    return Usage();
++  }
++  const std::string_view mode = argv[1];
++  if (mode == "shape" && argc == 2) {
++    CaseShape();
++  } else if (mode == "beside" && argc == 4) {
++    CaseBeside(argv[2], argv[3]);
++  } else if (mode == "absent" && argc == 4) {
++    CaseAbsent(argv[2], argv[3]);
++  } else if (mode == "ambient-only" && argc == 4) {
++    CaseAmbientOnly(argv[2], argv[3]);
++  } else if (mode == "shadow" && argc == 4) {
++    CaseShadow(argv[2], argv[3]);
++  } else {
++    return Usage();
++  }
++  if (g_failed != 0) {
++    std::printf("%d check(s) failed in '%s'\n", g_failed, argv[1]);
++    return 1;
++  }
++  std::printf("every check of '%s' held\n", argv[1]);
++  return 0;
++}
+diff --git a/tests/unit/platform/named_library_tests.cmake b/tests/unit/platform/named_library_tests.cmake
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/platform/named_library_tests.cmake
+@@ -0,0 +1,95 @@
++# DynamicLibrary::LoadNamed, tested against the real dynamic loader.
++#
++# Included from tests/unit/CMakeLists.txt. It builds one probe program and three copies of a
++# one-function library, then registers five CTest cases that each start the probe in an
++# arranged process: with or without LD_LIBRARY_PATH, from a current directory that holds
++# nothing. See platform/named_library_probe.cpp for what each case checks.
++#
++#   <folder of rexruntime>/named_library_probe
++#   <folder of rexruntime>/librex_named_library_fixture.so      id 1, "beside the executable"
++#   <elsewhere>/librex_named_library_fixture.so                  id 2, same file name
++#   <elsewhere>/librex_named_library_elsewhere.so                id 2, exists nowhere else
++#
++# POSIX only, and on purpose: what is tested is the POSIX loader's search order. On Windows
++# LoadNamed hands the bare name to Load exactly as the caller used to, so there is no new
++# behaviour to test there, and nothing here is built.
++
++set(_rex_named_elsewhere "${CMAKE_CURRENT_BINARY_DIR}/named_library_elsewhere")
++set(_rex_named_empty_cwd "${CMAKE_CURRENT_BINARY_DIR}/named_library_empty_cwd")
++file(MAKE_DIRECTORY "${_rex_named_elsewhere}" "${_rex_named_empty_cwd}")
++
++add_executable(named_library_probe platform/named_library_probe.cpp)
++target_include_directories(named_library_probe PRIVATE ${PROJECT_SOURCE_DIR}/include)
++target_link_libraries(named_library_probe PRIVATE rexruntime ${CMAKE_DL_LIBS})
++set_target_properties(named_library_probe PROPERTIES
++    RUNTIME_OUTPUT_DIRECTORY $<TARGET_FILE_DIR:rexruntime>
++)
++if(NOT APPLE)
++    set_target_properties(named_library_probe PROPERTIES
++        INSTALL_RPATH "$ORIGIN"
++        BUILD_WITH_INSTALL_RPATH ON
++    )
++endif()
++
++# A recompiled module carries no per-configuration postfix at this SDK version, and LoadNamed
++# adds none, so the fixtures must not take the SDK's own "d" / "rd" postfix either.
++function(_rex_named_library_fixture target output_name folder id)
++    add_library(${target} SHARED platform/named_library_fixture.cpp)
++    target_compile_definitions(${target} PRIVATE REX_NAMED_LIBRARY_FIXTURE_ID=${id})
++    set_target_properties(${target} PROPERTIES
++        OUTPUT_NAME ${output_name}
++        LIBRARY_OUTPUT_DIRECTORY "${folder}"
++        DEBUG_POSTFIX ""
++        RELWITHDEBINFO_POSTFIX ""
++    )
++    add_dependencies(named_library_probe ${target})
++endfunction()
++
++_rex_named_library_fixture(rex_named_library_fixture
++    rex_named_library_fixture "$<TARGET_FILE_DIR:rexruntime>" 1)
++_rex_named_library_fixture(rex_named_library_fixture_shadow
++    rex_named_library_fixture "${_rex_named_elsewhere}" 2)
++_rex_named_library_fixture(rex_named_library_elsewhere
++    rex_named_library_elsewhere "${_rex_named_elsewhere}" 2)
++
++set(_rex_named_probe $<TARGET_FILE:named_library_probe>)
++set(_rex_named_other_folder $<TARGET_FILE_DIR:rex_named_library_elsewhere>)
++set(_rex_named_no_ambient
++    ${CMAKE_COMMAND} -E env --unset=LD_LIBRARY_PATH --unset=DYLD_LIBRARY_PATH)
++set(_rex_named_ambient
++    ${CMAKE_COMMAND} -E env
++        "LD_LIBRARY_PATH=${_rex_named_other_folder}"
++        "DYLD_LIBRARY_PATH=${_rex_named_other_folder}")
++
++add_test(NAME "unit.LoadNamed turns a library name into one path beside the executable"
++    COMMAND ${_rex_named_no_ambient} ${_rex_named_probe} shape)
++
++add_test(NAME "unit.LoadNamed loads from the folder of the executable with no LD_LIBRARY_PATH"
++    COMMAND ${_rex_named_no_ambient} ${_rex_named_probe}
++        beside rex_named_library_fixture $<TARGET_FILE_DIR:rexruntime>)
++
++add_test(NAME "unit.LoadNamed refuses a name it cannot place beside the executable"
++    COMMAND ${_rex_named_no_ambient} ${_rex_named_probe}
++        absent rex_named_library_fixture rex_named_library_absent)
++
++add_test(NAME "unit.LoadNamed refuses a library only LD_LIBRARY_PATH can reach"
++    COMMAND ${_rex_named_ambient} ${_rex_named_probe}
++        ambient-only rex_named_library_elsewhere ${_rex_named_other_folder})
++
++add_test(NAME "unit.LoadNamed prefers the folder of the executable to LD_LIBRARY_PATH"
++    COMMAND ${_rex_named_ambient} ${_rex_named_probe}
++        shadow rex_named_library_fixture ${_rex_named_other_folder})
++
++set_tests_properties(
++    "unit.LoadNamed turns a library name into one path beside the executable"
++    "unit.LoadNamed loads from the folder of the executable with no LD_LIBRARY_PATH"
++    "unit.LoadNamed refuses a name it cannot place beside the executable"
++    "unit.LoadNamed refuses a library only LD_LIBRARY_PATH can reach"
++    "unit.LoadNamed prefers the folder of the executable to LD_LIBRARY_PATH"
++    PROPERTIES
++        LABELS "unit"
++        TIMEOUT 60
++        # A current directory that holds no library, so "found in the current directory" can
++        # never be what makes a case pass.
++        WORKING_DIRECTORY "${_rex_named_empty_cwd}"
++)

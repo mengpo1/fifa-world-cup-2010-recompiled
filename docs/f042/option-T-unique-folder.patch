@@ -1,0 +1,140 @@
+--- a/tests/unit/core/filesystem_test.cpp
++++ b/tests/unit/core/filesystem_test.cpp
+@@ -13,6 +13,8 @@
+ 
+ #include <rex/filesystem.h>
+ 
++#include "unique_temp_folder.h"
++
+ using rex::filesystem::FileAccess;
+ using rex::filesystem::FileHandle;
+ 
+@@ -23,23 +25,17 @@
+ class ScopedTempFile {
+  public:
+   ScopedTempFile() {
+-    path_ = std::filesystem::temp_directory_path() /
+-            ("rexglue_filesystem_test_" + std::to_string(counter_++) + ".bin");
+     FILE* file = rex::filesystem::OpenFile(path_, "wb");
+     REQUIRE(file != nullptr);
+     fwrite(kPayload.data(), 1, kPayload.size(), file);
+     fclose(file);
+   }
+-  ~ScopedTempFile() {
+-    std::error_code ec;
+-    std::filesystem::remove(path_, ec);
+-  }
+ 
+   const std::filesystem::path& path() const { return path_; }
+ 
+  private:
+-  std::filesystem::path path_;
+-  static inline int counter_ = 0;
++  rex::testing::UniqueTempFolder folder_{"rexglue_filesystem_test"};
++  std::filesystem::path path_ = folder_.path() / "payload.bin";
+ };
+ 
+ }  // namespace
+--- a/tests/unit/core/vfs_overwrite_test.cpp
++++ b/tests/unit/core/vfs_overwrite_test.cpp
+@@ -12,6 +12,8 @@
+ #include <rex/filesystem/entry.h>
+ #include <rex/filesystem/vfs.h>
+ 
++#include "unique_temp_folder.h"
++
+ using rex::X_STATUS;
+ using rex::filesystem::FileAccess;
+ using rex::filesystem::FileAction;
+@@ -29,12 +31,6 @@
+ class ScopedStore {
+  public:
+   ScopedStore() {
+-    root_ = std::filesystem::temp_directory_path() /
+-            ("rexglue_vfs_overwrite_" + std::to_string(counter_++));
+-    std::error_code ec;
+-    std::filesystem::remove_all(root_, ec);
+-    std::filesystem::create_directories(root_, ec);
+-
+     FILE* file = rex::filesystem::OpenFile(host_path(), "wb");
+     REQUIRE(file != nullptr);
+     fwrite(kOriginal.data(), 1, kOriginal.size(), file);
+@@ -46,23 +42,16 @@
+     REQUIRE(vfs_.RegisterSymbolicLink(kSymlink, kMountPath));
+   }
+ 
+-  ~ScopedStore() {
+-    std::error_code ec;
+-    std::filesystem::remove_all(root_, ec);
+-  }
+-
+   VirtualFileSystem& vfs() { return vfs_; }
+ 
+   std::filesystem::path host_path() const { return root_ / "savegame.dat"; }
+ 
+  private:
+-  static int counter_;
+-  std::filesystem::path root_;
++  rex::testing::UniqueTempFolder folder_{"rexglue_vfs_overwrite"};
++  std::filesystem::path root_ = folder_.path();
+   VirtualFileSystem vfs_;
+ };
+ 
+-int ScopedStore::counter_ = 0;
+-
+ }  // namespace
+ 
+ TEST_CASE("VFS overwrite truncates in place instead of deleting", "[filesystem][vfs]") {
+--- a/tests/unit/unique_temp_folder.h
++++ b/tests/unit/unique_temp_folder.h
+@@ -0,0 +1,50 @@
++/**
++ * @file        unique_temp_folder.h
++ * @brief       A temporary folder no other process holds
++ *
++ * catch_discover_tests runs every test case as a process of its own, so a name taken from a
++ * counter in the process is the same name in each of them. The folder is claimed with
++ * create_directory, which says whether this call made it: a name already taken is given up and
++ * another one tried.
++ */
++
++#pragma once
++
++#include <filesystem>
++#include <random>
++#include <stdexcept>
++#include <string>
++#include <string_view>
++#include <system_error>
++
++namespace rex::testing {
++
++class UniqueTempFolder {
++ public:
++  explicit UniqueTempFolder(std::string_view prefix) {
++    std::random_device random;
++    const auto parent = std::filesystem::temp_directory_path();
++    for (int attempt = 0; attempt < 16; ++attempt) {
++      path_ = parent / (std::string(prefix) + "_" + std::to_string(random()) + "_" +
++                        std::to_string(random()));
++      if (std::filesystem::create_directory(path_)) {
++        return;
++      }
++    }
++    throw std::runtime_error("no unused temporary folder name was found");
++  }
++  ~UniqueTempFolder() {
++    std::error_code ec;
++    std::filesystem::remove_all(path_, ec);
++  }
++
++  UniqueTempFolder(const UniqueTempFolder&) = delete;
++  UniqueTempFolder& operator=(const UniqueTempFolder&) = delete;
++
++  const std::filesystem::path& path() const { return path_; }
++
++ private:
++  std::filesystem::path path_;
++};
++
++}  // namespace rex::testing

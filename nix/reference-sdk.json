@@ -1,0 +1,23 @@
+{
+  "comment": "Store paths of the two reference builds of the ReXGlue SDK on x86_64-linux. They are derived from this repository alone (the pin, the patches, nix/rexglue-sdk.nix, tools/check_ctest.py, flake.lock), so they are not private data. The first playable match was built against the ten-patch path and its binaries name it; neither path may move. tools/check_sdk_variant.py --evaluate compares them with what the flake evaluates to, and CI runs it.",
+  "system": "x86_64-linux",
+  "references": {
+    "ten": {
+      "attribute": "rexglue-sdk-ten",
+      "out_path": "/nix/store/l8k5skhgg30vvdnm26pyl28z7msr19jd-rexglue-sdk-0.10.1",
+      "patches": "0001-0010",
+      "role": "the SDK of the milestone first-playable-match-linux-20261207"
+    },
+    "nine": {
+      "attribute": "rexglue-sdk-nine",
+      "out_path": "/nix/store/9ylvyfp6zyz7a7ybv28yjpymvc1nwrly-rexglue-sdk-0.10.1-nine",
+      "patches": "0001-0009",
+      "role": "the comparison build for patch 0010"
+    }
+  },
+  "current": {
+    "attribute": "rexglue-sdk",
+    "name_suffix": "-eleven",
+    "patches": "0001-0011"
+  }
+}
