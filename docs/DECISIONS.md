@@ -113,7 +113,7 @@ D-001 to D-045) are not repeated here; this register starts fresh with the fork.
 | F-106 | **The closure file of pull requests nº 3 to nº 7**, later extended to nº 9 (`docs/LOT-05C_CLOSURE_PR3-7.md`): dependencies, merge order, CI, residual reserves, open decisions, local work left; and the consistency of the mandates M3-D, M4 and M5 with F-104, and of the name AUDIO-01. *Nothing was merged by it* | **Submitted** (2026-12-22); **authorised and merged on 2026-12-23: F-108** |
 | F-107 | **The comparison of the port's objects is corrected; the owner refuses to waive it** (M5's build). The mandate's `--under CMakeFiles/fifawc10.dir` looked at the executable's own sources (7 pairs) and at none of the 350 objects of the generated code and the hooks; and the two sources of the SDK compiled into the executable have the SDK's store path in their objects' names, so they could not be paired. `tools/compare_object_code.py` gains `--complete`, pairs those two through the declared folder and by name only, and refuses incomplete builds, left-over objects and unjustified or ambiguous `--path`; M4, M5 and M3-D are brought up to date. Reproduced with synthetic objects: 359 a side, 357 paired, 4 alone | **Submitted** (2026-12-22). **`IDENTICAL` on the owner's real builds, 359 objects** (reported on 2026-12-23, not verified in the cloud); M3-D no longer blocked by it. R-136 treated; **merged** (F-108) |
 | F-108 | **Pull requests nº 3 to nº 9 are merged into `lot-00-feasibility`**, one by one, each with a merge commit, on the owner's explicit authorisation and at the exact heads it names; every tree is the merged head's, every CI run before and after is green at its first attempt, and F-042 did not occur. R-42's stderr check and the look at `/dev/shm` before M3-D's first session are done (reported). **No anomaly is closed**; no SDK migration, no regeneration, no launch, LOT-06 not started | **Merged** (2026-12-23); this record was merged as pull request nº 10 on 2026-12-24 (F-109) |
-| F-109 | **The owner's arbitrages of 2026-12-24**: pull request nº 10 merged (`0d21ae4`); the order of the remaining work validated, M3-D first, then M4, AUDIO-01 where it fits; F-096 and F-104 **confirmed again for M4's local build**, on the diagnostic A-candidate only, as a limited exception to the ban of 2026-12-23 on regeneration, with no automatic launch; M3-D's further pass R-W2 done (reported), **no conclusion before the owner's definitive report**; the protocols for `BUG-005` and `BUG-006` written (`docs/LOT-05C_PROTOCOLS_BUG-005_BUG-006.md`), nothing run. **All the anomalies stay open; neither the migration nor LOT-06 is authorised** | **Decided** (2026-12-24) by the owner; the protocols are submitted |
+| F-109 | **The owner's arbitrages of 2026-12-24**: pull request nº 10 merged (`0d21ae4`); the order of the remaining work validated, M3-D first, then M4, AUDIO-01 where it fits; F-096 and F-104 **confirmed again for M4's local build**, on the diagnostic A-candidate only, as a limited exception to the ban of 2026-12-23 on regeneration, with no automatic launch; M3-D's further pass R-W2 done (reported) and kept as R's reference, R-W as a historical observation, the mandate's `--user_data_root` corrected (R-139); **no conclusion before the owner's definitive report**; the protocols for `BUG-005` and `BUG-006` written (`docs/LOT-05C_PROTOCOLS_BUG-005_BUG-006.md`), nothing run. **All the anomalies stay open; neither the migration nor LOT-06 is authorised** | **Decided** (2026-12-24) by the owner; the protocols are submitted |
 | F-110 | **The protocol for Trial 5's revalidation is written** (`docs/LOT-05C_PROTOCOL_TRIAL-5_SOUND.md`), on the owner's authorisation: the technical diagnosis of the crackle, the perceptive validation of the sound and the functional validation of the commentary get a verdict each; the reference is proposed inside M4's three sessions, with no launch added, and arranged with AUDIO-01, whose text the cloud has not read. **Nothing was run, no XMA fix back-ported, no SDK changed, no anomaly closed**; Trial 5's unfavourable result stands. **R-170**: 0103's line of session totals is never written when the window is closed | **Submitted** (2026-12-24) |
 
 ## F-001 — The reference project changes
@@ -7138,7 +7138,7 @@ SDK's source brought, and which the protocols use:
 
 | Point | Consequence |
 |---|---|
-| the folder given to `--user_data_root` is the saves folder itself | the protocols copy `userdata/saves`. M3-D's mandate copies the whole `userdata`: **R-139**, below |
+| the folder given to `--user_data_root` is the saves folder itself | the protocols copy `userdata/saves`. M3-D's mandate passed a copy of the whole `userdata`, now corrected: **R-139**, below |
 | closing the window gives the title no notice, but a completed write is not lost | the launches of `BUG-005` compare *match completed*, *match left* and *no match* |
 | Trial 4 had three completed matches and one settings write | a completed match may not be sufficient: the protocol says so |
 | the title may also save through its profile, a route that no record has looked at | a read of the logs already kept comes first, with no launch |
@@ -7149,8 +7149,9 @@ SDK's source brought, and which the protocols use:
 Trial 5 is *sound and commentary* (`BUG-001`). The protocol follows the register; **Trial 5's revalidation is not
 covered and stays owed**.
 
-**Independent counter-review**: favourable with reserves, R-140 to R-152, all treated (§4 of that document); the
-corrected text was not read again by a third party.
+**Independent counter-review**: favourable with reserves, R-140 to R-152. **Second reading**, ordered by the owner, of
+R-139 to R-152 as corrected: favourable with reserves, R-153 to R-159. All are treated (§4 of that document); the
+last corrections, those of R-153 to R-159, were not read again by a third party.
 
 ### 5. M3-D: the further pass R-W2 (REPORTED, not verified in the cloud)
 
@@ -7159,15 +7160,24 @@ the SPIR-V check remain to be done.** *"Attendre le rapport définitif avant tou
 
 ### 6. Reserve R-139 — the user data given to M3-D's sessions
 
-M3-D's mandate (§3.1, §3.3) copies `$PORTA/userdata` and passes that copy to `--user_data_root`. The SDK takes that
-folder for the saves folder itself (`pc/src/fifawc10_app.h:45`), so the copied saves sit one level too deep,
-in `saves/`. **If the commands were followed as written**, the game started R-W and R-W2 without the profile and
-saves, and wrote new ones in the copy. Read in the source, not observed.
+**The defect** (read in the source): M3-D's mandate copied `$PORTA/userdata` and passed that copy to
+`--user_data_root`. The SDK takes that folder for the saves folder itself (`pc/src/fifawc10_app.h:45`), so the copied
+saves sat one level too deep, in `saves/`, out of the game's sight. The originals were not exposed.
 
-* The originals are not exposed. **No effect is expected on the depth comparison** if the four configurations are
-  run alike. R has had two passes on one folder: note how many each of the others gets.
-* **Recommendation: change nothing in M3-D while it is under way.** Say in the definitive report whether the game
-  asked for a profile. The mandate carries a note; its commands are unchanged.
+**What happened** (REPORTED by the owner on 2026-12-24, not verified in the cloud): the error had **already been
+corrected between R-W and R-W2**. R-W2 uses `user-R-b/saves`; its log confirms that root and the enumeration of two
+saves. The settings the title rewrote agree strongly with the intended profile, **without exhaustive proof of the
+content**. *This record first supposed that R-W2 had run like R-W: that was wrong.*
+
+**The owner's decision** of the same day:
+
+* this section and M3-D's mandate are corrected, the example commands included;
+* **R-W is kept as a historical observation, with its limitation**: it ran without the intended saves;
+* **R-W2 is the comparison's reference**, subject to its definitive report;
+* the same corrected structure applies to **R-M, S, P and PS**: `--user_data_root="<copy>/saves"`.
+
+The mandate now also checks, in each run's log, the folder really in use and the saves found.
+**NOT KNOWN in the cloud**: the caches R-W2 used, and whether they were empty at its start; the mandate asks for it.
 
 ### 7. What does not change
 

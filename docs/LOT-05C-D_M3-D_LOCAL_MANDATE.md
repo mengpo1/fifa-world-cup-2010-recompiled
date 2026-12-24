@@ -19,12 +19,17 @@ confirms R-134 and R-135.
 
 **R-W, first results (REPORTED on 2026-12-23, not verified in the cloud)**: the depth storage defect is
 reproduced, 189 pixels out of 189 agreeing; the conversion is confirmed off in the nine captures (§4.1);
-blur and haze are reproduced, as §2 expects of R. **Still to do for R**: a further pass, for the confetti and
-the missing scenes. S, P and PS are not reported: no comparison exists yet, and §7's table is not filled.
+blur and haze are reproduced, as §2 expects of R. The further pass, for the confetti and the missing scenes, is
+R-W2, below; R-M is still to run. S, P and PS are not reported: no comparison exists yet, and §7's table is not filled.
 
 **R-W2, the further pass of R, is done (REPORTED on 2026-12-24, not verified in the cloud; F-109)**: 989 seconds, 37
 captures, 11 of them with the confetti, the ten selected replays finished. The interpretation and the SPIR-V check
 (§4.1) remain. **No conclusion is drawn before the owner's definitive report.**
+
+**Which run stands for R (the owner, 2026-12-24; R-139, F-109 §6)**: `--user_data_root` was wrong in this mandate and
+was corrected on the owner's machine **between R-W and R-W2** (REPORTED). **R-W is kept as a historical observation**,
+made without the intended saves. **R-W2 is the comparison's reference**, subject to its definitive report. R-M, S, P
+and PS use R-W2's corrected structure, below.
 
 The rules common to every local mandate apply (`docs/LOT-05C-B_LOCAL_MANDATES.md`, *Rules common to
 all of them*): the milestone, the current candidate's binaries and generated code, the saves and the
@@ -223,7 +228,7 @@ for d in <the existing shader cache folder> <the driver's cache folder>; do
 ```
 
 Repeated at the end (§6) and compared: **unchanged**, or the mandate reports where and why. To keep
-the saves out of reach, each run is given its own copy of the user data (§3.1, `--user_data_root`,
+the saves out of reach, each configuration is given its own copy of the user data (§3.1, `--user_data_root`,
 `src/system/runtime.cpp:32`).
 
 ### 1.6 The shared-memory names, if this is the A port's first session
@@ -254,17 +259,31 @@ data, the copy stays on the same machine; nothing leaves.
 
 ```bash
 mkdir -p "$EXP"/cache/{R,S,P,PS} "$EXP"/drv/{R,S,P,PS} "$EXP"/log
-for c in R S P PS; do cp -a "$PORTA/userdata" "$EXP/user-$c"; done   # the user data, one copy each
+# the user data, one real copy each; R-W2 made and used user-R-b, which R-M takes up again: do not remake it
+if [ -L "$PORTA/userdata" ] || [ -n "$(find "$PORTA/userdata/saves" -type l)" ]; then
+  echo "STOP: userdata or its saves are, or hold, a link: nothing copied"
+else
+  for c in S P PS; do
+    if [ -L "$EXP/user-$c" ] || [ -L "$EXP/user-$c/saves" ]; then echo "STOP: user-$c is a link"; continue; fi
+    if [ -e "$EXP/user-$c" ]; then echo "user-$c exists: not copied again"
+    else cp -a "$PORTA/userdata" "$EXP/user-$c"; fi
+    diff -r "$PORTA/userdata/saves" "$EXP/user-$c/saves" && echo "user-$c: saves as the original"
+  done
+fi
+find "$EXP/user-R-b" -maxdepth 1 -type l        # R-W2's folder, before R-M: must print neither it nor its saves
 ```
 
+*saves as the original* must appear for S, P and PS **before each one's run W**; if it does not, or on `STOP`,
+no launch. (After its run W, a
+configuration's saves may differ: the title writes there.)
+
 * SDK cache: `--cache_root="$EXP/cache/<cfg>"` (`src/system/runtime.cpp:34`).
-* User data: `--user_data_root="$EXP/user-<cfg>"` (`src/system/runtime.cpp:32`), so that no run
-  writes the A port's saves or configuration. If the port does not honour it (the folder stays
+* User data: `--user_data_root="$EXP/user-<cfg>/saves"` (`src/system/runtime.cpp:32`), and
+  `"$EXP/user-R-b/saves"` for R: **the `saves` folder itself**, not the one above it, so that no run
+  writes the A port's saves. If the port does not honour it (the folder stays
   untouched while `$PORTA/userdata` changes, §6), report it.
-* **Note of 2026-12-24 (R-139, F-109), the commands being unchanged**: `--user_data_root` expects the **saves** folder,
-  so with the copy made above the game does not see the copied saves, which sit in `user-<cfg>/saves`. Same for the
-  four configurations, so no effect is expected on the comparison: **keep all four alike**, and report the number of
-  passes of each and whether a profile was asked for.
+* **Corrected on 2026-12-24 (R-139, F-109 §6)**: this mandate first gave `"$EXP/user-<cfg>"`, one level too high, and
+  the game did not see the copied saves. R-W ran that way; R-W2 did not.
 * Driver cache, so that the existing one is neither used nor written, and each configuration warms
   its own: Mesa `MESA_SHADER_CACHE_DIR="$EXP/drv/<cfg>"`; NVIDIA `__GL_SHADER_DISK_CACHE_PATH="$EXP/drv/<cfg>"`
   (driver behaviour — not read in the cloud; check which applies with `vulkaninfo --summary`, kept
@@ -272,7 +291,8 @@ for c in R S P PS; do cp -a "$PORTA/userdata" "$EXP/user-$c"; done   # the user 
 
 ### 3.2 Two runs per configuration, the same scenes
 
-Order: **R, S, P, PS**. For each configuration:
+Order: **R, S, P, PS**. R's run W is **R-W2**; R-W is set apart (R-139) and is not a third run to repeat elsewhere.
+For each configuration:
 
 | Run | RenderDoc | Cache state | What it is for |
 |---|---|---|---|
@@ -289,28 +309,49 @@ for the frame figures, timed by the same marks.
 
 ### 3.3 The command lines
 
+R-W2's own command and cache folder are the owner's record, not read in the cloud. If R-W2 used another SDK or driver
+cache than `cache/R` and `drv/R`, R-M takes R-W2's; and if that cache was not empty at the start of R-W2, write it
+down: S, P and PS start on empty ones.
+
 The only differences between configurations are the folder, `DEPTH_CONVERT`, the flag and the
-cache, user-data and log names. The log level is the same in all eight runs, on the command line.
+cache, user-data and log names. The log level is the same in every run, on the command line.
 The game's log is a file of its own (`--log_file`, `src/core/logging.cpp:43`), kept apart from
 stderr (reserve R-42).
 
 ```bash
-# R  (P: replace $PORTA by $PORTAD and R by P)
+# R, run M: what is left to run for R, without RenderDoc (R-W2 is its run W)
 env -u REX_DEPTH_FLOAT24_CONVERT_IN_PIXEL_SHADER -u REX_RENDER_TARGET_PATH_VULKAN \
     DEPTH_CONVERT=0 MESA_SHADER_CACHE_DIR="$EXP/drv/R" \
     <launcher, starting $PORTA> --no-depth_float24_convert_in_pixel_shader \
-    --cache_root="$EXP/cache/R" --user_data_root="$EXP/user-R" \
-    --log_level=debug --log_file="$EXP/log/R-W.log"   2> "$EXP/log/R-W.stderr"
+    --cache_root="$EXP/cache/R" --user_data_root="$EXP/user-R-b/saves" \
+    --log_level=debug --log_file="$EXP/log/R-M.log"   2> "$EXP/log/R-M.stderr"
 
-# S  (PS: replace $PORTA by $PORTAD and S by PS)
+# P, run W
+env -u REX_DEPTH_FLOAT24_CONVERT_IN_PIXEL_SHADER -u REX_RENDER_TARGET_PATH_VULKAN \
+    DEPTH_CONVERT=0 MESA_SHADER_CACHE_DIR="$EXP/drv/P" \
+    <launcher, starting $PORTAD> --no-depth_float24_convert_in_pixel_shader \
+    --cache_root="$EXP/cache/P" --user_data_root="$EXP/user-P/saves" \
+    --log_level=debug --log_file="$EXP/log/P-W.log"   2> "$EXP/log/P-W.stderr"
+
+# S, run W  (PS: replace $PORTA by $PORTAD and S by PS)
 env -u REX_DEPTH_FLOAT24_CONVERT_IN_PIXEL_SHADER -u REX_RENDER_TARGET_PATH_VULKAN \
     DEPTH_CONVERT=1 MESA_SHADER_CACHE_DIR="$EXP/drv/S" \
     <launcher, starting $PORTA> --depth_float24_convert_in_pixel_shader \
-    --cache_root="$EXP/cache/S" --user_data_root="$EXP/user-S" \
+    --cache_root="$EXP/cache/S" --user_data_root="$EXP/user-S/saves" \
     --log_level=debug --log_file="$EXP/log/S-W.log"   2> "$EXP/log/S-W.stderr"
 ```
 
-Run **M** is the same line, without RenderDoc, with `W` replaced by `M` in the two file names
+**After each start, check the folder really in use**, on the machine only (the line holds a private path):
+
+```bash
+grep -nE 'User data:|XamContentAggregateCreateEnumerator.* added [0-9]+ items' "$EXP/log/<cfg>-<run>.log"
+```
+
+**Expected**: `User data:` ends in `user-<cfg>/saves` (`user-R-b/saves` for R), and **at least one** line has a
+non-zero count (others may say 0; the lines come only once the title asks). R-W2's log shows that root and two saves
+(REPORTED); the first start of S, P and PS should find as many as were copied. Anything else: stop.
+
+For S, P and PS, run **M** is the same line, without RenderDoc, with `W` replaced by `M` in the two file names
 (`--log_file="$EXP/log/<cfg>-M.log"`, `2> "$EXP/log/<cfg>-M.stderr"`); the cache and user-data
 folders are the **same** as in W.
 
@@ -325,6 +366,8 @@ default can still switch to `fsi` by itself, with a warning, on a device missing
 must print nothing; otherwise the run is on `fsi` and **does not count** for M3-D.
 
 ### 3.4 The libraries actually loaded — R and P, once each
+
+For R: in R-W2 if it was done there, otherwise in R-M.
 
 While the game runs (any scene), from another terminal:
 
@@ -434,6 +477,7 @@ separate cache variables of §3.1 are there to prevent.
 
 ## 7. The reception grid — what comes back
 
+**Column R is filled from R-W2 and R-M.** Anything taken from R-W is marked *R-W, historical* and is not compared.
 One row per configuration; no capture, no binary, no path, no file of the game. Values the owner
 chooses to send; anything not measured is written **not measured**.
 
@@ -450,6 +494,7 @@ chooses to send; anything not measured is written **not measured**.
 | confetti: max depth vs buffer range (4.3); rejected fraction per draw (4.4, method stated) | | | | |
 | requests/s, median and 5th percentile over the segment (5.1) | | | | |
 | GPU duration: frame / `oDepth` pass / confetti draws (5.2) | | | | |
+| user data folder confirmed in the log (`…/saves`), number of saves found (3.3) | | | | |
 | a few minutes of play: any regression seen (M run) | | | | |
 | freeze, `BUG-007` storm, anything unexpected | | | | |
 

@@ -59,7 +59,7 @@ listing() (  # listing <folder>: path, size, write time, sha256 of every file; a
     printf '%s\t%s\t%s\n' "${f#./}" "$(stat -c '%s	%y' "$f")" "$(sha256sum < "$f" | cut -c1-64)"
   done
 )
-prepare() (  # new $EXP, real copies checked against the originals; stops at the first thing out of place
+prepare() (  # new $EXP, real copies, the saves checked against the originals; stops at the first thing out of place
   case "$EXP" in /*) ;; *) echo "STOP: EXP is not an absolute path"; exit 1;; esac
   case "$CAND" in /*) ;; *) echo "STOP: CAND is not an absolute path"; exit 1;; esac
   test ! -e "$EXP" || { echo "STOP: $EXP exists already"; exit 1; }
@@ -120,7 +120,10 @@ env -u REX_MNK_MODE -u REX_MNK_PASSTHROUGH -u REX_MNK_MOUSE -u REX_USER_DATA_ROO
 
 `<MNK>` is `--no-mnk_mode` in all of `BUG-005`'s launches and as stated per session for `BUG-006`. A value on the
 command line outranks the environment and the configuration file (ESTABLISHED, `src/core/cvar.cpp`). No log line
-confirms it, because the configuration is applied before logging starts (F-077).
+confirms `mnk_mode`, because the configuration is applied before logging starts (F-077).
+
+The folder really in use **is** logged. After each start, on the machine only (the line holds a private path):
+`grep -n 'User data:' "$EXP/log/<run>.log"` must end in the folder given above; otherwise stop.
 
 ---
 
@@ -141,7 +144,8 @@ confirms it, because the configuration is applied before logging starts (F-077).
 **What speaks against the hypothesis in its simple form** (ESTABLISHED, F-069): Trial 4 had **three** completed
 matches and **one** settings write. The save device was also mounted at 19:08:23, about 50 s before the second
 kick-off was announced, and that mount wrote nothing; it may follow the end of the first match, whose time was never
-announced. After the third match the window was closed about ten seconds after the final whistle, too early to tell.
+announced. The window was closed about ten seconds after the owner **announced** the end of the third match, with no
+write; the second match's write had come 6 s *before* its announcement. That leans against, without settling it.
 So a completed match **may not be sufficient**.
 
 **The original's behaviour: what a public search gave.** Nothing on this title. The manual of a *later* game of the
@@ -180,8 +184,9 @@ screen before a match)? The same screen is used throughout.
 
 Two settings only, those of B-bis: **difficulty (D)** and **match time (T)**. Before L1, choose for each launch a
 pair of values and write them down. **No value of D or T is used twice** in the four pairs, and none equals the
-starting values: otherwise an old value found again could pass for a new one. If the game offers too few levels of D,
-T alone must follow the rule, and D is then not used to conclude. For L3, T is the shortest the game offers. If the title asks whether to save, note its **exact words** and answer *no*, except in L1.
+starting values, nor the title's defaults where they are known: otherwise an old or default value could pass for a
+new one. If the game offers too few levels of D,
+T alone must follow the rule, and D is then not used to conclude. For L3, T is the shortest value this rule still allows. If the title asks whether to save, note its **exact words** and answer *no*, except in L1.
 
 For every launch: `shot <run>-before`; start the game; `watch_saves <run>` in another terminal; play; close;
 **wait for the process to end**; stop the watch;
@@ -208,7 +213,9 @@ A void launch is resumed from its `<run>-before` copy, on the owner's word only,
 mv "$EXP/saves" "$EXP/void-<run>" && cp -a "$EXP/snap/<run>-before" "$EXP/saves"
 ```
 
-The new attempt takes a **new name** (`L3b`) for its copies, log and stderr. The same if a `shot` stops half-way.
+The new attempt takes a **new name** (`L3b`) for its copies, log and stderr. Check the restored folder:
+`listing "$EXP/saves" | cmp - "$EXP/snap/<run>-before.tsv"` prints nothing. If a `shot` itself stops half-way, take it
+again under a new name and **restore nothing** from the incomplete one.
 
 ### 2.4 What to compare
 
@@ -231,7 +238,7 @@ it: the read-back does.
 | L2 and L4 write nothing; **L3 writes and pair 3 is read in L4** | consistent with the hypothesis: on the paths tried, a change is lost when the session ends without a completed match. Whether that is the original's behaviour is decided by §2.1's references |
 | L3 writes, but L4 shows the **old** values | the title's own write did not carry the change. Stop, keep the files, report. To be weighed against §2.1's references before the word defect is used |
 | only **one** of the two settings is found again | the two are treated apart; each is reported on its own |
-| L5 shows neither pair 3 nor pair 4 | the values come from somewhere not foreseen here. Stop, report |
+| L5 shows values other than those of the **last launch that wrote** `WCSettings0` (pair 1 at the least) | the values come from somewhere not foreseen here: the title's defaults, or another file. Stop, report |
 | L3 writes **nothing** | a completed match is not sufficient, as Trial 4 already suggested. What else Trials 4 and 7 had is NOT KNOWN. Report; one repetition on the owner's word |
 | L2 or L4 **writes** | not seen in B-bis, which differs from both (it left one match and entered another). Record the moment and the screen |
 | a value is found again with **nothing** written under `$EXP/saves` | the value is kept elsewhere, or the copy was not the folder in use. Check that the originals are unchanged, then stop |
@@ -324,7 +331,7 @@ are compared with. Last, in a menu: unplug the pad, wait 10 seconds, plug it in,
 7. Last, in a menu: plug the pad in. Do both answer, without a restart?
 
 **Session C.** The expected column is a **reading of the source, not a result**. It holds **if the title reads the
-state**; where key events would give something else, the row says so:
+state**; where key events would clearly give something else, the row says so:
 
 | # | Action | Expected |
 |---|---|---|
@@ -335,8 +342,8 @@ state**; where key events would give something else, the row says so:
 | 5 | left stick, same direction on both | full deflection |
 | 6 | keyboard at full, pad **half** pushed the opposite way | the keyboard wins |
 | 7 | both at full, opposite ways | **not predictable** in practice; write what is seen |
-| 8 | `W` on the keyboard, pad to the right | a diagonal |
-| 9 | trigger half pressed on the pad, then the same trigger on the keyboard | full, back to half when the key is released |
+| 8 | `W` on the keyboard, pad to the right | a diagonal. *Key events*: two separate directions, up and right, as for `W` with `D` in B |
+| 9 | trigger half pressed on the pad, then the same trigger on the keyboard | full, back to half when the key is released. *Key events*: a release is sent although the pad's trigger is still half pressed |
 | 10 | pad untouched on the table, keyboard alone, one minute | the keyboard drives normally; a worn stick could add a drift, also present in A |
 | 11 | a pad button **and** a key held, focus lost and regained | the pad's button is active again; the key, released while away, is not |
 | 12 | F4 opened, pointer over it, both devices tried; F4 closed (never *Save to config*) | the game receives nothing while the overlay takes the mouse; both answer after. *Key events*: the **keyboard** still reaches the game with F4 open, the pad does not |
@@ -395,9 +402,9 @@ And once: the keyboard's layout; the pad's type; originals, configuration and bu
 
 A separate agent, read-only, with no part in the writing, checked the first version (`12aee0b`) against the SDK's
 source, the port and the registers, and ran the functions on made-up folders. **Verdict: favourable with reserves**;
-nothing blocking for a document, two majors to fix before any launch. It confirmed the keys and positions, the merge,
-the idle device, the vibration, the command line and R-139. All its reserves are treated in this version, **which it
-has not read again**.
+nothing blocking for a document, four majors, two of them to fix before any launch. It confirmed the keys and positions, the merge,
+the idle device, the vibration, the command line and R-139. All its reserves are treated; the second reading below
+checked how.
 
 | | Reserve | Treated |
 |---|---|---|
@@ -412,7 +419,25 @@ has not read again**.
 | **R-148** | the surveillance script may refuse a pad with the keyboard, or stop at its deadline | §1 |
 | **R-149** | the default keys were assumed | §3.3 |
 | **R-150** | the 2014 manual's sentence was cut | §2.1, read again at the source |
-| **R-151** | R-139 said "not affected" too firmly | F-109 §6 and M3-D's note |
+| **R-151** | R-139 said "not affected" too firmly | F-109 §6 and M3-D's note; then replaced on the owner's correction of the same day: R-W2 already used the right folder |
 | **R-152** | the roadmap still read "not started" without qualification | reworded |
+
+### Second reading, ordered by the owner on 2026-12-24
+
+Another agent, read-only, with no part in the writing or in the first review, checked the corrections on `fc08b2f`,
+R-139 to R-143 first. **Verdict: favourable with reserves.** Confirmed: R-140, R-141, R-142. Confirmed in part: R-139
+(faithful, but M3-D's copy accepted a link) and R-143 (two rows incomplete). R-144 to R-152: treated, R-145 in part. It
+could not confirm the 2014 manual's sentence (R-150), read here from a public copy through an extraction tool. Its own
+findings, treated after it and **not read again by a third party**:
+
+| | Reserve | Treated |
+|---|---|---|
+| **R-153** (major) | M3-D's copy block, faced with a linked `userdata`, handed the game the original saves and still printed success | the block refuses links, M3-D §3.1; tried on made-up folders |
+| **R-154** | the "neither pair" outcome was wrong when L3 and L4 write nothing | §2.5 |
+| **R-155** | a pair could equal the title's defaults | §2.3 |
+| **R-156** | Trial 4's third match leans against the hypothesis more than was said | §2.1 |
+| **R-157** | two rows of session C lacked their key-event case | §3.3, #8 and #9 |
+| **R-158** | leftovers in M3-D: "still to do for R", one copy per run, "configuration", the libraries of R, the count of saves | M3-D, header, §1.5, §3.1, §3.3, §3.4 |
+| **R-159** | restoring after a half-made copy; `prepare`'s comment | §1.1, §2.3 |
 
 **Not checked by anyone in the cloud**: `diag007.sh`, the launcher, the owner's folders and logs, the game.

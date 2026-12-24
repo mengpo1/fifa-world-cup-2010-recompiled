@@ -901,7 +901,7 @@ four: it reproduces, it compares nothing.
 
 | Anomaly | What is new |
 |---|---|
-| `BUG-002`, `BUG-003a`, `BUG-003b` | M3-D's further pass R-W2 is done (**REPORTED**): 989 s, 37 captures, 11 with the confetti, ten replays. Interpretation and SPIR-V check to come; nothing is concluded before the owner's definitive report. **Open** |
+| `BUG-002`, `BUG-003a`, `BUG-003b` | M3-D's further pass R-W2 is done (**REPORTED**): 989 s, 37 captures, 11 with the confetti, ten replays. It is R's reference; R-W, run without the intended saves, stays a historical observation (R-139). Interpretation and SPIR-V check to come; nothing is concluded before the owner's definitive report. **Open** |
 | `BUG-005` | protocol written, not run. Read in the source: closing the window gives the title no notice, and a write the title has completed is not lost by the exit. That explains no loss by itself. **Open** |
 | `BUG-006` | protocol written, not run. **Open** |
 | the others | unchanged. **Open** |
